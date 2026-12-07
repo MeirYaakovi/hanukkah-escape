@@ -466,13 +466,15 @@ var TZ=-2.6,tableMat=mat(0x7a4a26,.7);
 box(2.6,0.1,1.1,tableMat,0,0.9,TZ);
 [[-1.2,-.45],[1.2,-.45],[-1.2,.45],[1.2,.45]].forEach(function(p){box(0.1,0.9,0.1,tableMat,p[0],0.45,TZ+p[1]);});
 box(2.1,0.012,0.7,mat(0x1d3a7a,1),0,0.957,TZ);box(2.5,0.07,0.28,gold,0,0.99,TZ);box(0.16,0.28,0.16,gold,0,1.15,TZ);
-var flames=[],dots=[];
+var flames=[],dots=[],bands=[];
 for(var k=0;k<9;k++){
   var x=(k-4)*0.27,sh=(k===4),h=sh?0.3:0.22,y0=sh?1.3:1.03;
   var cyl=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,h,12),mat(sh?0xf4e2b0:0xe8d9b8,.9));cyl.position.set(x,y0+h/2,TZ);scene.add(cyl);
   box(0.02,sh?0.18:0.11,0.02,gold,x,sh?1.22:1.02,TZ);
   var fl=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
   fl.position.set(x,y0+h+0.07,TZ);fl.scale.set(0.3,0.38,1);fl.visible=sh;scene.add(fl);flames[k]=fl;
+  var band=new THREE.Mesh(new THREE.CylinderGeometry(0.058,0.058,0.05,14),new THREE.MeshStandardMaterial({color:0x3a3340,roughness:.6,metalness:.2}));
+  band.position.set(x,sh?1.28:1.07,TZ);scene.add(band);bands[k]=band;
   var d=document.createElement('div');d.className='cd'+(sh?' sh on':'');dots[k]=d;$('candles').appendChild(d);
 }
 main.position.set(0,1.75,TZ+0.25);
@@ -652,9 +654,29 @@ function fmtCount(ms){
 var uvOn=false;
 function setUV(v){uvOn=v;uvGroup.visible=v;uvLight.visible=v;$('uvb').classList.toggle('on2',v);}
 var shownTraitor=false,autoT=false,lastEff=null;
+/* מנורה משותפת בסלון: נר n דולק אם לפחות חבר אחד בקבוצה כלשהי פתר את תחנה n. הפס בצבע הקבוצה עם רוב הפותרים (תיקו = זהב). */
+function candleOwners(){
+  var r=roster(),res={};
+  for(var n=1;n<=8;n++){
+    var c={r:0,b:0};
+    Object.keys(r).forEach(function(id){if(r[id].solved&&r[id].solved[n])c[teamOf(id)]++;});
+    res[n]=(c.r+c.b===0)?null:(c.r===c.b?'x':(c.r>c.b?'r':'b'));
+  }
+  return res;
+}
+var BAND_COL={r:0xe5484d,b:0x3b82f6,x:0xd9a441};
 function refreshAll(){
   var view=viewSolved(),cnt=Object.keys(view).length;
-  for(var n=1;n<=8;n++){var kk=ORDER[n-1],on=!!view[n];flames[kk].visible=on;dots[kk].classList.toggle('on',on);setMarker(n,view[n]?'mine':'open');}
+  var own=candleOwners(),litAll=0;
+  for(var n=1;n<=8;n++){
+    var kk=ORDER[n-1],ow=own[n],on=!!ow;if(on)litAll++;
+    flames[kk].visible=on;dots[kk].classList.toggle('on',on);
+    bands[kk].material.color.setHex(on?BAND_COL[ow]:0x3a3340);
+    bands[kk].material.emissive.setHex(on?BAND_COL[ow]:0x000000);bands[kk].material.emissiveIntensity=on?0.45:0;
+    dots[kk].style.boxShadow=on?('0 0 6px '+(ow==='r'?'#e5484d':ow==='b'?'#3b82f6':'#d9a441')):'';
+    setMarker(n,view[n]?'mine':'open');
+  }
+  window.__litAll=litAll;
   $('inv').textContent=(me.inv.key?'🔑 מפתח נחושת':'—');
   $('uvb').style.display='none';batteryMesh.visible=false;batHit.visible=false;
   var eff=effPts(me.id);$('pts').textContent='⭐ '+eff;
@@ -668,7 +690,7 @@ function refreshAll(){
   $('bVisit').style.display=(started&&!STAGE_MODE)?'':'none';$('bLog').style.display=(started&&!STAGE_MODE)?'':'none';
   $('vbar').style.display=(visiting&&!STAGE_MODE)?'flex':'none';
   if(visiting){var vp=players[visiting];$('vname').textContent='🚪 אתם בחדר של '+(vp?vp.name:'?');var rc=(vlogs[visiting]||{})[me.id]||{};$('vHelp').disabled=!!rc.a;$('vHelp').textContent=rc.a?'🎁 כבר עזרת':'🎁 עזרה (+10)';$('vSteal').style.display=iAmTraitor()?'':'none';$('vSteal').disabled=!!rc.s;}
-  if(cnt===8&&!visiting&&!STAGE_MODE&&!window.__allLit){window.__allLit=1;burst();}
+  if(litAll===8&&!STAGE_MODE&&!window.__allLit){window.__allLit=1;burst();}
   $('cnt').textContent=fmtCount(finaleAt()-nowT());
   var on2=0,now=Date.now();Object.keys(posMap).forEach(function(i){if(now-posMap[i].t<6000)on2++;});
   if(started&&!STAGE_MODE)on2++;
@@ -1150,7 +1172,7 @@ function frame(now){
       pub('pos/'+me.id,m,false);
     }
   }else{camera.rotation.set(pitch,yaw,0);}
-  var lit=Object.keys(viewSolved()).length;
+  var lit=window.__litAll||0;
   var dk=Date.now()<darkUntil;
   amb.intensity=uvOn?0.12:(dk?0.04:0.8+lit*0.03);
   main.intensity=(dk?0.04:(uvOn?0.3:1))*(1.2+lit*0.2+Math.sin(t*9)*0.08+Math.sin(t*5.3)*0.06);
