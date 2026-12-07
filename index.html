@@ -1586,15 +1586,16 @@ function openStudio(){
   var r=roster();members(teamOf(me.id)).filter(function(id){return id!==me.id;}).forEach(function(id){var o=document.createElement('option');o.value=id;o.textContent=(r[id]||{}).name||'?';sel.appendChild(o);});
   $('stuSee').value='';$('stuMsg').textContent='';openM('studio');
 }
+var FACTS=['הידעת? בחנוכייה תשעה קנים: שמונה לימי החג, ועוד שמש שמדליקים בו את האחרים.','הידעת? מדליקים בכל לילה נר נוסף, ואת הנר החדש מדליקים ראשון.','הידעת? האותיות על הסביבון, נ׳ ג׳ ה׳ ש׳, הן ראשי תיבות של "נס גדול היה שם". בארץ ישראל האות האחרונה היא פ׳, "פה".','הידעת? הסופגניות והלביבות מזכירות את נס פך השמן, ולכן מטגנים בשמן.','הידעת? חנוכה מתחיל בכ״ה בכסלו ונמשך שמונה ימים.','הידעת? שם החג קשור ל"חנוכת" המזבח בבית המקדש אחרי שהחשמונאים טיהרו אותו.','הידעת? לפי אחת הדעות, "מכבי" הוא ראשי תיבות של "מי כמוכה באלים ה׳".','הידעת? את נרות החנוכה מניחים במקום שרואים אותם מבחוץ, כדי לפרסם את הנס.'];
 $('stuGo').addEventListener('click',function(){
   var see=$('stuSee').value.trim();
   if(see.length<3){$('stuMsg').textContent='ספרו למצלמה מה אתם רואים (כמה מילים לפחות) 🎤';return;}
   me.inv=me.inv||{};me.inv.rep=me.inv.rep||{};
   me.inv.rep[repDone()+1]={s:$('stuWho').value||null,t:see.slice(0,200),ts:nowT()};me.pts+=20;
   var L=['קאט! מושלם. הבמאי בכה.','הצוות מחא כפיים. רק המפיק חושד גם בך.','"נהדר!" אמר הבמאי, והכין לעצמו קפה.','הקהל בבית שמע הכול. חלקם חושדים בך עכשיו 😏','צוות ההפקה רשם הכול בפנקס שחור. +20 נק׳.'];
-  $('stuMsg').textContent=L[Math.floor(Math.random()*L.length)];
+  $('stuMsg').textContent=L[Math.floor(Math.random()*L.length)]+' '+FACTS[Math.floor(Math.random()*FACTS.length)];
   pub('ev/chat',{i:me.id,n:me.name,e:me.emoji,t:teamOf(me.id),m:'🎥 עלה/תה לשידור בחדר ההפקה',ts:nowT()},false);
-  sfx('pick');saveMe();refreshAll();setTimeout(function(){closeM('studio');},1700);
+  sfx('pick');saveMe();refreshAll();setTimeout(function(){closeM('studio');},4200);
 });
 function pickItem(h){
   var it=h.userData.item;
