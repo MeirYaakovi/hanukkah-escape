@@ -1209,7 +1209,7 @@ function score(c){var sec=(Date.now()-c.t0)/1000,bonus=Math.max(0,60-Math.floor(
 function openStage(n){
   if(visiting){toast('אתם אורחים בחדר הזה. אי אפשר לגעת בחפצים של אחרים 🙅');return;}
   if(typeof POOL==='undefined'||POOL.length<8){toast('מאגר החידות לא נטען. רעננו את הדף.');return;}
-  if(!me.solved[n]&&repDone()<repNeed()){toast('🎥 צוות ההפקה עצר אתכם! דווחו למצלמה בחדר ההפקה (הפינה הדרום־מערבית)');openStudio();return;}
+  if(!me.solved[n]&&repDone()<repNeed()){toast('🎥 צוות ההפקה עצר אתכם! לכו לחדר ההפקה (במפה, או בפינה הדרום־מערבית) ודווחו למצלמה.');if(curRoom.id==='hall'||curRoom.id==='studio'){renderMap();openM('map');}return;}
   if(n===4&&!me.inv.key&&!me.solved[4]){toast('הארגז נעול 🔒. מישהו החביא מפתח נחושת איפשהו בחדר…');return;}
   if(n===8&&!me.solved[8]){var c=0;for(var i=1;i<=7;i++)if(me.solved[i])c++;if(c<7){toast('המנורה המרכזית לא נדלקת עד ששבעת הנרות האחרים דולקים 🕯️ ('+c+'/7)');return;}}
   openPuzzle(n);
