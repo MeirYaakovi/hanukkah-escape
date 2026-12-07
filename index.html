@@ -143,7 +143,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 <div class="modal" id="howto"><div class="card"><button class="x" data-close="howto">✕</button><h2>❓ איך משחקים</h2>
 <p>1. <b>הליכה:</b> ג׳ויסטיק שמאלי, או WASD/חצים במחשב. <b>הסתכלות:</b> ג׳ויסטיק ימני, או גרירה עם העכבר.</p>
 <p>2. <b>8 חידות:</b> הקישו על הסימנים הזוהרים בחדר. כל פתרון מדליק נר בחנוכייה שלכם.</p>
-<p>3. <b>🔑 מפתח:</b> מוסתר מאחורי ספר. הוא פותח את הארגז, ואת הדלתות לחדרים של חברי הקבוצה.</p>
+<p>3. <b>🔑 מפתח:</b> מוסתר איפשהו בחדר, תחפשו טוב. הוא פותח את הארגז, ואת הדלתות לחדרים של חברי הקבוצה.</p>
 <p>4. <b>🚪 ביקור:</b> אפשר לעזור לחבר קבוצה (+10 לשניכם). הכניסה נרשמת ביומן שלו.</p>
 <p>5. <b>😈 מתייוון:</b> בכל קבוצה אחד עובד בשביל השנייה וגונב נקודות. בדקו את היומן!</p>
 <p>6. <b>הפינאלה:</b> סופגניות, ריצה, הצבעה והכרזת הקבוצה המנצחת.</p>
@@ -187,7 +187,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 </style>
 <div id="intro"><div class="box">
   <h1>הפך האחרון</h1>
-  <p>המקדש חשוך, והשמש כבר דולק. כל שחקן בחדר משלו: פותרים 8 חידות, מדליקים את החנוכייה ומחפשים את הפך האחרון.<br><b>אדומים נגד כחולים. לא כולם בחדר הם מי שהם אומרים שהם… 🕯️</b></p>
+  <p>המקדש חשוך, והשמש כבר דולק. כל שחקן בחדר משלו: פותרים 8 חידות, מדליקים את החנוכייה ומחפשים את הפך האחרון.<br><b>אדומים נגד כחולים! בכל קבוצה מסתתר מתייוון שמנסה לגנוב נקודות לטובת הקבוצה השנייה. תפסו אותו בהצבעה.</b></p>
   <div id="step1">
     <div class="tabs"><button id="tJoin" class="sel">הצטרפות לקבוצה</button><button id="tNew">קבוצה חדשה</button></div>
     <form id="gform" autocomplete="on" onsubmit="return false">
@@ -1140,7 +1140,7 @@ function interact(cx,cy){
 function pickItem(h){
   var it=h.userData.item;
   if(it==='decoy'){var d=DECOYS[h.userData.di];h.userData.n=((h.userData.n||0)+1);toast(d.m[(h.userData.n-1)%d.m.length]);sfx('chat');return;}
-  if(it==='key'){me.inv.key=true;h.visible=false;toast('🔑 מצאת מפתח נחושת מאחורי הספר! הוא פותח את הארגז, ואת הדלתות לחדרים של חברי הקבוצה.');}
+  if(it==='key'){me.inv.key=true;h.visible=false;toast('🔑 מצאת מפתח נחושת! הוא פותח את הארגז, ואת הדלתות לחדרים של חברי הקבוצה.');}
   sfx('pick');saveMe();refreshAll();
 }
 canvas.addEventListener('pointerdown',function(e){if(lookId!==null)return;lookId=e.pointerId;canvas.setPointerCapture(lookId);px=sx=e.clientX;py=sy=e.clientY;st0=performance.now();});
@@ -1238,7 +1238,7 @@ function userStep(){
   if(!cfg.admin){cfg=Object.assign({},cfg,{admin:id});pub('s/cfg',cfg,true);}
   $('intro').style.display='none';started=true;dirty=true;saveMe();playBgm();ac();
   if(!lsGet('howto_'+id)){lsSet('howto_'+id,1);setTimeout(function(){openM('howto');},900);}
-  toast(d?('ברוך שובך, '+n+'! ההתקדמות שלך נטענה.'):'ברוכים הבאים! מצאו את 8 הסימנים הזוהרים בחדר ופתרו אותם. מפתח נחושת מוסתר מאחורי ספר 🔍');
+  toast(d?('ברוך שובך, '+n+'! ההתקדמות שלך נטענה.'):'ברוכים הבאים! מצאו את 8 הסימנים הזוהרים בחדר ופתרו אותם. מפתח נחושת מוסתר איפשהו בחדר 🔍');
 }
 (function(){
   try{
