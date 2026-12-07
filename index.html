@@ -149,6 +149,13 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 <p>6. <b>הפינאלה:</b> סופגניות, ריצה, הצבעה והכרזת הקבוצה המנצחת.</p>
 <p class="hint">חפצים לא חשובים (ציורים, פתקים, נרות מזויפים) נועדו לבלבל. לא כל מה שזוהר קל.</p><button class="go" data-close="howto">הבנתי, יאללה!</button></div></div>
 <div class="modal" id="lead"><div class="card"><button class="x" data-close="lead">✕</button><h2>🏆 דירוג</h2><div id="leadList"></div></div></div>
+<div class="modal" id="studio"><div class="card"><button class="x" data-close="studio">✕</button><h2>🎥 חדר ההפקה</h2>
+  <p id="stuTxt"></p><p style="color:#ff5a5a;font-weight:bold;margin:4px 0">● REC · ON AIR</p>
+  <p style="margin:8px 0 4px">מה אתם רואים מסביב? ספרו לצוות ההפקה:</p>
+  <textarea id="stuSee" rows="3" maxlength="200" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;background:#1b1630;color:#fff;border:1px solid #5a4a8a;font:inherit" placeholder="למשל: ראיתי את המשרת מנקה את אותו מקום שלוש פעמים…"></textarea>
+  <p style="margin:8px 0 4px">מי לדעתכם המתייוון בקבוצה?</p>
+  <select id="stuWho" style="width:100%;padding:8px;border-radius:8px;background:#1b1630;color:#fff;border:1px solid #5a4a8a;font:inherit"></select>
+  <button class="sm" id="stuGo" style="margin-top:10px;width:100%">🎬 לשדר למצלמה (+20)</button><div class="msg" id="stuMsg"></div></div></div>
 <div class="modal" id="sus"><div class="card"><button class="x" data-close="sus">✕</button><h2>🕵️ חשודים</h2>
   <p>אחד מחברי הקבוצה שלכם הוא מתייוון: הוא עובד בשביל הקבוצה השנייה. בדקו את יומן הביקורים, ושימו לב מי נכנס לחדרים כשנעלמות נקודות. (הסימון פרטי, רק בשבילך)</p><div id="susList"></div></div></div>
 <div class="modal" id="notes"><div class="card"><button class="x" data-close="notes">✕</button><h2>📓 הפנקס שלי</h2><div id="notesBody"></div><button class="sm" id="logout" style="margin-top:10px">התנתקות</button></div></div>
@@ -569,6 +576,10 @@ var tab=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.25),new THREE.MeshBasicMate
     var knob=new THREE.Mesh(new THREE.SphereGeometry(0.05,8,8),gold);knob.position.set(0.42,1.1,0.11);g.add(knob);
     var t=canvasTex(512,160,function(c,w,h){c.fillStyle='#14102a';c.fillRect(0,0,w,h);c.strokeStyle='#d8a64a';c.lineWidth=6;c.strokeRect(5,5,w-10,h-10);c.fillStyle='#ffe9b0';c.font='bold 54px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(label,w/2,h/2);});
     var pl=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.38),new THREE.MeshBasicMaterial({map:t}));pl.position.set(0,2.85,0.08);g.add(pl);
+    /* מזוזה בצד ימין של המשקוף (נטויה פנימה) */
+    var mzc=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.2,0.035),mat(0xd9a441,.35,.7));mzc.position.set(0.6,1.75,0.12);mzc.rotation.z=-0.25;g.add(mzc);
+    var mzt=canvasTex(32,64,function(c,w,h){c.fillStyle='#14102a';c.fillRect(0,0,w,h);c.fillStyle='#ffe9b0';c.font='bold 30px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('ש',w/2,h/2);});
+    var mzs=new THREE.Mesh(new THREE.PlaneGeometry(0.03,0.12),new THREE.MeshBasicMaterial({map:mzt}));mzs.position.set(0.6,1.75,0.1405);mzs.rotation.z=-0.25;g.add(mzs);
     scene.add(g);
   }
   door(-3.93,3.0,Math.PI/2,0xe5484d,'🔒 יציאת האדומים');
@@ -683,6 +694,65 @@ function npcTick(t,dt){
   });
   winAnim.forEach(function(f){f(t);});
 }
+
+/* ===== חדר ההפקה (פינה דרום־מערבית): מצלמה, כיסאות ושלט ON AIR ===== */
+(function(){
+  var g=new THREE.Group();g.position.set(-1.0,0,3.1);scene.add(g);
+  lm(g,2.0,0.07,1.5,0x1a1622,0.25,0.035,0);lm(g,2.0,0.02,0.05,0xe5484d,0.25,0.08,0.72);
+  [-0.3,0.3].forEach(function(z){lm(g,0.4,0.08,0.4,0x6a2a2a,-0.35,0.32,z);lm(g,0.06,0.5,0.4,0x6a2a2a,-0.52,0.55,z);lm(g,0.05,0.28,0.05,0x2a2a32,-0.35,0.14,z);});
+  var cam=new THREE.Group();cam.position.set(0.75,1.2,0);g.add(cam);
+  lm(cam,0.5,0.24,0.28,0x22222a,0,0,0);var lens=lm(cam,0.22,0.16,0.16,0x0a0a10,-0.3,0,0);lm(cam,0.14,0.14,0.14,0xd8d8e0,-0.42,0,0);
+  [[0,-0.9,0.28],[0,-0.9,-0.28],[0.2,-0.9,0]].forEach(function(p,i){var l=lm(g,0.03,0.9,0.03,0x2a2a32,0.75+p[0]*0.3,0.5,p[2]*0.7);l.rotation.x=p[2]*0.5;});
+  var recLed=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,color:0xff2020,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));recLed.scale.set(0.12,0.12,1);recLed.position.set(0.55,1.35,0.15);g.add(recLed);
+  var sp=new THREE.PointLight(0xfff0d0,0.7,4,1.5);sp.position.set(-0.4,2.4,0);g.add(sp);
+  var t=canvasTex(256,96,function(c,w,h){c.fillStyle='#220808';c.fillRect(0,0,w,h);c.strokeStyle='#ff3a3a';c.lineWidth=6;c.strokeRect(4,4,w-8,h-8);c.fillStyle='#ff3a3a';c.font='bold 52px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.shadowColor='#ff3a3a';c.shadowBlur=14;c.fillText('ON AIR 🎥',w/2,h/2);});
+  var sg=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.34),new THREE.MeshBasicMaterial({map:t}));sg.position.set(-0.8,2.3,3.93);sg.rotation.y=Math.PI;scene.add(sg);
+  var hit=mkHit('studio',-0.3,1.1,3.1,1.0);
+  winAnim.push(function(tt){recLed.visible=Math.floor(tt*1.5)%2===0;});
+})();
+
+/* ===== ארון יודאיקה בסלון (קיר דרומי) ===== */
+(function(){
+  var cx=1.45,cz=3.7,wd=mat(0x4a2e18,.8),silver=mat(0xc9ced6,.25,.9),cream=mat(0xf0e4c8,.9);
+  box(1.2,0.1,0.4,wd,cx,0.05,cz);box(1.2,0.08,0.42,wd,cx,2.05,cz);box(1.1,1.95,0.04,mat(0x2e1d10,.9),cx,1.05,3.92);
+  box(0.05,1.95,0.38,wd,cx-0.575,1.05,cz);box(0.05,1.95,0.38,wd,cx+0.575,1.05,cz);
+  [0.72,1.32].forEach(function(y){box(1.1,0.04,0.36,wd,cx,y,cz);});
+  var gl=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.95),new THREE.MeshStandardMaterial({color:0x9ac4e8,transparent:true,opacity:0.13,roughness:.1,side:THREE.DoubleSide,depthWrite:false}));gl.position.set(cx,1.05,cz-0.2);scene.add(gl);
+  function cyl(rt,rb,h,m,x,y,z){var o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),m);o.position.set(x,y,z);scene.add(o);return o;}
+  /* קומה תחתונה: חלות, בקבוק יין וגביע קידוש */
+  var bp=box(0.5,0.015,0.28,mat(0x7a4a26,.7),cx-0.25,0.15,cz);
+  var ch1=new THREE.Mesh(new THREE.SphereGeometry(0.1,10,8),mat(0xc98a3c,.8));ch1.scale.set(1.5,0.55,0.8);ch1.position.set(cx-0.35,0.22,cz);scene.add(ch1);
+  var ch2=ch1.clone();ch2.position.x=cx-0.12;scene.add(ch2);
+  var cc=box(0.46,0.01,0.26,mat(0x1d3a7a,1),cx-0.24,0.325,cz);cc.position.y=0.37;
+  cyl(0.045,0.045,0.3,mat(0x5a0f1e,.3,.2),cx+0.3,0.3,cz);cyl(0.015,0.02,0.1,mat(0x5a0f1e,.3,.2),cx+0.3,0.5,cz);
+  cyl(0.06,0.03,0.1,silver,cx+0.12,0.22,cz-0.05);cyl(0.01,0.01,0.1,silver,cx+0.12,0.15,cz-0.05);cyl(0.05,0.05,0.01,silver,cx+0.12,0.14,cz-0.05);
+  /* קומה אמצעית: פמוטים, בשמים, נר הבדלה */
+  [-0.38,-0.22].forEach(function(dx){cyl(0.03,0.05,0.25,gold,cx+dx,0.86,cz);cyl(0.022,0.022,0.14,cream,cx+dx,1.05,cz);
+    var f=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));f.scale.set(0.1,0.13,1);f.position.set(cx+dx,1.17,cz);scene.add(f);});
+  box(0.09,0.2,0.09,silver,cx+0.12,0.84,cz);cyl(0.004,0.004,0.12,silver,cx+0.12,1.02,cz);box(0.05,0.035,0.004,mat(0xe5484d,.8),cx+0.145,1.07,cz);
+  var hv=cyl(0.015,0.015,0.28,mat(0x3a6ab8,.8),cx+0.34,0.88,cz);hv.rotation.z=0.12;
+  /* קומה עליונה: שופר, חנוכייה קטנה, אתרוג, סביבונים */
+  var sh=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.5,10),mat(0x8a6a3a,.7));sh.rotation.z=Math.PI/2+0.35;sh.position.set(cx-0.32,1.5,cz);scene.add(sh);
+  for(var k=0;k<9;k++)cyl(0.012,0.012,k===4?0.16:0.1,silver,cx-0.04+(k-4)*0.045,1.4+(k===4?0.04:0),cz);box(0.42,0.025,0.06,silver,cx-0.04,1.35,cz);
+  box(0.16,0.1,0.12,mat(0xd6c24a,.6),cx+0.36,1.39,cz);
+  [0.12,0.2].forEach(function(dx,i){var d=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.07,4),mat(i?0x2a58b8:0xb82a58,.5));d.rotation.x=Math.PI;d.position.set(cx+0.04+dx+0.3,1.4,cz+0.07);scene.add(d);});
+  var pl=canvasTex(256,64,function(c,w,h){c.fillStyle='#14102a';c.fillRect(0,0,w,h);c.strokeStyle='#d8a64a';c.lineWidth=4;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#ffe9b0';c.font='bold 34px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('ארון יודאיקה',w/2,h/2);});
+  var plq=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.22),new THREE.MeshBasicMaterial({map:pl}));plq.position.set(cx,2.3,3.91);plq.rotation.y=Math.PI;scene.add(plq);
+  DECOYS.push({p:[0,0,0],m:['גביע הקידוש ריק. מישהו שתה את היין לפני… כנראה המתייוון 🍷','החלות עשויות מפלסטיק. אל תנסו לאכול, ניסינו.','שופר! 📯 כמעט תקעתם בו. הצוות מבקש לא להעיר את הכלב.']});
+  var jh=mkHit('decoy',cx,1.05,cz-0.4,0.85);jh.userData.di=DECOYS.length-1;
+})();
+
+/* ===== ספריית קודש: מעבירים את הספרים שבקיר המזרחי ללבוש יהודי ===== */
+(function(){
+  var leather=mat(0x3a1f12,.7),gm=mat(0xd9a441,.4,.7);
+  for(var i=0;i<11;i++){var z=-2.2+i*0.14;box(0.12,0.36,0.26,leather,3.6,2.1,z);box(0.125,0.02,0.2,gm,3.46,2.2,z);box(0.125,0.02,0.2,gm,3.46,2.02,z);}   /* ש״ס */
+  var cols=[0x1d3a7a,0x2a4a2a,0x6a1a1a,0x1d3a7a,0x4a2a5a,0x1d3a7a,0x7a5a2a];
+  for(var j=0;j<14;j++){box(0.1,0.22+0.03*(j%3),0.2,mat(cols[j%7],.8),3.62,0.69,-2.2+j*0.12);}   /* סידורים וחומשים */
+  var t=canvasTex(512,128,function(c,w,h){c.fillStyle='#14102a';c.fillRect(0,0,w,h);c.strokeStyle='#d8a64a';c.lineWidth=6;c.strokeRect(4,4,w-8,h-8);c.fillStyle='#ffe9b0';c.font='bold 52px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('📚 ספריית הקודש',w/2,h/2);});
+  var pl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.35),new THREE.MeshBasicMaterial({map:t}));pl.position.set(3.93,2.8,1.1);pl.rotation.y=-Math.PI/2;scene.add(pl);
+  DECOYS.push({p:[0,0,0],m:['תלמוד בבלי, כרך כ״ג. אף אחד לא פתח אותו מאז ההפקה הקודמת 📖','מישהו שכח בין הדפים פתק: "הקוד הוא משהו שקשור בלימון". כנראה פתק של ארוחת ערב.','חומש, סידור, ושמות של ארבעה סבים. ספרייה רצינית.']});
+  var h=mkHit('decoy',3.55,2.0,0.6,0.7);h.userData.di=DECOYS.length-1;
+})();
 
 /* נוף מהחלון: ציור רקע + דמויות מונפשות מול החלון */
 (function(){
@@ -955,6 +1025,7 @@ function score(c){var sec=(Date.now()-c.t0)/1000,bonus=Math.max(0,60-Math.floor(
 function openStage(n){
   if(visiting){toast('אתם אורחים בחדר הזה. אי אפשר לגעת בחפצים של אחרים 🙅');return;}
   if(typeof POOL==='undefined'||POOL.length<8){toast('מאגר החידות לא נטען. רעננו את הדף.');return;}
+  if(!me.solved[n]&&repDone()<repNeed()){toast('🎥 צוות ההפקה עצר אתכם! דווחו למצלמה בחדר ההפקה (הפינה הדרום־מערבית)');openStudio();return;}
   if(n===4&&!me.inv.key&&!me.solved[4]){toast('הארגז נעול 🔒. מישהו החביא מפתח נחושת איפשהו בחדר…');return;}
   if(n===8&&!me.solved[8]){var c=0;for(var i=1;i<=7;i++)if(me.solved[i])c++;if(c<7){toast('המנורה המרכזית לא נדלקת עד ששבעת הנרות האחרים דולקים 🕯️ ('+c+'/7)');return;}}
   openPuzzle(n);
@@ -1318,8 +1389,29 @@ function interact(cx,cy){
   if(o.userData.item){pickItem(o);return;}
   openStage(o.userData.stage);
 }
+function repDone(){return Object.keys((me.inv&&me.inv.rep)||{}).length;}
+function repNeed(){return Math.floor(Object.keys(me.solved).length/2);}
+function openStudio(){
+  var need=repNeed(),have=repDone();
+  $('stuTxt').textContent=have<need?'צוות ההפקה עצר אתכם: לא ממשיכים לתחנה הבאה בלי דיווח למצלמה 🎬':'אפשר לשדר דיווח גם עכשיו, אבל צוות ההפקה יידרש לדיווח נוסף אחרי כל שתי חידות שפתרתם.';
+  var sel=$('stuWho');sel.innerHTML='';
+  var o0=document.createElement('option');o0.value='';o0.textContent='— עדיין אין לי חשוד —';sel.appendChild(o0);
+  var r=roster();members(teamOf(me.id)).filter(function(id){return id!==me.id;}).forEach(function(id){var o=document.createElement('option');o.value=id;o.textContent=(r[id]||{}).name||'?';sel.appendChild(o);});
+  $('stuSee').value='';$('stuMsg').textContent='';openM('studio');
+}
+$('stuGo').addEventListener('click',function(){
+  var see=$('stuSee').value.trim();
+  if(see.length<3){$('stuMsg').textContent='ספרו למצלמה מה אתם רואים (כמה מילים לפחות) 🎤';return;}
+  me.inv=me.inv||{};me.inv.rep=me.inv.rep||{};
+  me.inv.rep[repDone()+1]={s:$('stuWho').value||null,t:see.slice(0,200),ts:nowT()};me.pts+=20;
+  var L=['קאט! מושלם. הבמאי בכה.','הצוות מחא כפיים. רק המפיק חושד גם בך.','"נהדר!" אמר הבמאי, והכין לעצמו קפה.','הקהל בבית שמע הכול. חלקם חושדים בך עכשיו 😏','צוות ההפקה רשם הכול בפנקס שחור. +20 נק׳.'];
+  $('stuMsg').textContent=L[Math.floor(Math.random()*L.length)];
+  pub('ev/chat',{i:me.id,n:me.name,e:me.emoji,t:teamOf(me.id),m:'🎥 עלה/תה לשידור בחדר ההפקה',ts:nowT()},false);
+  sfx('pick');saveMe();refreshAll();setTimeout(function(){closeM('studio');},1700);
+});
 function pickItem(h){
   var it=h.userData.item;
+  if(it==='studio'){openStudio();return;}
   if(it==='decoy'){var d=DECOYS[h.userData.di];h.userData.n=((h.userData.n||0)+1);toast(d.m[(h.userData.n-1)%d.m.length]);sfx('chat');return;}
   if(it==='key'){me.inv.key=true;h.visible=false;toast('🔑 מצאת מפתח נחושת! הוא פותח את הארגז, ואת הדלתות לחדרים של חברי הקבוצה.');}
   sfx('pick');saveMe();refreshAll();
