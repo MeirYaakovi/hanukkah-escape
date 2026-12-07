@@ -605,6 +605,124 @@ var DECOYS=[
  {p:[-3.9,1.6,-3.0],m:['ארון קטן. בפנים: ארבע גרביים ונר יום הולדת 🎂','תחתית הארון: "נבנה לפני 3 ימים". כמעט מקדש עתיק.']}
 ];
 var decoyHits=DECOYS.map(function(d,i){var h=mkHit('decoy',d.p[0],d.p[1],d.p[2],0.28);h.userData.di=i;return h;});
+/* ===== חיים בטירה: משרתים, חיות, ונוף מהחלון (גנן, מוסך, רחפנים, מנקי חלונות בסנפלינג) ===== */
+var npcs=[],winAnim=[];
+function lm(g,w,h,d,c,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.8}));m.position.set(x,y,z);g.add(m);return m;}
+function person(coat,pants,skin,extra){
+  var g=new THREE.Group(),o={g:g};
+  o.legL=new THREE.Group();o.legL.position.set(-0.08,0.45,0);lm(o.legL,0.12,0.45,0.14,pants,0,-0.225,0);g.add(o.legL);
+  o.legR=new THREE.Group();o.legR.position.set(0.08,0.45,0);lm(o.legR,0.12,0.45,0.14,pants,0,-0.225,0);g.add(o.legR);
+  lm(g,0.34,0.5,0.2,coat,0,0.72,0);
+  o.armL=new THREE.Group();o.armL.position.set(-0.22,0.95,0);lm(o.armL,0.09,0.4,0.09,coat,0,-0.2,0);g.add(o.armL);
+  o.armR=new THREE.Group();o.armR.position.set(0.22,0.95,0);lm(o.armR,0.09,0.4,0.09,coat,0,-0.2,0);g.add(o.armR);
+  lm(g,0.2,0.22,0.2,skin,0,1.1,0);lm(g,0.04,0.04,0.04,0x222222,-0.05,1.13,0.1);lm(g,0.04,0.04,0.04,0x222222,0.05,1.13,0.1);
+  if(extra)extra(g,o);
+  scene.add(g);return o;
+}
+var butler=person(0x15151c,0x0e0e14,0xe0b48c,function(g,o){
+  lm(g,0.22,0.02,0.2,0xf4f4f4,0,0.88,0.1);lm(g,0.1,0.04,0.02,0xaa2222,0,0.93,0.11);
+  lm(g,0.22,0.1,0.22,0x15151c,0,1.25,0);   /* כובע */
+  var tray=new THREE.Group();tray.position.set(0,0.95,0.3);lm(tray,0.36,0.02,0.26,0xd9a441,0,0,0);
+  var don=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.025,6,10),new THREE.MeshStandardMaterial({color:0xc98a3c}));don.rotation.x=Math.PI/2;don.position.set(-0.08,0.04,0);tray.add(don);
+  lm(tray,0.07,0.08,0.07,0xf0f0f0,0.1,0.05,0);g.add(tray);o.armL.rotation.x=-1.2;o.armR.rotation.x=-1.2;o.hold=1;
+});
+var maid=person(0x2a2a44,0x2a2a44,0xe8c4a0,function(g,o){
+  lm(g,0.3,0.34,0.22,0xf2f2f2,0,0.62,0.02);lm(g,0.26,0.05,0.2,0xf2f2f2,0,1.27,0);
+  var fd=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.5,6),new THREE.MeshStandardMaterial({color:0x8a6a3a}));fd.position.set(0.28,0.95,0.12);fd.rotation.x=-0.5;g.add(fd);
+  var fe=new THREE.Mesh(new THREE.SphereGeometry(0.1,8,6),new THREE.MeshStandardMaterial({color:0xd04a8a}));fe.position.set(0.28,1.22,0.24);g.add(fe);o.armR.rotation.x=-0.9;
+});
+function walker(o,pts,spd,hitY,di){o.pts=pts;o.i=0;o.spd=spd;o.hitY=hitY;o.g.position.set(pts[0][0],0,pts[0][1]);o.hit=mkHit('decoy',pts[0][0],hitY,pts[0][1],0.5);o.hit.userData.di=di;npcs.push(o);}
+DECOYS.push({p:[0,0,0],m:['המשרת מציע לכם סופגנייה על מגש 🍩. "זה בחינם", הוא אומר. "אבל התשובות עולות".','הוא מלחש: "הקוד הוא 1234". אל תסמכו עליו, הוא לא יודע שום קוד.','"שירות חדרים!" הוא קורא, וממשיך ללכת בלי להסביר.']});
+walker(butler,[[-1.9,-1.2],[1.9,-1.2],[2.0,1.2],[-1.9,1.2]],0.55,1.0,DECOYS.length-1);
+DECOYS.push({p:[0,0,0],m:['המשרתת מנקה אבק מהחנוכייה: "אל תיגעו, הרגע ניקיתי!" 🧹','היא לוחשת: "ראיתי מי נכנס לחדר הסודי"… ואז ממשיכה לנקות, בלי להגיד עוד מילה.','אבק קסום עף מהמטאטא. עטשתם. זה לא רמז.']});
+walker(maid,[[1.8,1.6],[-1.6,1.9],[-2.0,-0.2],[1.0,0.2]],0.45,1.0,DECOYS.length-1);
+/* חיות */
+function animal(kind){
+  var g=new THREE.Group(),o={g:g};
+  if(kind==='cat'){
+    lm(g,0.16,0.16,0.4,0x1b1b22,0,0.2,0);lm(g,0.16,0.15,0.15,0x1b1b22,0,0.27,0.24);
+    lm(g,0.04,0.06,0.04,0x1b1b22,-0.05,0.37,0.26);lm(g,0.04,0.06,0.04,0x1b1b22,0.05,0.37,0.26);
+    lm(g,0.03,0.03,0.03,0xffe000,-0.04,0.29,0.32);lm(g,0.03,0.03,0.03,0xffe000,0.04,0.29,0.32);
+    o.tail=new THREE.Group();o.tail.position.set(0,0.28,-0.2);lm(o.tail,0.04,0.04,0.3,0x1b1b22,0,0.06,-0.14);g.add(o.tail);
+    [-0.06,0.06].forEach(function(x){lm(g,0.04,0.12,0.04,0x1b1b22,x,0.06,0.14);lm(g,0.04,0.12,0.04,0x1b1b22,x,0.06,-0.14);});
+  }else if(kind==='dog'){
+    lm(g,0.3,0.22,0.6,0xb07a46,0,0.12,0);lm(g,0.2,0.18,0.22,0xb07a46,0,0.16,0.38);lm(g,0.08,0.1,0.04,0x6a4220,-0.12,0.14,0.4);lm(g,0.08,0.1,0.04,0x6a4220,0.12,0.14,0.4);
+  }else if(kind==='mouse'){
+    lm(g,0.06,0.05,0.12,0x8a8a92,0,0.04,0);lm(g,0.05,0.045,0.05,0x8a8a92,0,0.05,0.09);lm(g,0.01,0.01,0.12,0xd8a0a0,0,0.03,-0.12);
+  }else if(kind==='owl'){
+    lm(g,0.22,0.3,0.18,0x7a5a3a,0,0.15,0);lm(g,0.2,0.18,0.16,0x8a6a4a,0,0.38,0.02);
+    lm(g,0.07,0.07,0.02,0xffe08a,-0.05,0.4,0.11);lm(g,0.07,0.07,0.02,0xffe08a,0.05,0.4,0.11);lm(g,0.025,0.025,0.02,0x111111,-0.05,0.4,0.125);lm(g,0.025,0.025,0.02,0x111111,0.05,0.4,0.125);
+    lm(g,0.04,0.05,0.03,0xe0a030,0,0.35,0.13);lm(g,0.04,0.07,0.04,0x6a4a2a,-0.07,0.5,0.0);lm(g,0.04,0.07,0.04,0x6a4a2a,0.07,0.5,0.0);
+  }
+  scene.add(g);return o;
+}
+var cat=animal('cat'),dog=animal('dog'),mouse=animal('mouse'),owl=animal('owl');
+DECOYS.push({p:[0,0,0],m:['חתול שחור חולף ביניכם 🐈‍⬛. נראה חשוד, אבל הוא סתם רוצה אוכל.','מיאו. זה לא רמז. זה סתם מיאו.','החתול הפיל משהו מהשולחן. זה היה הרמז. סתם, זה היה כוס.']});
+walker(cat,[[1.4,1.8],[3.0,1.0],[2.6,2.6],[0.6,2.3]],0.5,0.3,DECOYS.length-1);
+DECOYS.push({p:[0,0,0],m:['כלב ישן על הרצפה 🐕. הוא נוחר חזק. אין כאן שום רמז, רק ריר.','הכלב פתח עין אחת, בדק אתכם, וחזר לישון.']});
+dog.g.position.set(-1.2,0,0.8);dog.g.rotation.y=0.6;dog.hit=mkHit('decoy',-1.2,0.25,0.8,0.5);dog.hit.userData.di=DECOYS.length-1;npcs.push(dog);dog.sleep=1;
+DECOYS.push({p:[0,0,0],m:['עכבר! 🐭 הוא גנב פירור של סופגנייה ונעלם בין הלבנים.','הוא נראה כמו מתייוון קטן. רק עם זנב.']});
+walker(mouse,[[-3.2,3.4],[-0.6,3.4],[-0.4,3.2],[-3.2,3.3]],0.9,0.1,DECOYS.length-1);mouse.hit.geometry=new THREE.SphereGeometry(0.4,8,8);
+DECOYS.push({p:[0,0,0],m:['ינשוף על הקורה 🦉: "מי? מי?" שואל מי המתייוון. גם הוא לא יודע.','הוא מסובב את הראש ב-270 מעלות ומסתכל עליכם מחשידים.']});
+owl.g.position.set(2.4,3.0-0.22,1.6);owl.g.rotation.y=-2.2;owl.hit=mkHit('decoy',2.4,2.9,1.6,0.5);owl.hit.userData.di=DECOYS.length-1;npcs.push(owl);owl.owl=1;
+function npcTick(t,dt){
+  npcs.forEach(function(o){
+    if(o.pts){
+      var p=o.pts[(o.i+1)%o.pts.length],pos=o.g.position,dx=p[0]-pos.x,dz=p[1]-pos.z,d=Math.sqrt(dx*dx+dz*dz);
+      if(d<0.06)o.i=(o.i+1)%o.pts.length;
+      else{var st=Math.min(d,o.spd*dt);pos.x+=dx/d*st;pos.z+=dz/d*st;
+        var ta=Math.atan2(dx,dz),da=ta-o.g.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));o.g.rotation.y+=da*Math.min(1,dt*5);}
+      var sw=Math.sin(t*o.spd*9)*0.6;
+      if(o.legL){o.legL.rotation.x=sw;o.legR.rotation.x=-sw;if(!o.hold){o.armL.rotation.x=-sw*0.8;if(o.armR.rotation.x>-0.5)o.armR.rotation.x=sw*0.8;}}
+      if(o.tail)o.tail.rotation.y=Math.sin(t*3)*0.5;
+      o.g.position.y=(o.legL?0:Math.abs(Math.sin(t*o.spd*12))*0.02);
+    }
+    if(o.sleep)o.g.scale.y=1+Math.sin(t*1.6)*0.05;
+    if(o.owl){o.g.children[1].rotation.y=Math.sin(t*0.5)*1.2;}
+    if(o.hit)o.hit.position.set(o.g.position.x,o.hitY||o.hit.position.y,o.g.position.z);
+  });
+  winAnim.forEach(function(f){f(t);});
+}
+
+/* נוף מהחלון: ציור רקע + דמויות מונפשות מול החלון */
+(function(){
+  var back=canvasTex(640,520,function(g,w,h){
+    var gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#08123a');gr.addColorStop(.6,'#1a2a62');gr.addColorStop(1,'#2a3a6a');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    g.fillStyle='#fff8d8';g.beginPath();g.arc(500,90,34,0,6.3);g.fill();g.fillStyle='#08123a';g.beginPath();g.arc(512,82,30,0,6.3);g.fill();
+    for(var i=0;i<60;i++){g.fillStyle='rgba(255,255,255,'+(0.4+Math.random()*0.5)+')';g.fillRect(Math.random()*w,Math.random()*200,2,2);}
+    g.fillStyle='#142a3a';g.beginPath();g.moveTo(0,330);for(var x=0;x<=w;x+=40)g.lineTo(x,300+Math.sin(x*0.02)*26);g.lineTo(w,h);g.lineTo(0,h);g.fill();
+    g.fillStyle='#0c3a22';g.fillRect(0,400,w,h-400);
+    for(var k=0;k<14;k++){g.fillStyle='#0f5a30';g.beginPath();g.arc(k*50+10,402,22,Math.PI,0);g.fill();}   /* גדר חיה */
+    g.fillStyle='#4a3a2a';g.fillRect(70,290,150,110);g.fillStyle='#3a2a1c';g.beginPath();g.moveTo(60,290);g.lineTo(145,240);g.lineTo(230,290);g.fill();   /* מוסך */
+    g.fillStyle='#d8d4c8';g.fillRect(95,320,100,80);g.fillStyle='rgba(0,0,0,.18)';for(var r=0;r<8;r++)g.fillRect(95,322+r*10,100,2);
+    g.fillStyle='#ffe9b0';g.font='bold 20px Arial, sans-serif';g.textAlign='center';g.fillText('מוסך',145,278);
+    g.fillStyle='#b03030';g.fillRect(250,362,90,26);g.fillRect(266,346,56,20);g.fillStyle='#111';g.beginPath();g.arc(272,390,10,0,6.3);g.arc(320,390,10,0,6.3);g.fill();   /* רכב */
+    g.fillStyle='#ffe9b0';g.fillRect(338,368,6,8);
+    g.fillStyle='#2a1c10';g.fillRect(540,300,16,100);g.fillStyle='#14502a';g.beginPath();g.arc(548,290,50,0,6.3);g.fill();   /* עץ */
+  });
+  var bp=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.3),new THREE.MeshBasicMaterial({map:back}));bp.position.set(-3.972,1.85,0.6);bp.rotation.y=Math.PI/2;scene.add(bp);
+  function spr(tex,w,h,z,y){var m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,fog:false}));m.scale.set(w,h,1);m.position.set(-3.958,y,z);scene.add(m);return m;}
+  /* רחפנים */
+  var drT=canvasTex(96,64,function(g){g.fillStyle='#2a2a32';g.fillRect(34,26,28,12);g.strokeStyle='#4a4a56';g.lineWidth=3;g.beginPath();g.moveTo(34,28);g.lineTo(10,16);g.moveTo(62,28);g.lineTo(86,16);g.moveTo(34,36);g.lineTo(10,46);g.moveTo(62,36);g.lineTo(86,46);g.stroke();
+    g.fillStyle='rgba(180,200,230,.7)';[[10,16],[86,16],[10,46],[86,46]].forEach(function(p){g.beginPath();g.ellipse(p[0],p[1],11,3,0,0,6.3);g.fill();});g.fillStyle='#ff3030';g.beginPath();g.arc(48,32,3,0,6.3);g.fill();});
+  var d1=spr(drT,0.2,0.13,0.2,2.3),d2=spr(drT,0.15,0.1,1.1,2.1);
+  winAnim.push(function(t){d1.position.z=0.6+Math.sin(t*0.5)*0.65;d1.position.y=2.25+Math.sin(t*1.7)*0.05;d1.material.rotation=Math.sin(t*2)*0.12;
+    d2.position.z=0.6+Math.cos(t*0.37)*0.6;d2.position.y=2.05+Math.sin(t*1.3+1)*0.06;d2.material.rotation=Math.sin(t*1.5)*0.15;});
+  /* מנקי חלונות בסנפלינג */
+  var clT=canvasTex(64,96,function(g){g.fillStyle='#f0a020';g.fillRect(24,8,16,10);g.fillStyle='#e0b48c';g.beginPath();g.arc(32,24,8,0,6.3);g.fill();g.fillStyle='#2a6ac0';g.fillRect(22,32,20,30);g.fillStyle='#1a2a4a';g.fillRect(24,62,7,24);g.fillRect(33,62,7,24);
+    g.strokeStyle='#e0b48c';g.lineWidth=5;g.beginPath();g.moveTo(22,36);g.lineTo(6,22);g.stroke();g.fillStyle='#8ab8d8';g.fillRect(0,14,16,5);});
+  var ropeM=new THREE.MeshBasicMaterial({color:0xcfcfcf});
+  [[0.15,0],[1.05,2.4]].forEach(function(c,i){
+    var cl=spr(clT,0.2,0.3,c[0],2.0),rope=new THREE.Mesh(new THREE.BoxGeometry(0.006,1,0.006),ropeM);rope.position.set(-3.957,2.5,c[0]);scene.add(rope);
+    winAnim.push(function(t){var y=1.95+Math.sin(t*0.45+c[1])*0.35;cl.position.y=y;cl.position.z=c[0]+Math.sin(t*0.9+c[1])*0.05;
+      var top=2.55,len=top-(y+0.15);rope.scale.y=Math.max(0.02,len);rope.position.y=top-len/2;cl.material.rotation=Math.sin(t*1.3+c[1])*0.1;});
+  });
+  /* גנן עם משאבה / מכסחת */
+  var gnT=canvasTex(64,64,function(g){g.fillStyle='#6a8a2a';g.fillRect(14,4,30,8);g.fillStyle='#e0b48c';g.beginPath();g.arc(30,16,6,0,6.3);g.fill();g.fillStyle='#3a8a3a';g.fillRect(22,22,16,22);g.fillStyle='#1a2a4a';g.fillRect(22,44,7,16);g.fillRect(31,44,7,16);g.fillStyle='#c03030';g.fillRect(40,34,20,12);g.fillStyle='#555';g.fillRect(36,28,4,18);});
+  var gn=spr(gnT,0.18,0.18,0.6,1.37);
+  winAnim.push(function(t){var ph=Math.sin(t*0.25);gn.position.z=0.6+ph*0.5;gn.scale.x=(Math.cos(t*0.25)>0?1:-1)*0.18;});
+})();
+
 
 /* stations */
 var STATION_POS={1:[-2.8,2.5,-3.7],2:[3.45,2.45,-0.4],3:[2.9,1.75,-3.1],4:[-3.2,1.2,-1.6],5:[2.6,1.5,2.8],6:[-2.6,1.7,2.7],7:[0,2.45,3.7],8:[0,1.95,TZ]};
@@ -1243,7 +1361,7 @@ function frame(now){
   for(var k=0;k<9;k++){var fl=flames[k];if(!fl.visible)continue;var q=1+Math.sin(t*10+k*1.7)*0.08+Math.sin(t*17+k)*0.05;fl.scale.set(0.3*q,0.38*(2-q),1);}
   dreidel.rotation.y=t*2.2;
   for(var s2=1;s2<=8;s2++){stations[s2].halo.material.opacity=0.45+Math.sin(t*2+s2)*0.2;stations[s2].marker.position.y=STATION_POS[s2][1]+Math.sin(t*1.6+s2)*0.04;}
-  updateAvatars(dt,t);tickSparks(dt);
+  updateAvatars(dt,t);tickSparks(dt);npcTick(t,dt);
   if(dirty||now-lastUI>1000){dirty=false;lastUI=now;refreshAll();}
   renderer.render(scene,camera);
   if(prevAv&&$('intro').style.display!=='none'){prevAv.rotation.y=Math.PI+Math.sin(t*1.2)*0.7;prevR.render(prevS,prevCam);}
