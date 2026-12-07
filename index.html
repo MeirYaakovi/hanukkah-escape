@@ -899,6 +899,39 @@ mkExitRoom(ROOMS[4],0x1f4fa8,0x3b82f6,'יציאת הכחולים');
 /* דלתות האולם → חדרי יציאה */
 (function(){var rh=mkHit('goto',-3.55,1.2,3.0,0.8);rh.userData.room='exit_r';var bh=mkHit('goto',3.55,1.2,2.9,0.8);bh.userData.room='exit_b';})();
 
+/* ===== פרטי אווירה באולם: אבוקות קיר, ציורים, שטיח ארוך, אבק באוויר ===== */
+(function(){
+  var torchs=[];
+  function sconce(x,y,z,ry){
+    var g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;scene.add(g);
+    var m=mat(0x2a2a30,.4,.8);var arm=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.18,8),m);arm.rotation.x=Math.PI/2;arm.position.z=0.09;g.add(arm);
+    var cup=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.03,0.1,10),m);cup.position.set(0,0.0,0.2);g.add(cup);
+    var tc=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.03,0.18,8),mat(0x3a2412,.9));tc.position.set(0,0.12,0.2);g.add(tc);
+    var f=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));f.scale.set(0.28,0.4,1);f.position.set(0,0.3,0.2);g.add(f);torchs.push(f);
+  }
+  sconce(-3.95,2.1,-3.2,Math.PI/2);sconce(-3.95,2.1,-1.0,Math.PI/2);sconce(3.95,2.1,2.1,-Math.PI/2);sconce(1.0,2.1,-3.95,0);sconce(-1.0,2.1,-3.95,0);
+  winAnim.push(function(t){torchs.forEach(function(f,i){var q=1+Math.sin(t*11+i*2.1)*0.1+Math.sin(t*19+i)*0.06;f.scale.set(0.28*q,0.4*(2-q),1);});});
+  /* ציורי שמן ממוסגרים */
+  function painting(x,y,z,ry,w,h,col1,col2,seed){
+    var t=canvasTex(256,192,function(c,cw,ch){var g=c.createLinearGradient(0,0,cw,ch);g.addColorStop(0,col1);g.addColorStop(1,col2);c.fillStyle=g;c.fillRect(0,0,cw,ch);
+      for(var i=0;i<40;i++){c.fillStyle='rgba('+(60+(seed*37+i*29)%120)+','+(40+(seed*53+i*17)%100)+','+(30+(seed*11+i*43)%80)+',.28)';c.beginPath();c.ellipse((i*61+seed*13)%cw,(i*37+seed*29)%ch,18+(i%5)*6,10+(i%4)*5,i,0,6.3);c.fill();}
+      c.fillStyle='rgba(255,220,140,.5)';c.beginPath();c.arc(cw*0.7,ch*0.3,14,0,6.3);c.fill();});
+    speckle(t,500,.06);
+    var fr=box(w+0.12,h+0.12,0.05,mat(0x5a3c18,.5,.5),x,y,z);fr.rotation.y=ry;
+    var p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.8}));p.position.set(x+Math.sin(ry)*0.03,y,z+Math.cos(ry)*0.03);p.rotation.y=ry;scene.add(p);
+  }
+  painting(3.93,2.2,-3.3,-Math.PI/2,0.9,0.65,'#2a3a52','#6a4a2a',3);
+  painting(-3.93,2.5,2.0,Math.PI/2,0.7,0.9,'#3a4a2a','#8a6a3a',7);
+  /* שטיח ארוך */
+  var runner=new THREE.Mesh(new THREE.PlaneGeometry(1.2,6),new THREE.MeshStandardMaterial({color:0x1c2f66,roughness:1}));runner.rotation.x=-Math.PI/2;runner.position.set(0,0.016,1.0);scene.add(runner);
+  var rb=new THREE.Mesh(new THREE.PlaneGeometry(1.3,6.1),new THREE.MeshStandardMaterial({color:0xb08a3a,roughness:1}));rb.rotation.x=-Math.PI/2;rb.position.set(0,0.014,1.0);scene.add(rb);
+  /* אבק באור */
+  var N=120,pp=new Float32Array(N*3);for(var i=0;i<N;i++){pp[i*3]=(Math.random()-.5)*7;pp[i*3+1]=Math.random()*3;pp[i*3+2]=(Math.random()-.5)*7;}
+  var dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  var dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0xffe0a0,size:0.025,transparent:true,opacity:.5,depthWrite:false}));dust.frustumCulled=false;scene.add(dust);
+  winAnim.push(function(t){var a=dg.attributes.position.array;for(var i=0;i<N;i++){a[i*3+1]+=0.0015*(1+(i%3));a[i*3]+=Math.sin(t*0.3+i)*0.0008;if(a[i*3+1]>3.1)a[i*3+1]=0.05;}dg.attributes.position.needsUpdate=true;});
+})();
+
 /* נוף מהחלון: ציור רקע + דמויות מונפשות מול החלון */
 (function(){
   var back=canvasTex(640,520,function(g,w,h){
