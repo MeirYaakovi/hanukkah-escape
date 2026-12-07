@@ -56,7 +56,7 @@ input{font:inherit}
 .tabs button{flex:1;background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:12px;padding:8px;font-size:14px}
 .tabs button.sel{border-color:var(--gold);background:rgba(255,179,71,.22)}
 #chatList{height:40vh;overflow:auto;font-size:14px;line-height:1.55;padding:4px 2px;background:rgba(255,255,255,.04);border-radius:10px;margin-bottom:8px}
-.cm{margin:3px 6px}.cm b{color:var(--gold);font-weight:600}.cm.me b{color:#7fe0a0}
+.cm{margin:3px 6px}.cm b{color:var(--gold);font-weight:600}.cm.me b{color:#7fe0a0}.cm.tm{border-right:3px solid #ffb347;padding-right:6px}
 #sab{display:none;font-size:13px!important;border-color:rgba(255,100,80,.6)}
 .errm{color:#ff9a8a;font-size:13px;min-height:18px;margin-top:6px}
 body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage .jl{display:none}
@@ -171,9 +171,10 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 <div class="modal" id="notes"><div class="card"><button class="x" data-close="notes">✕</button><h2>📓 הפנקס שלי</h2><div id="notesBody"></div><button class="sm" id="logout" style="margin-top:10px">התנתקות</button></div></div>
 <div class="modal" id="chat"><div class="card"><button class="x" data-close="chat">✕</button><h2>💬 צ׳אט הקבוצה</h2>
   <div id="chatList"></div>
+  <div style="display:flex;gap:6px;margin-bottom:6px"><button class="sm" id="chatMode" style="flex:1">🌐 לכולם</button></div>
   <div id="chips2" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div>
   <div style="display:flex;gap:6px"><input class="in" id="chatIn" maxlength="140" placeholder="כתבו הודעה…" style="font-size:16px;text-align:right"><button class="go" id="chatSend" style="width:auto;margin:0;padding:0 16px">שלח</button></div>
-  <p class="hint">כולם רואים, משתי הקבוצות (עם עיגול צבע ליד השם). גם המתייוון יכול לכתוב, אז תבדקו מי אומר אמת 😉</p></div></div>
+  <p class="hint">"לכולם" נראה לשתי הקבוצות. "🔒 לצוות" נראה רק לקבוצה שלכם, אבל גם המתייוון שלכם קורא אותו… 😉</p></div></div>
 <div class="modal" id="vote"><div class="card"><h2>🗳️ הצבעה: מי המתייוון שלנו?</h2><p>בחרו מחבר קבוצה אחד את מי שלדעתכם עובד בשביל הקבוצה השנייה. אי אפשר להצביע על עצמכם. צדקתם: +150.</p><div id="voteList"></div><div class="msg" id="voteMsg"></div></div></div>
 <div class="modal" id="reveal"><div class="card" style="text-align:center"><h2 style="padding:0">הפרשה נחשפת…</h2><div id="revBody"></div><button class="go" id="revOk">סגור</button></div></div>
 <div class="modal" id="host"><div class="card"><button class="x" data-close="host">✕</button><h2>⚙ מארח</h2>
@@ -405,7 +406,7 @@ function onMsg(t,s){
     var o2=s?JSON.parse(s):null;if(!o2)return;
     if(a[1]==='chat'){
       chatLog.push(o2);if(chatLog.length>80)chatLog.shift();
-      if(o2.i!==me.id){if(!$('chat').classList.contains('open'))unread++;sfx('chat');}
+      if(o2.i!==me.id&&!(o2.tm&&me.id&&o2.t!==teamOf(me.id))){if(!$('chat').classList.contains('open'))unread++;sfx('chat');}
       renderChat();dirty=true;
     }else if(a[1]==='sab'){
       darkUntil=Date.now()+9000;sfx('zap');
@@ -835,7 +836,7 @@ function tryEscape(){
   if(mine<5){toast('כל הנרות דולקים, אבל רק '+mine+' מהם של הקבוצה שלכם. צריך לפחות 5 כדי שהדלת תיפתח 🕯️');return;}
   me.inv.esc=1;me.pts+=100;
   pub('ev/chat',{i:me.id,n:me.name,e:me.emoji,t:t,m:'🚪🎉 יצא/ה מהטירה דרך דלת היציאה! +100',ts:nowT()},false);
-  toast('🚪🎉 הדלת נפתחת! יצאתם מהטירה. +100 נק׳');burst();sfx('win');saveMe();refreshAll();
+  toast('🚪🎉 הדלת נפתחת! יצאתם מהטירה. +100 נק׳');sfx('ok');saveMe();refreshAll();
 }
 function mkRoom(r,w,d,tint,lightCol){
   var wm=wall.clone();wm.color.set(tint);var fm=wood.clone();
@@ -1488,7 +1489,8 @@ $('bLog').addEventListener('click',function(){
 /* ================= CHAT / SABOTAGE ================= */
 function renderChat(){
   var b=$('chatList');if(!b)return;b.textContent='';
-  chatLog.slice(-60).forEach(function(c){var d=el('div','cm'+(c.i===me.id?' me':''));d.appendChild(el('b','',(TE[c.t]||'')+(c.e||'')+' '+(c.n||'')+': '));d.appendChild(document.createTextNode(String(c.m||'').slice(0,140)));b.appendChild(d);});
+  var myT=me.id?teamOf(me.id):'r';
+  chatLog.filter(function(c){return !c.tm||c.t===myT;}).slice(-60).forEach(function(c){var d=el('div','cm'+(c.i===me.id?' me':'')+(c.tm?' tm':''));d.appendChild(el('b','',(c.tm?'🔒 ':'')+(TE[c.t]||'')+(c.e||'')+' '+(c.n||'')+': '));d.appendChild(document.createTextNode(String(c.m||'').slice(0,140)));b.appendChild(d);});
   b.scrollTop=b.scrollHeight;
 }
 function renderStageChat(){
@@ -1498,7 +1500,9 @@ function renderStageChat(){
 }
 var lastChat=0;
 (function(){var c=$('chips2');['🕵️ מי ביקר אצלי?','😱 גנבו לי נקודות!','🙏 מי יכול לעזור לי?','🤔 אני חושד במישהו','🍩 סופגניות!'].forEach(function(t){var b=el('button','sm',t);b.addEventListener('click',function(){$('chatIn').value=t;sendChat();});c.appendChild(b);});})();
-function sendChat(){var inp=$('chatIn'),m=inp.value.trim();if(!m||!me.name)return;if(Date.now()-lastChat<700)return;lastChat=Date.now();pub('ev/chat',{i:me.id,n:me.name,e:me.emoji,t:teamOf(me.id),m:m.slice(0,140),ts:nowT()},false);inp.value='';}
+var chatTeam=false;
+$('chatMode').addEventListener('click',function(){chatTeam=!chatTeam;$('chatMode').textContent=chatTeam?'🔒 לצוות שלי בלבד':'🌐 לכולם';$('chatIn').placeholder=chatTeam?'הודעה סודית לצוות…':'כתבו הודעה…';});
+function sendChat(){var inp=$('chatIn'),m=inp.value.trim();if(!m||!me.name)return;if(Date.now()-lastChat<700)return;lastChat=Date.now();pub('ev/chat',{i:me.id,n:me.name,e:me.emoji,t:teamOf(me.id),m:m.slice(0,140),ts:nowT(),tm:chatTeam?1:0},false);inp.value='';}
 $('chatSend').addEventListener('click',sendChat);
 $('chatIn').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat();});
 $('bChat').addEventListener('click',function(){unread=0;renderChat();openM('chat');dirty=true;});
