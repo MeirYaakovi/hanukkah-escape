@@ -73,6 +73,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
   <div id="right">
     <div class="pill" id="pts">⭐ 0</div>
     <button class="ib" id="bLead">🏆 דירוג</button>
+    <button class="ib" id="bMap">🗺️ מפה</button>
     <button class="ib" id="bSus">🕵️ חשודים</button>
     <button class="ib" id="bVisit" style="display:none">🚪 ביקור בחדר</button>
     <button class="ib" id="bLog" style="display:none">📋 יומן ביקורים</button>
@@ -149,6 +150,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 <p>6. <b>הפינאלה:</b> סופגניות, ריצה, הצבעה והכרזת הקבוצה המנצחת.</p>
 <p class="hint">חפצים לא חשובים (ציורים, פתקים, נרות מזויפים) נועדו לבלבל. לא כל מה שזוהר קל.</p><button class="go" data-close="howto">הבנתי, יאללה!</button></div></div>
 <div class="modal" id="lead"><div class="card"><button class="x" data-close="lead">✕</button><h2>🏆 דירוג</h2><div id="leadList"></div></div></div>
+<div class="modal" id="map"><div class="card"><button class="x" data-close="map">✕</button><h2>🗺️ מפת הטירה</h2><p style="margin:0 0 8px;font-size:13px">לחצו על חדר כדי לעבור אליו. חדרים נעולים נפתחים כשהקבוצה מתקדמת.</p><div id="mapBody"></div></div></div>
 <div class="modal" id="studio"><div class="card"><button class="x" data-close="studio">✕</button><h2>🎥 חדר ההפקה</h2>
   <p id="stuTxt"></p><p style="color:#ff5a5a;font-weight:bold;margin:4px 0">● REC · ON AIR</p>
   <p style="margin:8px 0 4px">מה אתם רואים מסביב? ספרו לצוות ההפקה:</p>
@@ -430,6 +432,7 @@ function saveMe(){
 var canvas=$('c');
 var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.8;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(0x07060d);
 scene.fog=new THREE.Fog(0x07060d,7,18);
@@ -440,15 +443,16 @@ function resize(){var w=window.innerWidth,h=window.innerHeight;renderer.setSize(
 window.addEventListener('resize',resize);resize();
 
 var amb=new THREE.AmbientLight(0x6a5238,0.8);scene.add(amb);
-var main=new THREE.PointLight(0xffa040,1.3,14,1.5);scene.add(main);
+var main=new THREE.PointLight(0xffa040,1.3,14,1.5);main.castShadow=true;main.shadow.mapSize.set(512,512);main.shadow.bias=-0.003;main.shadow.camera.near=0.3;main.shadow.camera.far=14;scene.add(main);
 scene.add(new THREE.HemisphereLight(0x2a3a6a,0x201008,0.3));
 var uvLight=new THREE.PointLight(0x9a50ff,1.8,9,1.2);uvLight.visible=false;scene.add(uvLight);
 
 function mat(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?0.85:r,metalness:m||0,side:THREE.DoubleSide});}
-function box(w,h,d,m,x,y,z){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);scene.add(o);return o;}
-function plane(w,h,m,x,y,z,rx,ry){var o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.x=rx||0;o.rotation.y=ry||0;scene.add(o);return o;}
+function box(w,h,d,m,x,y,z){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+function plane(w,h,m,x,y,z,rx,ry){var o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.x=rx||0;o.rotation.y=ry||0;o.receiveShadow=true;scene.add(o);return o;}
 function glowTex(a,b){var c=document.createElement('canvas');c.width=c.height=64;var g=c.getContext('2d');var gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,a);gr.addColorStop(.35,b);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);}
-function canvasTex(w,h,fn){var c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return new THREE.CanvasTexture(c);}
+function canvasTex(w,h,fn){var c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;}
+function speckle(t,n,a){var g=t.image.getContext('2d'),w=t.image.width,h=t.image.height;for(var i=0;i<n;i++){g.fillStyle=Math.random()<.5?'rgba(0,0,0,'+a+')':'rgba(255,255,255,'+(a*0.6)+')';g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2);}t.needsUpdate=true;}
 var flameTex=glowTex('rgba(255,250,200,1)','rgba(255,150,40,.75)');
 var haloTex=glowTex('rgba(255,225,150,.9)','rgba(255,170,60,.3)');
 
@@ -457,7 +461,7 @@ plane(8,8,wood,0,0,0,-Math.PI/2,0);plane(8,8,mat(0x2a2018,1),0,3.2,0,Math.PI/2,0
 plane(8,3.2,wall,0,1.6,-4,0,0);plane(8,3.2,wall,0,1.6,4,0,Math.PI);
 plane(8,3.2,wall,-4,1.6,0,0,Math.PI/2);plane(8,3.2,wall,4,1.6,0,0,-Math.PI/2);
 box(8,0.9,0.06,dark,0,0.45,-3.97);box(0.06,0.9,8,dark,-3.97,0.45,0);box(0.06,0.9,8,dark,3.97,0.45,0);
-var rug=new THREE.Mesh(new THREE.CircleGeometry(1.9,40),mat(0x7a2a2a,1));rug.rotation.x=-Math.PI/2;rug.position.set(0,0.011,-0.4);scene.add(rug);
+var rug=new THREE.Mesh(new THREE.CircleGeometry(1.9,40),mat(0x4a1414,1));rug.rotation.x=-Math.PI/2;rug.position.set(0,0.011,-0.4);scene.add(rug);
 var rug2=new THREE.Mesh(new THREE.RingGeometry(1.2,1.4,40),mat(0xd8a64a,1));rug2.rotation.x=-Math.PI/2;rug2.position.set(0,0.013,-0.4);scene.add(rug2);
 (function(){
   var t=canvasTex(512,160,function(g){g.fillStyle='#1b2f6b';g.fillRect(0,0,512,160);g.strokeStyle='#d8a64a';g.lineWidth=6;g.strokeRect(6,6,500,148);g.fillStyle='#ffe9b0';g.font='bold 62px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('חג אורים שמח',256,82);});
@@ -534,13 +538,13 @@ var tab=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.25),new THREE.MeshBasicMate
     }
   });
   stone.wrapS=stone.wrapT=THREE.RepeatWrapping;stone.repeat.set(3,1.6);
-  wall.map=stone;wall.color.set(0xffffff);wall.roughness=1;wall.needsUpdate=true;
+  speckle(stone,3500,.07);wall.map=stone;wall.bumpMap=stone;wall.bumpScale=1.2;wall.color.set(0xffffff);wall.roughness=.95;wall.needsUpdate=true;
   var planks=canvasTex(256,256,function(g,w,h){
     for(var i=0;i<8;i++){var sh=70+Math.floor(Math.random()*26);g.fillStyle='rgb('+(sh+22)+','+(sh-4)+','+(sh-34)+')';g.fillRect(0,i*32,w,30);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,i*32+30,w,2);
       for(var j=0;j<3;j++){g.fillStyle='rgba(0,0,0,.08)';g.fillRect(Math.random()*w,i*32+4,50,2);}}
   });
   planks.wrapS=planks.wrapT=THREE.RepeatWrapping;planks.repeat.set(3,3);
-  wood.map=planks;wood.color.set(0xffffff);wood.needsUpdate=true;
+  speckle(planks,4000,.08);wood.map=planks;wood.bumpMap=planks;wood.bumpScale=0.6;wood.roughness=.55;wood.metalness=.04;wood.color.set(0xffffff);wood.needsUpdate=true;
   var beam=mat(0x3a2412,.85),stoneM=mat(0x8a8174,.95);
   for(var z=-3;z<=3;z+=1.5)box(8,0.22,0.3,beam,0,3.08,z);
   box(0.3,0.22,8,beam,-2.4,3.0,0);box(0.3,0.22,8,beam,2.4,3.0,0);
@@ -618,7 +622,7 @@ var DECOYS=[
 var decoyHits=DECOYS.map(function(d,i){var h=mkHit('decoy',d.p[0],d.p[1],d.p[2],0.28);h.userData.di=i;return h;});
 /* ===== חיים בטירה: משרתים, חיות, ונוף מהחלון (גנן, מוסך, רחפנים, מנקי חלונות בסנפלינג) ===== */
 var npcs=[],winAnim=[];
-function lm(g,w,h,d,c,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.8}));m.position.set(x,y,z);g.add(m);return m;}
+function lm(g,w,h,d,c,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.8}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
 function person(coat,pants,skin,extra){
   var g=new THREE.Group(),o={g:g};
   o.legL=new THREE.Group();o.legL.position.set(-0.08,0.45,0);lm(o.legL,0.12,0.45,0.14,pants,0,-0.225,0);g.add(o.legL);
@@ -754,6 +758,130 @@ function npcTick(t,dt){
   var h=mkHit('decoy',3.55,2.0,0.6,0.7);h.userData.di=DECOYS.length-1;
 })();
 
+/* ===== חדרים, קומות ומפה ===== */
+var HALLB=[-3.4,3.2,-3.5,3.5];
+var ROOMS=[
+ {id:'hall',name:'הסלון',emoji:'🏛️',floor:0,b:HALLB,spawn:[0,2.6,0],cx:0,cz:0},
+ {id:'studio',name:'חדר ההפקה',emoji:'🎥',floor:0,b:HALLB,spawn:[-1.6,3.1,-Math.PI/2],cx:-1,cz:3.1},
+ {id:'garage',name:'המוסך',emoji:'🚗',floor:0,b:[-4.0,4.0,37.0,43.0],spawn:[0,42.2,0],cx:0,cz:40},
+ {id:'exit_r',name:'יציאת האדומים',emoji:'🔴',floor:1,team:'r',b:[-43.0,-37.0,-3.0,3.0],spawn:[-40,2.4,0],cx:-40,cz:0},
+ {id:'exit_b',name:'יציאת הכחולים',emoji:'🔵',floor:1,team:'b',b:[37.0,43.0,-3.0,3.0],spawn:[40,2.4,0],cx:40,cz:0}
+];
+var curRoom=ROOMS[0];
+function roomById(id){for(var i=0;i<ROOMS.length;i++)if(ROOMS[i].id===id)return ROOMS[i];return ROOMS[0];}
+function teamStages(t){var r=roster(),c=0;for(var n=1;n<=8;n++){var f=false;Object.keys(r).forEach(function(id){if(!f&&teamOf(id)===t&&r[id].solved&&r[id].solved[n])f=true;});if(f)c++;}return c;}
+function roomState(r){
+  if(r.team){
+    var mt=me.id?teamOf(me.id):'r';
+    if(mt!==r.team)return {ok:false,why:'החדר של '+TN[r.team]+' בלבד'};
+    var c=teamStages(mt);return c>=4?{ok:true,why:'פתוח לצוות שלכם'}:{ok:false,why:'הצוות הדליק '+c+'/4 נרות'};
+  }
+  if(r.id==='garage')return me.inv&&me.inv.key?{ok:true,why:'נפתח במפתח הנחושת'}:{ok:false,why:'צריך מפתח נחושת'};
+  return {ok:true,why:'פתוח'};
+}
+function roomOfPos(x,z){
+  if(Math.abs(x)<5&&Math.abs(z)<5)return 'hall';
+  for(var i=0;i<ROOMS.length;i++){var r=ROOMS[i];if(r.id!=='hall'&&r.id!=='studio'&&Math.abs(x-r.cx)<6&&Math.abs(z-r.cz)<6)return r.id;}
+  return 'hall';
+}
+function travelTo(id){
+  if(visiting){toast('אתם אורחים בחדר של חבר. קודם צאו מהביקור 🚪');return false;}
+  var r=roomById(id),st=roomState(r);
+  if(!st.ok){toast('🔒 '+r.name+': '+st.why);sfx('bad');return false;}
+  curRoom=r;camera.position.x=r.spawn[0];camera.position.z=r.spawn[1];yaw=r.spawn[2];pitch=0;posDirty=true;
+  closeM('map');toast(r.emoji+' '+r.name);sfx('pick');return true;
+}
+function renderMap(){
+  var b=$('mapBody');b.innerHTML='';
+  var counts={};Object.keys(posMap).forEach(function(i){var o=posMap[i];if(typeof o.x==='number'&&typeof o.z==='number'){var k=roomOfPos(o.x,o.z);counts[k]=(counts[k]||0)+1;}});
+  [1,0].forEach(function(fl){
+    var rs=ROOMS.filter(function(r){return r.floor===fl;});if(!rs.length)return;
+    b.appendChild(el('div','',fl===1?'⬆️ קומה עליונה: חדרי יציאה':'🏠 קומת קרקע'));b.lastChild.style.cssText='font-weight:700;margin:10px 0 4px;color:#ffb347';
+    var row=el('div','');row.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+    rs.forEach(function(r){
+      var st=roomState(r),here=curRoom===r,btn=document.createElement('button');
+      btn.style.cssText='flex:1 1 44%;min-width:120px;text-align:center;padding:10px 6px;border-radius:12px;background:'+(here?'#2a2350':'#17122c')+';color:#fff;border:2px solid '+(here?'#ffb347':(st.ok?'#4cd07a':'#6a5a7a'))+';opacity:'+(st.ok?1:.6)+';font:inherit';
+      btn.innerHTML='<div style="font-size:24px">'+(st.ok?r.emoji:'🔒')+'</div><div style="font-weight:700">'+r.name+'</div><div style="font-size:12px;opacity:.85">'+(here?'📍 אתם כאן':st.why)+'</div>'+(counts[r.id]?'<div style="font-size:12px">👥 '+counts[r.id]+'</div>':'');
+      btn.addEventListener('click',function(){travelTo(r.id);});row.appendChild(btn);
+    });
+    b.appendChild(row);
+  });
+}
+$('bMap').addEventListener('click',function(){renderMap();openM('map');});
+function tryEscape(){
+  if(visiting)return;
+  var t=teamOf(me.id),own=candleOwners(),lit=0,mine=0;for(var n=1;n<=8;n++){if(own[n])lit++;if(own[n]===t)mine++;}
+  if(me.inv&&me.inv.esc){toast('כבר יצאתם מהטירה! 🎉 עכשיו עזרו לקבוצה.');return;}
+  if(lit<8){toast('דלת היציאה נעולה 🔒 המנורה בסלון עוד לא דולקת במלואה ('+lit+'/8 נרות).');return;}
+  if(mine<5){toast('כל הנרות דולקים, אבל רק '+mine+' מהם של הקבוצה שלכם. צריך לפחות 5 כדי שהדלת תיפתח 🕯️');return;}
+  me.inv.esc=1;me.pts+=100;
+  pub('ev/chat',{i:me.id,n:me.name,e:me.emoji,t:t,m:'🚪🎉 יצא/ה מהטירה דרך דלת היציאה! +100',ts:nowT()},false);
+  toast('🚪🎉 הדלת נפתחת! יצאתם מהטירה. +100 נק׳');burst();sfx('win');saveMe();refreshAll();
+}
+function mkRoom(r,w,d,tint,lightCol){
+  var wm=wall.clone();wm.color.set(tint);var fm=wood.clone();
+  var cx=r.cx,cz=r.cz;
+  plane(w,d,fm,cx,0,cz,-Math.PI/2,0);plane(w,d,dark,cx,3.2,cz,Math.PI/2,0);
+  plane(w,3.2,wm,cx,1.6,cz-d/2,0,0);plane(w,3.2,wm,cx,1.6,cz+d/2,0,Math.PI);
+  plane(d,3.2,wm,cx-w/2,1.6,cz,0,Math.PI/2);plane(d,3.2,wm,cx+w/2,1.6,cz,0,-Math.PI/2);
+  var L=new THREE.PointLight(lightCol,1.25,13,1.5);L.position.set(cx,2.7,cz);scene.add(L);
+  box(w,0.9,0.06,dark,cx,0.45,cz-d/2+0.03);box(w,0.9,0.06,dark,cx,0.45,cz+d/2-0.03);box(0.06,0.9,d,dark,cx-w/2+0.03,0.45,cz);box(0.06,0.9,d,dark,cx+w/2-0.03,0.45,cz);
+  /* דלת חזרה לסלון בקיר הדרומי */
+  box(1.2,2.3,0.1,mat(0x5b3a22,.7),cx+2.2,1.15,cz+d/2-0.08);box(0.14,2.5,0.18,mat(0x8a8174,.95),cx+2.2-0.66,1.2,cz+d/2-0.1);box(0.14,2.5,0.18,mat(0x8a8174,.95),cx+2.2+0.66,1.2,cz+d/2-0.1);
+  var bt=canvasTex(512,128,function(c,w2,h2){c.fillStyle='#14102a';c.fillRect(0,0,w2,h2);c.strokeStyle='#d8a64a';c.lineWidth=5;c.strokeRect(4,4,w2-8,h2-8);c.fillStyle='#ffe9b0';c.font='bold 46px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('⬅ חזרה לסלון',w2/2,h2/2);});
+  var bp=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.3),new THREE.MeshBasicMaterial({map:bt}));bp.position.set(cx+2.2,2.8,cz+d/2-0.12);bp.rotation.y=Math.PI;scene.add(bp);
+  var bh=mkHit('goto',cx+2.2,1.2,cz+d/2-0.6,0.9);bh.userData.room='hall';
+}
+function mkExitRoom(r,col,hex,label){
+  mkRoom(r,7,7,tintOf(hex),hex);
+  var cx=r.cx,cz=r.cz;
+  /* שטיח וסמל קבוצה */
+  var rg=new THREE.Mesh(new THREE.CircleGeometry(1.8,36),mat(col,1));rg.rotation.x=-Math.PI/2;rg.position.set(cx,0.012,cz);scene.add(rg);
+  var rg2=new THREE.Mesh(new THREE.RingGeometry(1.5,1.7,36),mat(0xd8a64a,1));rg2.rotation.x=-Math.PI/2;rg2.position.set(cx,0.014,cz);scene.add(rg2);
+  /* דלת יציאה גדולה זוהרת בקיר הצפוני */
+  var em=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:1.3});
+  box(2.0,2.6,0.14,mat(0x2e1d10,.8),cx,1.3,cz-3.43);box(1.6,2.3,0.06,mat(0x5b3a22,.65),cx,1.15,cz-3.34);
+  [-0.4,0.4].forEach(function(dx){box(0.62,0.95,0.03,mat(0x4a2e18,.7),cx+dx,0.55,cz-3.3);box(0.62,0.95,0.03,mat(0x4a2e18,.7),cx+dx,1.7,cz-3.3);});
+  box(0.03,2.3,0.07,mat(0x2a1a0e,.8),cx,1.15,cz-3.3);box(1.64,0.04,0.04,em,cx,2.33,cz-3.3);box(0.04,2.3,0.04,em,cx-0.82,1.15,cz-3.3);box(0.04,2.3,0.04,em,cx+0.82,1.15,cz-3.3);
+  var hl=new THREE.Mesh(new THREE.SphereGeometry(0.05,10,8),gold);hl.position.set(cx+0.2,1.1,cz-3.26);scene.add(hl);var hr=hl.clone();hr.position.x=cx-0.2;scene.add(hr);
+  box(0.2,2.9,0.22,mat(0x8a8174,.95),cx-1.1,1.45,cz-3.4);box(0.2,2.9,0.22,mat(0x8a8174,.95),cx+1.1,1.45,cz-3.4);box(2.4,0.22,0.22,mat(0x8a8174,.95),cx,2.95,cz-3.4);
+  var lt=canvasTex(512,160,function(c,w2,h2){c.fillStyle='#10131a';c.fillRect(0,0,w2,h2);c.strokeStyle='#'+hex.toString(16).padStart(6,'0');c.lineWidth=8;c.strokeRect(6,6,w2-12,h2-12);c.fillStyle='#ffe9b0';c.font='bold 58px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(label,w2/2,h2/2);});
+  var lp=new THREE.Mesh(new THREE.PlaneGeometry(2.0,0.62),new THREE.MeshBasicMaterial({map:lt}));lp.position.set(cx,3.0-0.0,cz-3.2);scene.add(lp);lp.position.y=2.4;lp.position.z=cz-3.25;
+  var eh=mkHit('exitdoor',cx,1.2,cz-3.0,1.3);
+  /* דגלים וקישוט */
+  [-2.4,2.4].forEach(function(dx){var bt2=canvasTex(128,256,function(c,w2,h2){c.fillStyle='#'+hex.toString(16).padStart(6,'0');c.fillRect(0,0,w2,h2);c.fillStyle='#ffe9b0';c.font='60px Arial, sans-serif';c.textAlign='center';c.fillText(label.charAt(0),w2/2,100);c.fillText('✦',w2/2,180);});
+    var bn=new THREE.Mesh(new THREE.PlaneGeometry(0.7,1.4),new THREE.MeshStandardMaterial({map:bt2,side:THREE.DoubleSide}));bn.position.set(cx+dx,1.9,cz-3.38);scene.add(bn);});
+  var ch=new THREE.Group();ch.position.set(cx-2.2,0,cz+1.2);scene.add(ch);lm(ch,0.9,0.5,0.55,0x4e2f16,0,0.25,0);lm(ch,0.92,0.12,0.57,0xd9a441,0,0.55,0);
+  DECOYS.push({p:[0,0,0],m:['תיבה ריקה. בפנים רק פתק: "כמעט יצאתם. תבדקו שהמנורה בסלון דולקת"','אין כאן אוצר. יש כאן אבק וצל. הצל קרוב לדלת, אז אולי הוא רמז.']});
+  var dh=mkHit('decoy',cx-2.2,0.6,cz+1.2,0.7);dh.userData.di=DECOYS.length-1;
+}
+function tintOf(hex){return hex===0xe5484d?0xffc8c8:0xc8d8ff;}
+mkExitRoom(ROOMS[3],0xa8262c,0xe5484d,'יציאת האדומים');
+mkExitRoom(ROOMS[4],0x1f4fa8,0x3b82f6,'יציאת הכחולים');
+/* מוסך */
+(function(){
+  var r=ROOMS[2];mkRoom(r,9,7,0xd8d4c8,0xfff0d0);var cx=r.cx,cz=r.cz;
+  var g=new THREE.Group();g.position.set(cx-1.5,0,cz-0.6);scene.add(g);
+  lm(g,2.3,0.5,1.0,0x8a1f1f,0,0.5,0);lm(g,1.2,0.4,0.9,0x7a1a1a,-0.1,0.95,0);lm(g,1.0,0.28,0.92,0x9ac4e8,-0.1,0.97,0);
+  [[-0.75,-0.5],[0.75,-0.5],[-0.75,0.5],[0.75,0.5]].forEach(function(p){var w=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.16,14),new THREE.MeshStandardMaterial({color:0x111111}));w.rotation.x=Math.PI/2;w.position.set(p[0],0.22,p[1]);g.add(w);});
+  lm(g,0.1,0.1,0.1,0xfff0a0,1.16,0.55,0.3);lm(g,0.1,0.1,0.1,0xfff0a0,1.16,0.55,-0.3);
+  var ch=mkHit('decoy',cx-1.5,0.7,cz-0.6,1.1);
+  DECOYS.push({p:[0,0,0],m:['מכונית אדומה 🚗. מישהו ניסה לברוח בה אבל אין בה דלק.','בתא הכפפות: סופגנייה ישנה ופנקס קנסות. הקנסות על שם המתייוון? לא ברור.','הרכב מצפצף כשנוגעים בו. הצוות מבקש לא לגעת.']});
+  ch.userData.di=DECOYS.length-1;
+  /* דלת מוסך מגלילה */
+  box(3.4,2.5,0.1,mat(0xcfcfd4,.6,.4),cx,1.25,cz-3.45);for(var k=0;k<8;k++)box(3.4,0.03,0.12,mat(0x8a8a92,.6),cx,0.25+k*0.3,cz-3.4);
+  /* מדף כלים וחביות */
+  box(2.2,0.08,0.5,mat(0x4a2e18,.8),cx+3.0,1.2,cz-2.9);box(2.2,0.08,0.5,mat(0x4a2e18,.8),cx+3.0,0.7,cz-2.9);
+  [[0.3,0.6],[0.9,0.6]].forEach(function(p){var dr=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,0.85,14),new THREE.MeshStandardMaterial({color:0x2a58b8,roughness:.6}));dr.position.set(cx-3.5+p[0],0.42,cz-2.5+p[1]);scene.add(dr);});
+  [0.2,0.5,0.8,1.1].forEach(function(dx){box(0.06,0.3,0.06,mat(0xb0b0b8,.3,.8),cx+2.2+dx,1.39,cz-2.9);});
+  DECOYS.push({p:[0,0,0],m:['מפתח ברגים, פטיש, ומשהו שנראה כמו מפתח חידות. מפתח ברגים 🔧','על המדף: קופסת "חלקי חילוף לדמיון". ריקה.']});
+  var th=mkHit('decoy',cx+3.0,1.0,cz-2.9,0.8);th.userData.di=DECOYS.length-1;
+  var sg=canvasTex(256,96,function(c,w2,h2){c.fillStyle='#10131a';c.fillRect(0,0,w2,h2);c.strokeStyle='#d8a64a';c.lineWidth=5;c.strokeRect(4,4,w2-8,h2-8);c.fillStyle='#ffe9b0';c.font='bold 48px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('🚗 מוסך',w2/2,h2/2);});
+  var sp=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.55),new THREE.MeshBasicMaterial({map:sg}));sp.position.set(cx,2.75,cz-3.4);scene.add(sp);
+})();
+/* דלתות האולם → חדרי יציאה */
+(function(){var rh=mkHit('goto',-3.55,1.2,3.0,0.8);rh.userData.room='exit_r';var bh=mkHit('goto',3.55,1.2,2.9,0.8);bh.userData.room='exit_b';})();
+
 /* נוף מהחלון: ציור רקע + דמויות מונפשות מול החלון */
 (function(){
   var back=canvasTex(640,520,function(g,w,h){
@@ -880,7 +1008,7 @@ function updateAvatars(dt,t){
     if(a&&a.key!==key){scene.remove(a.g);a=null;}
     if(!a){var g=buildFigure(lk);var lab=labelSprite(String(o.e||'').slice(0,4)+' '+o.n.slice(0,14));lab.position.y=1.75;g.add(lab);g.position.set(o.x,0,o.z);scene.add(g);a=avatars[id]={g:g,key:key,px:o.x,pz:o.z,bub:null,bkey:''};}
     var g2=a.g,dx=o.x-g2.position.x,dz=o.z-g2.position.z;
-    g2.position.x+=dx*Math.min(1,dt*8);g2.position.z+=dz*Math.min(1,dt*8);
+    if(Math.abs(dx)+Math.abs(dz)>8){g2.position.x=o.x;g2.position.z=o.z;dx=0;dz=0;}else{g2.position.x+=dx*Math.min(1,dt*8);g2.position.z+=dz*Math.min(1,dt*8);}
     g2.rotation.y=typeof o.q==='number'?o.q:0;
     var sp=Math.hypot(dx,dz)/Math.max(dt,0.001),amp=Math.min(1,sp/1.2)*0.7*Math.sin(t*9);
     g2.userData.legs[0].rotation.x=amp;g2.userData.legs[1].rotation.x=-amp;g2.userData.arms[0].rotation.x=-amp;g2.userData.arms[1].rotation.x=amp;
@@ -917,6 +1045,7 @@ function candleOwners(){
 }
 var BAND_COL={r:0xe5484d,b:0x3b82f6,x:0xd9a441};
 function refreshAll(){
+  if($('map').classList.contains('open'))renderMap();
   var view=viewSolved(),cnt=Object.keys(view).length;
   var own=candleOwners(),litAll=0;
   for(var n=1;n<=8;n++){
@@ -1412,6 +1541,8 @@ $('stuGo').addEventListener('click',function(){
 function pickItem(h){
   var it=h.userData.item;
   if(it==='studio'){openStudio();return;}
+  if(it==='goto'){travelTo(h.userData.room);return;}
+  if(it==='exitdoor'){tryEscape();return;}
   if(it==='decoy'){var d=DECOYS[h.userData.di];h.userData.n=((h.userData.n||0)+1);toast(d.m[(h.userData.n-1)%d.m.length]);sfx('chat');return;}
   if(it==='key'){me.inv.key=true;h.visible=false;toast('🔑 מצאת מפתח נחושת! הוא פותח את הארגז, ואת הדלתות לחדרים של חברי הקבוצה.');}
   sfx('pick');saveMe();refreshAll();
@@ -1426,6 +1557,7 @@ var last=performance.now(),lastPres=0,lastUI=0,lastX=0,lastZ=0,lastYaw=0,prevR=n
 function frame(now){
   requestAnimationFrame(frame);
   var dt=Math.min(0.05,(now-last)/1000);last=now;var t=now/1000;
+  if(!window.__q){window.__q={n:0,s:0,done:0};}var Q=window.__q;if(!Q.done){Q.n++;if(Q.n>20){Q.s+=(now-(Q.l||now));}Q.l=now;if(Q.n>100){Q.done=1;if(Q.s/80>40&&renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;main.castShadow=false;scene.traverse(function(o){if(o.material)o.material.needsUpdate=true;});}}}
   if(STAGE_MODE){camera.position.set(Math.sin(t*0.12)*1.3,1.7,0.2);camera.lookAt(0,1.2,TZ);}
   else if(started){
     var f=my,s=mx;
@@ -1434,8 +1566,8 @@ function frame(now){
     yaw-=lx*2.4*dt;pitch+=ly*1.5*dt;pitch=Math.max(-1.2,Math.min(1.2,pitch));
     var spd=2.0,x0=camera.position.x,z0=camera.position.z;
     var nx=x0+(-Math.sin(yaw)*f+Math.cos(yaw)*s)*spd*dt,nz=z0+(-Math.cos(yaw)*f-Math.sin(yaw)*s)*spd*dt;
-    nx=Math.max(-3.4,Math.min(3.2,nx));nz=Math.max(-3.5,Math.min(3.5,nz));
-    if(Math.abs(nx)<1.5&&Math.abs(nz-TZ)<0.85){nx=x0;nz=z0;}
+    var RB=curRoom.b;nx=Math.max(RB[0],Math.min(RB[1],nx));nz=Math.max(RB[2],Math.min(RB[3],nz));
+    if(curRoom.id==='hall'&&Math.abs(nx)<1.5&&Math.abs(nz-TZ)<0.85){nx=x0;nz=z0;}
     camera.position.x=nx;camera.position.z=nz;camera.rotation.set(pitch,yaw,0);
     var moved=Math.abs(nx-lastX)+Math.abs(nz-lastZ)+Math.abs(yaw-lastYaw)>0.004;
     if(netOK&&(moved||posDirty||now-lastPres>1500)&&now-lastPres>120){
@@ -1447,7 +1579,7 @@ function frame(now){
   }else{camera.rotation.set(pitch,yaw,0);}
   var lit=window.__litAll||0;
   var dk=Date.now()<darkUntil;
-  amb.intensity=uvOn?0.12:(dk?0.04:0.8+lit*0.03);
+  amb.intensity=uvOn?0.12:(dk?0.04:0.55+lit*0.03);
   main.intensity=(dk?0.04:(uvOn?0.3:1))*(1.2+lit*0.2+Math.sin(t*9)*0.08+Math.sin(t*5.3)*0.06);
   if(uvOn)uvLight.position.copy(camera.position);
   for(var k=0;k<9;k++){var fl=flames[k];if(!fl.visible)continue;var q=1+Math.sin(t*10+k*1.7)*0.08+Math.sin(t*17+k)*0.05;fl.scale.set(0.3*q,0.38*(2-q),1);}
