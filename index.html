@@ -150,6 +150,10 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 <p>6. <b>הפינאלה:</b> סופגניות, ריצה, הצבעה והכרזת הקבוצה המנצחת.</p>
 <p class="hint">חפצים לא חשובים (ציורים, פתקים, נרות מזויפים) נועדו לבלבל. לא כל מה שזוהר קל.</p><button class="go" data-close="howto">הבנתי, יאללה!</button></div></div>
 <div class="modal" id="lead"><div class="card"><button class="x" data-close="lead">✕</button><h2>🏆 דירוג</h2><div id="leadList"></div></div></div>
+<div class="modal" id="car"><div class="card"><button class="x" data-close="car">✕</button><h2>🚗 הנעת הרכב</h2>
+  <p>על ההגה פתק: "קוד ההנעה = מספר קני החנוכייה הקטנה שבארון היודאיקה + מספר הכרכים עם הפס הזהב בספריית הקודש". שניהם בסלון.</p>
+  <input id="carIn" inputmode="numeric" placeholder="הקוד" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;background:#1b1630;color:#fff;border:1px solid #5a4a8a;font:inherit">
+  <button class="sm" id="carGo" style="margin-top:10px;width:100%">🔑 להניע</button><div class="msg" id="carMsg"></div></div></div>
 <div class="modal" id="map"><div class="card"><button class="x" data-close="map">✕</button><h2>🗺️ מפת הטירה</h2><p style="margin:0 0 8px;font-size:13px">לחצו על חדר כדי לעבור אליו. חדרים נעולים נפתחים כשהקבוצה מתקדמת.</p><div id="mapBody"></div></div></div>
 <div class="modal" id="studio"><div class="card"><button class="x" data-close="studio">✕</button><h2>🎥 חדר ההפקה</h2>
   <p id="stuTxt"></p><p style="color:#ff5a5a;font-weight:bold;margin:4px 0">● REC · ON AIR</p>
@@ -382,7 +386,7 @@ function resetLocal(){
   me.pts=0;me.solved={};me.w=0;me.h=0;me.bonus=false;me.inv={};me.dig={};me.sab=2;me.fd=null;me.fr=null;lsSet('me_'+me.id,me);
   window.__allLit=0;toast('המארח איפס את המשחק. מתחילים מחדש!');
 }
-function enc(obj,key){var s0=JSON.stringify(obj),k=h32(key+'s'),o='';for(var i=0;i<s0.length;i++)o+=String.fromCharCode(s0.charCodeAt(i)^k.charCodeAt(i%k.length));return btoa(o);}
+function enc(obj,key){var s0=JSON.stringify(obj).replace(/[\u007f-\uffff]/g,function(c){return '\\u'+('0000'+c.charCodeAt(0).toString(16)).slice(-4);}),k=h32(key+'s'),o='';for(var i=0;i<s0.length;i++)o+=String.fromCharCode(s0.charCodeAt(i)^k.charCodeAt(i%k.length));return btoa(o);}
 function dec(str,key){try{var s0=atob(str),k=h32(key+'s'),o='';for(var i=0;i<s0.length;i++)o+=String.fromCharCode(s0.charCodeAt(i)^k.charCodeAt(i%k.length));return JSON.parse(o);}catch(e){return null;}}
 function onMsg(t,s){
   var a=t.slice(P.length+1).split('/');
@@ -742,7 +746,7 @@ function npcTick(t,dt){
   [0.12,0.2].forEach(function(dx,i){var d=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.07,4),mat(i?0x2a58b8:0xb82a58,.5));d.rotation.x=Math.PI;d.position.set(cx+0.04+dx+0.3,1.4,cz+0.07);scene.add(d);});
   var pl=canvasTex(256,64,function(c,w,h){c.fillStyle='#14102a';c.fillRect(0,0,w,h);c.strokeStyle='#d8a64a';c.lineWidth=4;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#ffe9b0';c.font='bold 34px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('ארון יודאיקה',w/2,h/2);});
   var plq=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.22),new THREE.MeshBasicMaterial({map:pl}));plq.position.set(cx,2.3,3.91);plq.rotation.y=Math.PI;scene.add(plq);
-  DECOYS.push({p:[0,0,0],m:['גביע הקידוש ריק. מישהו שתה את היין לפני… כנראה המתייוון 🍷','החלות עשויות מפלסטיק. אל תנסו לאכול, ניסינו.','שופר! 📯 כמעט תקעתם בו. הצוות מבקש לא להעיר את הכלב.']});
+  DECOYS.push({p:[0,0,0],m:['בארון: חנוכייה כסופה קטנה עם 9 קנים 🕎 (שמש אחד ועוד שמונה). רשמו לעצמכם.','גביע הקידוש ריק. מישהו שתה את היין לפני… כנראה המתייוון 🍷','החלות עשויות מפלסטיק. אל תנסו לאכול, ניסינו.','שופר! 📯 כמעט תקעתם בו. הצוות מבקש לא להעיר את הכלב.']});
   var jh=mkHit('decoy',cx,1.05,cz-0.4,0.85);jh.userData.di=DECOYS.length-1;
 })();
 
@@ -754,7 +758,7 @@ function npcTick(t,dt){
   for(var j=0;j<14;j++){box(0.1,0.22+0.03*(j%3),0.2,mat(cols[j%7],.8),3.62,0.69,-2.2+j*0.12);}   /* סידורים וחומשים */
   var t=canvasTex(512,128,function(c,w,h){c.fillStyle='#14102a';c.fillRect(0,0,w,h);c.strokeStyle='#d8a64a';c.lineWidth=6;c.strokeRect(4,4,w-8,h-8);c.fillStyle='#ffe9b0';c.font='bold 52px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('📚 ספריית הקודש',w/2,h/2);});
   var pl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.35),new THREE.MeshBasicMaterial({map:t}));pl.position.set(3.93,2.8,1.1);pl.rotation.y=-Math.PI/2;scene.add(pl);
-  DECOYS.push({p:[0,0,0],m:['תלמוד בבלי, כרך כ״ג. אף אחד לא פתח אותו מאז ההפקה הקודמת 📖','מישהו שכח בין הדפים פתק: "הקוד הוא משהו שקשור בלימון". כנראה פתק של ארוחת ערב.','חומש, סידור, ושמות של ארבעה סבים. ספרייה רצינית.']});
+  DECOYS.push({p:[0,0,0],m:['על המדף העליון עומדים 11 כרכים עם פס זהב על הכריכה 📚. הספירה מדויקת, ספרנו פעמיים.','תלמוד בבלי, כרך כ״ג. אף אחד לא פתח אותו מאז ההפקה הקודמת 📖','מישהו שכח בין הדפים פתק: "הקוד הוא משהו שקשור בלימון". כנראה פתק של ארוחת ערב.','חומש, סידור, ושמות של ארבעה סבים. ספרייה רצינית.']});
   var h=mkHit('decoy',3.55,2.0,0.6,0.7);h.userData.di=DECOYS.length-1;
 })();
 
@@ -808,6 +812,15 @@ function renderMap(){
   });
 }
 $('bMap').addEventListener('click',function(){renderMap();openM('map');});
+function openCar(){
+  if(me.inv&&me.inv.car){toast('הרכב כבר מונע ומוכן 🚗💨');return;}
+  $('carIn').value='';$('carMsg').textContent='';openM('car');
+}
+$('carGo').addEventListener('click',function(){
+  var v=parseInt(String($('carIn').value).replace(/\D/g,''),10);
+  if(v===20){me.inv=me.inv||{};me.inv.car=1;me.pts+=60;$('carMsg').textContent='🎉 המנוע נוהם! בתא הכפפות מצאתם פרס. +60 נק׳';sfx('pick');saveMe();refreshAll();setTimeout(function(){closeM('car');},1600);}
+  else{$('carMsg').textContent='הרכב משתעל ונכבה 💨. בדקו שוב בסלון: ארון היודאיקה וספריית הקודש.';sfx('bad');}
+});
 function tryEscape(){
   if(visiting)return;
   var t=teamOf(me.id),own=candleOwners(),lit=0,mine=0;for(var n=1;n<=8;n++){if(own[n])lit++;if(own[n]===t)mine++;}
@@ -865,9 +878,8 @@ mkExitRoom(ROOMS[4],0x1f4fa8,0x3b82f6,'יציאת הכחולים');
   lm(g,2.3,0.5,1.0,0x8a1f1f,0,0.5,0);lm(g,1.2,0.4,0.9,0x7a1a1a,-0.1,0.95,0);lm(g,1.0,0.28,0.92,0x9ac4e8,-0.1,0.97,0);
   [[-0.75,-0.5],[0.75,-0.5],[-0.75,0.5],[0.75,0.5]].forEach(function(p){var w=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.16,14),new THREE.MeshStandardMaterial({color:0x111111}));w.rotation.x=Math.PI/2;w.position.set(p[0],0.22,p[1]);g.add(w);});
   lm(g,0.1,0.1,0.1,0xfff0a0,1.16,0.55,0.3);lm(g,0.1,0.1,0.1,0xfff0a0,1.16,0.55,-0.3);
-  var ch=mkHit('decoy',cx-1.5,0.7,cz-0.6,1.1);
+  var ch=mkHit('car',cx-1.5,0.7,cz-0.6,1.1);
   DECOYS.push({p:[0,0,0],m:['מכונית אדומה 🚗. מישהו ניסה לברוח בה אבל אין בה דלק.','בתא הכפפות: סופגנייה ישנה ופנקס קנסות. הקנסות על שם המתייוון? לא ברור.','הרכב מצפצף כשנוגעים בו. הצוות מבקש לא לגעת.']});
-  ch.userData.di=DECOYS.length-1;
   /* דלת מוסך מגלילה */
   box(3.4,2.5,0.1,mat(0xcfcfd4,.6,.4),cx,1.25,cz-3.45);for(var k=0;k<8;k++)box(3.4,0.03,0.12,mat(0x8a8a92,.6),cx,0.25+k*0.3,cz-3.4);
   /* מדף כלים וחביות */
@@ -1541,6 +1553,7 @@ $('stuGo').addEventListener('click',function(){
 function pickItem(h){
   var it=h.userData.item;
   if(it==='studio'){openStudio();return;}
+  if(it==='car'){openCar();return;}
   if(it==='goto'){travelTo(h.userData.room);return;}
   if(it==='exitdoor'){tryEscape();return;}
   if(it==='decoy'){var d=DECOYS[h.userData.di];h.userData.n=((h.userData.n||0)+1);toast(d.m[(h.userData.n-1)%d.m.length]);sfx('chat');return;}
