@@ -144,6 +144,9 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 <div class="modal" id="howto"><div class="card"><button class="x" data-close="howto">✕</button><h2>❓ איך משחקים</h2>
 <p>1. <b>הליכה:</b> ג׳ויסטיק שמאלי, או WASD/חצים במחשב. <b>הסתכלות:</b> ג׳ויסטיק ימני, או גרירה עם העכבר.</p>
 <p>2. <b>8 חידות:</b> הקישו על הסימנים הזוהרים בחדר. כל פתרון מדליק נר בחנוכייה שלכם.</p>
+<p>2א. <b>🗺️ מפה:</b> הטירה בנויה מכמה חדרים וקומות. לחצו על "מפה" כדי לעבור בין חדרים ולראות מה פתוח ומה נעול. חדרי היציאה נפתחים רק לחברי הקבוצה שלהם, כשהקבוצה מתקדמת.</p>
+<p>2ב. <b>🎥 חדר ההפקה:</b> אחרי כל שתי חידות צוות ההפקה עוצר אתכם. עברו למצלמה (בפינה הדרום־מערבית של הסלון), ספרו מה ראיתם ומי לדעתכם המתייוון. רק אז אפשר להמשיך.</p>
+<p>2ג. <b>🕎 המנורה בסלון:</b> נר נדלק כשחבר באחת הקבוצות פותר את התחנה שלו. הפס על הפמוט צבוע בצבע הקבוצה שהדליקה יותר נרות. כשכל 8 דולקים וחמישה מהם שלכם, אפשר לברוח דרך דלת היציאה.</p>
 <p>3. <b>🔑 מפתח:</b> מוסתר איפשהו בחדר, תחפשו טוב. הוא פותח את הארגז, ואת הדלתות לחדרים של חברי הקבוצה.</p>
 <p>4. <b>🚪 ביקור:</b> אפשר לעזור לחבר קבוצה (+10 לשניכם). הכניסה נרשמת ביומן שלו.</p>
 <p>5. <b>😈 מתייוון:</b> בכל קבוצה אחד עובד בשביל השנייה וגונב נקודות. בדקו את היומן!</p>
@@ -465,7 +468,7 @@ plane(8,8,wood,0,0,0,-Math.PI/2,0);plane(8,8,mat(0x2a2018,1),0,3.2,0,Math.PI/2,0
 plane(8,3.2,wall,0,1.6,-4,0,0);plane(8,3.2,wall,0,1.6,4,0,Math.PI);
 plane(8,3.2,wall,-4,1.6,0,0,Math.PI/2);plane(8,3.2,wall,4,1.6,0,0,-Math.PI/2);
 box(8,0.9,0.06,dark,0,0.45,-3.97);box(0.06,0.9,8,dark,-3.97,0.45,0);box(0.06,0.9,8,dark,3.97,0.45,0);
-var rug=new THREE.Mesh(new THREE.CircleGeometry(1.9,40),mat(0x4a1414,1));rug.rotation.x=-Math.PI/2;rug.position.set(0,0.011,-0.4);scene.add(rug);
+var rug=new THREE.Mesh(new THREE.CircleGeometry(1.9,40),mat(0x3a0e0e,1));rug.rotation.x=-Math.PI/2;rug.position.set(0,0.011,-0.4);scene.add(rug);
 var rug2=new THREE.Mesh(new THREE.RingGeometry(1.2,1.4,40),mat(0xd8a64a,1));rug2.rotation.x=-Math.PI/2;rug2.position.set(0,0.013,-0.4);scene.add(rug2);
 (function(){
   var t=canvasTex(512,160,function(g){g.fillStyle='#1b2f6b';g.fillRect(0,0,512,160);g.strokeStyle='#d8a64a';g.lineWidth=6;g.strokeRect(6,6,500,148);g.fillStyle='#ffe9b0';g.font='bold 62px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('חג אורים שמח',256,82);});
@@ -627,14 +630,16 @@ var decoyHits=DECOYS.map(function(d,i){var h=mkHit('decoy',d.p[0],d.p[1],d.p[2],
 /* ===== חיים בטירה: משרתים, חיות, ונוף מהחלון (גנן, מוסך, רחפנים, מנקי חלונות בסנפלינג) ===== */
 var npcs=[],winAnim=[];
 function lm(g,w,h,d,c,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.8}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
+function lc(g,rt,rb,h,c,x,y,z){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),new THREE.MeshStandardMaterial({color:c,roughness:.75}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
+function ls(g,r,c,x,y,z){var m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),new THREE.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;}
 function person(coat,pants,skin,extra){
   var g=new THREE.Group(),o={g:g};
-  o.legL=new THREE.Group();o.legL.position.set(-0.08,0.45,0);lm(o.legL,0.12,0.45,0.14,pants,0,-0.225,0);g.add(o.legL);
-  o.legR=new THREE.Group();o.legR.position.set(0.08,0.45,0);lm(o.legR,0.12,0.45,0.14,pants,0,-0.225,0);g.add(o.legR);
-  lm(g,0.34,0.5,0.2,coat,0,0.72,0);
-  o.armL=new THREE.Group();o.armL.position.set(-0.22,0.95,0);lm(o.armL,0.09,0.4,0.09,coat,0,-0.2,0);g.add(o.armL);
-  o.armR=new THREE.Group();o.armR.position.set(0.22,0.95,0);lm(o.armR,0.09,0.4,0.09,coat,0,-0.2,0);g.add(o.armR);
-  lm(g,0.2,0.22,0.2,skin,0,1.1,0);lm(g,0.04,0.04,0.04,0x222222,-0.05,1.13,0.1);lm(g,0.04,0.04,0.04,0x222222,0.05,1.13,0.1);
+  o.legL=new THREE.Group();o.legL.position.set(-0.09,0.46,0);lc(o.legL,0.07,0.06,0.46,pants,0,-0.23,0);ls(o.legL,0.065,0x15151a,0,-0.47,0.03).scale.set(1,0.6,1.7);g.add(o.legL);
+  o.legR=new THREE.Group();o.legR.position.set(0.09,0.46,0);lc(o.legR,0.07,0.06,0.46,pants,0,-0.23,0);ls(o.legR,0.065,0x15151a,0,-0.47,0.03).scale.set(1,0.6,1.7);g.add(o.legR);
+  lc(g,0.2,0.17,0.55,coat,0,0.74,0);ls(g,0.2,coat,0,1.0,0).scale.set(1,0.5,0.6);
+  o.armL=new THREE.Group();o.armL.position.set(-0.24,0.98,0);lc(o.armL,0.05,0.045,0.42,coat,0,-0.21,0);ls(o.armL,0.05,skin,0,-0.44,0);g.add(o.armL);
+  o.armR=new THREE.Group();o.armR.position.set(0.24,0.98,0);lc(o.armR,0.05,0.045,0.42,coat,0,-0.21,0);ls(o.armR,0.05,skin,0,-0.44,0);g.add(o.armR);
+  lc(g,0.05,0.06,0.08,skin,0,1.07,0);ls(g,0.12,skin,0,1.17,0).scale.set(0.95,1.08,1);ls(g,0.018,0x222222,-0.045,1.19,0.105);ls(g,0.018,0x222222,0.045,1.19,0.105);ls(g,0.022,skin,0,1.15,0.12);
   if(extra)extra(g,o);
   scene.add(g);return o;
 }
@@ -1124,6 +1129,10 @@ function renderNotes(){
   var b=$('notesBody');b.textContent='';var t=teamOf(me.id),k=Object.keys(me.solved).length;
   b.appendChild(el('p','','הקבוצה שלך: '+TE[t]+' '+TN[t]));
   b.appendChild(el('p','','נרות שהדלקת: '+k+' מתוך 8 · חפצים: '+(me.inv.key?'🔑 מפתח נחושת':'עוד אין')));
+  var rp=(me.inv&&me.inv.rep)||{},rk=Object.keys(rp);
+  if(rk.length){b.appendChild(el('p','','🎥 הדיווחים שלי לצוות ההפקה:'));var r0=roster();rk.forEach(function(k2){var x=rp[k2];b.appendChild(el('p','hint','• '+x.t+(x.s&&r0[x.s]?' (חשוד: '+r0[x.s].name+')':'')));});}
+  if(me.inv&&me.inv.car)b.appendChild(el('p','','🚗 הנעתם את הרכב במוסך.'));
+  if(me.inv&&me.inv.esc)b.appendChild(el('p','','🚪 יצאתם מהטירה!'));
   b.appendChild(el('p','hint','איך משחקים: פותרים את 8 החידות בחדר שלכם (הסימנים הזוהרים) ומדליקים את החנוכייה. עם מפתח הנחושת אפשר לבקר בחדרים של חברי הקבוצה ולעזור להם. אבל זהירות: בכל קבוצה מסתתר מתייוון שמנסה לגנוב נקודות לטובת הקבוצה השנייה. כל כניסה לחדר נרשמת ביומן.'));
 }
 $('bLead').addEventListener('click',function(){renderLeader();openM('lead');});
