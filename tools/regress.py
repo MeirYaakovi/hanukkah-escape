@@ -245,6 +245,17 @@ async def main():
             for f in ['basement:hall-bell','basement:vault-camera','floor2:windchime','floor2:kidsdrawings','furnish:hall-gramophone','furnish:garage-dog','puzzles:mg_match','mg2:b_cellar','mg2:g_stable','attic:roof-weathervane','garden:pond-lanterns','garden:orchard-owl']:
                 check('אגפים: feat '+f,f in fe2,len(fe2))
             check('פריט הנתזים בבריכה קיים',await E(B,"typeof CASTLE.items.splashy")=='function')
+            r4=['r4:basement:hall_torch_game','r4:basement:storage_dreidel_game','r4:basement:secret_bat_game','r4:basement:laundry_clothesline','r4:basement:boiler_steam_pipe','r4:basement:vault_hourglass','r4:basement:cellar_dripping_barrel',
+ 'r4:floor2:quilt_game','r4:floor2:blocks_hanoi_game','r4:floor2:buttons_nim_game','r4:floor2:mannequin','r4:floor2:harp','r4:floor2:prize_wheel','r4:floor2:duck_shelf',
+ 'r4:attic:hall-cat','r4:attic:stairs-mouse','r4:attic:obs-globe','r4:attic:roof-pennants','r4:attic:store-teddy','r4:attic:main-candle-sort','r4:attic:loft-memory',
+ 'r4:garden:lanterns','r4:garden:topiary','r4:garden:bells','r4:garden:rabbit','r4:garden:turtle','r4:garden:butterflies','r4:garden:pinwheels',
+ 'r4:ground:mg_studio','r4:ground:mg_tower','r4:ground:mg_archive','r4:ground:hall_aquarium','r4:ground:garage_tires','r4:ground:pool_ball','r4:ground:exit_guestbook']
+            fe4=await E(B,"CASTLE.feats")
+            check('ריצה 4: 35 סמני שדרוגים חדשים רשומים',all(x in fe4 for x in r4),[x for x in r4 if x not in fe4])
+            for gid in ['basement_hall','b_storage','b_secret','f2_master','f2_nurs','f2_work','attic_main','attic_loft','studio','tower','archive']:
+                check('ריצה 4: משחק חדר '+gid+' קיים',gid in ids,ids)
+            for fn in ['lanternsSolve','topiarySolve','bellsSolve']:
+                check('ריצה 4: חידת גן '+fn+' נפתרת',await E(B,"(function(){try{CASTLE.r4garden."+fn+"();return true}catch(e){return false}})()"))
             check('דקויים חדשים נוספו',await E(B,"CASTLE.DECOYS.length")>40,await E(B,"CASTLE.DECOYS.length"))
         # ---- כניסה חוזרת
         ptsBefore=await E(B,"__dbg.me().pts");await B.wait_for_timeout(2500)
