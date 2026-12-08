@@ -356,6 +356,7 @@ async def main():
         check('חידות: ״הפיל״ מתקבל כ״פיל״ וסימני פיסוק מתעלמים',await E(A,"__dbg.ansOK(['פיל'],'הפיל')&&__dbg.ansOK(['פיל'],'פִּיל!')&&__dbg.ansOK(['פיל'],' (פיל) ')"))
         check('חידות: מילה שונה או קצרה לא מתקבלת',not await E(A,"__dbg.ansOK(['פיל'],'פילים')||__dbg.ansOK(['פיל'],'ה')||__dbg.ansOK(['פיל'],'')"))
         check('חידות: ״מודעין״ מתקבל (איות חסר)',await E(A,"__dbg.poolAns('p1_08','מודעין')&&__dbg.poolAns('p1_08','מודיעין')"))
+        check('חידות: האות ר׳ לבדה מתקבלת בחידת מנו_ה',await E(A,"__dbg.poolAns('p6_05','ר')&&__dbg.poolAns('p6_05','מנורה')&&!__dbg.poolAns('p6_05','ל')"))
         check('חידות מספר: 0.5 / 1/2 לא נקראים כ-5 / 12',await E(A,"isNaN(__dbg.numP('0.5'))&&isNaN(__dbg.numP('1/2'))&&isNaN(__dbg.numP('8.0'))&&isNaN(__dbg.numP('abc'))"))
         check('חידות מספר: 12 / 1,000 / רווחים נקראים נכון',await E(A,"__dbg.numP(' 12 ')===12&&__dbg.numP('1,000')===1000&&__dbg.numP('-3')===-3"))
         ni=await E(A,"POOL.findIndex(function(p){return p.id==='p1_02';})")
