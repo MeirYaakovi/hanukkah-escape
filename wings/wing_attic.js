@@ -1086,7 +1086,7 @@ function furnishExtra(){
   })();
 }
 
-function furnish(){furnishExtraB();furnishExtra();furnishLanding();furnishStore();furnishMain();furnishGenizah();furnishObs();furnishLoft();furnishSecret();furnishRoof();furnishRun2();}
+function furnish(){furnishExtraC();furnishExtraB();furnishExtra();furnishLanding();furnishStore();furnishMain();furnishGenizah();furnishObs();furnishLoft();furnishSecret();furnishRoof();furnishRun2();}
 /* ---------- ריצה 2026-12-08: שישה שדרוגים נוספים ---------- */
 function reg(id,room){C.feat=C.feat||{};C.feat['attic_'+id]=room;feat('run2-'+id);}
 function furnishRun2(){
@@ -1213,6 +1213,50 @@ function furnishRun2(){
     reg('crow','attic_roof');
   })();
 }
+/* ---------- תוספות 9: מראה מאובקת, קופת צדקה, סביבוני נייר ותרנגול רוח ---------- */
+function furnishExtraC(){
+  /* 1. מחסן: מראה עתיקה מכוסה אבק, מנגבים בשלוש לחיצות */
+  (function(){
+    var mx=-6.0,mz=-36.4,my=1.35;
+    bx('dwood',1.0,1.6,.08,mx,my,mz,0x3a2410);bx('brass',.06,1.5,.04,mx-.47,my,mz-.04,0x9a7a30);bx('brass',.06,1.5,.04,mx+.47,my,mz-.04,0x9a7a30);
+    var mir=canvasPlane(.84,1.44,mx,my,mz-.046,Math.PI,0,128,224,function(c,w,h){var g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#8fa4aa');g.addColorStop(.5,'#c4d2d6');g.addColorStop(1,'#7c8f96');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(40,30,20,.35)';c.beginPath();c.ellipse(64,150,22,60,0,0,6.3);c.fill();c.beginPath();c.arc(64,70,16,0,6.3);c.fill();},.25);
+    var dust=canvasPlane(.84,1.44,mx,my,mz-.052,Math.PI,0,128,224,function(c,w,h){c.fillStyle='rgba(120,108,90,.92)';c.fillRect(0,0,w,h);for(var i=0;i<500;i++){c.fillStyle='rgba(60,50,40,'+Math.random()*.4+')';c.fillRect(Math.random()*w,Math.random()*h,2,2);}},0);
+    dust.material.transparent=true;dust.material.depthWrite=false;var wipes=0;
+    var MS=['🪞 מרחתם את האבק בשרוול. נראית שכבה דקה של היסטוריה.','🪞 עוד קצת... מתחילה להיגלות מסגרת נחושת ופנים חשדניות.','🪞 המראה נקייה! אתם רואים את עצמכם מחזיקים נר. "גם המראה אוהבת חנוכה".'];
+    C.items.at_mirror=function(){var I=inv();if(I.at_mir||wipes>=3){C.toast('🪞 המראה נקייה ונוצצת. תמונה יפה, אל תצחקו.');return;}wipes++;C.sfx('pick');dust.material.opacity=1-wipes/3;
+      if(wipes===3){giveOnce('at_mir',10,MS[2]);}else C.toast(MS[wipes-1]);};
+    ANIMS.push(function(){var I=C.me&&C.me.inv;if(I&&I.at_mir&&wipes<3){wipes=3;dust.material.opacity=0;}});
+    hit('at_mirror',mx,my,mz-.5,.7);feat('store-dusty-mirror');
+  })();
+  /* 2. גניזה: קופת צדקה ישנה על עמדת עץ */
+  (function(){
+    var x=11.1,z=-40.6,n=0;
+    bx('wood',.5,.8,.5,x,.4,z,0x4a2e18);cy('metal',.13,.13,.3,x,.95,z,0x7a7a82,0,0,12);bx('dwood',.1,.02,.02,x,1.11,z,0x111111);cy('brass',.14,.14,.03,x,1.12,z,0xb8903a,0,0,12);
+    C.items.at_pushke=function(){n++;C.sfx('pick');if(n<4)C.toast('🪙 פרוטה נופלת לקופה: צלצול דק. "צדקה תציל ממוות" ('+n+'/4).');else{n=0;giveOnce('at_pk',10,'🪙 הקופה מלאה! מישהו תרם לפני מאה שנה והשאיר פתק: "תודה".');}};
+    hit('at_pushke',x,1.0,z,.5);feat('genizah-pushke');
+  })();
+  /* 3. אולם החנוכה: ארבעה סביבוני נייר תלויים מהתקרה */
+  (function(){
+    [[-1.9,0x2a5aa8],[-1.1,0xf0e6c8],[1.1,0xc9a24a],[1.9,0x2a5aa8]].forEach(function(q,i){var x=q[0],z=-42.3;
+      cy('paper',.004,.004,.8,x,2.65,z,0xcfc6a8,0,0,3);bx('paper',.17,.17,.17,x,2.15,z,q[1],Math.PI/4+i);co('paper',.12,.14,x,1.98,z,q[1],6,Math.PI,0);bx('paper',.03,.08,.03,x,2.28,z,0x6a4a28);});
+    decoy(1.5,2.1,-42.3,.7,['🎏 סביבון נייר שילדי הגניזה גזרו לפני שנים. על אחד הצדדים מצוירת אות, והשאר עלו בעשן ובאבק.','הסביבונים מתנדנדים בנחת. "נס גדול היה שם", הם אומרים, ולא מוסיפים פרטים.']);
+    feat('main-paper-dreidels');
+  })();
+  /* 4. גג: תרנגול רוח מסתובב על עמוד */
+  (function(){
+    var x=11.0,z=-50.0,g=new T.Group(),mt=new T.MeshStandardMaterial({color:0x3a4a4a,roughness:.5,metalness:.7});
+    cy('metal',.03,.04,1.5,x,3.75,z,0x2a3434,0,0,6);
+    g.position.set(x,4.55,z);AT.add(g);
+    var sh=new T.Mesh(new T.BoxGeometry(.9,.04,.04),mt);g.add(sh);var hd=new T.Mesh(new T.ConeGeometry(.08,.2,4),mt);hd.rotation.z=-Math.PI/2;hd.position.x=-.55;g.add(hd);
+    var tl=new T.Mesh(new T.BoxGeometry(.3,.28,.015),mt);tl.position.x=.5;g.add(tl);
+    var st=new T.Mesh(new T.CircleGeometry(.1,6),new T.MeshBasicMaterial({color:0xd8a64a,side:T.DoubleSide}));st.position.set(0,.14,0);g.add(st);
+    ANIMS.push(function(t){g.rotation.y=Math.sin(t*.35)*1.3+Math.sin(t*1.3)*.15;});
+    var W=['🌬️ תרנגול הרוח מצביע צפונה: מחר קר ושקט בחוץ, ומחר בערב נר נוסף.','🌬️ הוא חורק קצת, אבל עדיין מכוון נכון. ברוח הזאת הנרות בחוץ לא יחזיקו.'],wn=0;
+    C.items.at_vane=function(){C.sfx('chat');C.toast(W[(wn++)%W.length]);};
+    hit('at_vane',x,4.5,z,.7);feat('roof-weathervane');
+  })();
+}
+
 /* ---------- תוספות: קירות ריקים, אפקטים ---------- */
 function furnishExtraB(){
   /* 1. גניזה: מתלה גלילי קלף + שלט על הקיר הדרומי */
@@ -1271,9 +1315,6 @@ C.winAnim.push(function(t){
   var a=DUST.geometry.attributes.position.array;for(var i=0;i<DN;i++){a[i*3+1]+=0.0009*(1+(i%3))+Math.sin(t*.5+i)*.0003;a[i*3]+=Math.sin(t*0.3+i)*0.0006;if(a[i*3+1]>3.5)a[i*3+1]=0.2;}
   DUST.geometry.attributes.position.needsUpdate=true;
   BEAMS.forEach(function(b,i){b.material.opacity=.45+Math.sin(t*.7+i)*.08;});
-  FLAMES.forEach(function(o){var q=1+Math.sin(t*11+o.ph)*.1+Math.sin(t*19+o.ph*2)*.07;if(o.halo)o.f.scale.set(.6*o.s/6*q,.6*o.s/6*q,1);else o.f.scale.set(.1*o.s*q,.15*o.s*(2-q),1);});
-  if(bookHits.length){var fnd=!!(C.me&&C.me.inv&&C.me.inv.at_secret);bookHits.forEach(function(b){b.visible=!fnd;});}
-  if(secretDoor){var tgt=(C.me&&C.me.inv&&C.me.inv.at_secret)?-1.75:0;doorAng+=(tgt-doorAng)*.06;secretDoor.rotation.y=doorAng;}
   FLAMES.forEach(function(o){var q=1+Math.sin(t*11+o.ph)*.1+Math.sin(t*19+o.ph*2)*.07;if(o.halo)o.f.scale.set(.6*o.s/6*q,.6*o.s/6*q,1);else o.f.scale.set(.1*o.s*q,.15*o.s*(2-q),1);});
   if(bookHits.length){var fnd=!!(C.me&&C.me.inv&&C.me.inv.at_secret);bookHits.forEach(function(b){b.visible=!fnd;});}
   if(secretDoor){var tgt=(C.me&&C.me.inv&&C.me.inv.at_secret)?-1.75:0;doorAng+=(tgt-doorAng)*.06;secretDoor.rotation.y=doorAng;}

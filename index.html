@@ -442,6 +442,13 @@ function onMsg(t,s){
     }else if(a[1]==='sab'){
       darkUntil=Date.now()+9000;sfx('zap');
       if(!STAGE_MODE&&started&&!iAmTraitor())toast('⚡ הפסקת חשמל! נראה שמישהו שיחק במפסק…');
+    }else if(a[1]==='flick'){
+      if(!STAGE_MODE&&started&&me.id&&teamOf(me.id)!==o2.t){darkUntil=Math.max(darkUntil,Date.now()+1800);sfx('zap');toast('🕯️ הנרות הבהבו… מישהו כיבה נר?');}
+    }else if(a[1]==='fmap'){
+      if(!STAGE_MODE&&started&&me.id&&teamOf(me.id)!==o2.t){toast('🧭 הודעת מפה: '+String(o2.m||'').slice(0,80));sfx('chat');}
+    }else if(a[1]==='ann'){
+      if(!STAGE_MODE&&!started)return;
+      var am=String(o2.m||'').slice(0,140);if(!am)return;window.__lastAnn=am;showAnn(am);sfx('ok');
     }else if(a[1]==='fake'){
       if(!STAGE_MODE&&started&&me.id&&teamOf(me.id)!==o2.t){
         if(o2.k==='room'){var rr=ROOMS[o2.r|0];if(rr){toast('👣 זוהתה כניסה ל'+rr.name+' '+rr.emoji);feedLine({e:'👣',n:'יומן הטירה',m:'מישהו נכנס ל'+rr.name,t:''});sfx('ok');}}
@@ -881,6 +888,7 @@ function roomState0(r){
     var c=teamStages(mt);return c>=4?{ok:true,why:'פתוח לצוות שלכם'}:{ok:false,why:'הצוות הדליק '+c+'/4 נרות'};
   }
   if(r.id==='garage')return me.inv&&me.inv.key?{ok:true,why:'נפתח במפתח הנחושת'}:{ok:false,why:'צריך מפתח נחושת'};
+  if(r.id.indexOf('g_')===0&&!(me.inv&&me.inv.key))return {ok:false,why:'הגינה מאחורי המוסך: צריך מפתח נחושת'};
   return {ok:true,why:'פתוח'};
 }
 function groundY(x,z){
@@ -901,11 +909,23 @@ function travelTo(id){
   closeM('map');if(r.id==='archive')drawArchive();toast(r.emoji+' '+r.name);sfx('pick');return true;
 }
 var mapLevel='all',mapTouched=false;
-function renderMap(){
-  var b=$('mapBody');updateLocks();b.innerHTML='';
+var mapSig='',mapDown=false,mapLvSig=null;
+/* רענון המפה לא מחליף את ה-DOM אם שום דבר לא השתנה, לא בזמן שאצבע על המפה, ושומר גלילה אופקית (קודם נבנתה מחדש בערך פעם בשנייה: הגלילה קפצה למרכז ולחיצות אבדו) */
+function renderMap(force){
+  var b=$('mapBody');updateLocks();
+  if(!force&&mapDown)return;
+  var tmp=document.createElement('div');mapBuild(tmp);
+  var sig=tmp.innerHTML;
+  if(!force&&sig===mapSig&&b.firstChild)return;
+  var oldW=$('mapWrap'),keep=(!force&&mapLvSig===mapLevel&&oldW)?oldW.scrollLeft:null;
+  mapSig=sig;mapLvSig=mapLevel;
+  b.innerHTML='';while(tmp.firstChild)b.appendChild(tmp.firstChild);
+  var mw=$('mapWrap');if(mw&&mapLevel==='all')mw.scrollLeft=(keep!==null)?keep:(mw.scrollWidth-mw.clientWidth)/2;
+}
+function mapBuild(b){
   var LV=[['all','🗺️ הכול'],[3,'🏚️ גג'],[2,'⬆️ קומה 2'],[0,'🏠 קרקע'],[1,'🚪 חוץ ויציאות'],[-1,'⬇️ מרתף']];
   var bar=el('div','hostrow');
-  LV.forEach(function(l){if(l[0]!=='all'&&!ROOMS.some(function(r){return r.floor===l[0];}))return;var x=el('button','sm',l[1]);if(mapLevel===l[0])x.style.borderColor='#ffb347';x.addEventListener('click',function(){mapLevel=l[0];mapTouched=true;renderMap();});bar.appendChild(x);});
+  LV.forEach(function(l){if(l[0]!=='all'&&!ROOMS.some(function(r){return r.floor===l[0];}))return;var x=el('button','sm',l[1]);if(mapLevel===l[0])x.style.borderColor='#ffb347';x.addEventListener('click',function(){mapLevel=l[0];mapTouched=true;renderMap(true);});bar.appendChild(x);});
   b.appendChild(bar);
   var rs=ROOMS.filter(function(r){return mapLevel==='all'||r.floor===mapLevel;});
   if(!rs.length){b.appendChild(el('p','','אין חדרים בקומה הזו עדיין.'));return;}
@@ -937,10 +957,11 @@ function renderMap(){
   if(mapLevel==='all'||(ridx(roomOfPos(camera.position.x,camera.position.z)).floor===mapLevel))svg.appendChild(me2);
   /* שחקנים אחרים */
   Object.keys(posMap).forEach(function(i3){var o=posMap[i3];if(i3===me.id||typeof o.x!=='number')return;var tm=teamOf(i3);svg.appendChild(se('circle',{cx:o.x,cy:o.z,r:0.32,fill:tm==='r'?'#ff5a5a':'#5a9aff',stroke:'#fff','stroke-width':0.08}));});
-  var mw=el('div','');mw.id='mapWrap';mw.style.cssText='overflow-x:auto;overflow-y:hidden;border-radius:12px;direction:ltr';mw.appendChild(svg);b.appendChild(mw);if(mapLevel==='all'){mw.scrollLeft=(mw.scrollWidth-mw.clientWidth)/2;}
+  var mw=el('div','');mw.id='mapWrap';mw.style.cssText='overflow-x:auto;overflow-y:hidden;border-radius:12px;direction:ltr';mw.appendChild(svg);b.appendChild(mw);
   b.appendChild(el('p','hint','לחיצה על חדר מעבירה אליו אם הוא פתוח. 🟡 פתח פתוח · 🔴 נעול · 🟠 אתם · 🔴🔵 שחקנים'));
 }
-$('bMap').addEventListener('click',function(){if(!mapTouched&&curRoom&&typeof curRoom.floor==='number'&&ROOMS.some(function(r){return r.floor===curRoom.floor;}))mapLevel=curRoom.floor;renderMap();openM('map');});
+$('bMap').addEventListener('click',function(){if(!mapTouched&&curRoom&&typeof curRoom.floor==='number'&&ROOMS.some(function(r){return r.floor===curRoom.floor;}))mapLevel=curRoom.floor;renderMap(true);openM('map');if($('mapWrap')&&mapLevel==='all')$('mapWrap').scrollLeft=($('mapWrap').scrollWidth-$('mapWrap').clientWidth)/2;});
+$('mapBody').addEventListener('pointerdown',function(){mapDown=true;});['pointerup','pointercancel','click'].forEach(function(ev){document.addEventListener(ev,function(){setTimeout(function(){mapDown=false;},50);},true);});
 var codeCfg=null;
 function openCode(c){
   if(me.inv&&me.inv[c.k]){toast(c.done);return;}
@@ -970,7 +991,7 @@ function tryEscape(){
 var NEED={tower:1,g_court:2,g_rose:3,g_veg:4,g_pond:5,g_orchard:6,g_green:7,g_stable:8,
  basement_hall:2,b_cellar:3,b_storage:4,b_laundry:5,b_boiler:6,b_vault:7,b_secret:8,
  f2_hall:3,f2_nurs:4,f2_master:5,f2_bath:5,f2_lib:6,f2_work:7,f2_music:8,f2_games:9,f2_balc:10,
- attic_stairs:10,attic_hall:11,attic_store:12,attic_main:13,attic_genizah:14,attic_obs:15,attic_loft:16,attic_roof:18,attic_secret:18};
+ attic_stairs:10,attic_store:11,attic_hall:12,attic_main:13,attic_genizah:14,attic_obs:15,attic_loft:16,attic_roof:18,attic_secret:18};
 var NOCHAL={hall:1,exit_r:1,exit_b:1,pool_r:1,pool_b:1,garage:1};
 function rcDone(){return (me.inv&&me.inv.rc)||{};}
 function rcCount(){return Object.keys(rcDone()).length;}
@@ -1878,7 +1899,7 @@ function startRun(box){
   fgKey=function(e){var k=e.key.toLowerCase();if(k==='arrowleft'||k==='a'){e.preventDefault();step('l');}else if(k==='arrowright'||k==='l'){e.preventDefault();step('r');}};
 }
 window.addEventListener('keydown',function(e){if(fgKey&&$('fgame').classList.contains('open'))fgKey(e);});
-window.addEventListener('keydown',function(e){var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;if(e.code==='KeyM'&&me.id&&!STAGE_MODE){if($('map').classList.contains('open'))closeM('map');else{renderMap();openM('map');}}});
+window.addEventListener('keydown',function(e){var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;if(e.code==='KeyM'&&me.id&&!STAGE_MODE){if($('map').classList.contains('open'))closeM('map');else{renderMap(true);openM('map');if($('mapWrap')&&mapLevel==='all')$('mapWrap').scrollLeft=($('mapWrap').scrollWidth-$('mapWrap').clientWidth)/2;}}});
 function castVote(id){
   if(!me.name)return;var m=$('voteMsg');
   if(!netOK){m.textContent='אין חיבור, אי אפשר להצביע.';return;}
@@ -2302,11 +2323,11 @@ function frame(now){
   if(uvOn)uvLight.position.copy(camera.position);
   for(var k=0;k<9;k++){var fl=flames[k];if(!fl.visible)continue;var q=1+Math.sin(t*10+k*1.7)*0.08+Math.sin(t*17+k)*0.05;fl.scale.set(0.3*q,0.38*(2-q),1);}
   dreidel.rotation.y=t*2.2;
-  if(curRoom&&curRoom.id==='hall')for(var s2=1;s2<=8;s2++){stations[s2].halo.material.opacity=0.45+Math.sin(t*2+s2)*0.2;stations[s2].marker.position.y=STATION_POS[s2][1]+Math.sin(t*1.6+s2)*0.04;}
+  if(curRoom&&curRoom.id==='hall'&&!(window.__fc=(window.__fc|0)+1&1))for(var s2=1;s2<=8;s2++){stations[s2].halo.material.opacity=0.45+Math.sin(t*2+s2)*0.2;stations[s2].marker.position.y=STATION_POS[s2][1]+Math.sin(t*1.6+s2)*0.04;}
   updateAvatars(dt,t);tickSparks(dt);npcTick(t,dt);cullTick(dt);ghostTick(dt);
   if(dirty||now-lastUI>1000){dirty=false;lastUI=now;refreshAll();}
   renderer.render(scene,camera);
-  if(prevAv&&$('intro').style.display!=='none'){prevAv.rotation.y=Math.PI+Math.sin(t*1.2)*0.7;prevR.render(prevS,prevCam);}
+  if(prevAv&&(window.__introEl||(window.__introEl=$('intro'))).style.display!=='none'){prevAv.rotation.y=Math.PI+Math.sin(t*1.2)*0.7;prevR.render(prevS,prevCam);}
 }
 requestAnimationFrame(frame);
 
@@ -2391,6 +2412,6 @@ function userStep(){
 })();
 })();
 </script>
-<script src="wings/wing_basement.js"></script><script src="wings/wing_floor2.js"></script><script src="wings/wing_attic.js"></script><script src="wings/wing_garden.js"></script><script src="wings/wing_furnish.js"></script><script src="wings/wing_puzzles.js"></script><script src="wings/wing_minigames.js"></script>
+<script src="wings/wing_basement.js"></script><script src="wings/wing_floor2.js"></script><script src="wings/wing_attic.js"></script><script src="wings/wing_garden.js"></script><script src="wings/wing_furnish.js"></script><script src="wings/wing_puzzles.js"></script><script src="wings/wing_minigames.js"></script><script src="wings/wing_minigames2.js"></script>
 </body>
 </html>

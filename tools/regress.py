@@ -227,6 +227,13 @@ async def main():
             check('30+ פיצ׳רים נרשמו',len(ft)>=30,len(ft))
             need=['game_b_vault','game_f2_lib','game_g_court','game_f2_bath','game_g_orchard','tk_enter','tk_flicker','tk_decoy','host_announce','host_lights','master_pendant','nurs_height_chart','lib_barometer','music_score_frame','games_bunting','attic_coat_rack','attic_dress_form','attic_rocking_horse','attic_wind_chimes','attic_nest','studio_extinguisher','garage_pegboard','archive_cobweb','tower_torch','hall_umbrellas','laundry_basket_washboard','boiler_coal_bucket','vault_brass_plaque','storage_crates_fragile','cellar_running_rat']
             check('פיצ׳רים חדשים רשומים',all(x in ft for x in need),[x for x in need if x not in ft])
+            ids2=['b_cellar','g_green','g_stable']
+            check('נטענו 5 משחקי חדר נוספים (mg2)',all(i in ids for i in ids2),ids)
+            for it in ['bbell','bmouse','bbeacon','bsufg','bwasher','bcam','bjar','f2basket','f2scale','f2garland','f2chime','f2record','f2bust','f2kidart','gramo','dogz','towerBell','poolTemp','at_mirror','at_pushke','at_vane','g_sufg','g_crow','g_lant','g_owl']:
+                check('אגפים: פריט חדש '+it+' קיים',await E(B,f"typeof CASTLE.items['{it}']")=='function')
+            fe2=await E(B,"CASTLE.feats")
+            for f in ['basement:hall-bell','basement:vault-camera','floor2:windchime','floor2:kidsdrawings','furnish:hall-gramophone','furnish:garage-dog','puzzles:mg_match','mg2:b_cellar','mg2:g_stable','attic:roof-weathervane','garden:pond-lanterns','garden:orchard-owl']:
+                check('אגפים: feat '+f,f in fe2,len(fe2))
             check('פריט הנתזים בבריכה קיים',await E(B,"typeof CASTLE.items.splashy")=='function')
             check('דקויים חדשים נוספו',await E(B,"CASTLE.DECOYS.length")>40,await E(B,"CASTLE.DECOYS.length"))
         # ---- כניסה חוזרת
@@ -306,6 +313,14 @@ async def main():
         check('UI: מסנני קטגוריה בעברית בלבד',lat==0,lat)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         check('UI: כתובת #stage עטופה ב-bdi (סדר RTL)',await E(A,"document.querySelectorAll('#host bdi').length")>=1)
+        # מפה: רענון לא בונה מחדש את ה-DOM ולא מאפס גלילה אופקית בתצוגת "הכול"
+        await E(A,"document.getElementById('bMap').click()");await A.wait_for_timeout(300)
+        await E(A,"[].filter.call(document.querySelectorAll('#mapBody button'),b=>/הכול/.test(b.textContent))[0].click()");await A.wait_for_timeout(300)
+        await E(A,"window.__mn=0;new MutationObserver(function(){window.__mn++}).observe(document.getElementById('mapBody'),{childList:true});var w=document.getElementById('mapWrap');w.scrollLeft=7;window.__sl=w.scrollLeft;__dbg.refresh();__dbg.refresh();__dbg.refresh()")
+        await A.wait_for_timeout(1500)
+        mp=await E(A,"[window.__mn,document.getElementById('mapWrap').scrollLeft,window.__sl]")
+        check('UI: רענון המפה לא מאפס גלילה ולא בונה DOM מחדש',mp[1]==mp[2] and mp[0]<=1,mp)
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         check('אין שגיאות JS',len(errs)==0,errs)
         await b.close()
     os.remove(p0)

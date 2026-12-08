@@ -617,7 +617,26 @@ function slide(){
     draw();
   });
 }
-MGS={simon:simon,lights:lights,slide:slide};
+/* --- 4. קלפי זיכרון (התאמת זוגות חנוכה) --- */
+function match(){
+  mgOpen('🃏 קלפי החג','מצאו את כל 6 הזוגות. הפכו שני קלפים: אם הם זהים הם נשארים גלויים.',function(area,msg,onStop){
+    var S=['🕎','🍩','🕯️','🪀','🛢️','🪙'],t=[],grid=el('div','mgG'),bs=[],open=[],found=0,tries=0,lock=false,tm=null;
+    S.forEach(function(x){t.push(x,x);});
+    for(var i=t.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),q=t[i];t[i]=t[j];t[j]=q;}
+    grid.style.gridTemplateColumns='repeat(4,64px)';area.appendChild(grid);
+    onStop(function(){if(tm)clearTimeout(tm);});
+    t.forEach(function(sym,i){var b=el('button','mgB','?');b.dataset.sym=sym;b.dataset.i=i;
+      b.addEventListener('click',function(){if(lock||b.classList.contains('on')||open.indexOf(i)>=0)return;
+        b.textContent=sym;b.classList.add('on');open.push(i);beep(380+open.length*60);
+        if(open.length<2)return;tries++;var a=open[0],c=open[1];open=[];
+        if(t[a]===t[c]){found++;beep(660);msg.textContent='זוגות: '+found+'/6 · ניסיונות: '+tries;
+          if(found===6){msg.textContent='🃏 כל הזוגות נמצאו ב-'+tries+' ניסיונות!';reward('mg_match',40,'🃏 קלפי החג');}}
+        else{lock=true;msg.textContent='לא זהים. זוגות: '+found+'/6';tm=setTimeout(function(){[a,c].forEach(function(k){bs[k].textContent='?';bs[k].classList.remove('on');});lock=false;},700);}});
+      bs.push(b);grid.appendChild(b);});
+    msg.textContent='זוגות: 0/6';
+  });
+}
+MGS={simon:simon,lights:lights,slide:slide,match:match};
 /* --- אביזרים פיזיים --- */
 var T=THREE,sc=C.scene;
 function mat(h,r,e){return new T.MeshStandardMaterial({color:h,roughness:r==null?.6:r,emissive:e||0x000000,emissiveIntensity:e?1:0});}
@@ -759,5 +778,12 @@ MGS.nim=nim;MGS.dive=dive;
   mb(g,.6,.05,.02,mat(0xffffff,.5),0,.12,.04);mb(g,.12,.12,.02,mat(0x4ac86a,.5),.1,.12,.05);mb(g,.04,.2,.02,mat(0xffd23a,.4),-.12,.12,.05);
   tag(g,'קפיצה לבריכה',0,.5,.04,0,.7);
   C.mkHit('mgPlay',r.cx+(k?-1.6:1.6),1.6,-4.8,.65).userData.mg='dive';C.feat=C.feat||{};C.feat.ground_dive=id;});
+/* ארכיון: לוח קלפי זיכרון על הקיר המזרחי */
+(function(){var g=new T.Group();g.position.set(-4.72,1.1,5.7);g.rotation.y=-Math.PI/2;sc.add(g);
+  mb(g,.8,.6,.05,mat(0x1e3a2a,.8),0,0,0);
+  [0xffd23a,0xe5484d,0x3b82f6,0xffd23a,0x4ac86a,0xe5484d].forEach(function(c,i){mb(g,.16,.2,.02,mat(c,.5),-.28+(i%3)*.28*1+0,.12-Math.floor(i/3)*.26,.035);});
+  tag(g,'קלפי החג',0,.42,.04,0,.6);
+  (C.feats=C.feats||[]).push('puzzles:mg_match');
+  var h=C.mkHit('mgPlay',-4.9,1.1,5.7,.65);h.userData.mg='match';})();
 })();
 });

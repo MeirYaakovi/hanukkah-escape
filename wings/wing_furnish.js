@@ -704,8 +704,51 @@ function extrasB(){
   ['pool_r','pool_b'].forEach(function(id){var r=C.ridx(id);C.DECOYS.push({p:[r.cx,.5,r.cz-3.4],m:['בלופ! 💦 מישהו קפץ למים. אפשר להישבע שזה היה הדג הצהוב.','פלאש! 🌊 הבריכה מתיזה. לא ברור אם זה רוח או סתם מישהו שמנסה להרשים.','המים צלולים: בקרקעית רואים רק צל של סופגנייה ענקית. ככה זה בחנוכה.']});
     var hit=C.mkHit('decoy',r.cx,.35,r.cz-.2,1.1);hit.userData.di=C.DECOYS.length-1;hit.userData.item='splashy';});
 }
+
+/* ================= תוספות סבב 3: קומת הקרקע ================= */
+var AC3=null;
+function tone(f,t0,dur,vol,type){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;AC3=AC3||new AC();var c=AC3,o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.15,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);}catch(e){}}
+function extrasC(){
+  var R=new T.Group();
+  /* 1. סלון: גרמופון עתיק על שידה קטנה, לחיצה מנגנת פתיחה של "מעוז צור" */
+  (function(){var a=grp(R,-1.9,0,3.35,PI),w=WOOD(0x4a2c16,.55),br=BRASS;
+    bx(a,.6,.5,.45,w,0,.25,0);bx(a,.52,.04,.4,w,0,.52,0);bx(a,.2,.025,.025,br,0,.3,.23);
+    bx(a,.44,.12,.34,w,0,.6,0);cy(a,.15,.15,.015,M(0x111114,.4),0,.67,0,null,18);cy(a,.025,.025,.03,br,0,.69,0,null,8);
+    rod(a,.14,.7,0,.2,.88,0,.012,br,6);
+    con(a,.24,.4,br,.02,.98,.0,[0,0,-PI/2.2],16);
+    var h=C.mkHit("gramo",-1.9,.8,3.35,.6);})();
+  C.items['gramo']=function(h){var n=[392,392,440,392,523,494,392,392,440,392,587,523],t=0;n.forEach(function(f,i){tone(f,t,.28,.1,'triangle');t+=(i%6===5?.5:.3);});
+    h.userData.n=(h.userData.n||0)+1;C.toast(['🎶 הגרמופון מנגן "מעוז צור" בקול חורק. בצד מישהו כבר מזמזם.','🎶 התקליט נתקע על "ישועתי". תרגיל לסבלנות.','🎶 הפעם בלי חריקות, כמעט נשמע כמו במקהלה.'][(h.userData.n-1)%3]);};
+  FEAT('hall-gramophone');
+  /* 2. מוסך: כלבלב ישן על מיטה עם קערת מים ועצם */
+  (function(){var a=grp(R,9.9,0,9.2,-.6);cy(a,.45,.5,.1,FAB(0x7a2a2a),0,.05,0,null,18);cy(a,.34,.34,.02,FAB(0xd8c9a0),0,.11,0,null,18);
+    cy(a,.1,.08,.06,SILVER,.62,.03,.2,null,12);cy(a,.085,.085,.01,M(0x6aa8d8,.2),.62,.06,.2,null,12);
+    bx(a,.16,.04,.04,CREAM,-.6,.02,.3,[0,.4,0]);sp(a,.04,.04,.04,CREAM,-.68,.03,.27);sp(a,.04,.04,.04,CREAM,-.52,.03,.33);
+    C.putAnimal("dog",9.9,9.2,-.9,.75);
+    var hh=C.mkHit("dogz",9.9,.4,9.2,.65);})();
+  C.items['dogz']=function(h){h.userData.n=(h.userData.n||0)+1;var k=(h.userData.n-1)%4;C.sfx('pick');
+    if(k===0)tone(200,0,.15,.12,'square'),tone(150,.18,.2,.12,'square');
+    C.toast(['🐶 הכלב פותח עין אחת, מרחרח וחוזר לישון. הוא שומר רק על המוסך, לא על הסופגניות.','🐶 "הב!" שקט. כנראה חלם על עצם בצורת סביבון.','🐶 הוא מזיז את הזנב פעם אחת. זה כבר נחשב קבלת פנים.','🐶 על הקערה כתוב "ג׳ק". הכלב מתעקש שקוראים לו "מכבי".'][k]);};
+  FEAT('garage-dog');
+  /* 3. מבוא המגדל: פעמון נחושת על הקיר המערבי עם חבל */
+  (function(){var a=grp(R,-3.55,0,-6.3,PI/2),br=BRASS,bell=grp(grp(scene,-3.55,1.92,-6.3,PI/2),0,0,.36,0);
+    bx(a,.4,.5,.05,WOOD(0x4a2c16,.55),0,1.9,.03);bx(a,.05,.05,.4,br,0,2.14,.2);bx(a,.05,.2,.05,br,0,2.04,.38);
+    con(bell,.15,.24,br,0,-.12,0,null,16);cy(bell,.17,.17,.02,br,0,-.25,0,null,16);sp(bell,.035,.035,.035,br,0,-.28,0);
+    rod(a,0,1.64,.36,0,1.2,.36,.01,M(0xb89868,.9),5);sp(a,.04,.04,.04,M(0xb89868,.9),0,1.18,.36);
+    var swing=0;
+    C.items['towerBell']=function(h){C.sfx('pick');[523,1047,1568].forEach(function(f,i){tone(f,0,2.2/(1+i),[.16,.07,.04][i]);});swing=1;C.toast('🔔 הפעמון מצלצל בכל הטירה. אפילו הינשוף הציץ בבהלה.');};
+    C.winAnim.push(function(t){if(swing>.01){bell.rotation.x=Math.sin(t*9)*swing*.4;swing*=.985;}else if(swing){swing=0;bell.rotation.x=0;}});
+    C.mkHit('towerBell',-3.2,1.5,-6.3,.6);})();
+  FEAT('tower-bell');
+  /* 4. בריכות: מדחום קיר "טמפרטורת המים" */
+  [['pool_r',-3.97,-PI/2],['pool_b',3.97,PI/2]].forEach(function(q){var z=-6.1,pl=new T.Mesh(UP,MB(label('המים 28 מעלות · כמעט חם',256,80,'#0e5a7a','#fff6d8','#e8c030',34)));pl.scale.set(.9,.28,1);pl.position.set(q[1],1.75,z);pl.rotation.y=q[2];R.add(pl);
+    C.mkHit('poolTemp',q[1]+(q[1]<0?-.3:.3),1.7,z,.6);});
+  C.items['poolTemp']=function(h){h.userData.n=(h.userData.n||0)+1;C.sfx('pick');C.toast(['🌡️ המדחום מראה 28 מעלות. הברווז הגומי טוען שזה 40.','🌡️ מישהו הדביק פתק: "המים חמים רק בסיפורים".','🌡️ המים בדיוק לפי הטעם: לא קר מדי ולא חם מדי, כמו דייסה.'][(h.userData.n-1)%3]);};
+  FEAT('pool-thermo');
+  flush(R);
+}
 /* ---------- הרצה ---------- */
-[['hall',typeof hall==='function'?hall:null],['studio',typeof studio==='function'?studio:null],['garage',typeof garage==='function'?garage:null],['archive',typeof archive==='function'?archive:null],['tower',typeof tower==='function'?tower:null],['exits',typeof exits==='function'?exits:null],['pools',typeof pools==='function'?pools:null],['extras',extras],['extrasB',extrasB],['extras2',extras2]].forEach(function(p){if(p[1])try{p[1]();}catch(e){ERR(p[0],e);}});
+[['hall',typeof hall==='function'?hall:null],['studio',typeof studio==='function'?studio:null],['garage',typeof garage==='function'?garage:null],['archive',typeof archive==='function'?archive:null],['tower',typeof tower==='function'?tower:null],['exits',typeof exits==='function'?exits:null],['pools',typeof pools==='function'?pools:null],['extras',extras],['extrasB',extrasB],['extras2',extras2],['extrasC',extrasC]].forEach(function(p){if(p[1])try{p[1]();}catch(e){ERR(p[0],e);}});
 C.winAnim.push(function(t){ANIM.forEach(function(f){f(t);});FL.forEach(function(s,i){var q=1+Math.sin(t*10+i*2)*.12+Math.sin(t*17+i)*.07;s.scale.set(.07*q,.1*(2-q),1);});});
 
 /* ================= סבב מוסיף (ריצה 2026-12-08, קומת קרקע) ================= */

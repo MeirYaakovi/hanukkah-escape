@@ -110,4 +110,18 @@ ROOMS.forEach(function(r){if(NOCHAL[r.id])return;var cx=(r.b[0]+r.b[1])/2,cz=(r.
   if(r1.g_green||r1.g_court)F('הגינה נגישה מהמרתף ללא מפתח');else P('אין מעבר מהמרתף לגינה בלי מפתח');
   me.inv={rc:{}};updateLocks();
 })();
+// 11. רגרסיה: חדר שהמפה מציגה כפתוח חייב להיות נגיש ברגל (בלי לעבור בחדר נעול) בכל ספירת אתגרים; גינה דורשת מפתח (טלפורט מהמפה לא עוקף את המוסך)
+(function(){
+  var tsv=teamStages;teamStages=function(){return 8;};var bad=[];
+  for(var c=0;c<=20;c++){me.inv={rc:{},key:1,bsafe:1,at_secret:1,bkey:1};for(var i=0;i<c;i++)me.inv.rc['fake'+i]=1;updateLocks();
+    var rr=flood(h.spawn[0],h.spawn[1]).rooms;
+    ROOMS.forEach(function(r){if(r.team||r.pool)return;if(roomState(r).ok&&!rr[r.id])bad.push(r.id+'@'+c);});}
+  teamStages=tsv;
+  if(bad.length)F('חדר פתוח במפה אבל לא נגיש ברגל (מלכודת טלפורט / NEED לא מונוטוני): '+bad.slice(0,8).join(' '));else P('כל חדר פתוח נגיש ברגל בכל ספירת אתגרים (NEED מונוטוני לאורך המסלול)');
+  me.inv={rc:{}};for(var j=0;j<20;j++)me.inv.rc['fake'+j]=1;updateLocks();
+  var gl=ROOMS.filter(function(r){return r.id.indexOf('g_')===0&&roomState(r).ok;}).map(function(r){return r.id;});
+  if(gl.length)F('חדרי גינה פתוחים לטלפורט בלי מפתח (עוקף את המוסך): '+gl.join(','));else P('הגינה נעולה בלי מפתח נחושת גם בטלפורט');
+  me.inv.key=1;updateLocks();if(!roomState(ridx('g_court')).ok)F('הגינה לא נפתחת עם מפתח ומספיק אתגרים');
+  me.inv={rc:{}};updateLocks();
+})();
 return {report:rep};

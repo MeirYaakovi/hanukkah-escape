@@ -1229,6 +1229,114 @@ C.items.bsocks=function(){
   var tw=[[4.32,1.26,35.9,.16],[4.34,1.36,36.4,.12],[4.3,1.2,36.7,.14]].map(function(q,i){return {s:halo(q[0],q[1],q[2],q[3],0xfff0b0,.0),b:q[3],ph:i*2.1};});
   anims.push(function(t){tw.forEach(function(w){var v=Math.max(0,Math.sin(t*1.3+w.ph));v=v*v*v;w.s.material.opacity=.85*v;var sc=w.b*(.6+.7*v);w.s.scale.set(sc,sc,1);});});
 })();
+/* ================= ריצה 9: שבעה שדרוגים נוספים במרתף ================= */
+(function(){
+  var glass=new T.MeshStandardMaterial({color:0xbfe0e8,roughness:.1,metalness:.1,transparent:true,opacity:.28,depthWrite:false});
+  var white=sm(0xf0ece4,.7),cream=sm(0xe4d2a8,.8),cop=sm(0xb0683a,.4,.7);
+  var copD=new T.MeshStandardMaterial({color:0xb0683a,roughness:.4,metalness:.7,side:T.DoubleSide});
+
+  /* 1. מסדרון: פעמון נחושת על זרוע ברזל, מצלצל בלחיצה */
+  (function(){
+    var g=grp(-2.0,2.55,18.55,0);
+    bx(g,iron,.05,.05,.5,0,0,-.2);bx(g,iron,.05,.3,.04,0,-.14,-.42);
+    var pv=new T.Group();pv.position.set(0,0,0);g.add(pv);
+    var bell=new T.Mesh(new T.LatheGeometry([[.03,.12],[.05,.11],[.07,.04],[.1,-.06],[.14,-.16],[.16,-.2],[.13,-.2]].map(function(p){return new T.Vector2(p[0],p[1]);}),14),copD);
+    bell.position.y=-.1;pv.add(bell);cy(pv,iron,.012,.1,0,.1,0);sp(pv,iron,.025,.025,.025,0,-.3,0);
+    pv.position.y=-.08;
+    var sw=0,ph=0,ring=0;
+    C.items.bbell=function(){sw=.55;ring=1;C.sfx('ok');say('bell',['דנג! 🔔 הפעמון מצלצל בכל המרתף. מישהו בקומה למעלה בטח הרים גבות.','דינג־דונג! 🔔 הצליל מהדהד במסדרון. מישהו כתב על הפעמון: "לצלצל רק בחג".']);};
+    ihit('bbell',-2.0,2.2,18.9,.55);
+    anims.push(function(t){if(sw>.002){sw*=.985;ph+=.3;pv.rotation.x=Math.sin(ph)*sw;}else{sw=0;pv.rotation.x=0;}});
+    F('hall-bell');
+  })();
+
+  /* 2. יקב: עכבר רץ לאורך הקיר, בורח בלחיצה */
+  (function(){
+    var g=new T.Group();scene.add(g);var gm=sm(0x8a8580,.9),pk2=sm(0xd9a0a0,.9);
+    g.scale.set(1.5,1.5,1.5);var bd=sp(g,gm,.03,.025,.06,0,.03,0);var hd=sp(g,gm,.02,.02,.03,0,.035,.065);sp(g,pk2,.006,.006,.006,0,.035,.095);
+    sp(g,pk2,.012,.012,.004,-.016,.055,.055);sp(g,pk2,.012,.012,.004,.016,.055,.055);
+    var tail=cy(g,pk2,.003,.12,0,.02,-.12);tail.rotation.x=PI/2-.15;
+    var cx=-11.9,z=29.45,tt=0,panic=0,lt=-1;
+    var h2=ihit('bmouse',cx,.1,z,.4);
+    C.items.bmouse=function(){panic=2.2;C.sfx('pick');say('mouse',['צ׳יק צ׳יק! 🐭 העכבר נבהל ורץ לחור. הוא רק חיפש גבינה מהשולחן.','העכבר עצר, הסתכל עליך, ורץ. הוא בטוח שאתה הוא האשם בחוסר הגבינה.']);};
+    anims.push(function(t){var d=lt<0?.016:Math.min(.1,t-lt);lt=t;if(panic>0)panic-=d;tt+=d*(panic>0?4:1);
+      var s=Math.sin(tt*.45),x=cx+.85*Math.max(-1,Math.min(1,s*1.8)),mv=Math.abs(Math.cos(tt*.45))*(Math.abs(s*1.8)<1?1:0);
+      g.position.set(x,FY+.012,z);g.rotation.y=Math.cos(tt*.45)>0?PI/2:-PI/2;tail.rotation.z=Math.sin(tt*14)*.5*mv;bd.position.y=.03+Math.sin(tt*30)*.003*mv;
+      h2.position.set(x,FY+.1,z);});
+    F('cellar-mouse');
+  })();
+
+  /* 3. דוודים: נורת אזהרה מסתובבת על הקיר המזרחי */
+  (function(){
+    var g=grp(4.7,2.0,25.0,-PI/2);
+    bx(g,iron,.2,.05,.2,0,0,0);
+    var dm=new T.MeshStandardMaterial({color:0xaa1010,emissive:0xff2010,emissiveIntensity:.6,roughness:.3,transparent:true,opacity:.9});
+    var dome=new T.Mesh(new T.SphereGeometry(.09,10,8,0,PI*2,0,PI/2),dm);dome.position.y=.025;g.add(dome);
+    var rot=new T.Group();rot.position.y=.07;g.add(rot);bx(rot,sm(0xffb0a0,.4),.12,.012,.02,0,0,0);
+    var hl=halo(4.5,2.1,25.0,.8,0xff3018,.4);var on=true;
+    C.items.bbeacon=function(){on=!on;C.sfx(on?'ok':'pick');C.toast(on?'נורת האזהרה מהבהבת שוב 🚨 הכול כרגיל. כמעט.':'כיבית את נורת האזהרה. מישהו בטח יתפלא למה פתאום שקט.');};
+    ihit('bbeacon',4.5,2.1,25.0,.5);
+    anims.push(function(t){rot.rotation.y=t*5;var v=on?.5+.5*Math.sin(t*5):0;dm.emissiveIntensity=.15+.9*v;hl.material.opacity=.55*v;});
+    F('boiler-beacon');
+  })();
+
+  /* 4. מחסן: שולחן קטן עם צלחת סופגניות, לוחצים ואוכלים */
+  (function(){
+    var g=grp(8.3,0,28.7,0);
+    cy(g,dwood,.4,.04,0,.72,0);cy(g,wood,.04,.72,0,.36,0);cy(g,dwood,.22,.03,0,.015,0);
+    cy(g,cream,.22,.015,0,.75,0);
+    var sf=[],jam=sm(0xa01830,.5),dough=sm(0xc88a3a,.8);
+    [[-.09,-.06],[.1,-.05],[0,.1],[-.1,.09],[.1,.1]].forEach(function(p,i){var s=new T.Group();s.position.set(p[0]*1.1,.79,p[1]*1.1);g.add(s);sp(s,dough,.07,.03,.07,0,0,0);sp(s,white,.045,.012,.045,0,.022,0);sp(s,jam,.012,.008,.012,.02,.03,.01);s.visible=i<4;sf.push(s);});
+    var left=4;
+    C.items.bsufg=function(){if(left>0){left--;sf[left].visible=false;C.sfx('pick');say('sf',['נאם! 🍩 סופגנייה עם ריבה. נשארו '+left+'. אבקת סוכר על כל המסדרון.','הריבה נזלה על החולצה. שווה את זה. נשארו '+left+' סופגניות.']);}
+      else{left=4;sf.forEach(function(s,i){s.visible=i<4;});C.sfx('ok');C.toast('מישהו הוסיף צלחת סופגניות חדשה 🍩 יש שוב ארבע.');}};
+    ihit('bsufg',8.3,.85,28.7,.5);
+    F('storage-sufganiyot');
+  })();
+
+  /* 5. כביסה: מכונת כביסה עם תוף מסתובב וחלון זכוכית */
+  (function(){
+    var g=grp(-5.62,0,31.7,-PI/2);/* פונה מערבה */
+    bx(g,sm(0xdcdcd4,.5),.7,.92,.55,0,.46,0);bx(g,sm(0xbcbcb4,.5),.7,.12,.02,0,.86,.28);
+    cy(g,iron,.2,.04,0,.45,.285).rotation.x=PI/2;
+    var dr=new T.Group();dr.position.set(0,.45,.28);g.add(dr);
+    var inner=new T.Mesh(new T.CircleGeometry(.17,16),new T.MeshBasicMaterial({color:0x5a7480}));inner.position.z=.002;dr.add(inner);
+    var cl=new T.Group();dr.add(cl);[[0xd04040,.08,.03],[0x4060d0,-.07,.06],[0xe0c040,.02,-.08],[0x40a060,-.06,-.05]].forEach(function(c){bx(cl,new T.MeshBasicMaterial({color:c[0]}),.08,.07,.01,c[1],c[2],.006);});
+    var gl=new T.Mesh(new T.CircleGeometry(.17,16),glass);gl.position.z=.012;dr.add(gl);
+    var kn=cy(g,brass,.03,.02,.2,.86,.29);kn.rotation.x=PI/2;
+    var run=false,spd=0;
+    C.items.bwasher=function(){run=!run;C.sfx(run?'chat':'pick');C.toast(run?'המכונה פועלת 🧺 בום, בום, בום. הגרב האבודה כנראה בפנים.':'המכונה נעצרה. בפנים נשארו שלוש גרביים, כולן שמאליות.');};
+    ihit('bwasher',-5.9,.5,31.7,.55);
+    anims.push(function(t){spd+=((run?4:0)-spd)*.05;if(spd>.01){cl.rotation.z+=spd*.016;g.position.x=-5.62+Math.sin(t*40)*.002*(spd/4);}});
+    F('laundry-washer');
+  })();
+
+  /* 6. כספת: מצלמת אבטחה סורקת את החדר */
+  (function(){
+    var g=grp(4.68,2.75,31.8,-PI/2);
+    bx(g,iron,.1,.1,.04,0,0,0);bx(g,iron,.03,.03,.2,0,-.03,.1);
+    var pan=new T.Group();pan.position.set(0,-.06,.2);g.add(pan);bx(pan,sm(0xcfcfcf,.4,.3),.1,.08,.2,0,-.03,.05);cy(pan,sm(0x111114,.2),.03,.02,0,-.03,.17).rotation.x=PI/2;
+    var led=sp(pan,sm(0xff2020,.3),.012,.012,.012,.03,.02,.0);
+    var m=new T.MeshBasicMaterial({color:0xff2020});led.material=m;
+    C.items.bcam=function(){C.sfx('bad');say('cam',['המצלמה מסתובבת אליך 📹 ומבטיחה לא לספר לאף אחד. כמעט.','על המצלמה פתק: "מצלמה מזויפת". המצלמה לא מסכימה.']);};
+    ihit('bcam',4.45,2.7,31.9,.55);
+    anims.push(function(t){pan.rotation.y=Math.sin(t*.5)*.9;m.color.setRGB(Math.sin(t*4)>0?1:.25,.1,.1);});
+    F('vault-camera');
+  })();
+
+  /* 7. מעבר סודי: צנצנת גחליליות על ארגז */
+  (function(){
+    var g=grp(11.7,0,31.5,0);
+    bx(g,dwood,.45,.4,.45,0,.2,0);
+    cy(g,glass,.09,.2,0,.5,0);cy(g,iron,.092,.02,0,.61,0);cy(g,iron,.092,.015,0,.395,0);
+    var ff=[];for(var i=0;i<4;i++){var s=new T.Sprite(new T.SpriteMaterial({map:GLOW,color:0xd8ff60,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.8}));s.scale.set(.09,.09,1);g.add(s);ff.push(s);}
+    var bright=0;
+    C.items.bjar=function(){bright=1;C.sfx('pick');say('jar',['צנצנת גחליליות ✨ הן מאירות אחרי כל טפיחה. אחת מהן נראית כמו נר חנוכה קטן.','הגחליליות רוקדות. לא עוצרים אותן, הן רק מבקשות לראות את המעבר.']);};
+    ihit('bjar',11.7,.5,31.5,.45);
+    anims.push(function(t){bright*=.97;for(var i=0;i<4;i++){var a=t*.7+i*1.6;ff[i].position.set(Math.sin(a)*.06,.5+Math.sin(t*1.3+i*2)*.07,Math.cos(a*1.3)*.06);ff[i].material.opacity=Math.max(.15,(.4+.4*Math.sin(t*3+i*1.9))*(.6+bright));}});
+    F('secret-jar');
+  })();
+})();
 })();
 
 /* ================= ריצה שעתית: 7 תוספות למרתף ================= */
