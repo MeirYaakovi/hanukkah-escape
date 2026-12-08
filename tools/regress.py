@@ -15,7 +15,7 @@ HOOK=("window.__dbg={me:function(){return me;},players:function(){return Object.
  "setup:function(){setupChallenges();},rooms:function(){return ROOMS.filter(function(r){return roomState(r).ok;}).map(function(r){return r.id;});},"
  "setPhase:function(p){setPhase(p);},chat:function(){return chatLog.map(function(c){return c.m;});},traitor:function(t){return traitorId(t);},"
  "score:function(t){return teamScore(t,true);},move:function(x,z){camera.position.x=x;camera.position.z=z;posDirty=true;},roster:function(){return roster();},"
- "votes:function(){return votes;},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;}};")
+ "votes:function(){return votes;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;}};")
 def build():
     s=open(os.path.join(REPO,'index.html'),encoding='utf8').read()
     k=s.index('</script>',s.index('function frame(now)'));e=s.rindex('})();',0,k)
@@ -76,6 +76,16 @@ async def main():
         gl=await E(A,"__dbg.ghostInfo()");check('יש אובייקטים שיכולים להפוך שקופים',gl>20,gl)
         g=await E(A,"__dbg.ghostAt(Math.floor(__dbg.ghostInfo()/2))")
         check('בתוך אובייקט הוא נעשה שקוף',g[0]>=1,g);check('אחרי היציאה הוא חוזר להיות אטום',g[1]==0 and g[2]==False,g)
+        # ---- כלי מתייוון
+        istr=await E(B,"__dbg.forceTr()");check('נועה הוגדרה מתייוון בבדיקה',istr==True,istr)
+        await B.wait_for_timeout(800)
+        check('כפתור כלי מתייוון מופיע למתייוון',await E(B,"getComputedStyle(document.getElementById('tkb')).display")!='none')
+        check('כפתור כלי מתייוון לא מופיע לאחרים',await E(A,"getComputedStyle(document.getElementById('tkb')).display")=='none')
+        await E(B,"document.getElementById('tkb').click()")
+        check('חלון כלים נפתח',await E(B,"document.getElementById('tkm').classList.contains('open')"))
+        await E(B,"document.querySelectorAll('#tkList button')[0].click()")
+        msg=await E(B,"document.getElementById('tkMsg').textContent");check('ריגול מציג נקודות של הקבוצה השנייה',('נקודות' in msg),msg)
+        await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         # ---- צ'אט
         await B.click('#bChat');await B.fill('#chatIn','שלום משפחה בדיקה');await B.click('#chatSend');await A.wait_for_timeout(1200)
         chA=await E(A,"__dbg.chat()");check('אמא מקבלת הודעת צ׳אט מנועה',any('שלום משפחה בדיקה' in x for x in chA),chA)

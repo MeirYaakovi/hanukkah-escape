@@ -96,6 +96,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
     <div id="emotes"></div>
     <button class="ib" id="bEmo">😀</button>
     <button class="ib" id="sab">⚡ הפסקת חשמל</button>
+    <button class="ib" id="tkb">😈 כלים</button>
     <button class="ib" id="uvb">🔦</button>
   </div>
   <div class="jl" style="left:44px">הליכה</div><div class="jl" style="right:42px">הסתכלות</div>
@@ -179,6 +180,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
   <div id="chips2" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div>
   <div style="display:flex;gap:6px"><input class="in" id="chatIn" maxlength="140" placeholder="כתבו הודעה…" style="font-size:16px;text-align:right"><button class="go" id="chatSend" style="width:auto;margin:0;padding:0 16px">שלח</button></div>
   <p class="hint">"לכולם" נראה לשתי הקבוצות. "🔒 לצוות" נראה רק לקבוצה שלכם, אבל גם המתייוון שלכם קורא אותו… 😉</p></div></div>
+<div class="modal" id="tkm"><div class="card"><h2>😈 כלי המתייוון</h2><p>רק אתה רואה את זה. כל כלי מוגבל במספר פעמים ובהמתנה של 30 שניות.</p><div id="tkList"></div><div class="msg" id="tkMsg"></div></div></div>
 <div class="modal" id="vote"><div class="card"><h2>🗳️ הצבעה: מי המתייוון שלנו?</h2><p>בחרו מחבר קבוצה אחד את מי שלדעתכם עובד בשביל הקבוצה השנייה. אי אפשר להצביע על עצמכם. צדקתם: +150.</p><div id="voteList"></div><div class="msg" id="voteMsg"></div></div></div>
 <div class="modal" id="reveal"><div class="card" style="text-align:center"><h2 style="padding:0">הפרשה נחשפת…</h2><div id="revBody"></div><button class="go" id="revOk">סגור</button></div></div>
 <div class="modal" id="cat"><div class="card" style="max-width:640px"><button class="x" data-close="cat">✕</button><h2>📋 כל החידות</h2><div id="catBody"></div></div></div>
@@ -395,7 +397,7 @@ function netConnect(){
   cl.on('close',lost);cl.on('error',lost);cl.on('offline',lost);
 }
 function resetLocal(){
-  me.pts=0;me.solved={};me.w=0;me.h=0;me.bonus=false;me.inv={};me.dig={};me.sab=2;me.fd=null;me.fr=null;lsSet('me_'+me.id,me);
+  me.pts=0;me.solved={};me.w=0;me.h=0;me.bonus=false;me.inv={};me.dig={};me.sab=2;me.tk=null;me.fd=null;me.fr=null;lsSet('me_'+me.id,me);
   window.__allLit=0;toast('המארח איפס את המשחק. מתחילים מחדש!');
 }
 function enc(obj,key){var s0=JSON.stringify(obj).replace(/[\u007f-\uffff]/g,function(c){return '\\u'+('0000'+c.charCodeAt(0).toString(16)).slice(-4);}),k=h32(key+'s'),o='';for(var i=0;i<s0.length;i++)o+=String.fromCharCode(s0.charCodeAt(i)^k.charCodeAt(i%k.length));return btoa(o);}
@@ -419,6 +421,8 @@ function onMsg(t,s){
     }else if(a[1]==='sab'){
       darkUntil=Date.now()+9000;sfx('zap');
       if(!STAGE_MODE&&started&&!iAmTraitor())toast('⚡ הפסקת חשמל! נראה שמישהו שיחק במפסק…');
+    }else if(a[1]==='fake'){
+      if(!STAGE_MODE&&started&&me.id&&teamOf(me.id)!==o2.t){toast('🔔 הקבוצה השנייה הדליקה עוד נר!');sfx('ok');}
     }
     return;
   }
@@ -1555,7 +1559,7 @@ function refreshAll(){
   if(started&&!STAGE_MODE){tp.style.display='';tp.textContent=TE[tm]+' '+TN[tm]+' · '+teamScore(tm)+' נק׳';tp.style.borderColor=TC[tm];}else tp.style.display='none';
   $('bHost').style.display=(me.id&&cfg.admin===me.id&&!STAGE_MODE)?'':'none';
   $('cbadge').textContent=unread?('('+unread+')'):'';
-  var sb=$('sab');sb.style.display=(!STAGE_MODE&&started&&iAmTraitor()&&(me.sab||0)>0)?'block':'none';sb.textContent='⚡ הפסקת חשמל ('+(me.sab||0)+')';
+  $('tkb').style.display=(!STAGE_MODE&&started&&iAmTraitor())?'block':'none';var sb=$('sab');sb.style.display=(!STAGE_MODE&&started&&iAmTraitor()&&(me.sab||0)>0)?'block':'none';sb.textContent='⚡ הפסקת חשמל ('+(me.sab||0)+')';
   $('bVisit').style.display=(started&&!STAGE_MODE)?'':'none';$('bLog').style.display=(started&&!STAGE_MODE)?'':'none';
   $('vbar').style.display=(visiting&&!STAGE_MODE)?'flex':'none';
   if(visiting){var vp=players[visiting];$('vname').textContent='🚪 אתם בחדר של '+(vp?vp.name:'?');var rc=(vlogs[visiting]||{})[me.id]||{};$('vHelp').disabled=!!rc.a;$('vHelp').textContent=rc.a?'🎁 כבר עזרת':'🎁 עזרה (+10)';$('vSteal').style.display=iAmTraitor()?'':'none';$('vSteal').disabled=!!rc.s;}
@@ -1966,6 +1970,19 @@ $('sab').addEventListener('click',function(){
   lastSab=Date.now();me.sab--;saveMe();pub('ev/sab',{ts:nowT()},false);darkUntil=Date.now()+9000;sfx('zap');
   toast('⚡ חבלת בחשמל. אף אחד לא יודע שזה אתה 😈');dirty=true;
 });
+
+/* ===== כלי המתייוון ===== */
+var lastTk=0,FRAMES=['אני חושד שמישהו מאיתנו עובד בשביל השניים. תבדקו את היומן.','מצאתי משהו מוזר בחדר שלי, מי היה כאן?','לא פתרתי כלום, מישהו יכול לעזור לי?','שימו לב למי שנכנס לחדרים בלי לפתור חידות…'];
+function tkc(){me.tk=me.tk||{spy:3,frame:2,fake:2};return me.tk;}
+function tkRender(){
+  var box=$('tkList');box.textContent='';var c=tkc(),t=teamOf(me.id);
+  function row(lbl,n,fn){var b=el('button','sm',lbl+' ('+n+')');b.style.display='block';b.style.margin='6px 0';b.disabled=n<=0;b.addEventListener('click',fn);box.appendChild(b);}
+  row('🔍 ריגול: כמה נקודות יש לקבוצה השנייה?',c.spy,function(){if(tkCool())return;c.spy--;saveMe();$('tkMsg').textContent='🔍 '+(t==='r'?'🔵':'🔴')+' לקבוצה השנייה יש '+teamScore(opp(t),false)+' נקודות.';tkRender();});
+  row('🎭 הודעה מזויפת בשם חבר קבוצה',c.frame,function(){if(tkCool())return;var ms=members(t).filter(function(i){return i!==me.id;}),R=roster();if(!ms.length){$('tkMsg').textContent='אין חברי קבוצה נוספים.';return;}var f=ms[Math.floor(Math.random()*ms.length)],pl=R[f]||{};c.frame--;saveMe();pub('ev/chat',{i:f,n:pl.name||'?',e:pl.emoji||'🙂',t:t,m:FRAMES[Math.floor(Math.random()*FRAMES.length)],ts:nowT(),tm:1},false);$('tkMsg').textContent='🎭 נשלחה הודעה לצ׳אט הקבוצה בשם '+(pl.name||'?')+'.';tkRender();});
+  row('🔔 התראת שווא לקבוצה השנייה',c.fake,function(){if(tkCool())return;c.fake--;saveMe();pub('ev/fake',{t:t,ts:nowT()},false);$('tkMsg').textContent='🔔 הקבוצה השנייה חושבת שהדלקתם נר.';tkRender();});
+}
+function tkCool(){if(Date.now()-lastTk<30000){$('tkMsg').textContent='חכו '+Math.ceil((30000-(Date.now()-lastTk))/1000)+' שניות.';return true;}lastTk=Date.now();return false;}
+$('tkb').addEventListener('click',function(){if(!iAmTraitor())return;$('tkMsg').textContent='';tkRender();openM('tkm');});
 $('logout').addEventListener('click',function(){try{localStorage.removeItem(LS+'sess');}catch(e){}location.reload();});
 
 /* ================= HOST ================= */
@@ -2027,7 +2044,7 @@ $('hostWipe').addEventListener('click',function(){
   Object.keys(players).forEach(function(id){pub('s/p/'+id,null,true);});Object.keys(votes).forEach(function(id){pub('s/v/'+id,null,true);});
   Object.keys(vlogs).forEach(function(h){Object.keys(vlogs[h]).forEach(function(v){pub('s/vl/'+h+'/'+v,null,true);});});vlogs={};players={};votes={};fin={phase:'idle'};pub('s/fin',null,true);
   var keep=cfg.finaleAt,next={epoch:Date.now()};if(keep)next.finaleAt=keep;cfg=next;pub('s/cfg',cfg,true);lsSet('epoch_'+gkey,next.epoch);
-  me.pts=0;me.solved={};me.w=0;me.h=0;me.bonus=false;me.inv={};me.dig={};me.sab=2;me.fd=null;me.fr=null;window.__allLit=0;autoT=false;shownTraitor=false;visiting=null;saveMe();dirty=true;hostMsg('המשחק אופס ✓');
+  me.pts=0;me.solved={};me.w=0;me.h=0;me.bonus=false;me.inv={};me.dig={};me.sab=2;me.tk=null;me.fd=null;me.fr=null;window.__allLit=0;autoT=false;shownTraitor=false;visiting=null;saveMe();dirty=true;hostMsg('המשחק אופס ✓');
 });
 
 /* ================= INPUT ================= */
@@ -2244,7 +2261,7 @@ function userStep(){
   var chosen={emoji:me.emoji,tier:me.tier,look:me.look},loc=lsGet('me_'+id),ep=lsGet('epoch_'+gkey);
   if(cfg.epoch&&ep!==cfg.epoch){loc=null;lsSet('epoch_'+gkey,cfg.epoch);}
   me={id:id,name:n,emoji:chosen.emoji,tier:chosen.tier,look:chosen.look,pts:0,solved:{},w:0,h:0,bonus:false,inv:{},dig:{},sab:2,ph:ph,pw:pw,jt:nowT(),fd:null,fr:null};
-  if(loc&&loc.ph===ph){me.pts=loc.pts||0;me.solved=loc.solved||{};me.w=loc.w||0;me.h=loc.h||0;me.bonus=!!loc.bonus;me.inv=loc.inv||{};me.dig=loc.dig||{};if(loc.sab!=null)me.sab=loc.sab;me.jt=loc.jt||me.jt;if(loc.fd!=null)me.fd=loc.fd;if(loc.fr!=null)me.fr=loc.fr;}
+  if(loc&&loc.ph===ph){me.pts=loc.pts||0;me.solved=loc.solved||{};me.w=loc.w||0;me.h=loc.h||0;me.bonus=!!loc.bonus;me.inv=loc.inv||{};me.dig=loc.dig||{};if(loc.sab!=null)me.sab=loc.sab;if(loc.tk)me.tk=loc.tk;me.jt=loc.jt||me.jt;if(loc.fd!=null)me.fd=loc.fd;if(loc.fr!=null)me.fr=loc.fr;}
   if(d){
     me.jt=d.jt||me.jt;if(d.fd!=null)me.fd=d.fd;if(d.fr!=null)me.fr=d.fr;me.emoji=d.emoji||me.emoji;me.tier=d.tier||me.tier;me.look=d.look||me.look;
     if(!loc||(d.pts||0)>=me.pts){me.pts=d.pts||0;me.solved=d.solved||{};me.w=d.w||0;me.h=d.h||0;me.bonus=!!d.bonus;var sc=d.sec?dec(d.sec,pw):null;if(sc){me.inv=sc.i||{};me.dig=sc.d||{};if(sc.s!=null)me.sab=sc.s;}}
