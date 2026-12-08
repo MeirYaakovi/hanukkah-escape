@@ -377,7 +377,7 @@ updSnd();
 /* ================= NETWORK (MQTT over WebSocket) ================= */
 var P='',gkey='',gname='',gpass='',gmode='join',onReady=null;
 var BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
-var mq=null,bi=0,netOK=false,connectedAt=0,tOff=0,chatLog=[],unread=0,darkUntil=0;
+var cfgRecv=0,finRecv=0,mq=null,bi=0,netOK=false,connectedAt=0,tOff=0,chatLog=[],unread=0,darkUntil=0;
 function nowT(){return Date.now()+tOff;}
 try{fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}).then(function(r){var d=r.headers.get('date');if(d){var t=new Date(d).getTime();if(t)tOff=t-Date.now();}}).catch(function(){});}catch(e){}
 function netStatus(t){var e=$('cstat');if(e)e.textContent=t;}
@@ -396,6 +396,11 @@ function netConnect(){
   cl.on('connect',function(){
     done=true;netOK=true;connectedAt=Date.now();netStatus('מחובר ✓');
     cl.subscribe([P+'/s/#',P+'/pos/#',P+'/ev/#'],{qos:0});
+    /* אם השרת הציבורי איבד הודעות שמורות (הפעלה מחדש), מחזירים את ההגדרות והשלב מהעותק המקומי */
+    var c0=cfgRecv,f0=finRecv;
+    setTimeout(function(){if(mq!==cl||!netOK||!started)return;
+      if(cfgRecv===c0&&cfg.gname)pub('s/cfg',cfg,true);
+      if(finRecv===f0&&fin.phase&&fin.phase!=='idle')pub('s/fin',fin,true);},3500);
     if(onReady){var f=onReady;onReady=null;setTimeout(f,2300);}
     if(me.name)saveMe();
   });
@@ -403,7 +408,7 @@ function netConnect(){
   function lost(){
     if(cl.__lost)return;cl.__lost=true;netOK=false;netStatus('מתחבר מחדש…');
     try{cl.end(true);}catch(e){}
-    if(!done)bi++;
+    if(!done||Date.now()-connectedAt<4000)bi++;
     setTimeout(function(){if(mq===cl||!mq)netConnect();},done?1500:600);
   }
   cl.on('close',lost);cl.on('error',lost);cl.on('offline',lost);
@@ -447,10 +452,10 @@ function onMsg(t,s){
   }else if(a[1]==='vl'){
     var hh=a[2],vv=a[3];if(hh&&vv){vlogs[hh]=vlogs[hh]||{};if(!s)delete vlogs[hh][vv];else vlogs[hh][vv]=JSON.parse(s);}
   }else if(a[1]==='cfg'){
-    cfg=s?JSON.parse(s):{};
+    cfg=s?JSON.parse(s):{};cfgRecv++;if(cfg.gname&&gkey)lsSet('cfgbak_'+gkey,cfg);
     if(cfg.epoch&&me.name&&lsGet('epoch_'+gkey)!==cfg.epoch){var had=me.pts>0||Object.keys(me.solved).length>0;lsSet('epoch_'+gkey,cfg.epoch);if(had){resetLocal();saveMe();}}
   }else if(a[1]==='fin'){
-    fin=s?JSON.parse(s):{phase:'idle'};onFin();
+    fin=s?JSON.parse(s):{phase:'idle'};finRecv++;onFin();
   }
   dirty=true;
 }
@@ -1995,7 +2000,7 @@ var lastChat=0;
 (function(){var c=$('chips2');['🕵️ מי ביקר אצלי?','😱 גנבו לי נקודות!','🙏 מי יכול לעזור לי?','🤔 אני חושד במישהו','🍩 סופגניות!'].forEach(function(t){var b=el('button','sm',t);b.addEventListener('click',function(){$('chatIn').value=t;sendChat();});c.appendChild(b);});})();
 var chatTeam=false;
 $('chatMode').addEventListener('click',function(){chatTeam=!chatTeam;$('chatMode').textContent=chatTeam?'🔒 לצוות שלי בלבד':'🌐 לכולם';$('chatIn').placeholder=chatTeam?'הודעה סודית לצוות…':'כתבו הודעה…';});
-function sendChat(){var inp=$('chatIn'),m=inp.value.trim();if(!m||!me.name)return;if(Date.now()-lastChat<700)return;lastChat=Date.now();pub('ev/chat',{i:me.id,n:me.name,e:me.emoji,t:teamOf(me.id),m:m.slice(0,140),ts:nowT(),tm:chatTeam?1:0},false);inp.value='';}
+function sendChat(){var inp=$('chatIn'),m=inp.value.trim();if(!m||!me.name)return;if(!netOK){toast('אין חיבור כרגע, ההודעה לא נשלחה. נסו שוב בעוד רגע.');return;}if(Date.now()-lastChat<700)return;lastChat=Date.now();pub('ev/chat',{i:me.id,n:me.name,e:me.emoji,t:teamOf(me.id),m:m.slice(0,140),ts:nowT(),tm:chatTeam?1:0},false);inp.value='';}
 $('chatSend').addEventListener('click',sendChat);
 $('chatIn').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat();});
 $('bChat').addEventListener('click',function(){unread=0;renderChat();openM('chat');dirty=true;});
@@ -2098,8 +2103,8 @@ $('hostReset').addEventListener('click',function(){Object.keys(votes).forEach(fu
 $('hostWipe').addEventListener('click',function(){
   if(!confirm('לאפס את כל המשחק לכולם?'))return;
   Object.keys(players).forEach(function(id){pub('s/p/'+id,null,true);});Object.keys(votes).forEach(function(id){pub('s/v/'+id,null,true);});
-  Object.keys(vlogs).forEach(function(h){Object.keys(vlogs[h]).forEach(function(v){pub('s/vl/'+h+'/'+v,null,true);});});vlogs={};players={};votes={};fin={phase:'idle'};pub('s/fin',null,true);
-  var keep=cfg.finaleAt,next={epoch:Date.now()};if(keep)next.finaleAt=keep;cfg=next;pub('s/cfg',cfg,true);lsSet('epoch_'+gkey,next.epoch);
+  Object.keys(vlogs).forEach(function(h){Object.keys(vlogs[h]).forEach(function(v){pub('s/vl/'+h+'/'+v,null,true);});});vlogs={};players={};votes={};fin={phase:'idle'};pub('s/fin',null,true);onFin();
+  var keep=cfg.finaleAt,next={gname:cfg.gname||gname,epoch:Date.now()};if(cfg.admin)next.admin=cfg.admin;if(keep)next.finaleAt=keep;cfg=next;pub('s/cfg',cfg,true);lsSet('epoch_'+gkey,next.epoch);
   me.pts=0;me.solved={};me.w=0;me.h=0;me.bonus=false;me.inv={};me.dig={};me.sab=2;me.tk=null;me.fd=null;me.fr=null;window.__allLit=0;autoT=false;shownTraitor=false;visiting=null;saveMe();dirty=true;hostMsg('המשחק אופס ✓');
 });
 
@@ -2297,6 +2302,7 @@ function groupStep(mode){
   var tries=0,sbi=lsGet('bi_'+gkey);if(typeof sbi==='number')bi=sbi;
   var ready=function(){
     clearTimeout(tm);
+    if(mode==='new'&&!cfg.gname){var bk=lsGet('cfgbak_'+gkey);if(bk&&bk.gname){cfg=bk;pub('s/cfg',cfg,true);}}
     if(mode==='join'&&!cfg.gname){
       if(tries<BROKERS.length-1){tries++;bi++;gm.textContent='בודק שרת אחר…';resetNet();cfg={};players={};onReady=ready;netConnect();return;}
       var bak=lsGet('cfgbak_'+gkey);
@@ -2324,7 +2330,8 @@ function userStep(){
   if(d&&d.ph&&d.ph!==ph){um.textContent='השם הזה כבר תפוס בקבוצה, והסיסמה לא תואמת.';return;}
   var chosen={emoji:me.emoji,tier:me.tier,look:me.look},loc=lsGet('me_'+id),ep=lsGet('epoch_'+gkey);
   if(cfg.epoch&&ep!==cfg.epoch){loc=null;lsSet('epoch_'+gkey,cfg.epoch);}
-  me={id:id,name:n,emoji:chosen.emoji,tier:chosen.tier,look:chosen.look,pts:0,solved:{},w:0,h:0,bonus:false,inv:{},dig:{},sab:2,ph:ph,pw:pw,jt:nowT(),fd:null,fr:null};
+  var maxJt=0;Object.keys(players).forEach(function(k){if(k!==id&&players[k]&&players[k].jt>maxJt)maxJt=players[k].jt;});
+  me={id:id,name:n,emoji:chosen.emoji,tier:chosen.tier,look:chosen.look,pts:0,solved:{},w:0,h:0,bonus:false,inv:{},dig:{},sab:2,ph:ph,pw:pw,jt:Math.max(nowT(),maxJt+1),fd:null,fr:null};
   if(loc&&loc.ph===ph){me.pts=loc.pts||0;me.solved=loc.solved||{};me.w=loc.w||0;me.h=loc.h||0;me.bonus=!!loc.bonus;me.inv=loc.inv||{};me.dig=loc.dig||{};if(loc.sab!=null)me.sab=loc.sab;if(loc.tk)me.tk=loc.tk;me.jt=loc.jt||me.jt;if(loc.fd!=null)me.fd=loc.fd;if(loc.fr!=null)me.fr=loc.fr;}
   if(d){
     me.jt=d.jt||me.jt;if(d.fd!=null)me.fd=d.fd;if(d.fr!=null)me.fr=d.fr;me.emoji=d.emoji||me.emoji;me.tier=d.tier||me.tier;me.look=d.look||me.look;
@@ -2333,6 +2340,7 @@ function userStep(){
   lsSet('sess',Object.assign(lsGet('sess')||{},{u:n,w:pw}));
   if(!cfg.admin){cfg=Object.assign({},cfg,{admin:id});pub('s/cfg',cfg,true);}
   me.lg=((players[id]&&players[id].lg)||[]).concat(Date.now()).slice(-40);$('intro').style.display='none';started=true;dirty=true;saveMe();playBgm();ac();
+  if(fin.phase&&fin.phase!=='idle'){lastPhase='idle';onFin();}
   if(!lsGet('howto_'+id)){lsSet('howto_'+id,1);setTimeout(function(){openM('howto');},900);}
   toast(d?('ברוך שובך, '+n+'! ההתקדמות שלך נטענה.'):'ברוכים הבאים! מצאו את 8 הסימנים הזוהרים בחדר ופתרו אותם. מפתח נחושת מוסתר איפשהו בחדר 🔍');
 }
