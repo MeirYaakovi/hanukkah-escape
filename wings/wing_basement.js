@@ -321,7 +321,7 @@ var DEF={
  secret:{id:'b_secret',b:[5.25,13.75,30.25,37.75],spawn:[6.6,34,-PI/2]}
 };
 var RM={};
-Object.keys(DEF).forEach(function(k){RM[k]={A:new Atlas(1024,512),B:null};RM[k].B=new Builder(RM[k].A);});
+Object.keys(DEF).forEach(function(k){RM[k]={A:new Atlas(1024,(k==='hall'||k==='storage')?1024:512),B:null};RM[k].B=new Builder(RM[k].A);});
 function secretOpen(){var m=C.me;return !!(m&&m.inv&&m.inv.bsafe);}
 Object.keys(DEF).forEach(function(k){var d=DEF[k];d.cx=(d.b[0]+d.b[1])/2;d.cz=(d.b[2]+d.b[3])/2;
   var def={id:d.id,name:NAMES[k],emoji:EMO[k],floor:-1,y:FY,b:d.b,spawn:d.spawn,cx:d.cx,cz:d.cz};
@@ -1185,10 +1185,10 @@ C.items.bsocks=function(){
 
   /* 7. כביסה: חבל כביסה עם בגדים מתנדנדים */
   (function(){
-    var g=grp(-11.4,0,32.0,0);var cols=[0xd04040,0x4060d0,0xe0c040,0x40a060,0xf0f0f0,0xc060c0,0x40b0c0];
+    var g=grp(-12.2,0,32.0,0);g.scale.x=.7;var cols=[0xd04040,0x4060d0,0xe0c040,0x40a060,0xf0f0f0,0xc060c0,0x40b0c0];
     var rope=bx(g,sm(0xb8a070,1),4.2,.012,.012,0,2.3,0);bx(g,iron,.05,.1,.05,-2.1,2.3,0);bx(g,iron,.05,.1,.05,2.1,2.3,0);
     var cl=[];cols.forEach(function(c,i){var p=new T.Group();p.position.set(-1.8+i*.6,2.3,0);g.add(p);var o=bx(p,sm(c,.95),i%3===1?.2:.36,i%3===1?.3:.5,.012,0,-.17,0);if(i%3===2)o.scale.set(.4,.22,.012),o.position.y=-.11;cl.push(p);});
-    hit(-11.4,1.9,32.2,.9,['חבל כביסה עם גרביים, חולצות וצעיף מנצח 🧦. בגד אחד נראה כמו דגל של אומה שלא הוכרה.','גרב אחת תמיד חסרה. אולי הסוד של הכספת קשור לגרב. לא.']);
+    hit(-12.2,1.9,32.2,.9,['חבל כביסה עם גרביים, חולצות וצעיף מנצח 🧦. בגד אחד נראה כמו דגל של אומה שלא הוכרה.','גרב אחת תמיד חסרה. אולי הסוד של הכספת קשור לגרב. לא.']);
     anims.push(function(t){for(var i=0;i<cl.length;i++)cl[i].rotation.z=Math.sin(t*1.3+i*.9)*.09;});
     F('laundry-line');
   })();

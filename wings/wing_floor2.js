@@ -801,8 +801,8 @@ var dreidelSeq=[],dreidelObjs=[];
     var hd=new T.Mesh(new T.CylinderGeometry(.025,.025,.2,8),mBrass);hd.position.y=.55;g.add(hd);var kn=new T.Mesh(new T.SphereGeometry(.04,8,6),mBrass);kn.position.y=.67;g.add(kn);S.add(g);g.position.y=Y0+y+.15;
     var h=C.mkHit('f2dreidel',x,y+.45,z,.26);h.userData.li=li;h.userData.pos=pos;dreidelObjs[li]={g:g,baseY:Y0+y+.15,x:x,z:z};});
   /* שלט לחידה */
-  plaque(8.2,1.7,-30.64,PI,1.25,'ארבעה סביבונים','סדרו אותם כך שיספרו את הסיפור');
-  decoy(8.2,1.7,-30.7,.5,['"ארבעה סביבונים מחכים לסדר. מישהו תלה בבית משפט של ארבע מילים, האות הראשונה של כל מילה עומדת על סביבון." (בחדר התפירה, מישהו רקם אותו) 🪡']);
+  plaque(8.2,2.35,-30.64,PI,1.25,'ארבעה סביבונים','סדרו אותם כך שיספרו את הסיפור');
+  decoy(8.2,2.35,-30.7,.5,['"ארבעה סביבונים מחכים לסדר. מישהו תלה בבית משפט של ארבע מילים, האות הראשונה של כל מילה עומדת על סביבון." (בחדר התפירה, מישהו רקם אותו) 🪡']);
   C.winAnim.push(function(t){dreidelObjs.forEach(function(d){if(!d)return;if(d.spin>0){d.spin-=0.016;d.g.rotation.y+=.5;}else if(d.lift>0){d.g.position.y=d.baseY+.1;d.lift-=0.016;}else{d.g.position.y=d.baseY;d.g.rotation.y*=.9;}});});
   wallClock(3.48,2.4,-32.2,PI/2,.13);
   hang(3.46,1.85,-33.2,PI/2,.5,.6,LAND(2),160,190,mWalnut);

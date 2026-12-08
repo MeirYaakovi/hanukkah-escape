@@ -15,9 +15,16 @@ function hsh(s){return fnv(s,2166136261).toString(36)+'-'+fnv('pz|'+s,0x2f6b9d3)
 function nz(s){
   s=String(s==null?'':s).toLowerCase().replace(/[֑-ׇ]/g,'');
   if(/^[\d\s:.,\-\/׳'״"]+$/.test(s)&&/\d/.test(s))return 'd'+s.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
+  /* מספר עם יחידה במילים (״132 נרות״, ״6 פעולות״): מתעלמים מהאותיות */
+  if(/\d/.test(s)&&/^[\d\s:.,\-\/׳'״"א-ת]+$/.test(s)&&!/\d[א-ת]+\d/.test(s.replace(/\s/g,'')))return 'd'+s.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
   s=s.replace(/[^א-תa-z0-9]/g,'');
-  return s.replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ');
+  s=s.replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ');
+  /* מספר במילים (שש, שתים עשרה...) נחשב כמו הספרות */
+  if(NUMW[s]!=null)return 'd'+NUMW[s];
+  return s;
 }
+var NUMW0={'אחד':1,'אחת':1,'שניים':2,'שנים':2,'שתיים':2,'שתים':2,'שלוש':3,'שלושה':3,'ארבע':4,'ארבעה':4,'חמש':5,'חמישה':5,'שש':6,'שישה':6,'שבע':7,'שבעה':7,'שמונה':8,'תשע':9,'תשעה':9,'עשר':10,'עשרה':10,'אחדעשר':11,'אחתעשרה':11,'שניםעשר':12,'שתיםעשרה':12,'שניםעשרה':12,'שנימעשר':12,'שנייםעשר':12,'שתייםעשרה':12};
+var NUMW={};Object.keys(NUMW0).forEach(function(k){NUMW[k.replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ')]=NUMW0[k];});
 /*PZH-END*/
 var A={
   dreidel:['iuea45-1tsgr4j'],
@@ -26,7 +33,7 @@ var A={
   gallery:['1qst54t-1cpy7q3'],
   xylo:['94lccn-17ds63d'],
   clock:['1eqsws9-xbwm2j'],
-  atbash:['1yodtuz-f2uawl'],
+  atbash:['1yodtuz-f2uawl','1yvjys4-ibhqne','cerhsl-k2n5e3'],
   timeline:['15hitym-13n914w','f6dqac-1x6p63u'],
   candles:['198l5tz-8bklbl'],
   riddles:['r362s8-d0k28m','staknu-ooz51w'],
@@ -34,7 +41,13 @@ var A={
   jugs:['12lkfj3-8l6r85'],
   meta:['29dk42-aixvwc']
 };
-function check(id,val){var h=hsh(nz(val)),a=A[id]||[];for(var i=0;i<a.length;i++)if(a[i]===h)return true;return false;}
+function check(id,val){
+  var base=nz(val),a=A[id]||[],c=[base];
+  if(base.charAt(0)==='ה'&&base.length>=4)c.push(base.slice(1));              /* ״הגבורה״ = ״גבורה״ */
+  if(id==='logic')c.push(base.replace(/ו(?=דנה|אלי|נועה|גיל)/g,''));         /* ״...נועה וגיל״: ״ו״ החיבור לפני שם */
+  for(var k=0;k<c.length;k++){var h=hsh(c[k]);for(var i=0;i<a.length;i++)if(a[i]===h)return true;}
+  return false;
+}
 
 /* ===== נתוני החידות ===== */
 var ROOMN={hall:'🏛️ הסלון',studio:'🎥 חדר ההפקה',garage:'🚗 המוסך',archive:'📚 ארכיון החידות',tower:'🏰 מבוא המגדל',exit:'🚪 חדר היציאה של הקבוצה שלכם',pool:'🍹 מרפסת הבריכה (אחרי היציאה מהטירה)'};

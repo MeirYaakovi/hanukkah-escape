@@ -652,7 +652,7 @@ function extras2(){
     ANIM.push(function(t){a.position.y=.2+Math.sin(t*1.3+k)*.015;a.rotation.z=Math.sin(t*.9+k*2)*.05;a.position.x=wx+(k?.6:-.6)+Math.sin(t*.2+k)*.1;});
     decoy(wx+(k?.6:-.6),.4,wz+.1,.6,['🦩 פלמינגו מתנפח צף בבריכה. מישהו כתב לו על הכנף: "תפוס! (חצי שעה)".']);FT('ground_flamingo',id);});
   /* 3. חדרי יציאה: חלון לילה עם וילונות בקיר הצפוני */
-  [['exit_r',-6.2],['exit_b',6.2]].forEach(function(q){var R=new T.Group(),x=q[1],z=-3.02;
+  [['exit_r',-5.55],['exit_b',5.55]].forEach(function(q){var R=new T.Group(),x=q[1],z=-3.02;
     if(C.nightWindow)C.nightWindow(x,1.7,z,0,1.1,1.2);
     [-.7,.7].forEach(function(dx){bx(R,.3,1.5,.04,FAB(q[0]=='exit_r'?0xa8262c:0x1f4fa8),x+dx,1.7,z+.05);});rod(R,x-.85,2.5,z+.05,x+.85,2.5,z+.05,.015,BRASS,6);
     flush(R);FT('ground_exitwindow',q[0]);});
