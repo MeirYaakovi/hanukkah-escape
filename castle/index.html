@@ -882,7 +882,7 @@ function tryEscape(){
   if(mine<5){toast('כל הנרות דולקים, אבל רק '+mine+' מהם של הקבוצה שלכם. צריך לפחות 5 כדי שהדלת תיפתח 🕯️');return;}
   me.inv.esc=1;me.pts+=100;
   pub('ev/chat',{i:me.id,n:me.name,e:me.emoji,t:t,m:'🚪🎉 יצא/ה מהטירה דרך דלת היציאה! +100',ts:nowT()},false);
-  toast('🚪🎉 הדלת נפתחת! יצאתם מהטירה. +100 נק׳');sfx('ok');saveMe();refreshAll();
+  saveMe();refreshAll();sfx('ok');codeCfg={k:'esc'};$('carT').textContent='🚪🎉 יצאתם מהטירה!';$('carP').textContent='הדלת נפתחת, +100 נקודות. אתם בחוץ, אבל המשחק של הקבוצה ממשיך.';$('carIn').style.display='none';$('carGo').textContent='הבנתי, סגור';$('carMsg').style.whiteSpace='pre-line';$('carMsg').textContent='📍 מה עכשיו:\n• ממשיכים לפתור תחנות: כל פתרון מוסיף נקודות ועוזר להדליק נרות לקבוצה.\n• חזרו לחדרים כדי לעזור לחברי הקבוצה (צ׳אט קבוצתי 💬) ולחשוף את המתייוון 😈.\n• ביום חמישי 20:30 הפינאלה החי: סופגניות, ריצת 100 מטר והצבעה.';openM('car');
 }
 function mkRoom(r,w,d,tint,lightCol,gaps){
   var wm=wall.clone();wm.color.set(tint);var fm=wood.clone();var cx=r.cx,cz=r.cz;
