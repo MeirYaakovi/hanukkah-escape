@@ -908,9 +908,9 @@ var dreidelSeq=[],dreidelObjs=[];
     var g=cv.getContext('2d'),x=0,dir=1,hits=0,iv=null,msg=gMsg(u.bx);msg.textContent=inv().f2_temp?'כבר פתרתם. אפשר שוב.':'0 מתוך 3';
     function draw(){g.fillStyle='#3a6ab0';g.fillRect(0,0,260,44);g.fillStyle='#d8503a';g.fillRect(180,0,80,44);g.fillStyle='#3aa04a';g.fillRect(100,0,56,44);g.fillStyle='#fff';g.fillRect(x-2,0,4,44);}
     function stop(){if(iv)clearInterval(iv);iv=null;}
-    iv=setInterval(function(){x+=dir*(5+hits*2);if(x>258){x=258;dir=-1;}if(x<2){x=2;dir=1;}draw();},30);draw();
+    function go(){stop();iv=setInterval(function(){x+=dir*(5+hits*2);if(x>258){x=258;dir=-1;}if(x<2){x=2;dir=1;}draw();},30);}go();draw();
     var oc=u.close;u.close=function(){stop();oc();};
-    u.bx.appendChild(gBtn('🛁 עצרו',function(){if(x>=100&&x<=156){hits++;C.sfx('pick');msg.textContent=hits+' מתוך 3';if(hits>=3){stop();if(reward(20,'f2_temp','🛁 המים פושרים בדיוק! האמבטיה מוכנה. +20 נק׳'))u.close();else msg.textContent='מושלם, שוב!';}}else{hits=0;C.sfx('bad');msg.textContent='לא באזור הירוק. מתחילים מחדש.';}}));
+    u.bx.appendChild(gBtn('🛁 עצרו',function(){if(x>=100&&x<=156){hits++;C.sfx('pick');msg.textContent=hits+' מתוך 3';if(hits>=3){stop();if(reward(20,'f2_temp','🛁 המים פושרים בדיוק! האמבטיה מוכנה. +20 נק׳'))u.close();else{msg.textContent='מושלם, שוב!';hits=0;go();}}}else{hits=0;C.sfx('bad');msg.textContent='לא באזור הירוק. מתחילים מחדש.';}}));
     var cl=gBtn('סגירה',function(){stop();u.close();});u.bx.appendChild(cl);};
   /* 3. סדנת התפירה: קופסת כפתורים, ספירה */
   F(-8.0,0,-26.4,0,function(){Cy(mWdS,.18,.04,0,.34,0,12);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){Cy(mWdS,.015,.34,q[0]*.11,0,q[1]*.11,6);});B(col(0x7a5a2a,.8),.26,.06,.18,0,.38,0);B(col(0x5a3a1a,.8),.28,.015,.2,0,.44,0);[[0xd23a4a,-.06],[0x2a6aa0,0],[0xd8b030,.06]].forEach(function(p){Cy(col(p[0],.4),.02,.008,p[1],.455,0,10);});});
@@ -1460,10 +1460,10 @@ try{(function(){
       var g=cv.getContext('2d'),msg=gMsg2(u.bx),got=0,st=[],iv=null,t0=0;
       for(var i=0;i<26;i++)st.push({x:20+Math.random()*220,y:20+Math.random()*160,r:1+Math.random()*1.4,on:0});
       function draw(){g.fillStyle='#050a24';g.fillRect(0,0,260,200);st.forEach(function(s){g.fillStyle=s.on>0?'#fff6b0':'#8a96c0';g.beginPath();g.arc(s.x,s.y,s.on>0?5.5:s.r,0,6.3);g.fill();});}
-      iv=setInterval(function(){t0++;st.forEach(function(s){if(s.on>0)s.on--;});if(t0%14===0){var s=st[Math.floor(Math.random()*st.length)];s.on=18;}draw();},60);draw();
+      function go(){clearInterval(iv);iv=setInterval(function(){t0++;st.forEach(function(s){if(s.on>0)s.on--;});if(t0%14===0){var s=st[Math.floor(Math.random()*st.length)];s.on=18;}draw();},60);}go();draw();
       cv.addEventListener('pointerdown',function(e){var b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*260/b.width,y=(e.clientY-b.top)*200/b.height,hit=false;
         st.forEach(function(s){if(s.on>0&&Math.abs(s.x-x)<16&&Math.abs(s.y-y)<16){s.on=0;hit=true;}});
-        if(hit){got++;C.sfx('pick');msg.textContent=got+' מתוך 5';if(got>=5){clearInterval(iv);if(rew(20,'f2_scope','🔭 מצאתם את כל הכוכבים הנוצצים! +20 נק׳'))u.close();else msg.textContent='שוב הצלחתם!';}}
+        if(hit){got++;C.sfx('pick');msg.textContent=got+' מתוך 5';if(got>=5){clearInterval(iv);if(rew(20,'f2_scope','🔭 מצאתם את כל הכוכבים הנוצצים! +20 נק׳'))u.close();else{msg.textContent='שוב הצלחתם!';got=0;go();}}}
         else{got=Math.max(0,got-1);C.sfx('bad');msg.textContent='החמצה. '+got+' מתוך 5';}});
       var oc=u.close;u.close=function(){clearInterval(iv);oc();};msg.textContent=inv2().f2_scope?'כבר פתרתם. אפשר שוב.':'0 מתוך 5';
       u.bx.appendChild(gBtn2('סגירה',function(){u.close();}));};

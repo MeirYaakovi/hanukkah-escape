@@ -1264,6 +1264,7 @@ try{(function(){
 
 /* ===== ריצה 2026-12-08 (סוכן גן, ריצה 4): 6 שיפורים נוספים ===== */
 try{(function(){
+  var gt=0;anim(function(t){gt=t;});
   function FT(k,room,id){C.feat=C.feat||{};C.feat[k]=room;(C.feats=C.feats||[]).push('garden:'+id);}
   function bits(m){var n=0;while(m){n+=m&1;m>>=1;}return n;}
   /* 1. האגם (פינת הגינה): הכו בחפרפרת (3 תלוליות, מכים 5 פעמים) */
