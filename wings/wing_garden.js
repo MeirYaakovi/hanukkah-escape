@@ -1050,6 +1050,60 @@ function hasB(f,k){var iv=C.me&&C.me.inv||{};return !!((iv[f]||0)&(1<<k));}
   anim(function(t){if(cat.tail)cat.tail.rotation.y=Math.sin(t*.9)*.25;cat.g.scale.y=.66*(1+Math.sin(t*1.6)*.03);var k=(t*.35)%1;zz.position.set(27.7-k*.1,1.55+k*.55,18.0);zz.material.opacity=.7*Math.sin(k*PI);zz.scale.setScalar(.12+k*.18);});
   decoy(null,27.8,1.3,18.2,.7,['חתול האסם 🐈 ישן על החציר. אם יש עכברים, הם יודעים שזו שעת הפסקה.','הוא פותח עין אחת: "אל תעירו אותי לפני הדלקת הנר השמיני".']);
 })();
+/* ===== תוספות ריצה 9: דוכן סופגניות, עורב, פנסי מים וינשוף ===== */
+(function(){
+  var gp=Gp(root,0,0,0);
+  /* 1. חצר הכניסה: דוכן סופגניות חמות */
+  (function(){var rc=mkR('g_court'),X=13.5,Z=5.0,g=Gp(gp,X,0,Z,PI/2),cn=M(0xc8883a,.8),cw=M(0xf4efe4,.9),cb=M(0x2a5aa8,.9);
+    Bx(g,1.6,.06,.8,mWoodL,0,.8,0);Bx(g,1.5,.7,.7,mWoodD,0,.4,-.02);
+    [[-.78,-.38],[.78,-.38],[-.78,.38],[.78,.38]].forEach(function(q){Bx(g,.06,1.9,.06,mWoodD,q[0],.95,q[1]);});
+    for(var i=0;i<6;i++)Bx(g,.28,.05,1.0,i%2?cw:cb,-.7+i*.28,1.92,0);
+    Cy(g,.32,.32,.025,M(0xd8d0c0,.5,.2),0,.84,.05,16);
+    for(i=0;i<7;i++){var a=i*.9,rr=i<6?.18:0;E(g,.075,.05,.075,cn,Math.cos(a)*rr,.89,.05+Math.sin(a)*rr);E(g,.05,.02,.05,cw,Math.cos(a)*rr,.93,.05+Math.sin(a)*rr);}
+    sign(rc,X+.5,1.62,Z,PI/2,1.1,.3,'סופגניות חמות','#7a2a1a','#ffe9b0');
+    block(X-.5,Z-.9,X+.5,Z+.9);
+    var JK=['🍩 חמה וטעימה! "סופגנייה של חנוכה היא כמו נס: קטנה מבחוץ, גדולה בפנים".','🍩 ריבת תות, כמובן. מי שמעדיף ריבת חלב יסתדר גם עם קרם.','🍩 יש סוכר אבקה על האף שלכם. אל תתכחשו.','🍩 הסופגנייה מטוגנת בשמן, כמו הנס. שמן, שמן, ועוד שמן.','🍩 הסופגנייה החמישית: מכאן זה כבר לא נשנוש אלא אסטרטגיה.'];
+    C.items.g_sufg=function(){var iv=inv(),n=(iv.g_sf||0)+1;if(n>5){C.toast('🍩 הדוכן ריק מסופגניות. המוכר מבטיח אפייה חדשה מחר.');C.sfx('chat');return;}
+      iv.g_sf=n;C.saveMe();C.sfx('pick');if(n===5)reward('g_sufg',15,JK[4]);else C.toast(JK[n-1]+' ('+n+'/5)');};
+    custom('g_sufg',X+.2,1.0,Z,.9);feat('court-sufganiyot-stall');})();
+  /* 2. גינת הירק: עורב על עמוד, בורח כשלוחצים וחוזר */
+  (function(){var X=33.8,Z=-1.0,cr=Gp(root,X,1.1,Z,-.8),away=0,wl,wr;
+    Cy(gp,.06,.07,1.1,mWoodD,X,.55,Z,6);
+    E(cr,.08,.075,.15,mBlack,0,.07,0);E(cr,.055,.055,.06,mBlack,0,.14,.12);Cn(cr,.018,.07,M(0xe0a030,.6),0,.135,.2,4,[PI/2,0,0]);Cn(cr,.04,.12,mBlack,0,.07,-.17,4,[-PI/2,0,0]);
+    wl=E(cr,.09,.012,.14,mBlack,-.07,.09,0);wr=E(cr,.09,.012,.14,mBlack,.07,.09,0);
+    block(X-.15,Z-.15,X+.15,Z+.15);
+    var CM=['🐦 קרא! העורב נפנף והתרחק, אבל אל תדאגו: הוא יחזור כשיחשוב שאף אחד לא מסתכל.','🐦 קרא-קרא! הדחליל לא הרשים אותו, אבל אתם כן.'],cn=0;
+    C.items.g_crow=function(){if(performance.now()<away)return;away=performance.now()+5000;C.sfx('chat');C.toast(CM[(cn++)%CM.length]);};
+    custom('g_crow',X,1.3,Z,.6);
+    anim(function(t){var now=performance.now();
+      if(now<away){var u=1-(away-now)/5000;if(u<.3){cr.visible=true;cr.position.set(X+u*9,1.1+u*14,Z-u*7);var f=Math.sin(t*30)*.8;wl.rotation.z=f;wr.rotation.z=-f;}else cr.visible=false;}
+      else{if(!cr.visible){cr.visible=true;cr.position.set(X,1.1,Z);wl.rotation.z=wr.rotation.z=0;}cr.rotation.x=Math.sin(t*1.3)>.8?.25:0;cr.rotation.y=-.8+Math.sin(t*.4)*.5;}});
+    feat('veg-crow');})();
+  /* 3. האגם: ארבעה פנסי נייר צפים שמרחפים על המים */
+  (function(){var rp=mkR('g_pond'),PX=40.8,PZ=-4.4,L=[],mP=new T.MeshStandardMaterial({color:0xffd890,emissive:0xff9a30,emissiveIntensity:.9,roughness:.8}),mH=M(0x5a3a1c,.8),hm=0;
+    for(var i=0;i<4;i++){var q=Gp(root,PX,.075,PZ);Bx(q,.2,.03,.2,mH,0,0,0);Bx(q,.14,.12,.14,mP,0,.075,0);Cn(q,.11,.07,mH,0,.17,0,4,[0,PI/4,0]);
+      var gl=glowSpr(rp,PX,.3,PZ,.55,0xffb040,.55);var h=custom('g_lant',PX,.2,PZ,.5,{k:i});L.push({g:q,gl:gl,h:h,i:i});}
+    var LM=['🏮 פנס נייר צף על המים. בתוכו נר קטן שמרצד בלי להיכבות.','🏮 מישהו שיגר את הפנס הזה כמשאלה לחג האורים.','🏮 הפנס מתנדנד לאט בין הנופרים. הצפרדעים מקנאות.','🏮 הפנס הרביעי: המים כולם זוהרים בצבע זהוב.'];
+    C.items.g_lant=function(h){var iv=inv(),k=h.userData.k,m=iv.g_ln||0;C.sfx('pick');if(m&(1<<k)){C.toast(LM[k]);return;}m|=1<<k;iv.g_ln=m;C.saveMe();
+      if(m===15)reward('g_lnt',20,LM[3]);else C.toast(LM[k]);};
+    anim(function(t){L.forEach(function(o){var a=t*(.07+o.i*.012)+o.i*1.57,x=PX+Math.cos(a)*(1.0+o.i*.25),z=PZ+Math.sin(a)*(.8+o.i*.2),y=.075+Math.sin(t*1.5+o.i)*.012;
+      o.g.position.set(x,y,z);o.g.rotation.z=Math.sin(t*1.2+o.i)*.05;o.gl.position.set(x,y+.2,z);o.gl.material.opacity=.45+Math.sin(t*5+o.i*2)*.1;o.h.position.set(x,y+.15,z);});});
+    feat('pond-lanterns');})();
+  /* 4. הפרדס: ינשוף על עמוד שמסובב את הראש */
+  (function(){var X=43.7,Z=4.8,ow=C.animal('owl');
+    Cy(gp,.07,.08,1.2,mWoodD,X,.6,Z,6);Bx(gp,.3,.04,.12,mWoodL,X,1.2,Z);
+    ow.g.position.set(X,1.22,Z);ow.g.rotation.y=PI/2+.3;ow.g.scale.setScalar(1.1);root.add(ow.g);
+    block(X-.2,Z-.2,X+.2,Z+.2);
+    var HM=['🦉 הוּ-הוּ! הינשוף סובב את הראש כמעט עד הסוף ומביט בכם בחשדנות.','🦉 הוא ער כל הלילה כדי לשמור על הפרדס. תנו לו לנוח קצת בצהריים.','🦉 "מי? מי? מי הדליק את הנר?" שואל הינשוף. אתם!'],hn=0;
+    C.items.g_owl=function(){C.sfx('chat');C.toast(HM[(hn++)%HM.length]);};
+    custom('g_owl',X,1.5,Z,.7);
+    anim(function(t){var k=Math.sin(t*.45);if(ow.g.children[2])ow.g.children[2].rotation.y=Math.abs(k)>.7?k*1.8:k*.3;ow.g.scale.y=1.1*(1+Math.sin(t*1.7)*.02);});
+    feat('orchard-owl');})();
+  mergeLocal(gp);
+  /* תיקון: מסך המים סביב קערת המזרקה העליונה היה רחב מהשפה ונראה כקיר זכוכית תכלכל */
+  (function(){var r=rooms['g_court'];r.g.traverse(function(o){if(o.isMesh&&o.geometry&&o.geometry.type==='CylinderGeometry'&&o.material&&o.material.transparent&&o.material.opacity===.5){o.scale.set(.9,1,.9);o.material.opacity=.3;}});feat('fix-fountain-veil');})();
+})();
+
 })();
 
 /* ===== ריצה 2026-12-08 (סוכן גן): 5 שיפורים נוספים בגן ===== */
