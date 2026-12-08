@@ -427,8 +427,8 @@ function labelTex(txt,col,bg,w,h,size){return T(w||128,h||64,function(g,W,H){g.f
 /* --- חדרי יציאה: לוח גיר על הקיר החיצוני --- */
 (function(){
   var tex=function(){return T(560,380,function(g,w,h){drawBoard(g,w,h,'התור לנר',['ארבעה ילדים','שלושה רמזים'],'#f2f2e6','#26352c','#8a6a3a');});};
-  wallArt(-10.64,1.7,0.2,1,0,1.2,0.82,tex(),0x6a4a22);hit('logic','board',-10.4,1.7,0.2,0.7);
-  wallArt(10.64,1.7,0.2,-1,0,1.2,0.82,tex(),0x6a4a22);hit('logic','board',10.4,1.7,0.2,0.7);
+  wallArt(-10.64,1.7,1.95,1,0,1.1,0.76,tex(),0x6a4a22);hit('logic','board',-10.4,1.7,1.95,0.6);
+  wallArt(10.64,1.7,1.95,-1,0,1.1,0.76,tex(),0x6a4a22);hit('logic','board',10.4,1.7,1.95,0.6);
 })();
 
 /* --- מרפסות הבריכה: שולחן עם שני כדים --- */
