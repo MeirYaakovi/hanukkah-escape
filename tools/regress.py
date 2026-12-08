@@ -72,6 +72,15 @@ async def main():
         check('אמא רואה אווטאר של נועה בחדר',idB in await E(A,"__dbg.av()"),await E(A,"__dbg.av()"))
         # שחקן בחדר אחר לא נראה
         await E(B,"travelTo&&0") if False else None
+        # ---- שיפורי אגפים (רץ רק עם --wings)
+        if WINGS:
+            fe=await E(A,"(window.CASTLE&&CASTLE.feats)||[]")
+            check('אגפים: נרשמו לפחות 40 שיפורים',len(fe)>=40,len(fe))
+            for pre in ['basement','floor2','attic','garden','furnish']:
+                check('אגפים: שיפורים באגף '+pre,sum(1 for x in fe if x.startswith(pre+':'))>=7,[x for x in fe if x.startswith(pre+':')])
+            check('אגפים: אין מזהים כפולים',len(set(fe))==len(fe),len(fe))
+            for it in ['f2xylostart','f2xylo','f2darts']:
+                check('אגפים: פריט '+it+' קיים',await E(A,f"typeof CASTLE.items['{it}']")=='function')
         # ---- שקיפות אובייקטים
         gl=await E(A,"__dbg.ghostInfo()");check('יש אובייקטים שיכולים להפוך שקופים',gl>20,gl)
         g=await E(A,"__dbg.ghostAt(Math.floor(__dbg.ghostInfo()/2))")

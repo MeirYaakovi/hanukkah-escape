@@ -813,6 +813,79 @@ var dreidelSeq=[],dreidelObjs=[];
   plantB(11.2,-33.4,1.0,'ficus');plantB(4.0,-30.9,.7,'cactus');
   F(11.25,.98,-32.2,0,function(){});hanukkiah(11.58,.98,-32.2,.7,1,-PI/2);
 })();
+/* ===================== תוספות נוספות (ריצת בנייה: 9 פריטים) ===================== */
+(function(){
+  function FE(id){(C.feats=C.feats||[]).push('floor2:'+id);}
+  function mesh(g,m,x,y,z){var o=new T.Mesh(g,m);o.position.set(x,y,z);S.add(o);return o;}
+  var gB=new T.BoxGeometry(1,1,1);
+  /* --- חדר המוזיקה: קסילופון + משחק זיכרון צלילים --- */
+  var XC=[0xd8423a,0xe8a02c,0x3aa04a,0x3a7ad8],xm=[];
+  F(8.9,0,-27.15,0,function(){B(mWalnut,.9,.05,.34,0,.62,0);[-1,1].forEach(function(s){B(mWalnut,.05,.62,.3,s*.4,0,0);});B(mBrass,.82,.015,.04,0,.68,.1);B(mBrass,.82,.015,.04,0,.68,-.1);});
+  XC.forEach(function(c,i){var m=new T.MeshStandardMaterial({color:c,roughness:.4,emissive:c,emissiveIntensity:0});xm.push(m);
+    var o=mesh(gB,m,8.9+(i-1.5)*.2,.72,-27.15);o.scale.set(.17,.03,.3-i*.03);
+    var h=C.mkHit('f2xylo',8.9+(i-1.5)*.2,.75,-27.15,.11);h.userData.li=i;});
+  var sim={seq:[],pos:0,show:-1,t:0,state:0,flash:0};
+  C.mkHit('f2xylostart',9.62,.75,-27.15,.12);F(9.62,0,-27.15,0,function(){Cy(mWalnut,.15,.03,0,0,0,10);Cy(mWalnut,.025,.6,0,.03,0,6);Cy(mBrass,.08,.02,0,.63,0,12);Cn(mBrass,.07,.02,.1,0,.65,0,12);});
+  FE('xylophone');
+  C.winAnim.push(function(t){if(sim.state===1){sim.t-=.016;if(sim.t<=0){sim.show++;if(sim.show>=sim.seq.length){sim.state=2;sim.pos=0;sim.show=-1;xm.forEach(function(m){m.emissiveIntensity=0;});C.toast('🎶 עכשיו אתם! נגנו אותם בסדר');}else{sim.t=.55;}}
+    xm.forEach(function(m,i){m.emissiveIntensity=(sim.state===1&&sim.seq[sim.show]===i&&sim.t>.15)?1.2:0;});}
+    else if(sim.flash>0){sim.flash-=.016;if(sim.flash<=0)xm.forEach(function(m){m.emissiveIntensity=0;});}});
+  C.items.f2xylostart=function(){if(sim.state===1)return;sim.seq=[];for(var i=0;i<4;i++)sim.seq.push(Math.floor(Math.random()*4));sim.state=1;sim.show=-1;sim.t=.8;C.sfx('pick');C.toast('🎵 שימו לב לצבעים המאירים');};
+  C.items.f2xylo=function(h){var i=h.userData.li;xm.forEach(function(m){m.emissiveIntensity=0;});xm[i].emissiveIntensity=1.2;sim.flash=.3;C.sfx('pick');
+    if(sim.state!==2){if(sim.state===0)C.toast('🎵 '+['דו','מי','סול','סי'][i]+' (לחצו על הפעמון להתחלת משחק)');return;}
+    if(sim.seq[sim.pos]!==i){sim.state=0;C.sfx('bad');C.toast('❌ לא הצליל הנכון. לחצו על הפעמון להתחלה מחדש');return;}
+    sim.pos++;if(sim.pos>=sim.seq.length){sim.state=0;if(!reward(25,'f2_xylo','🎉 נגנתם את המנגינה בלי טעות! +25 נק׳'))C.toast('🎉 יפה מאוד, שוב מנגינה מושלמת!');}else C.toast('✔ '+sim.pos+'/'+sim.seq.length);};
+  /* --- חדר המוזיקה: מטרונום מתנדנד --- */
+  var mpend;F(10.3,0,-27.1,0,function(){B(mWalnut,.34,.04,.34,0,.7,0);Cn(mWalnut,.09,.035,.3,0,.74,0,4);});
+  (function(){var g=new T.Group();g.position.set(10.3,1.04,-27.1);var mt=new T.MeshStandardMaterial({color:0xd4a63c,metalness:.8,roughness:.3});var rod=new T.Mesh(new T.BoxGeometry(.008,.22,.008),mt);rod.position.y=.1;var wt=new T.Mesh(new T.BoxGeometry(.04,.025,.02),new T.MeshStandardMaterial({color:0xb8682e}));wt.position.y=.17;g.add(rod,wt);S.add(g);mpend=g;})();
+  C.winAnim.push(function(t){mpend.rotation.z=Math.sin(t*4.2)*.45;});
+  decoy(10.3,.95,-27.1,.18,['מטרונום: טיק-טק, טיק-טק. הוא אף פעם לא מאחר, רק התלמידים 🎼','המטרונום קובע: מהר יותר! אבל סבא מנגן לפי הלב ❤️']);
+  FE('metronome');
+  /* --- חדר הילדים: מובייל כוכבים מסתובב --- */
+  (function(){var g=new T.Group();g.position.set(7.2,2.45,-18.4);var sm=new T.MeshStandardMaterial({color:0xf4d46a,emissive:0xf4d46a,emissiveIntensity:.35,roughness:.5});
+    var ringM=new T.MeshStandardMaterial({color:0xd4a63c,metalness:.7,roughness:.4});
+    var ring=new T.Mesh(new T.TorusGeometry(.4,.012,5,20),ringM);ring.rotation.x=PI/2;g.add(ring);
+    var rod=new T.Mesh(new T.CylinderGeometry(.008,.008,.75,5),ringM);rod.position.y=.37;g.add(rod);
+    var sg=new T.OctahedronGeometry(.07,0);
+    for(var i=0;i<5;i++){var a=i*PI*2/5;var st=new T.Mesh(sg,sm);st.scale.set(1,1.4,.5);st.position.set(Math.cos(a)*.4,-.28-(i%2)*.1,Math.sin(a)*.4);g.add(st);
+      var th=new T.Mesh(new T.CylinderGeometry(.003,.003,.28+(i%2)*.1,3),ringM);th.position.set(Math.cos(a)*.4,-.14-(i%2)*.05,Math.sin(a)*.4);g.add(th);}
+    S.add(g);C.winAnim.push(function(t){g.rotation.y=t*.6;});})();
+  decoy(7.2,2.2,-18.4,.5,['מובייל כוכבים: מסתובב לאט כדי שהתינוק ירדם ⭐','אחד הכוכבים תמיד נראה כאילו הוא קורץ... כנראה סתם אור 🌟']);
+  FE('mobile');
+  /* --- הספרייה: ינשוף על מוט --- */
+  F(4.2,0,-25.4,0,function(){Cy(mWalnut,.14,.03,0,0,0,10);Cy(mWalnut,.03,1.2,0,.03,0,6);B(mWalnut,.34,.03,.05,0,1.23,0);});
+  (function(){var a=C.putAnimal('owl',4.2,-25.4,.5,.9);a.g.position.y=1.26+Y0;})();
+  decoy(4.2,1.5,-25.4,.3,['ינשוף: "הו-הו, שקט בספרייה!" 🦉','הוא קורא רק ספרי חוכמה, ובעיקר מחלק עצות שאף אחד לא ביקש.']);
+  FE('owl');
+  /* --- האמבטיה: ברווזון גומי בצף --- */
+  (function(){var g=new T.Group();g.position.set(-9.25,.64,-24.75);var y=new T.MeshStandardMaterial({color:0xffd23a,roughness:.5}),o=new T.MeshStandardMaterial({color:0xf08a1a,roughness:.5}),k=new T.MeshBasicMaterial({color:0x111111});
+    var bd=new T.Mesh(new T.SphereGeometry(.07,10,7),y);bd.scale.set(1.2,.9,1);g.add(bd);var hd=new T.Mesh(new T.SphereGeometry(.045,10,7),y);hd.position.set(.05,.08,0);g.add(hd);
+    var bk=new T.Mesh(new T.BoxGeometry(.04,.015,.04),o);bk.position.set(.1,.07,0);g.add(bk);[-1,1].forEach(function(s){var e=new T.Mesh(new T.SphereGeometry(.008,5,4),k);e.position.set(.07,.1,s*.03);g.add(e);});
+    var tl=new T.Mesh(new T.ConeGeometry(.03,.06,5),y);tl.rotation.z=1.9;tl.position.set(-.09,.05,0);g.add(tl);S.add(g);
+    C.winAnim.push(function(t){g.position.y=.64+Y0+Math.sin(t*1.7)*.008;g.rotation.y=Math.sin(t*.5)*.6;});})();
+  decoy(-9.25,.75,-24.75,.15,['ברווזון גומי: "ציף-ציף!" 🦆 הוא שומר על האמבטיה ממפלצות הקצף','הברווזון מתעקש שהוא צוללת ✨']);
+  FE('duck');
+  /* --- סדנת התפירה: בובת תצוגה --- */
+  F(-5.0,0,-28.6,-PI/2,function(){var m=col(0xe2d3b0,.9),nv=col(0x1d3b66,.9);Cy(mBlack,.16,.03,0,0,0,10);Cy(mBlack,.015,.95,0,.03,0,6);Sp(nv,.17,.3,.12,0,1.28,0);Cn(nv,.2,.14,.3,0,.8,0,10);Cy(m,.04,.1,0,1.55,0,8);Sp(m,.05,.06,.05,0,1.7,0);});
+  decoy(-5.0,1.2,-28.6,.4,['בובת תצוגה: לובשת חליפה לחג ועומדת בשקט. לפחות היא לא מתלוננת על המידה 👔','על הצוואר תלוי סרט מדידה. סבתא אומרת: "מודדים פעמיים, חותכים פעם אחת"']);
+  FE('mannequin');
+  /* --- המרפסת: גחליליות --- */
+  (function(){var fl=[];for(var i=0;i<7;i++){var sp=new T.Sprite(sprM);sp.scale.set(.09,.09,1);var b={sp:sp,x:-11.0+Math.random()*7,y:1.0+Math.random()*1.3,z:-33.4+Math.random()*2.8,p:Math.random()*6};sp.position.set(b.x,b.y,b.z);S.add(sp);fl.push(b);}
+    C.winAnim.push(function(t){for(var i=0;i<fl.length;i++){var b=fl[i];b.sp.position.set(b.x+Math.sin(t*.5+b.p)*.5,b.y+Y0+Math.sin(t*.8+b.p*2)*.25,b.z+Math.cos(t*.4+b.p)*.4);var v=.5+.5*Math.sin(t*2.2+b.p*3);b.sp.scale.setScalar(.04+.08*v);}});})();
+  FE('fireflies');
+  /* --- חדר השינה: כלבלב ישן --- */
+  (function(){F(-6.2,0,-20.6,.5,function(){Cy(col(0x8a3a4a,.95),.42,.1,0,0,0,14);});var a=C.putAnimal('dog',-6.2,-20.6,.6,.55);a.g.position.y=.1+Y0;})();
+  decoy(-6.2,.4,-20.6,.4,['כלבלב ישן: חולם על עצם ענקית. "הב... הב..." 🐶','שששש... הוא ישן. אולי רק סופגנייה תעיר אותו.']);
+  FE('sleepingdog');
+  /* --- חדר המשחקים: מטרת חצים --- */
+  F(6.6,1.55,-33.72,0,function(){CyZ(mBlack,.32,.04,0,0,0,24);[[.27,0xe8dcc0],[.2,0xc0392b],[.15,0xe8dcc0],[.09,0x2a8a4a],[.04,0xc0392b]].forEach(function(p,i){CyZ(col(p[1],.7),p[0],.045,0,0,.003*(i+1),24);});});
+  var dsc=0,dn=0;
+  C.mkHit('f2darts',6.6,1.55,-33.6,.38);
+  C.items.f2darts=function(){var r=Math.random(),s=r<.08?50:r<.3?25:r<.6?15:r<.85?5:0;dsc+=s;dn++;C.sfx(s?'pick':'bad');
+    if(dn<3){C.toast('🎯 חץ '+dn+': '+(s?s+' נקודות':'פספוס')+' (סה״כ '+dsc+')');return;}
+    var tot=dsc;dsc=0;dn=0;if(tot>=60){if(!reward(20,'f2_darts','🏆 '+tot+' נקודות בשלושה חצים! קלעי מעולה. +20 נק׳'))C.toast('🏆 '+tot+' נקודות, כל הכבוד!');}else C.toast('🎯 סה״כ '+tot+' נקודות. צריך 60 לפחות, נסו שוב!');};
+  FE('darts');
+})();
 /* ===================== חידות, פריטים אינטראקטיביים ===================== */
 function inv(){var m=C.me;m.inv=m.inv||{};return m.inv;}
 function reward(pts,flag,msg){var iv=inv();if(iv[flag])return false;iv[flag]=1;C.me.pts=(C.me.pts||0)+pts;C.saveMe();C.refreshAll();C.sfx('ok');C.toast(msg);return true;}
