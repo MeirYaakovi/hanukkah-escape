@@ -440,6 +440,13 @@ function onMsg(t,s){
     }else if(a[1]==='sab'){
       darkUntil=Date.now()+9000;sfx('zap');
       if(!STAGE_MODE&&started&&!iAmTraitor())toast('⚡ הפסקת חשמל! נראה שמישהו שיחק במפסק…');
+    }else if(a[1]==='flick'){
+      if(!STAGE_MODE&&started&&me.id&&teamOf(me.id)!==o2.t){darkUntil=Math.max(darkUntil,Date.now()+1800);sfx('zap');toast('🕯️ הנרות הבהבו… מישהו כיבה נר?');}
+    }else if(a[1]==='fmap'){
+      if(!STAGE_MODE&&started&&me.id&&teamOf(me.id)!==o2.t){toast('🧭 הודעת מפה: '+String(o2.m||'').slice(0,80));sfx('chat');}
+    }else if(a[1]==='ann'){
+      if(!STAGE_MODE&&!started)return;
+      var am=String(o2.m||'').slice(0,140);if(!am)return;window.__lastAnn=am;showAnn(am);sfx('ok');
     }else if(a[1]==='fake'){
       if(!STAGE_MODE&&started&&me.id&&teamOf(me.id)!==o2.t){
         if(o2.k==='room'){var rr=ROOMS[o2.r|0];if(rr){toast('👣 זוהתה כניסה ל'+rr.name+' '+rr.emoji);feedLine({e:'👣',n:'יומן הטירה',m:'מישהו נכנס ל'+rr.name,t:''});sfx('ok');}}
@@ -2303,11 +2310,11 @@ function frame(now){
   if(uvOn)uvLight.position.copy(camera.position);
   for(var k=0;k<9;k++){var fl=flames[k];if(!fl.visible)continue;var q=1+Math.sin(t*10+k*1.7)*0.08+Math.sin(t*17+k)*0.05;fl.scale.set(0.3*q,0.38*(2-q),1);}
   dreidel.rotation.y=t*2.2;
-  for(var s2=1;s2<=8;s2++){stations[s2].halo.material.opacity=0.45+Math.sin(t*2+s2)*0.2;stations[s2].marker.position.y=STATION_POS[s2][1]+Math.sin(t*1.6+s2)*0.04;}
+  if(!(window.__fc=(window.__fc|0)+1&1))for(var s2=1;s2<=8;s2++){stations[s2].halo.material.opacity=0.45+Math.sin(t*2+s2)*0.2;stations[s2].marker.position.y=STATION_POS[s2][1]+Math.sin(t*1.6+s2)*0.04;}
   updateAvatars(dt,t);tickSparks(dt);npcTick(t,dt);cullTick(dt);ghostTick(dt);
   if(dirty||now-lastUI>1000){dirty=false;lastUI=now;refreshAll();}
   renderer.render(scene,camera);
-  if(prevAv&&$('intro').style.display!=='none'){prevAv.rotation.y=Math.PI+Math.sin(t*1.2)*0.7;prevR.render(prevS,prevCam);}
+  if(prevAv&&(window.__introEl||(window.__introEl=$('intro'))).style.display!=='none'){prevAv.rotation.y=Math.PI+Math.sin(t*1.2)*0.7;prevR.render(prevS,prevCam);}
 }
 requestAnimationFrame(frame);
 
@@ -2392,6 +2399,6 @@ function userStep(){
 })();
 })();
 </script>
-<script src="wings/wing_basement.js"></script><script src="wings/wing_floor2.js"></script><script src="wings/wing_attic.js"></script><script src="wings/wing_garden.js"></script><script src="wings/wing_furnish.js"></script><script src="wings/wing_puzzles.js"></script><script src="wings/wing_minigames.js"></script>
+<script src="wings/wing_basement.js"></script><script src="wings/wing_floor2.js"></script><script src="wings/wing_attic.js"></script><script src="wings/wing_garden.js"></script><script src="wings/wing_furnish.js"></script><script src="wings/wing_puzzles.js"></script><script src="wings/wing_minigames.js"></script><script src="wings/wing_minigames2.js"></script>
 </body>
 </html>

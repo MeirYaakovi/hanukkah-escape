@@ -1128,6 +1128,96 @@ C.items.f2mirror=function(){
   ['pointerup','pointerleave','pointercancel'].forEach(function(ev){fg.addEventListener(ev,function(){down=false;last=null;check();});});
   u.addClose();
 };
+/* ===================== ריצת בנייה: 7 שיפורים בקומה השנייה ===================== */
+(function(){
+  function FX(id){(C.feats=C.feats||[]).push('floor2:'+id);}
+  var gUnitB=new T.BoxGeometry(1,1,1),gUnitS=new T.SphereGeometry(1,10,7),gUnitC=new T.CylinderGeometry(1,1,1,8);
+  function mm(g,m,x,y,z,sx,sy,sz,par){var o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);(par||S).add(o);return o;}
+  /* 1. חדר השינה: סל כביסה מנצרים עם גרב שמציץ */
+  (function(){
+    var wk=col(0xb98a52,.95),wk2=col(0x9a6e3a,.95);
+    F(-11.25,0,-20.4,.4,function(){
+      Cn(wk,.27,.3,.55,0,0,0,14);
+      [.12,.26,.4].forEach(function(y){Tor(wk2,.285,.018,0,y+.02,0,PI/2,0,0);});
+      Cy(wk2,.3,.04,0,.55,0,14);Sp(col(0xe8e4dc,.95),.26,.07,.26,0,.6,0);
+      Sp(col(0xc0392b,.9),.06,.13,.05,.1,.62,.08,.4);B(col(0xf0f0f0,.9),.1,.03,.07,.1,.66,.12,.4);
+    });
+    C.mkHit('f2basket',-11.25,.5,-20.4,.38);var bn=0,bm=['🧺 סל הכביסה מלא עד גדותיו. מתחת לגרב האדום נמצאה גרב שנייה, אבל לא של אותו זוג.','מישהו הסתיר כאן כרית סופגניות בשביל אחר כך 🍩 (לא נוגעים!)','בסל שרוך אדום, מגבת, וגרב אחת של סבא. השנייה בטח בצבא 🧦'];
+    C.items.f2basket=function(){C.sfx('pick');C.toast(bm[bn++%bm.length]);};
+    FX('laundrybasket');
+  })();
+  /* 2. האמבטיה: קצף ובועות צפות, משקל ושטיחון */
+  (function(){
+    var foam=col(0xfdfdfb,.95);
+    [[-9.65,-24.5,.1],[-9.35,-24.95,.12],[-9.0,-24.55,.09],[-8.75,-25.0,.11],[-9.9,-25.0,.08],[-8.55,-24.6,.07],[-9.2,-25.15,.08]].forEach(function(f){Sp(foam,f[2],f[2]*.7,f[2],f[0],.62+f[2]*.5,f[1]);});
+    F(-9.25,0,-23.45,0,function(){B(col(0x3a86a8,1),.85,.018,.52,0,0,0);B(col(0xe8f2f6,1),.7,.019,.4,0,0,0);});
+    F(-7.4,0,-23.4,.5,function(){B(col(0xe8e8e4,.4),.46,.05,.34,0,0,0);B(col(0x30343a,.5),.3,.01,.24,0,.05,0);Cy(col(0x222222,.5),.065,.02,.1,.05,.05,14);
+      Cy(mWhite,.058,.012,.1,.07,.05,14);B(mBrass,.01,.012,.05,.1,.07,.06);});
+    var bm=new T.SpriteMaterial({map:C.canvasTex(32,32,function(c){var g=c.createRadialGradient(13,12,1,16,16,14);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(190,225,245,.35)');g.addColorStop(1,'rgba(150,200,235,.55)');c.fillStyle=g;c.beginPath();c.arc(16,16,14,0,6.3);c.fill();}),transparent:true,depthWrite:false});
+    var bb=[];for(var i=0;i<6;i++){var sp=new T.Sprite(bm);S.add(sp);bb.push({sp:sp,x:-9.9+Math.random()*1.3,z:-25.1+Math.random()*.7,p:Math.random()*6,s:.05+Math.random()*.05});}
+    C.winAnim.push(function(t){for(var i=0;i<bb.length;i++){var b=bb[i],k=((t*.18+b.p)%1);b.sp.position.set(b.x+Math.sin(t+b.p)*.05,Y0+.66+k*.5,b.z);b.sp.scale.setScalar(b.s*(k<.9?1:(1-k)*10));}});
+    C.mkHit('f2scale',-7.4,.15,-23.4,.32);var wn=0,wm=['⚖️ המשקל מראה "ארבע כוסות מים ועוד סופגנייה אחת". אנחנו מאמינים לו.','המחט קפצה לרגע ל-120 וחזרה. כנראה בגלל החתול 🐈','המשקל זוכר הכול, אבל משתמש רק במספרים שלא מעליבים. תודה 🙏'];
+    C.items.f2scale=function(){C.sfx('pick');C.toast(wm[wn++%wm.length]);};
+    FX('bathbubbles');FX('bathscale');
+  })();
+  /* 3. סדנת התפירה: שרשרת דגלוני חנוכה לאורך החדר */
+  (function(){
+    var fc=[0x2a6ab8,0xe0e8f0,0xd8a030,0x2a6ab8,0xe0e8f0,0xd8a030],ms=col(0xd8d0c0,.9),x0=-11.6,x1=-3.6,z=-27.05,n=22;
+    for(var i=0;i<n;i++){var u=i/(n-1),x=x0+(x1-x0)*u,y=2.95-Math.sin(u*PI)*.28;
+      CyX(ms,.006,(x1-x0)/(n-1)+.02,x,y,z,4);
+      if(i>0&&i<n-1)Cn(col(fc[i%6],.7),.07,0,.16,x,y-.16,z,3,PI);}
+    var gh=C.mkHit('f2garland',-7.6,2.75,-27.05,.9);var gm=['🎏 שרשרת דגלוני חנוכה: כחול, לבן וזהב. הסבתא תלתה אותה לפני 30 שנה ומאז היא "זמנית".','אחד הדגלונים מצויר עליו סביבון קטן. כנראה חנונית של חג 🕎'];var gn=0;
+    C.items.f2garland=function(){C.sfx('pick');C.toast(gm[gn++%gm.length]);};
+    FX('workgarland');
+  })();
+  /* 4. המרפסת: פעמוני רוח מתנדנדים, לוחצים וצלצלו */
+  (function(){
+    var g=new T.Group(),mt=new T.MeshStandardMaterial({color:0xc9ccd2,roughness:.25,metalness:.85}),mw=new T.MeshStandardMaterial({color:0x8a5a2e,roughness:.8});
+    g.position.set(-9.4,Y0+2.55,-33.15);S.add(g);
+    mm(gUnitC,mw,0,0,0,.2,.03,.2,g);
+    [[-.11,.5],[-.04,.7],[.05,.55],[.11,.4],[0,.62]].forEach(function(p,i){var a=i*1.26;mm(gUnitC,mt,Math.cos(a)*.1,-.03-p[1]/2,Math.sin(a)*.1,.014,p[1],.014,g);mm(gUnitC,col(0x333333,.6),Math.cos(a)*.1,-.04,Math.sin(a)*.1,.002,.04,.002,g);});
+    mm(gUnitC,mw,0,-.45,0,.012,.28,.012,g);mm(gUnitB,mw,0,-.8,0,.1,.12,.01,g);
+    mm(gUnitC,col(0x333333,.6),0,.2,0,.004,.4,.004,g);
+    var amp=.06,hl=C.mkHit('f2chime',-9.4,2.0,-33.1,.4);
+    C.winAnim.push(function(t){g.rotation.z=Math.sin(t*1.7)*amp;g.rotation.x=Math.sin(t*1.3+1)*amp*.6;if(amp>.06)amp*=.992;});
+    C.items.f2chime=function(){amp=.35;C.sfx('pick');C.toast('🎐 פעמוני הרוח מצלצלים בלחן עדין. בחוץ הלילה שקט.');};
+    FX('windchime');
+  })();
+  /* 5. חדר המוזיקה: תקליט זהב ממוסגר על קיר הצפון */
+  (function(){
+    var vd=col(0x111114,.35,.2),gl=col(0xd8b03a,.3,.8);
+    F(6.8,0,-30.15,0,function(){
+      B(mWalnut,.7,.7,.03,0,1.1,0);B(col(0x14281c,.95),.64,.64,.012,0,1.13,.02);
+      CyZ(vd,.27,.012,0,1.45,.05,28);[.22,.17,.12].forEach(function(r){Tor(col(0x2a2a30,.4),r,.004,0,1.45,.058,0,0,0);});
+      CyZ(gl,.085,.014,0,1.45,.06,20);CyZ(vd,.012,.016,0,1.45,.066,8);
+      B(gl,.34,.07,.01,0,1.17,.045);B(col(0x14281c,.9),.3,.035,.004,0,1.185,.052);
+    });
+    C.mkHit('f2record',6.8,1.4,-30.0,.45);var vn=0,vm=['💿 תקליט זהב ממוסגר: "על מכירת אלף עותקים של שירי חנוכה". ארבע מאות מהם נקנו בידי סבתא.','התקליט מסתובב בראש שלכם: "סביבון סוב סוב סוב" 🎶 עכשיו זה אצלכם גם.','על השילוט הקטן כתוב "רק נגינה חיה, בלי להאזין לשכנים".'];
+    C.items.f2record=function(){C.sfx(vn%2?'ok':'pick');C.toast(vm[vn++%vm.length]);};
+    FX('goldrecord');
+  })();
+  /* 6. גלריית האבות: פסל חזה על כן בקצה הצפוני */
+  (function(){
+    F(1.65,0,-33.35,0,function(){
+      B(mStone,.5,.1,.5,0,0,0);Cy(mStone,.17,.8,0,.1,0,12);B(mStone,.42,.06,.42,0,.9,0);
+      Cn(col(0xd8d2c4,.55),.2,.14,.3,0,.96,0,12);Sp(col(0xd8d2c4,.55),.12,.15,.12,0,1.38,0);Sp(col(0xd8d2c4,.55),.05,.04,.04,0,1.36,.11);
+      Cn(col(0x1a1a1e,.8),.1,.04,.08,0,1.48,0,10);
+    });
+    C.mkHit('f2bust',1.65,1.1,-33.35,.45);var bn=0,bm=['🗿 פסל חזה של אחד האבות. עיניו עוקבות אחריכם (כנראה סתם אשליה) 👀','על הכן חרוט: "נח בשלום, מביט בכם בשקט". מעט מחריד.','הפסל חבש כיפה שחורה. הכיפה זזה קצת כשלא הסתכלתם?','אבא של סבא של סבא ישפוט את התנועות שלכם. קבלו זאת בגאווה.'];
+    C.items.f2bust=function(){C.sfx(bn%2?'bad':'pick');C.toast(bm[bn++%bm.length]);};
+    FX('hallbust');
+  })();
+  /* 7. חדר הילדים: קיר ציורי ילדים (גיר שעווה) */
+  (function(){
+    var dr=[function(c,W,H){c.fillStyle='#f6f0dc';c.fillRect(0,0,W,H);c.fillStyle='#8a5a2a';c.fillRect(30,H-50,W-60,16);c.strokeStyle='#e0a020';c.lineWidth=6;[0,1,2,3,4,5,6,7,8].forEach(function(i){var x=34+i*(W-68)/8,h=i===4?70:50;c.beginPath();c.moveTo(x,H-52);c.lineTo(x,H-52-h);c.stroke();c.fillStyle='#e8501c';c.beginPath();c.arc(x,H-58-h,6,0,6.3);c.fill();});},
+      function(c,W,H){c.fillStyle='#d8e8f4';c.fillRect(0,0,W,H);c.fillStyle='#3a7a2a';c.fillRect(0,H-36,W,36);c.fillStyle='#c0392b';c.fillRect(W/2-30,H-92,60,56);c.fillStyle='#8a2a1a';c.beginPath();c.moveTo(W/2-38,H-92);c.lineTo(W/2,H-130);c.lineTo(W/2+38,H-92);c.fill();c.fillStyle='#ffd23a';c.beginPath();c.arc(W-34,34,18,0,6.3);c.fill();},
+      function(c,W,H){c.fillStyle='#fff6d8';c.fillRect(0,0,W,H);c.fillStyle='#d8423a';c.beginPath();c.moveTo(W/2,H-24);c.lineTo(W/2-34,H*.45);c.lineTo(W/2+34,H*.45);c.fill();c.fillStyle='#2a6ab8';c.fillRect(W/2-8,H*.18,16,H*.27);c.fillStyle='#2a8a4a';c.fillRect(W/2-34,H*.45-10,68,10);c.fillStyle='#222';c.font='bold 18px Arial';c.textAlign='center';c.fillText('סביבון',W/2,H-6);}];
+    [5.4,6.05,6.7].forEach(function(x,i){hang(x,1.5,-16.28,PI,.5,.4,dr[i],200,160,col(0xe0b04a,.5,.2));});
+    C.mkHit('f2kidart',6.05,1.5,-16.45,.55);var kn=0,km=['🖍️ ציורי ילדים: חנוכייה עם תשעה נרות, בית עם שמש מחייכת, וסביבון. מישהו חתם "יוסי, גיל 5, אמן".','אפשר לראות שהיה שם שימוש נדיב בצבע אדום. הוא היה הצבע האהוב על כולם.'];
+    C.items.f2kidart=function(){C.sfx('pick');C.toast(km[kn++%km.length]);};
+    FX('kidsdrawings');
+  })();
+})();
 /* ---------- סיום: איחוד והצגה ---------- */
 flush(layers.up,allMeshes);
 C.f2=C.f2||{};C.f2.lights=LIGHTS;C.f2.meshes=allMeshes;
