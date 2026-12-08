@@ -104,7 +104,10 @@ async def main():
         sid=await E(B,"__dbg.me().id")
         for x in (D,D2,F,G):
             pages.remove(x);await x.close()
-        await B.reload(timeout=400000);await B.wait_for_timeout(9000)
+        await B.reload(timeout=400000)
+        try:await B.wait_for_function("window.__dbg&&__dbg.me().name",timeout=60000)
+        except Exception:pass
+        await B.wait_for_timeout(1500)
         nm=await E(B,"__dbg.me().name")
         check('טעינה מחדש כשהשרת ריק: נכנסים אוטומטית עם העותק המקומי',nm=='נועה',nm)
         check('וההגדרות חזרו לשרת',any(k.endswith('s/cfg') for k in retained),list(retained)[:3])
