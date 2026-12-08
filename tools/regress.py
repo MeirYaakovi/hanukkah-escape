@@ -361,8 +361,16 @@ async def main():
         await E(A,"__dbg.mapLv(1)");await A.wait_for_timeout(400)
         mt=await E(A,"(()=>{var sv=document.querySelector('#mapWrap svg'),k=sv.getScreenCTM().a,m=99;sv.querySelectorAll('text[font-weight=\"700\"]').forEach(t=>{m=Math.min(m,parseFloat(t.getAttribute('font-size'))*k)});return [m,document.getElementById('mapWrap').scrollWidth>document.getElementById('mapWrap').clientWidth]})()")
         check('UI: במפת קומה שמות החדרים קריאים (>=8px) והמפה גוללת',mt[0]>=8 and mt[1],mt)
+        # מפה בכל הקומות: כל טקסט (שם ושורת מצב) >=8px
+        bad=[]
+        for lv in ['all',3,2,0,1,-1]:
+            await E(A,f"__dbg.mapLv({lv!r})");await A.wait_for_timeout(250)
+            bad+=await E(A,"(()=>{var sv=document.querySelector('#mapWrap svg');if(!sv)return [];var k=sv.getScreenCTM().a,o=[];sv.querySelectorAll('g > g[clip-path] text').forEach(t=>{var fsz=parseFloat(t.getAttribute('font-size'))*k;if(t.textContent.length>1&&fsz<7.9)o.push(t.textContent+':'+fsz.toFixed(1))});return o})()")
+        check('UI: מפה בכל הקומות, שמות ושורות מצב קריאים (>=8px)',len(bad)==0,bad[:6])
         await E(A,"__dbg.mapLv('all')")
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        nox=await E(A,"[].filter.call(document.querySelectorAll('.modal'),m=>!['vote','reveal'].includes(m.id)&&!m.querySelector('.x')&&m.id!=='pz').map(m=>m.id)")
+        check('UI: לכל חלון (חוץ מהצבעה/חשיפה) יש כפתור ✕ לסגירה במגע',len(nox)==0,nox)
         # דירוג: שמות ארוכים בלי רווחים לא דוחפים את הניקוד אל מחוץ לעמודה
         await E(A,"__dbg.setP('zz1',{name:'ChristopherAlex',emoji:'🦊',pts:70000,solved:{},look:{sk:0,co:1,h:1},jt:5,seen:Date.now()});__dbg.setP('zz2',{name:'דניאל_הגדול_מא',emoji:'🐼',pts:99999,solved:{},look:{sk:0,co:1,h:1},jt:6,seen:Date.now()})")
         await E(A,"document.getElementById('bLead').click()");await A.wait_for_timeout(300)
