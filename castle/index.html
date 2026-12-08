@@ -972,6 +972,8 @@ function openRoomChallenge(id){
   $('pzi').textContent=rcDone()[id]?'כבר פתרתם את האתגר הזה ✓':'פתרו כדי להתקדם: כל אתגר פותח עוד חדרים בטירה.';
   $('pzm').textContent='';$('pzh').style.display=rcDone()[id]?'none':'';renderFrag();
   if(rcDone()[id]){var bx=$('pza');bx.textContent='';bx.appendChild(el('p','','כבר פתרתם את האתגר הזה ✓ ('+rcDone()[id]+' נקודות)'));openM('pz');return;}
+  if(CUSTOM_RG[id]){var bx2=$('pza');bx2.textContent='';$('pzh').style.display='none';$('pzf').textContent='';var cr=cur;
+    try{CUSTOM_RG[id](bx2,function(why){if(cur!==cr||rcDone()[id])return;cur.st=Object.assign({},cur.st,{why:why||''});solveRoom();});openM('pz');return;}catch(e){console.error('roomGame '+id,e);bx2.textContent='';}}
   renderAnswer();openM('pz');
 }
 function solveRoom(){
@@ -1320,13 +1322,15 @@ updateLocks();
 })();
 doorway(2.6,-4.05,0,{front:'🏰 מגדל הטירה',back:'⬅ חזרה לסלון',backRoom:'hall',frontRoom:'tower'});
 /* ===== CASTLE API: תשתית לאגפים נוספים (קבצים תחת wings/) ===== */
-var CUSTOM_ITEMS={};
+var CUSTOM_ITEMS={},CUSTOM_RG={};
 window.CASTLE={
   THREE:THREE,scene:scene,box:box,plane:plane,mat:mat,gold:gold,dark:dark,wood:wood,wall:wall,canvasTex:canvasTex,
   lm:lm,lc:lc,ell:ell,cone:cone,mkHit:mkHit,DECOYS:DECOYS,winAnim:winAnim,person:person,animal:animal,putAnimal:putAnimal,plant:plant,nightWindow:nightWindow,
   wallSet:wallSet,mkRoom:mkRoom,doorway:doorway,mkTerrace:mkTerrace,ROOMS:ROOMS,CONNS:CONNS,ridx:ridx,updateLocks:updateLocks,toast:toast,sfx:sfx,
   get me(){return me;},teamOf:function(id){return teamOf(id);},saveMe:function(){saveMe();},refreshAll:function(){refreshAll();},
   items:CUSTOM_ITEMS,
+  /* משחקי חדר מותאמים: C.roomGames[roomId]=function(box,done){...} ; done(why) מסיים את האתגר ומעניק נקודות ופותח חדרים */
+  roomGames:CUSTOM_RG,
   /* מריץ קוד בנייה כך שכל אובייקט שמתווסף לסצנה מוזז ב-y (לבניית קומות). */
   atY:function(y,fn){var add=scene.add;scene.add=function(o){if(o&&o.position)o.position.y+=y;return add.apply(scene,arguments);};try{fn();}finally{scene.add=add;}},
   /* מוסיף חדר: def={id,name,emoji,floor,y,b:[x0,x1,z0,z1],spawn:[x,z,yaw],cx,cz,gate:function(){return {ok,why}}} */
@@ -2296,6 +2300,6 @@ function userStep(){
 })();
 })();
 </script>
-<script src="wings/wing_basement.js"></script><script src="wings/wing_floor2.js"></script><script src="wings/wing_attic.js"></script><script src="wings/wing_garden.js"></script><script src="wings/wing_furnish.js"></script><script src="wings/wing_puzzles.js"></script>
+<script src="wings/wing_basement.js"></script><script src="wings/wing_floor2.js"></script><script src="wings/wing_attic.js"></script><script src="wings/wing_garden.js"></script><script src="wings/wing_furnish.js"></script><script src="wings/wing_puzzles.js"></script><script src="wings/wing_minigames.js"></script>
 </body>
 </html>

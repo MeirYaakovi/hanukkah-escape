@@ -509,7 +509,7 @@ function terrace(id,tcols){
   var cb=P(.45,-3.15);bx(R,.6,.4,.4,M(0xe8e8ee,.5),cb[0],.2,cb[1]);bx(R,.62,.05,.42,M(tcols[0],.5),cb[0],.42,cb[1]);bx(R,.1,.06,.06,SILVER,cb[0]-.2,.42,cb[1]+.22);
   /* --- פנסי נייר צפים ומעגל הצלה --- */
   var wx=cx,wz=cz-1.2,lan=[];
-  [[-1.3,-.4],[-.4,.45],[.6,-.55],[1.4,.35],[0,-.1]].forEach(function(p,i){var l=grp(scene,wx+p[0],.32,wz+p[1],0);var lm=new T.Mesh(US,ME([0xffd27a,0xff9a6a,0xffe9b0,0xffb870,0xffd27a][i],0xff9a40,1.1));lm.scale.set(.1,.075,.1);l.add(lm);cy(l,.06,.07,.01,M(0x5a3a1a,.8),0,-.08,0,null,10).parent;glowSprite(wx+p[0],.33,wz+p[1],.55,.55,0xffc060,.35);lan.push({g:l,p:p,i:i});});
+  [[-1.3,-1.0],[-.4,-.2],[.6,-1.1],[1.4,-.35],[0,-.75]].forEach(function(p,i){var l=grp(scene,wx+p[0],.32,wz+p[1],0);var lm=new T.Mesh(US,ME([0xffd27a,0xff9a6a,0xffe9b0,0xffb870,0xffd27a][i],0xff9a40,1.1));lm.scale.set(.1,.075,.1);l.add(lm);cy(l,.06,.07,.01,M(0x5a3a1a,.8),0,-.08,0,null,10).parent;glowSprite(wx+p[0],.33,wz+p[1],.55,.55,0xffc060,.35);lan.push({g:l,p:p,i:i});});
   ANIM.push(function(t){lan.forEach(function(o){o.g.position.set(wx+o.p[0]+Math.sin(t*.25+o.i)*.08,.3+Math.sin(t*1.4+o.i*1.7)*.012,wz+o.p[1]+Math.cos(t*.2+o.i)*.06);});});
   var nc=[0xffd23a,0xe5484d,0x3b82f6,0x4ac86a,0xff8a30];nc.forEach(function(col,i){var a=grp(R,wx-1.5+i*.75,.28,wz+1.05-(i%2)*.4,i*1.2);tor(a,.4+(i%2)*.1,.04,M(col,.55),0,0,0,[PI/2,0,0],PI*1.35,8,24);});
   var lb=grp(R,wx+1.0,.28,wz-.9,0);tor(lb,.22,.07,M(0xe5484d,.5),0,0,0,[PI/2,0,0],PI*2,8,20);for(var q=0;q<4;q++){var a=q*PI/2;tor(lb,.07,.072,M(0xf6f4ee,.5),Math.cos(a)*.22,0,Math.sin(a)*.22,[PI/2,0,0],PI*2,6,10).rotation.set(0,-a+PI/2,0);}
@@ -638,7 +638,54 @@ function extras(){
   /* 9. חדרי יציאה: עציצים */
   (function(){if(C.plant){C.plant(-10.2,-2.6,1.0);C.plant(10.2,-2.6,1.0);}FEAT('exit-plants');})();
 }
+
+/* ================= תוספות (סבב נוסף) ================= */
+function extrasB(){
+  var R=new T.Group(),H=function(h,y){return h;};
+  /* 1. הפקה: ערימת ארגזי ציוד מסומנים בפינה הדרום-מזרחית + דקורטיבי */
+  (function(){var a=grp(R,1.9,0,10.0,PI-.2),cs=M(0x2b2b30,.55,.4),tr=M(0xb9b9c0,.4,.8),lb=MB(label('ציוד שביר - לא להפיל',256,64,'#f2d230','#1a1a1e','#1a1a1e',34));
+    bx(a,.9,.5,.6,cs,0,.25,0);bx(a,.8,.4,.55,cs,-.04,.7,0,[0,.12,0]);bx(a,.62,.34,.5,cs,.05,1.07,0,[0,-.2,0]);
+    [-1,1].forEach(function(s){bx(a,.04,.5,.62,tr,s*.45,.25,0);bx(a,.04,.4,.57,tr,s*.4-.04,.7,0,[0,.12,0]);});
+    [-.3,.3].forEach(function(x){cy(a,.05,.05,.03,M(0x111114,.7),x,-.0+.03,.36,[PI/2,0,0],10);});
+    pln(a,.7,.17,lb,0,.38,.31);pln(a,.5,.12,lb,-.04,.78,.285,[0,.12,0]);
+    decoy(1.9,.7,10.0,.6,['ארגז ציוד 🎬: בפנים מצאנו רק שלושה כבלים סבוכים וכריך של אתמול.','על הארגז כתוב "שביר". כנראה הכוונה לאגו של הבמאי.','הצלם אומר שהארגז הזה נפתח רק עם הצעקה "אקשן!"']);})();
+  /* 2. מוסך: ארון כלים אדום על גלגלים עם מגירות ושלט */
+  (function(){var a=grp(R,11.2,0,5.55,0),rd=M(0xb3261e,.45,.35),gy=M(0x8a8a92,.4,.8),lb=MB(label('ארגז כלים - להחזיר למקום',256,64,'#f6f4ee','#7a1a14','#7a1a14',30));
+    bx(a,.9,.85,.5,rd,0,.55,0);bx(a,.96,.05,.56,gy,0,1.0,0);bx(a,.9,.06,.5,rd,0,.45,0);
+    for(var i=0;i<4;i++){bx(a,.78,.15,.01,M(0x962018,.45,.35),0,.67+i*.0+(-i)*.0+(1.5-i)*.19-.1,.255);bx(a,.3,.025,.025,SILVER,0,.67+(1.5-i)*.19-.1+.03,.27);}
+    [[-.4,-.2],[.4,-.2],[-.4,.2],[.4,.2]].forEach(function(p){cy(a,.05,.05,.04,M(0x111114,.7),p[0],.06,p[1],[0,0,PI/2],10);});
+    bx(a,.04,.1,.4,M(0x111114,.7),-.47,.9,0);pln(a,.5,.12,lb,0,1.06,.0,[-PI/2,0,0]);
+    cy(a,.02,.02,.12,M(0xe5c030,.5),-.25,1.08,.1,[0,0,PI/2],8);rod(a,.15,1.03,-.1,.3,1.03,.1,.012,SILVER,6);
+    decoy(11.2,.8,5.6,.55,['ארגז כלים 🔧: בפנים יש 14 מפתחות ברגים ואף אחד מהם לא מתאים.','כתוב על המגירה: "מי שלקח את המברג, שיחזיר". המברג כבר עבר דירה.','בגלל קסם ההנדסה, כל כלי שמחפשים נמצא תמיד במגירה הכי תחתונה.']);})();
+  /* 3. ארכיון: ערימת קלסרים ותיקים עם תוויות */
+  (function(){var a=grp(R,-5.4,0,10.05,.3),cols=[0x6a2a2a,0x2a4a6a,0x3d5a2a,0x7a5a2a,0x4a2a5a],pm=M(0xd8c9a0,.9),lb=MB(label('תיקים ישנים',192,48,'#f0e4c8','#3a2414','#3a2414',28));
+    bx(a,.7,.06,.5,WOOD(0x5a3a20,.6),0,.03,0);
+    for(var i=0;i<5;i++){bx(a,.62,.14,.44,M(cols[i],.85),(i%2?.02:-.02),.13+i*.145,0,[0,(i-2)*.05,0]);bx(a,.58,.1,.01,pm,0,.13+i*.145,.226,[0,(i-2)*.05,0]);}
+    pln(a,.4,.1,lb,0,.45,.235);
+    cy(a,.03,.03,.1,M(0xe8e0d0,.5),.26,.9,.1,null,10);
+    decoy(-5.4,.5,10.0,.5,['קלסרים 📁: על הראשון כתוב "פרוטוקול ישיבת ועד 1987". מעניין פחות ממה שזה נשמע.','תיק ישן: בפנים רק סרגל, מהדק מתכת וחשבונית של סופגניות.','נסו לא לפתוח: אבק של ארכיון גורם לעיטוש בן שלוש דקות.']);})();
+  /* 4. מבוא המגדל: ספסל עץ עם כרית וסל תפוחים ליד הקיר המזרחי */
+  (function(){var a=grp(R,3.05,0,-8.2,-PI/2),w=WOOD(0x5a3a20,.55);
+    bx(a,1.3,.07,.42,w,0,.45,0);[-1,1].forEach(function(s){bx(a,.07,.45,.4,w,s*.55,.225,0);bx(a,.05,.05,.36,w,s*.55,.2,0);});bx(a,1.2,.04,.04,w,0,.2,0);
+    bx(a,.5,.08,.34,VEL(0x7a1d1d),-.3,.52,0,[0,.08,0]);
+    var bk=grp(a,.3,.49,0,0);cy(bk,.17,.14,.12,wicker(0x8a6a3a),0,.06,0,null,14);[[-.06,.04],[.07,.02],[0,-.06]].forEach(function(p,i){sp(bk,.055,.055,.055,M([0xc33a2a,0x8aa83a,0xd8802a][i],.6),p[0],.13,p[1]);});
+    decoy(3.0,.55,-8.2,.55,['ספסל 🪑: מושב של אביר עייף. לפי הסימנים, הוא ישב כאן שעות והמתין להוראות.','סל תפוחים: הם שעווה. מישהו ניסה לנגוס, ועכשיו יש לו חיוך של שעווה.']);})();
+  /* 5. יציאת האדומים: מעמד נעליים ומחצלת (בצד הרחוק מהפתח) */
+  (function(){var a=grp(R,-10.2,0,-2.5,PI/2),w=WOOD(0x6a4424,.55);
+    bx(a,1.0,.04,.34,w,0,.12,0);bx(a,1.0,.04,.34,w,0,.38,0);bx(a,1.0,.04,.34,w,0,.64,0);[-1,1].forEach(function(s){bx(a,.04,.7,.34,w,s*.5,.35,0);});
+    [[-.3,0xc33a2a],[0,0x2a4a6a],[.3,0x222222]].forEach(function(p){bx(a,.12,.07,.26,M(p[1],.8),p[0],.175,0);sp(a,.06,.05,.1,M(p[1],.8),p[0],.2,.05);});
+    [[-.25,0x3a3a40],[.2,0xe8e4dc]].forEach(function(p){bx(a,.12,.07,.26,M(p[1],.8),p[0],.435,0);});
+    bx(a,.9,.014,.3,M(0x1f6a3a,.95),0,.012,.5);
+    decoy(-10.2,.4,-2.5,.5,['מעמד נעליים 👟: זוג אחד אדום, אחד כחול ושלישי בלי בן זוג. סוד המסתורין של הכביסה.','הנעל הימנית מסתתרת מאחור. השמאלית יודעת איפה אבל שותקת.']);})();
+  flush(R);
+  /* 6. מרפסות הבריכה: לחיצה על הצידנית מפעילה צליל התזה */
+  var splashCtx=null;
+  C.items['splashy']=function(h){var d=C.DECOYS[h.userData.di];h.userData.n=(h.userData.n||0)+1;C.toast(d.m[(h.userData.n-1)%d.m.length]);
+    try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;splashCtx=splashCtx||new AC();var c=splashCtx,n=c.sampleRate*.5|0,b=c.createBuffer(1,n,c.sampleRate),dt=b.getChannelData(0);for(var i=0;i<n;i++)dt[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.2)*(.6+.4*Math.sin(i*.02));var s=c.createBufferSource();s.buffer=b;var f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=1400;f.Q.value=.6;var gn=c.createGain();gn.gain.value=.25;s.connect(f);f.connect(gn);gn.connect(c.destination);s.start();}catch(e){}};
+  ['pool_r','pool_b'].forEach(function(id){var r=C.ridx(id);C.DECOYS.push({p:[r.cx,.5,r.cz-3.4],m:['בלופ! 💦 מישהו קפץ למים. אפשר להישבע שזה היה הדג הצהוב.','פלאש! 🌊 הבריכה מתיזה. לא ברור אם זה רוח או סתם מישהו שמנסה להרשים.','המים צלולים: בקרקעית רואים רק צל של סופגנייה ענקית. ככה זה בחנוכה.']});
+    var hit=C.mkHit('decoy',r.cx,.35,r.cz-.2,1.1);hit.userData.di=C.DECOYS.length-1;hit.userData.item='splashy';});
+}
 /* ---------- הרצה ---------- */
-[['hall',typeof hall==='function'?hall:null],['studio',typeof studio==='function'?studio:null],['garage',typeof garage==='function'?garage:null],['archive',typeof archive==='function'?archive:null],['tower',typeof tower==='function'?tower:null],['exits',typeof exits==='function'?exits:null],['pools',typeof pools==='function'?pools:null],['extras',extras]].forEach(function(p){if(p[1])try{p[1]();}catch(e){ERR(p[0],e);}});
+[['hall',typeof hall==='function'?hall:null],['studio',typeof studio==='function'?studio:null],['garage',typeof garage==='function'?garage:null],['archive',typeof archive==='function'?archive:null],['tower',typeof tower==='function'?tower:null],['exits',typeof exits==='function'?exits:null],['pools',typeof pools==='function'?pools:null],['extras',extras],['extrasB',extrasB]].forEach(function(p){if(p[1])try{p[1]();}catch(e){ERR(p[0],e);}});
 C.winAnim.push(function(t){ANIM.forEach(function(f){f(t);});FL.forEach(function(s,i){var q=1+Math.sin(t*10+i*2)*.12+Math.sin(t*17+i)*.07;s.scale.set(.07*q,.1*(2-q),1);});});
 });
