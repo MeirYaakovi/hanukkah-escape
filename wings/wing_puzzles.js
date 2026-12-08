@@ -643,5 +643,70 @@ function tag(g,txt,x,y,z,ry,w){var p=new T.Mesh(new T.PlaneGeometry(w||.6,.18),n
   for(var i=0;i<9;i++){if(i===8)continue;mb(g,.2,.2,.02,mat(0xd8a050,.5),-.22+(i%3)*.22,.22-Math.floor(i/3)*.22,-.04);}
   tag(g,'מגש הסופגניות',0,.55,-.04,Math.PI,.7);
   var h=C.mkHit('mgPlay',r.cx+2.6,1.4,r.cz+2.6,.65);h.userData.mg='slide';})();
+
+/* ===== סבב קרקע: שני מיני-משחקים חדשים + תיבת נגינה ===== */
+/* --- 4. ארכיון: זוגות זיכרון (קלפי חנוכה) --- */
+function pairs(){
+  mgOpen('🃏 זוגות בארכיון','מצאו את כל 6 הזוגות. לחצו על קלף להפוך אותו.',function(area,msg,onStop){
+    var E=['🕎','🍩','🎲','🕯️','🪙','⭐'],cards=E.concat(E),grid=el('div','mgG'),bs=[],open=[],found=0,moves=0,lock=false,tm=[];
+    onStop(function(){tm.forEach(clearTimeout);});
+    for(var i=cards.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=cards[i];cards[i]=cards[j];cards[j]=t;}
+    grid.style.gridTemplateColumns='repeat(4,66px)';area.appendChild(grid);
+    cards.forEach(function(c,i){var b=el('button','mgB','❓');b.style.minWidth='60px';b.addEventListener('click',function(){
+      if(lock||b.dataset.d||open.indexOf(i)>=0)return;b.textContent=c;b.classList.add('on');open.push(i);beep(380+i*25);
+      if(open.length===2){moves++;var a=open[0],d=open[1];
+        if(cards[a]===cards[d]){bs[a].dataset.d=1;bs[d].dataset.d=1;open=[];found++;
+          if(found===6){msg.textContent='🎉 כל הזוגות ב-'+moves+' ניסיונות!';reward('mg_pairs',30,'🃏 זוגות בארכיון');}else msg.textContent='זוג! נמצאו '+found+' מתוך 6';}
+        else{lock=true;msg.textContent='לא זוג...';tm.push(setTimeout(function(){[a,d].forEach(function(k){bs[k].textContent='❓';bs[k].classList.remove('on');});open=[];lock=false;msg.textContent='ניסיונות: '+moves;},750));}}
+    });grid.appendChild(b);bs.push(b);});
+    msg.textContent='ניסיונות: 0';
+  });
+}
+/* --- 5. מבוא המגדל: תפסו את הסביבון (משחק תגובה) --- */
+function whack(){
+  mgOpen('🎲 תפסו את הסביבון','סביבון קופץ בין 9 חורים. לחצו עליו מהר! צריך 10 פגיעות תוך 25 שניות.',function(area,msg,onStop){
+    var grid=el('div','mgG'),bs=[],hit=0,left=25,cur=-1,dead=false,iv=null,tk=null;grid.style.gridTemplateColumns='repeat(3,76px)';area.appendChild(grid);
+    onStop(function(){dead=true;clearInterval(iv);clearInterval(tk);});
+    for(var k=0;k<9;k++)bs.push(function(i){var b=el('button','mgB','');b.addEventListener('click',function(){if(dead)return;
+      if(i===cur){hit++;cur=-1;b.textContent='';beep(520+hit*30);msg.textContent='פגיעות: '+hit+'/10 · '+left+' שנ׳';
+        if(hit>=10){dead=true;clearInterval(iv);clearInterval(tk);msg.textContent='🏆 10 פגיעות! עיניים של נץ.';reward('mg_whack',30,'🎲 תפסו את הסביבון');}}
+      else{C.sfx('bad');}});grid.appendChild(b);return b;}(k));
+    function jump(){bs.forEach(function(b){b.textContent='';b.classList.remove('on');});var n;do{n=Math.floor(Math.random()*9);}while(n===cur);cur=n;bs[n].textContent='🎲';bs[n].classList.add('on');}
+    msg.textContent='התחילו!';jump();iv=setInterval(function(){if(!dead)jump();},780);
+    tk=setInterval(function(){if(dead)return;left--;msg.textContent='פגיעות: '+hit+'/10 · '+left+' שנ׳';
+      if(left<=0){dead=true;clearInterval(iv);clearInterval(tk);bs.forEach(function(b){b.textContent='';b.classList.remove('on');});msg.textContent='נגמר הזמן ('+hit+'/10). סגרו ופתחו שוב לנסות.';C.sfx('bad');}},1000);
+  });
+}
+/* --- 6. סלון: תיבת נגינה שמנגנת את "מעוז צור" (צליל + אפקט) --- */
+var BOXN=[[659,1],[659,1],[587,1],[523,1],[587,1],[659,2],[784,2],[659,1],[587,1],[523,2]];
+function musicBox(){
+  var T=THREE,sc=C.scene,g=new T.Group();g.position.set(-3.62,.9,-2.6);g.rotation.y=Math.PI/2;sc.add(g);
+  mb(g,.3,.16,.22,mat(0x6a4020,.5),0,.08,0);mb(g,.32,.03,.24,mat(0xc9a24a,.3),0,.175,0);
+  var ball=new T.Mesh(new T.SphereGeometry(.035,8,6),mat(0xffd23a,.3,0xaa8000));ball.position.set(0,.26,0);g.add(ball);
+  var star=new T.Mesh(new T.OctahedronGeometry(.05),mat(0xffe9b0,.3,0x8a7020));star.position.set(0,.25,0);g.add(star);
+  tag(g,'תיבת נגינה',0,.48,0,0,.5);
+  var playing=0;C.winAnim.push(function(t){if(playing>0){star.rotation.y=t*4;star.position.y=.27+Math.sin(t*6)*.025;}});
+  var h=C.mkHit('puzMusicBox',-3.62,1.05,-2.6,.5);
+  C.items.puzMusicBox=function(){if(playing>0){C.toast('🎵 התיבה עוד מנגנת...');return;}
+    var t0=0;playing=1;C.toast('🎵 תיבת הנגינה מנגנת: "מעוז צור ישועתי"');
+    BOXN.forEach(function(n){setTimeout(function(){beep(n[0]);},t0);t0+=n[1]*330;});
+    setTimeout(function(){playing=0;},t0+200);
+    var i=inv();if(!i.puz_musicbox){i.puz_musicbox=1;C.me.pts=(C.me.pts||0)+3;try{C.saveMe();C.refreshAll();}catch(e){}}};
+  C.feat=C.feat||{};C.feat.ground_musicbox='hall';
+}
+try{musicBox();}catch(e){console.error('musicBox',e);}
+MGS.pairs=pairs;MGS.whack=whack;
+/* ארכיון: לוח קלפים על הקיר הדרומי */
+(function(){var r=C.ridx('archive'),g=new T.Group();g.position.set(r.cx-2.6,1.5,r.cz+2.9);sc.add(g);
+  mb(g,.8,.7,.06,mat(0x2a3a22,.7),0,0,0);
+  for(var i=0;i<6;i++){mb(g,.17,.22,.02,mat(i%2?0xf2e8c8:0xc9a24a,.5),-.27+(i%3)*.27,.14-Math.floor(i/3)*.3,-.04);}
+  tag(g,'זוגות בארכיון',0,.5,-.04,Math.PI,.7);
+  C.mkHit('mgPlay',r.cx-2.6,1.5,r.cz+2.6,.65).userData.mg='pairs';C.feat=C.feat||{};C.feat.ground_pairs='archive';})();
+/* מבוא המגדל: לוח סביבונים על הקיר המערבי */
+(function(){var r=C.ridx('tower'),g=new T.Group();g.position.set(r.cx-3.45,1.5,r.cz-1.3);g.rotation.y=Math.PI/2;sc.add(g);
+  mb(g,.8,.7,.06,mat(0x14203a,.6),0,0,0);
+  for(var i=0;i<9;i++){mb(g,.12,.12,.02,mat(0xffd23a,.4,i==4?0x6a4a00:0),-.2+(i%3)*.2,.2-Math.floor(i/3)*.2,.04);}
+  tag(g,'תפסו את הסביבון',0,.5,.04,0,.7);
+  C.mkHit('mgPlay',r.cx-3.2,1.5,r.cz-1.3,.65).userData.mg='whack';C.feat=C.feat||{};C.feat.ground_whack='tower';})();
 })();
 });

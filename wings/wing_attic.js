@@ -1086,7 +1086,133 @@ function furnishExtra(){
   })();
 }
 
-function furnish(){furnishExtra();furnishLanding();furnishStore();furnishMain();furnishGenizah();furnishObs();furnishLoft();furnishSecret();furnishRoof();}
+function furnish(){furnishExtra();furnishLanding();furnishStore();furnishMain();furnishGenizah();furnishObs();furnishLoft();furnishSecret();furnishRoof();furnishRun2();}
+/* ---------- ריצה 2026-12-08: שישה שדרוגים נוספים ---------- */
+function reg(id,room){C.feat=C.feat||{};C.feat['attic_'+id]=room;feat('run2-'+id);}
+function furnishRun2(){
+  var noteTex=C.canvasTex(32,32,function(c,w,h){c.fillStyle='#ffe9b0';c.font='bold 28px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('♪',16,17);});
+  /* 1. חדר המדרגות: תמונה עקומה על הקיר, לחיצה מיישרת */
+  (function(){
+    var g=new T.Group();g.position.set(-10.3,1.4,-35.95);AT.add(g);
+    var tx=C.canvasTex(128,160,function(c,w,h){
+      var gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#b89a62');gr.addColorStop(1,'#6a4a28');c.fillStyle=gr;c.fillRect(0,0,w,h);
+      c.fillStyle='#2a1a10';c.beginPath();c.ellipse(64,125,46,40,0,0,6.3);c.fill();
+      c.fillStyle='#d8b890';c.beginPath();c.ellipse(64,72,22,27,0,0,6.3);c.fill();
+      c.fillStyle='#d8d4c8';c.beginPath();c.ellipse(64,98,22,18,0,0,3.14);c.fill();
+      c.fillStyle='#1a1008';c.fillRect(52,66,6,3);c.fillRect(70,66,6,3);c.fillStyle='#2a1a10';c.beginPath();c.ellipse(64,48,26,12,0,3.14,6.3);c.fill();
+      for(var i=0;i<300;i++){c.fillStyle='rgba(40,20,5,'+Math.random()*.12+')';c.fillRect(Math.random()*w,Math.random()*h,2,2);}});
+    var fr=new T.Mesh(new T.BoxGeometry(.54,.66,.03),new T.MeshStandardMaterial({color:0x3a2210,roughness:.7}));g.add(fr);
+    var pc=new T.Mesh(new T.PlaneGeometry(.44,.56),new T.MeshStandardMaterial({map:tx,roughness:.9}));pc.position.z=.017;g.add(pc);
+    sp('brass',.014,.014,.014,-10.3,1.4+.36,-35.96,0xc9a24a,6);
+    g.rotation.z=.3;hit('at_pic',-10.3,1.4,-35.8,.4);
+    C.items.at_pic=function(){var I=inv();if(I.at_pic){C.toast('🖼️ התמונה תלויה ישר. הסבא במסגרת נראה מרוצה.');return;}
+      giveOnce('at_pic',10,'🖼️ יישרתם את התמונה. מאחורי המסגרת רק קורי עכביש ופתק ישן: "תלו אותי ישר".');};
+    ANIMS.push(function(){var I=C.me&&C.me.inv,tg=(I&&I.at_pic)?0:.3;g.rotation.z+=(tg-g.rotation.z)*.12;});
+    reg('crooked_pic','attic_stairs');
+  })();
+  /* 2. מחסן: תיבת נגינה על שרפרף, מקפיצים 3 פעמים והרקדנית רוקדת */
+  (function(){
+    var x=-6.9,z=-36.85,winds=0,playUntil=0,nextN=0;
+    cy('wood',.2,.2,.04,x,.46,z,0x5a3a1c,0,0,12);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){cy('wood',.015,.02,.46,x+q[0]*.13,.23,z+q[1]*.13,0x4a2e18,0,0,5);});
+    bx('wood',.24,.1,.17,x,.53,z,0x6a3a1c);bx('brass',.26,.012,.19,x,.585,z,0xb8903a);bx('brass',.012,.05,.012,x+.14,.55,z,0xc9a24a);
+    var bl=new T.Group();bl.position.set(x,.6,z);AT.add(bl);var sm=new T.MeshStandardMaterial({color:0xe8e0d0,roughness:.8,side:T.DoubleSide});
+    var sk=new T.Mesh(new T.ConeGeometry(.045,.055,10),sm);sk.position.y=.035;bl.add(sk);
+    var bo=new T.Mesh(new T.CylinderGeometry(.013,.016,.05,6),sm);bo.position.y=.085;bl.add(bo);
+    var hd=new T.Mesh(new T.SphereGeometry(.014,8,6),new T.MeshStandardMaterial({color:0xd8b090}));hd.position.y=.123;bl.add(hd);
+    var notes=[0,1,2].map(function(i){var s=new T.Sprite(new T.SpriteMaterial({map:noteTex,transparent:true,depthWrite:false,opacity:0}));s.scale.set(.1,.1,1);AT.add(s);return s;});
+    hit('at_mbox',x,.58,z,.32);
+    C.items.at_mbox=function(){var now=performance.now();
+      if(now<playUntil){C.toast('🎵 תיבת הנגינה מנגנת. הרקדנית מסתובבת לאט.');return;}
+      winds++;C.sfx('pick');
+      if(winds<3){C.toast('🎼 מקפיצים את המפתח ('+winds+'/3). הקפיץ חורק.');return;}
+      winds=0;playUntil=now+7000;nextN=now;C.toast('🩰 המנגינה מתחילה, והרקדנית הקטנה מסתובבת.');
+      [0,600,1200,1800,2400,3000,3600].forEach(function(d,i){setTimeout(function(){C.sfx(i%3===2?'ok':'pick');},d+400);});
+      giveOnce('at_mbox',15,'🎶 תיבת הנגינה ניגנה עד הסוף. מישהו פעם רקד לצליליה בחתונה.');};
+    ANIMS.push(function(t){var on=performance.now()<playUntil;if(on)bl.rotation.y=t*2.2;
+      notes.forEach(function(s,i){if(!on){s.material.opacity=0;return;}var u=(t*.5+i/3)%1;s.position.set(x+Math.sin(u*9+i)*.12,.72+u*.5,z);s.material.opacity=Math.sin(u*Math.PI)*.9;});});
+    reg('musicbox','attic_store');
+  })();
+  /* 3. גניזה: נטילת ידיים: כוס, קערה וחצובה; שופכים על כל יד */
+  (function(){
+    var x=6.4,z=-36.75,st=0,until=0,done=false;
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){cy('wood',.02,.025,.8,x+q[0]*.2,.4,z+q[1]*.15,0x4a2e18,0,0,5);});
+    bx('wood',.5,.04,.4,x,.82,z,0x5a3a1c);
+    cy('metal',.18,.12,.1,x,.89,z,0x8a8e94,0,0,14);cy('glass',.15,.15,.012,x,.936,z,0x6a9ac0,0,0,14);
+    var cup=new T.Group();cup.position.set(x+.28,.87,z+.02);AT.add(cup);
+    var cm=new T.MeshStandardMaterial({color:0xb8903a,metalness:.7,roughness:.35,side:T.DoubleSide});
+    var cb=new T.Mesh(new T.CylinderGeometry(.045,.035,.08,10,1,true),cm);cup.add(cb);
+    [-1,1].forEach(function(s){var hh=new T.Mesh(new T.TorusGeometry(.025,.007,5,8,Math.PI),cm);hh.position.set(s*.045,.0,0);hh.rotation.z=s>0?-Math.PI/2:Math.PI/2;cup.add(hh);});
+    var wt=new T.Mesh(new T.CylinderGeometry(.006,.004,.5,5),new T.MeshBasicMaterial({color:0x8ac4f0,transparent:true,opacity:.7}));wt.position.set(x,.67,z);wt.visible=false;AT.add(wt);
+    var N=['ימין','שמאל'];
+    hit('at_wash',x+.1,.9,z,.35);
+    C.items.at_wash=function(){var I=inv();if(performance.now()<until)return;
+      if(I.at_wash||done){C.toast('🚰 ידיים נקיות. יש גם מגבת על הקרס.');return;}
+      C.sfx('pick');until=performance.now()+1000;
+      if(st<2){C.toast('💧 שופכים מים על יד '+N[st]+' ('+(st+1)+'/3). מכסים כל יד עד פרק כף היד.');st++;}
+      else{done=true;giveOnce('at_wash',15,'🙌 נטלתם ידיים לפני נגיעה בדפי הגניזה. "ברוך... על נטילת ידיים".');}};
+    ANIMS.push(function(t){var on=performance.now()<until;wt.visible=on;cup.rotation.z=on?-.9:0;});
+    reg('washcup','attic_genizah');
+  })();
+  /* 4. מצפה: חיבור כוכבים לפי בהירות (מהעמום אל הבהיר) */
+  (function(){
+    var px=[[70,210],[150,95],[230,235],[300,100],[350,215]],rad=[9,16,6,21,12],ord=[2,0,4,1,3],p=0,cx=10.6,cy0=1.7;
+    var pl2=canvasPlane(1.0,.8,cx,cy0,-45.96,0,0,400,320,function(c,w,h){
+      var g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a1230');g.addColorStop(1,'#1a2a50');c.fillStyle=g;c.fillRect(0,0,w,h);
+      c.strokeStyle='#5a3418';c.lineWidth=10;c.strokeRect(5,5,w-10,h-10);
+      px.forEach(function(q,i){var gr=c.createRadialGradient(q[0],q[1],0,q[0],q[1],rad[i]*2);gr.addColorStop(0,'rgba(255,250,220,1)');gr.addColorStop(1,'rgba(255,240,180,0)');c.fillStyle=gr;c.beginPath();c.arc(q[0],q[1],rad[i]*2,0,6.3);c.fill();});
+      c.fillStyle='#ffe9b0';c.font='bold 26px Arial';c.textAlign='center';c.fillText('כוכבי הצופה',w/2,48);
+      c.font='20px Arial';c.fillStyle='#c8d4f0';c.fillText('חברו מהעמום אל הבהיר',w/2,300);},.5);
+    var gl=[];
+    px.forEach(function(q,i){var wx=cx+(q[0]-200)/400,wy=cy0+(160-q[1])/320*.8;
+      var s=new T.Sprite(new T.SpriteMaterial({map:haloTexM,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.9}));s.scale.set(.2,.2,1);s.position.set(wx,wy,-45.9);s.visible=false;AT.add(s);gl.push(s);
+      hit('at_cons',wx,wy,-45.85,.1).userData.k=i;});
+    C.items.at_cons=function(h){var I=inv();if(I.at_cons){C.toast('✨ הכוכבים כבר מחוברים לפי סדר הבהירות.');return;}
+      var k=h.userData.k;if(k===ord[p]){gl[k].visible=true;p++;C.sfx('pick');
+        if(p<5)C.toast('⭐ כוכב '+p+'/5 דולק. ממשיכים לפי הבהירות.');
+        else giveOnce('at_cons',25,'🌟 חיברתם את כוכבי הצופה לפי סדר הבהירות. הקבוצה נראית כמו סביבון.');}
+      else{if(p>0||gl[k].visible){C.sfx('bad');C.toast('הכוכבים כבו. מתחילים מהעמום ביותר.');}else C.toast('הכוכב הזה בהיר מדי להתחלה.');p=0;gl.forEach(function(s){s.visible=false;});}};
+    ANIMS.push(function(){var I=C.me&&C.me.inv;if(I&&I.at_cons)gl.forEach(function(s){s.visible=true;});});
+    reg('starconnect','attic_obs');
+  })();
+  /* 5. לול: פעמון האכלה על הקיר, שלוש צלצולים */
+  (function(){
+    var rings=0,amp=0,t0=0;
+    bx('metal',.5,.04,.04,2.4,2.4,-47.4,0x2a2a2e);bx('metal',.04,.3,.04,2.62,2.28,-47.4,0x2a2a2e);
+    var pv=new T.Group();pv.position.set(2.2,2.4,-47.4);AT.add(pv);
+    var bm=new T.MeshStandardMaterial({color:0xb8903a,metalness:.8,roughness:.3,side:T.DoubleSide});
+    var bell=new T.Mesh(new T.CylinderGeometry(.05,.14,.22,12,1,true),bm);bell.position.y=-.16;pv.add(bell);
+    var dm=new T.Mesh(new T.SphereGeometry(.04,8,6),bm);dm.position.y=-.3;pv.add(dm);
+    var rope=new T.Mesh(new T.CylinderGeometry(.008,.008,.6,5),new T.MeshStandardMaterial({color:0x8a6a3a}));rope.position.set(0,-.55,0);pv.add(rope);
+    hit('at_bell',2.2,1.9,-47.4,.4);
+    C.items.at_bell=function(){var I=inv();amp=.35;t0=performance.now()/1000;C.sfx('ok');
+      if(I.at_bell){C.toast('🔔 דינג דונג. היונים לא טורחות להרים ראש, כבר אכלו.');return;}
+      rings++;if(rings<3){C.toast('🔔 מצלצלים בפעמון ההאכלה ('+rings+'/3). בקצה הלול נשמעים כנפיים.');}
+      else giveOnce('at_bell',10,'🕊️ שלוש צלצולים. כל היונים התקבצו לארוחת הערב, והינשופים פקחו עין אחת.');};
+    ANIMS.push(function(t){amp*=.985;pv.rotation.x=Math.sin((t-t0)*9)*amp;});
+    reg('feedbell','attic_loft');
+  })();
+  /* 6. גג: עורב על הספסל, לחיצה מבהילה אותו והוא חוזר */
+  (function(){
+    var g=new T.Group();g.position.set(8.5,3.46,-51.3);AT.add(g);
+    var m=new T.MeshStandardMaterial({color:0x16161c,roughness:.7,side:T.DoubleSide});
+    var bd=new T.Mesh(new T.SphereGeometry(1,8,6),m);bd.scale.set(.05,.05,.1);bd.position.y=.08;g.add(bd);
+    var hd=new T.Mesh(new T.SphereGeometry(1,8,6),m);hd.scale.set(.032,.032,.035);hd.position.set(0,.12,.09);g.add(hd);
+    var bk=new T.Mesh(new T.ConeGeometry(.012,.05,5),new T.MeshStandardMaterial({color:0x2a2a30}));bk.rotation.x=Math.PI/2;bk.position.set(0,.115,.14);g.add(bk);
+    var tl=new T.Mesh(new T.BoxGeometry(.05,.01,.1),m);tl.position.set(0,.07,-.14);tl.rotation.x=.25;g.add(tl);
+    var wg=[-1,1].map(function(s){var w=new T.Mesh(new T.PlaneGeometry(.2,.08),m);w.position.set(s*.1,.09,0);w.rotation.x=-Math.PI/2;g.add(w);return w;});
+    var away=0,ret=0,fly0=0;
+    hit('at_crow',8.5,3.6,-51.3,.4);
+    C.items.at_crow=function(){var now=performance.now();
+      if(now<ret){C.toast('🐦‍⬛ העורב כבר בדרכו. הוא יחזור.');return;}
+      fly0=now;ret=now+7000;C.sfx('chat');C.toast('🐦‍⬛ קרא! העורב פרש כנפיים והמריא לעבר הירח. אולי יחזור.');};
+    ANIMS.push(function(t){var now=performance.now(),u=(now-fly0)/7000;
+      if(now>=ret){g.position.set(8.5,3.46,-51.3);g.rotation.y=0;wg[0].rotation.z=wg[1].rotation.z=0;return;}
+      var k=u<.45?u/.45:u>.7?(1-u)/.3:1,fl=u<.12||u>.88;
+      g.position.set(8.5+Math.sin(u*3.1)*2.5,3.46+Math.sin(Math.min(1,u*1.4)*Math.PI)*1.6*k,-51.3-Math.sin(u*Math.PI)*3.2);g.rotation.y=u<.5?2.6:-2.6+Math.PI;
+      var f=Math.sin(t*28)*.9;wg[0].rotation.z=f;wg[1].rotation.z=-f;});
+    reg('crow','attic_roof');
+  })();
+}
 /* ---------- הרצה ---------- */
 C.atY(FY,function(){
   scene.add(AT);AT.position.set(0,FY,0);

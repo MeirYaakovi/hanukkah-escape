@@ -918,6 +918,100 @@ function say(a){return a[Math.floor(Math.random()*a.length)];}
   custom('g_cat',X-.1,.7,Z,.8);
   anim(function(t){g.scale.y=1+Math.sin(t*1.6)*.015;});
   feat('stable-sleeping-cat');})();
+/* ===== ריצה: 6 תוספות גן (פנסי זיכרון, חלזונות, עורב, דיג, ינשוף, הטלת פרסה) ===== */
+(function(){
+C.feat=C.feat||{};
+var gt=0;anim(function(t){gt=t;});
+function cntBits(m){var n=0;while(m){n+=m&1;m>>=1;}return n;}
+function hasB(f,k){var iv=C.me&&C.me.inv||{};return !!((iv[f]||0)&(1<<k));}
+/* 1. חצר הכניסה: משחק זיכרון פנסי החצר (4 צבעים, 4 סבבים) */
+(function(){var r=mkR('g_court'),X=15.4,Z=9.7,g=Gp(r.g,X,0,Z,PI/2);
+  Bx(g,2.3,.3,.6,mStoneD,0,.15,0);Bx(g,2.5,.08,.75,mStone,0,.34,0);
+  var cols=[0xff4a4a,0x4ab0ff,0x6aff6a,0xffd23a],lan=[];
+  for(var i=0;i<4;i++){var lx=-.75+i*.5,lg=Gp(g,lx,.38,0);Cy(lg,.12,.14,.05,mIron,0,.025,0,8);Cy(lg,.02,.02,.4,mIron,0,.25,0,5);
+    var bm=new T.MeshBasicMaterial({color:cols[i]});bm.color.multiplyScalar(.28);var bb=new T.Mesh(new T.BoxGeometry(.2,.26,.2),bm);bb.position.set(0,.55,0);bb.userData.keep=true;lg.add(bb);
+    Cn(lg,.17,.12,mIron,0,.74,0,4);lan.push({m:bm,c:cols[i]});}
+  sign(r,X+.45,1.42,Z,PI/2,1.35,.26,'פנסי הזיכרון: חזרו על הסדר','#14223f','#ffe9b0','#d8a64a');Cy(r.g,.03,.03,.9,mWoodD,X+.4,.7,Z+.6,5);Cy(r.g,.03,.03,.9,mWoodD,X+.4,.7,Z-.6,5);
+  block(X-.5,Z-1.3,X+.9,Z+1.3);
+  var seq=[],pos=0,state=0,round=0,tms=[];/* 0 מנוחה, 1 הצגה, 2 קלט */
+  function lit(k,on){var q=lan[k];q.m.color.setHex(q.c);if(!on)q.m.color.multiplyScalar(.28);}
+  function flash(k,ms){lit(k,true);C.sfx('chat');tms.push(setTimeout(function(){lit(k,false);},ms));}
+  function show(){state=1;pos=0;var n=round+1;C.toast('🏮 צפו בסדר… ('+n+' מתוך 4)');
+    for(var i=0;i<n;i++)(function(i){tms.push(setTimeout(function(){flash(seq[i],420);},700+i*650));})(i);
+    tms.push(setTimeout(function(){state=2;pos=0;},700+n*650));}
+  C.items.g_lant=function(h){var iv=inv(),k=h.userData.k;
+    if(iv.g_lantern){flash(k,260);return;}
+    if(state===0){seq=[];for(var i=0;i<4;i++)seq.push(Math.floor(Math.random()*4));round=0;show();return;}
+    if(state===1)return;
+    flash(k,260);
+    if(k!==seq[pos]){state=0;C.sfx('bad');C.toast('🏮 טעות. הפנסים כבו. לחצו על פנס כדי להתחיל מחדש.');return;}
+    pos++;if(pos>round){round++;if(round>=4){state=0;reward('g_lantern',30,'🏮 זיכרון מושלם! כל ארבעת הפנסים נדלקו בסדר הנכון.');}else{state=1;tms.push(setTimeout(show,600));}}};
+  for(i=0;i<4;i++)custom('g_lant',X,.9,Z+.75-i*.5,.26,{k:i});
+  C.feat['garden_lanterns']='g_court';feat('court-lanterns');})();
+/* 2. גן הוורדים: ארבעה חלזונות מזוהרים על אבנים */
+(function(){var r=mkR('g_rose'),SP=[[17.4,-8.9],[19.3,-8.8],[19.9,-2.8],[21.8,-3.0]],sn=[],sm=M(0xd8c8a0,.6),sh=M(0xc86a3a,.5,0,{emissive:0x3a1a08});
+  SP.forEach(function(q,i){var g=Gp(r.g,q[0],0,q[1],i*1.7);Cy(g,.3,.34,.1,mStone,0,.05,0,9);var sg=Gp(g,0,.1,0);sg.userData.keep=true;
+    E(sg,.16,.04,.05,sm,0,.04,0);E(sg,.07,.07,.05,sh,-.03,.1,0);E(sg,.012,.05,.012,sm,.13,.09,.02);E(sg,.012,.05,.012,sm,.13,.09,-.02);
+    glowSpr({g:sg},0,.14,0,.45,0xffc890,.5);var h=custom('g_snail',q[0],.3,q[1],.36,{k:i});sn.push({g:sg,h:h,r:g,x:q[0],z:q[1],a:i*1.7});});
+  var MS=['חילזון 🐌 מתקדם בגאון: חצי מטר בשעה. "אני לא ממהר, אני מתכנן."','הבית של החלזון הוא גם מחסנו וגם מיטתו. כל אחד שלנו היה רוצה כזה בחנוכה.'];
+  C.items.g_snail=function(h){var k=h.userData.k,iv=inv(),m=iv.g_snl||0;if(m&(1<<k))return;m|=1<<k;iv.g_snl=m;C.saveMe();var n=cntBits(m);C.sfx('pick');
+    if(n<4)C.toast('🐌 אספתם חילזון ('+n+'/4). '+MS[n%2]);else reward('g_snl_all',25,'🐌 ארבעת החלזונות נאספו! הוורדים נושמים לרווחה.');};
+  anim(function(t){sn.forEach(function(s,i){var got=hasB('g_snl',i);s.g.visible=!got;s.h.userData.off=got;if(got){s.h.visible=false;return;}s.g.position.x=Math.sin(t*.3+s.a)*.12;s.g.rotation.y=Math.cos(t*.3+s.a)>0?0:PI;s.g.children[1].rotation.z=Math.sin(t*2+i)*.05;});});
+  C.feat['garden_snails']='g_rose';feat('rose-snails');})();
+/* 3. גינת הירק: עורב על עמוד גדר */
+(function(){var r=mkR('g_veg'),X=33.2,Z=-3.6,g=Gp(r.g,X,0,Z,-.4);
+  Cy(g,.07,.09,1.5,mWoodD,0,.75,0,7);Bx(g,.22,.05,.22,mWoodD,0,1.52,0);
+  var bg=Gp(g,0,1.55,0);bg.userData.keep=true;var bm=M(0x15151c,.45,.2);var hd=Gp(bg,.1,.2,0);
+  E(bg,.1,.08,.17,bm,0,.1,0,[.3,0,0]);E(bg,.04,.05,.13,bm,0,.08,-.2,[.2,0,0]);E(hd,.05,.05,.05,bm,0,0,0);Cn(hd,.025,.1,M(0x30303a,.5),.07,-.01,0,5,[0,0,-PI/2]);E(hd,.012,.012,.012,B(0xffe060),.03,.02,.035);E(hd,.012,.012,.012,B(0xffe060),.03,.02,-.035);
+  block(X-.3,Z-.3,X+.3,Z+.3);
+  var MS=['🐦‍⬛ "קאאא!" העורב מביט בדחליל בזלזול: "אתה לא מפחיד אף אחד."','🐦‍⬛ העורב חושב שהגזר הזהוב שייך לו. הוא כבר רשם אותו בפנקס.','🐦‍⬛ "קרא-קרא". בעברית של העורבים: "חג שמח, תנו אגוזים".'],n=0,ct=-9;
+  C.items.g_crow=function(){C.toast(MS[(n++)%3]);C.sfx('bad');ct=gt;};
+  custom('g_crow',X,1.7,Z,.55);
+  anim(function(t){var fl=t-ct<.5;hd.rotation.y=fl?Math.sin((t-ct)*30)*.3:Math.sin(t*.7)*.9;bg.position.y=1.55+(fl?Math.abs(Math.sin((t-ct)*14))*.04:0);});
+  C.feat['garden_crow']='g_veg';feat('veg-crow');})();
+/* 4. האגם: דיג מהמזח - לוחצים על הצף ברגע שהוא טובל */
+(function(){var r=mkR('g_pond'),RX=39.0,RZ=-5.3,BX=39.7,BZ=-6.2,g=Gp(r.g,0,0,0);
+  Cy(g,.012,.02,1.7,mWoodL,RX,.95,RZ,5,[-.9,0,.15]);Bx(g,.06,.05,.1,mIron,RX,.28,RZ+.05);
+  var tx=RX+.1,ty=1.67,tz=RZ-.7;var dx=BX-tx,dy=.13-ty,dz=BZ-tz,len=Math.sqrt(dx*dx+dy*dy+dz*dz);
+  var ln=new T.Mesh(new T.CylinderGeometry(.004,.004,len,3),B(0xeeeeee));ln.position.set(tx+dx/2,ty+dy/2,tz+dz/2);ln.lookAt(BX,.13,BZ);ln.rotateX(PI/2);g.add(ln);
+  var bo=Gp(r.g,BX,.1,BZ);bo.userData.keep=true;Cy(bo,.0,.04,.06,B(0xffffff),0,.03,0,8);Cy(bo,.04,.0,.06,B(0xe03030),0,-.01,0,8);
+  var rip=new T.Mesh(new T.RingGeometry(.1,.13,16),new T.MeshBasicMaterial({color:0xcfe8ff,transparent:true,opacity:.0,depthWrite:false,side:T.DoubleSide}));rip.rotation.x=-PI/2;rip.position.set(BX,.095,BZ);rip.userData.keep=true;r.g.add(rip);
+  var CY=7;function bite(t){var u=t%CY;return u>4.6&&u<5.9;}
+  var CATCH=['🐟 דג כסוף קפץ מהמים! שחררתם אותו אחרי תמונה.','🐟 קרפיון שמן! לפני חג, כל הדגים מסתתרים.','🐠 דג זהוב: אולי הוא אחד מהקוסמים של הברווזים.'],NOT=['🎣 עוד שקט. הצף לא זז. חכו שהוא יטבול.','🎣 מוקדם מדי! הדג רק בדק את הפיתיון.','🎣 הצף יושב רגוע. סבלנות, דייג.'],nn=0,fails=0;
+  C.items.g_fish=function(){var iv=inv(),n=iv.g_fsh||0;if(bite(gt)&&n<3){n++;iv.g_fsh=n;C.saveMe();C.sfx('pick');
+      if(n<3)C.toast(CATCH[n-1]+' ('+n+'/3)');else reward('g_fsh_all',30,'🎣 שלושה דגים עלו! הדייג המקצועי של האגם. 🐟');}
+    else if(n>=3){C.toast('🎣 כבר דייגתם מספיק. הדגים סוף סוף יכולים לישון.');}
+    else{C.sfx('bad');C.toast(NOT[(fails++)%3]);}};
+  custom('g_fish',BX,.3,BZ,.5);
+  anim(function(t){var b=bite(t);var dip=b?-.05-Math.abs(Math.sin(t*9))*.04:Math.sin(t*1.4)*.008;bo.position.y=.1+dip;rip.material.opacity=b?.5:0;var s=1+((t*2)%1)*1.5;rip.scale.set(s,s,s);});
+  C.feat['garden_fishing']='g_pond';feat('pond-fishing');})();
+/* 5. הפרדס: ינשוף על גדם עץ */
+(function(){var r=mkR('g_orchard'),X=27.8,Z=3.0,g=Gp(r.g,X,0,Z,-.6);
+  Cy(g,.3,.38,.9,mWoodD,0,.45,0,9);Cy(g,.3,.3,.04,M(0xb89868,.8),0,.91,0,9);Cy(g,.04,.05,.5,mWoodD,.28,.75,0,5,[0,0,.9]);
+  var ow=Gp(g,0,.93,0);ow.userData.keep=true;var ob=M(0x7a5a38,.9),ol=M(0xd8c8a0,.9);
+  E(ow,.13,.2,.11,ob,0,.2,0);E(ow,.09,.12,.02,ol,0,.18,.09);var hd=Gp(ow,0,.4,0);E(hd,.12,.1,.1,ob,0,0,0);E(hd,.03,.05,.02,ob,-.08,.1,0,[0,0,.4]);E(hd,.03,.05,.02,ob,.08,.1,0,[0,0,-.4]);
+  var ey=[-.05,.05].map(function(x){return E(hd,.04,.04,.02,B(0xffc830),x,.02,.085);});E(hd,.01,.02,.01,mBlack,0,-.02,.1);ey.forEach(function(e){e.userData.keep=true;});
+  block(X-.5,Z-.5,X+.5,Z+.5);
+  var MS=['🦉 "הוּ-הוּ". הינשוף מסובב את הראש כמעט עד הסוף ומביט בכם בעין צהובה.','🦉 הוא ער כל הלילה, כמו חברי הצוות בלילה האחרון של חנוכה.','🦉 "מי? מי?" שואל הינשוף. "מי הדליק את הנר השביעי?"'],n=0,ht=-9;
+  C.items.g_owl=function(){C.toast(MS[(n++)%3]);C.sfx('chat');setTimeout(function(){C.sfx('chat');},280);ht=gt;};
+  custom('g_owl',X,1.3,Z,.6);
+  anim(function(t){var q=t-ht<1.2,ph=(t*.35)%6.3;hd.rotation.y=q?Math.sin((t-ht)*5)*1.6:Math.sin(ph)*.9;var bl=(t%4.3)<.12;ey.forEach(function(e){e.scale.y=bl?.004:.04;});ow.scale.y=1+Math.sin(t*1.5)*.02;});
+  C.feat['garden_owl']='g_orchard';feat('orchard-owl');})();
+/* 6. האורווה: משחק הטלת פרסה - לוחצים כשהטבעת מתאימה לכלונס */
+(function(){var r=mkR('g_stable'),X=31.8,Z=16.5,g=Gp(r.g,X,0,Z);
+  Bx(g,2.6,.12,.9,mWoodL,0,.06,0);Cy(g,.04,.05,1.0,B(0xe8e8f0),0,.62,0,6);Cy(g,.07,.07,.04,mIron,0,.12,0,8);
+  Bx(g,.08,2.2,.08,mWoodD,-1.1,1.1,-.5);Bx(g,.08,2.2,.08,mWoodD,1.1,1.1,-.5);Bx(g,2.4,.08,.08,mWoodD,0,2.2,-.5);
+  var rg=Gp(g,0,1.55,.1);rg.userData.keep=true;var hm=new T.Mesh(new T.TorusGeometry(.17,.035,6,14,5.2),B(0xe6e0c8));hm.rotation.z=PI/2+.9;rg.add(hm);Cy(g,.004,.004,.65,mIron,0,1.88,-.2,3);
+  sign(r,X,2.5,Z-.45,0,2.3,.3,'הטילו פרסה על הכלונס (3 פעמים)','#3a2a14','#ffe9b0');
+  block(X-1.4,Z-.7,X+1.4,Z+.6);
+  var W=.85,hit=custom('g_shoe',X,1.4,Z+.1,.6),HIT=['🧲 בול! הפרסה נצמדה לכלונס.','🧲 קלעתם! הסוסים מוחאים כפיים בפרסות.','🧲 שלישית! הפרסה הנוצצת בדיוק במקום.'],MISS=['הטבעת עברה ליד. נסו שוב ברגע שהיא מול הכלונס.','כמעט! חכו שהפרסה תתיישר מול הכלונס.','הפרסה פספסה. הסוס צוחק מאחור.'],mi=0;
+  C.items.g_shoe=function(){var iv=inv(),n=iv.g_shoe||0,off=Math.sin(gt*1.9)*W;
+    if(n>=3){C.toast('🧲 שלוש פרסות על הכלונס. אלוף האורווה!');C.sfx('chat');return;}
+    if(Math.abs(off)<.22){n++;iv.g_shoe=n;C.saveMe();C.sfx('pick');if(n<3)C.toast(HIT[n-1]+' ('+n+'/3)');else reward('g_shoe_all',30,'🧲 שלוש פרסות הוטלו בהצלחה! 🐴 האורווה בהלם.');}
+    else{C.sfx('bad');C.toast('🧲 '+MISS[(mi++)%3]);}};
+  anim(function(t){var o=Math.sin(t*1.9)*W;rg.position.x=o;rg.rotation.z=o*.25;hit.position.x=X+o;});
+  C.feat['garden_horseshoe']='g_stable';feat('stable-horseshoe');})();
+})();
 ['g_court','g_rose','g_veg','g_pond','g_orchard','g_green','g_stable'].forEach(function(id){mergeLocal(rooms[id].g);});
 })();
 finalizeRoom(wo);

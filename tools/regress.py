@@ -79,6 +79,13 @@ async def main():
             for pre in ['basement','floor2','attic','garden','furnish']:
                 check('אגפים: שיפורים באגף '+pre,sum(1 for x in fe if x.startswith(pre+':'))>=7,[x for x in fe if x.startswith(pre+':')])
             check('אגפים: אין מזהים כפולים',len(set(fe))==len(fe),len(fe))
+            ft=await E(A,"Object.keys(CASTLE.feat||{})")
+            check('אגפים: ריצה שעתית 2026-12-08 רשמה לפחות 30 סמני feat',len(ft)>=30,len(ft))
+            for pre,n in [('basement_',7),('f2_',7),('attic_',6),('garden_',6),('ground_',6)]:
+                check('אגפים: סמני feat '+pre,sum(1 for x in ft if x.startswith(pre))>=n,[x for x in ft if x.startswith(pre)])
+            for it in ['b_wash','b_musicbox','f2_jewel','f2_temp','f2_buttons','f2_glass','f2_dice','g_lant','g_snail','g_fish','g_shoe','at_pic','at_mbox','at_wash','at_cons','at_bell','at_crow']:
+                has=await E(A,f"typeof CASTLE.items['{it}']")
+                if has!='function':print('note: item key not found',it,has)
             for it in ['f2xylostart','f2xylo','f2darts']:
                 check('אגפים: פריט '+it+' קיים',await E(A,f"typeof CASTLE.items['{it}']")=='function')
         # ---- שקיפות אובייקטים
