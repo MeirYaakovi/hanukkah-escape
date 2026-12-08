@@ -2350,6 +2350,15 @@ function ghostTick(dt){
     if(m.userData._gh){m.material.dispose();m.material=m.userData._gh;m.userData._gh=null;}return false;
   });
 }
+/* שחקן שעומד בתוך פתח (או בחדר) שננעל מתחתיו (איפוס מארח, ירידת ספירת נרות) היה קפוא: כל צעד נדחה. מזיזים אותו לנקודה ההליכה הקרובה ביותר בחדר פתוח */
+function unstick(){
+  var x=camera.position.x,z=camera.position.z;if(walkOK(x,z))return false;
+  for(var pass=0;pass<2;pass++)for(var r=0.1;r<=9.01;r+=0.1)for(var a=0;a<24;a++){
+    var px=x+Math.cos(a*Math.PI/12)*r,pz=z+Math.sin(a*Math.PI/12)*r;if(!walkOK(px,pz))continue;
+    var rm=roomAtPos(px,pz);if(pass===0&&!(rm&&roomState(rm).ok))continue;
+    camera.position.x=px;camera.position.z=pz;posDirty=true;return true;}
+  return false;
+}
 function frame(now){
   requestAnimationFrame(frame);
   var dt=Math.min(0.05,(now-last)/1000);last=now;var t=now/1000;
@@ -2360,6 +2369,7 @@ function frame(now){
     if(keys['w']||keys['arrowup'])f+=1;if(keys['s']||keys['arrowdown'])f-=1;if(keys['d'])s+=1;if(keys['a'])s-=1;
     if(keys['arrowleft'])yaw+=1.6*dt;if(keys['arrowright'])yaw-=1.6*dt;
     yaw-=lx*2.4*dt;pitch+=ly*1.5*dt;pitch=Math.max(-1.2,Math.min(1.2,pitch));
+    if(!walkOK(camera.position.x,camera.position.z))unstick();
     var spd=2.0,x0=camera.position.x,z0=camera.position.z;
     var nx=x0+(-Math.sin(yaw)*f+Math.cos(yaw)*s)*spd*dt,nz=z0+(-Math.cos(yaw)*f-Math.sin(yaw)*s)*spd*dt;
     if(!walkOK(nx,nz)){if(walkOK(nx,z0)){nz=z0;}else if(walkOK(x0,nz)){nx=x0;}else{nx=x0;nz=z0;}}
