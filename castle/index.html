@@ -48,7 +48,11 @@ input{font:inherit}
 #mid{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center}
 #mid .ib{font-size:20px;padding:8px 14px}
 #emotes{display:none;gap:6px;background:rgba(10,8,20,.8);border-radius:14px;padding:6px;pointer-events:auto;flex-wrap:wrap;justify-content:center;max-width:120px}
+.tcols{display:flex;gap:8px;direction:rtl}.tcol{flex:1;min-width:0;border:2px solid;border-radius:10px;overflow:hidden}.tch{padding:6px;text-align:center;font-weight:700;font-size:14px}.tcol .lrow{padding:4px 6px;font-size:13px}
 #emotes.open{display:flex}
+#bEmo.on{background:rgba(255,179,71,.35);border-color:#ffb347}
+.emoF{position:fixed;left:50%;bottom:120px;font-size:64px;pointer-events:none;z-index:50;animation:emoF 1.6s ease-out forwards}
+@keyframes emoF{0%{transform:translate(-50%,0) scale(.6);opacity:0}15%{opacity:1;transform:translate(-50%,-30px) scale(1.2)}100%{transform:translate(-50%,-220px) scale(1);opacity:0}}
 #emotes button{background:none;border:0;font-size:24px;padding:2px 4px}
 #uvb{display:none}
 #uvb.on2{background:rgba(150,80,255,.55)}
@@ -183,6 +187,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
   <div style="display:flex;gap:6px"><input class="in" id="chatIn" maxlength="140" placeholder="כתבו הודעה…" style="font-size:16px;text-align:right"><button class="go" id="chatSend" style="width:auto;margin:0;padding:0 16px">שלח</button></div>
   <p class="hint">"לכולם" נראה לשתי הקבוצות. "🔒 לצוות" נראה רק לקבוצה שלכם, אבל גם המתייוון שלכם קורא אותו… 😉</p></div></div>
 <div class="modal" id="tkm"><div class="card"><h2>😈 כלי המתייוון</h2><p>רק אתה רואה את זה. כל כלי מוגבל במספר פעמים ובהמתנה של 30 שניות.</p><div id="tkList"></div><div class="msg" id="tkMsg"></div></div></div>
+<div class="modal" id="adm"><div class="card" style="max-width:96vw;width:640px"><button class="x" data-close="adm">✕</button><h2>📊 מחוברים והיסטוריית כניסות</h2><div id="admSum" class="hint"></div><div style="overflow:auto;max-height:62vh"><table id="admT" style="width:100%;border-collapse:collapse;font-size:13px"></table></div></div></div>
 <div class="modal" id="vote"><div class="card"><h2>🗳️ הצבעה: מי המתייוון שלנו?</h2><p>בחרו מחבר קבוצה אחד את מי שלדעתכם עובד בשביל הקבוצה השנייה. אי אפשר להצביע על עצמכם. צדקתם: +150.</p><div id="voteList"></div><div class="msg" id="voteMsg"></div></div></div>
 <div class="modal" id="reveal"><div class="card" style="text-align:center"><h2 style="padding:0">הפרשה נחשפת…</h2><div id="revBody"></div><button class="go" id="revOk">סגור</button></div></div>
 <div class="modal" id="cat"><div class="card" style="max-width:640px"><button class="x" data-close="cat">✕</button><h2>📋 כל החידות</h2><div id="catBody"></div></div></div>
@@ -194,6 +199,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
   <p style="margin-top:10px">שלבי הפינאלה:</p>
   <div class="hostrow"><button class="sm" id="hostVote">🗳️ פתח הצבעה</button><button class="sm" id="hostDonut">🍩 תחרות סופגניות</button><button class="sm" id="hostRun">🏃 ריצת 100 מ׳</button><button class="sm" id="hostReveal">🎆 הכרזת מנצחים</button><button class="sm" id="hostReset">↺ אפס פינאלה</button></div>
   <p style="margin-top:10px">איפוס מלא (נקודות, חפצים והמתייוון של כולם):</p>
+  <div class="hostrow"><button class="sm" id="hostAdm">📊 טבלת מחוברים והיסטוריית כניסות</button></div>
   <div class="hostrow"><button class="sm" id="hostCat">📋 כל 160 החידות (תצוגת מארח)</button></div>
   <div class="hostrow"><button class="sm" id="hostWipe" style="border-color:#ff8a7a;color:#ff8a7a">🧹 אפס את כל המשחק</button></div>
   <p class="hint">מסך משותף לטלוויזיה: פתחו את הכתובת עם <b>#stage</b> בסוף, והזינו שם קבוצה וסיסמה. מועד הפינאלה, ההגרלה והשלבים נקבעים כאן בלבד, לפי שעון אמין ולא לפי שעון הטלפון של השחקנים.</p>
@@ -268,7 +274,7 @@ var EMOJIS=['🦁','🦊','🐼','🐯','🦄','🐸','🐙','🦉','🐧','🐲
 var TIERS=[['kid','ילד/ה'],['teen','נוער'],['adult','מבוגר/ת']];
 var SKIN=[0xf1c9a0,0xd9a273,0xa8754c,0x6b4429];
 var COAT=[0x2a58b8,0xc0392b,0x2e9d5b,0x8e44ad,0xe67e22,0x16a0a8,0xd6336c,0x3b3b4f];
-var HATS=['בלי כובע','כיפה','קסדת מכבי','כתר','כובע מצחייה','שיער ארוך','כובע חנוכה'];
+var HATS=['בלי כובע','כיפה','קסדת מכבי','כתר','כובע מצחייה','שיער ארוך','כובע חנוכה','👩 קוקו','👩 קארה','👩 גלי בלונדיני','👩 צמה','👩 מטפחת'];
 var EMOTES=['👍','😂','😱','🤔','😈','🕵️','🙋','❤️'];
 var QUEST=[null,
  {obj:'לוח הסמלים',intro:'שער המקדש חרוט בלוח זוהר. כדי שהפך הראשון ייפתח צריך לפתור את מנעול הלוח.',win:'הלוח נפתח, ופך השמן הראשון נשפך אל הנר.'},
@@ -373,6 +379,7 @@ function nowT(){return Date.now()+tOff;}
 try{fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}).then(function(r){var d=r.headers.get('date');if(d){var t=new Date(d).getTime();if(t)tOff=t-Date.now();}}).catch(function(){});}catch(e){}
 function netStatus(t){var e=$('cstat');if(e)e.textContent=t;}
 function pub(rel,obj,retain){
+  if(rel==='s/cfg'&&retain&&obj&&gkey)lsSet('cfgbak_'+gkey,obj);
   if(!mq||!netOK||!P)return;
   try{mq.publish(P+'/'+rel,obj==null?'':JSON.stringify(obj),{qos:retain?1:0,retain:!!retain});}catch(e){}
 }
@@ -448,7 +455,7 @@ function saveMe(){
   if(!me.id)return;
   lsSet('me_'+me.id,me);
   if(!me.name||!netOK)return;
-  pub('s/p/'+me.id,{name:me.name,emoji:me.emoji,tier:me.tier,look:me.look,pts:me.pts,solved:me.solved,w:me.w,h:me.h,bonus:me.bonus,ph:me.ph,jt:me.jt,fd:me.fd,fr:me.fr,sec:enc({i:me.inv,d:me.dig,s:me.sab},me.pw||''),seen:Date.now()},true);
+  pub('s/p/'+me.id,{name:me.name,emoji:me.emoji,tier:me.tier,look:me.look,pts:me.pts,solved:me.solved,w:me.w,h:me.h,bonus:me.bonus,ph:me.ph,jt:me.jt,fd:me.fd,fr:me.fr,sec:enc({i:me.inv,d:me.dig,s:me.sab},me.pw||''),seen:Date.now(),lg:me.lg},true);
 }
 
 /* ================= SCENE ================= */
@@ -1477,7 +1484,13 @@ function buildFigure(look){
   [-1,1].forEach(function(s){var e=new THREE.Mesh(new THREE.SphereGeometry(0.025,6,6),new THREE.MeshBasicMaterial({color:0x111111}));e.position.set(s*0.07,1.12,-0.17);g.add(e);});
   var nose=new THREE.Mesh(new THREE.SphereGeometry(0.03,6,6),skinM);nose.position.set(0,1.07,-0.19);g.add(nose);
   var hm=function(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.7:r});};
+  if(look.h>=7){var sk2=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.36,0.56,16),coatM);sk2.position.y=0.5;g.add(sk2);}
   switch(look.h){
+    case 7:{g.add(sphereHalf(0.205,0x3a2412,1.11));var pt=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.025,0.34,8),hm(0x3a2412));pt.position.set(0,1.0,0.24);pt.rotation.x=-0.45;g.add(pt);var tie=new THREE.Mesh(new THREE.SphereGeometry(0.04,8,8),hm(0xd6336c));tie.position.set(0,1.17,0.2);g.add(tie);break;}
+    case 8:{g.add(sphereHalf(0.21,0x1f1410,1.11));var bob=new THREE.Mesh(new THREE.CylinderGeometry(0.215,0.225,0.2,16,1,true),new THREE.MeshStandardMaterial({color:0x1f1410,roughness:.7,side:THREE.DoubleSide}));bob.position.y=1.05;g.add(bob);break;}
+    case 9:{g.add(sphereHalf(0.21,0xd9b25a,1.11));var wv=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.5,0.1),hm(0xd9b25a));wv.position.set(0,0.9,0.15);g.add(wv);[-1,1].forEach(function(sd){var sb=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.4,0.16),hm(0xd9b25a));sb.position.set(sd*0.2,0.95,0.05);g.add(sb);});break;}
+    case 10:{g.add(sphereHalf(0.205,0x1a1a1a,1.11));for(var bi=0;bi<4;bi++){var bs=new THREE.Mesh(new THREE.SphereGeometry(0.06-bi*0.006,8,8),hm(0x1a1a1a));bs.position.set(0,1.02-bi*0.14,0.2);g.add(bs);}var bt=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,8),hm(0xc0392b));bt.position.set(0,0.48,0.2);g.add(bt);break;}
+    case 11:{g.add(sphereHalf(0.215,0xd6336c,1.1));var kn=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,8),hm(0xd6336c));kn.position.set(0,1.12,0.2);g.add(kn);var dr=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.17,0.12,14,1,true),new THREE.MeshStandardMaterial({color:0xd6336c,roughness:.7,side:THREE.DoubleSide}));dr.position.y=1.05;g.add(dr);break;}
     case 1:{var k=sphereHalf(0.14,0x1b2f6b,1.2);k.scale.y=0.55;g.add(k);break;}
     case 2:{var hel=sphereHalf(0.215,0x9aa0a8,1.1);hel.material=hm(0x9aa0a8,.3);hel.material.metalness=.7;g.add(hel);var cr=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.1,0.34),hm(0xc0392b));cr.position.set(0,1.34,0);g.add(cr);break;}
     case 3:{var ring=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.16,0.09,10),hm(0xd9a441,.3));ring.position.y=1.29;g.add(ring);for(var i=0;i<5;i++){var a=i/5*6.283,sp=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.1,6),hm(0xd9a441,.3));sp.position.set(Math.cos(a)*0.16,1.38,Math.sin(a)*0.16);g.add(sp);}break;}
@@ -1582,12 +1595,12 @@ function refreshAll(){
   $('traitor').style.display=(!STAGE_MODE&&started&&iAmTraitor())?'block':'none';
   if(!STAGE_MODE&&started&&(cfg.thr||cfg.thb)&&!shownTraitor){shownTraitor=true;toast('😈 בכל קבוצה מסתתר מתייוון שעובד בשביל הקבוצה השנייה. שימו לב מי נכנס לחדרים!');}
   if(netOK&&now-connectedAt>7000&&(started||STAGE_MODE)&&!autoT){
-    var need=['r','b'].filter(function(t){return !cfg['th'+t]&&members(t).length>=2;});
+    var full=members('r').length>=3&&members('b').length>=3,need=full?['r','b'].filter(function(t){return !cfg['th'+t];}):[];
     if(need.length){
       autoT=true;
       setTimeout(function(){
         var patch={},salt=cfg.salt||Math.random().toString(36).slice(2,10),did=false;
-        ['r','b'].forEach(function(t){if(!cfg['th'+t]&&members(t).length>=2){var ids=members(t);patch['th'+t]=h32(ids[Math.floor(Math.random()*ids.length)]+salt);did=true;}});
+        ['r','b'].forEach(function(t){if(!cfg['th'+t]&&members('r').length>=3&&members('b').length>=3){var ids=members(t);patch['th'+t]=h32(ids[Math.floor(Math.random()*ids.length)]+salt);did=true;}});
         if(did){patch.salt=salt;cfg=Object.assign({},cfg,patch);pub('s/cfg',cfg,true);}
         autoT=false;
       },Math.random()*3500);
@@ -1598,9 +1611,18 @@ function refreshAll(){
 function sortedBoard(){var r=roster();return Object.keys(r).map(function(id){return {id:id,n:r[id].name,e:r[id].emoji||'',t:teamOf(id),p:effPts(id)};}).sort(function(a,b){return b.p-a.p;});}
 function renderLeader(){
   var box=$('leadList');box.textContent='';
-  var tr=el('div','lrow');tr.appendChild(el('span','nm','🔴 האדומים: '+teamScore('r')));tr.appendChild(el('span','nm','🔵 הכחולים: '+teamScore('b')));tr.style.fontWeight='700';box.appendChild(tr);
-  sortedBoard().forEach(function(x,i){var r=el('div','lrow'+(x.id===me.id?' me':''));r.appendChild(el('span','',(i+1)+'.'));r.appendChild(el('span','em',x.e));r.appendChild(el('span','nm',x.n+' '+TE[x.t]));r.appendChild(el('b','',String(x.p)));box.appendChild(r);});
-  if(!sortedBoard().length)box.textContent='עוד אין שחקנים.';
+  var bd=sortedBoard();
+  if(!bd.length){box.textContent='עוד אין שחקנים.';return;}
+  var cols=el('div','tcols');
+  [['b','🔵 הכחולים','#1a2a5a'],['r','🔴 האדומים','#5a1a20']].forEach(function(T){
+    var c=el('div','tcol');c.style.borderColor=T[2];
+    var h=el('div','tch',T[1]+': '+teamScore(T[0]));h.style.background=T[2];c.appendChild(h);
+    var mem=bd.filter(function(x){return x.t===T[0];});
+    mem.forEach(function(x,i){var r=el('div','lrow'+(x.id===me.id?' me':''));r.appendChild(el('span','em',x.e));r.appendChild(el('span','nm',x.n));r.appendChild(el('b','',String(x.p)));c.appendChild(r);});
+    if(!mem.length)c.appendChild(el('div','hint','אין שחקנים'));
+    cols.appendChild(c);
+  });
+  box.appendChild(cols);
 }
 function renderSus(){
   var box=$('susList');box.textContent='';var marks=lsGet('marks')||{};
@@ -1626,8 +1648,8 @@ $('bLead').addEventListener('click',function(){renderLeader();openM('lead');});
 $('bSus').addEventListener('click',function(){renderSus();openM('sus');});
 $('bHow').addEventListener('click',function(){openM('howto');});
 $('bNotes').addEventListener('click',function(){renderNotes();openM('notes');});
-(function(){var e=$('emotes');EMOTES.forEach(function(m){var b=el('button','',m);b.addEventListener('click',function(){myEmote={r:m,rt:Date.now()};e.classList.remove('open');posDirty=true;sfx('chat');});e.appendChild(b);});
-$('bEmo').addEventListener('click',function(){e.classList.toggle('open');});})();
+(function(){var e=$('emotes');EMOTES.forEach(function(m){var b=el('button','',m);b.addEventListener('click',function(){myEmote={r:m,rt:Date.now()};e.classList.remove('open');$('bEmo').classList.remove('on');posDirty=true;sfx('chat');var f=el('div','emoF',m);document.body.appendChild(f);setTimeout(function(){f.remove();},1700);toast('שלחתם '+m+' לכל מי שבחדר');});e.appendChild(b);});
+$('bEmo').addEventListener('click',function(){e.classList.toggle('open');$('bEmo').classList.toggle('on',e.classList.contains('open'));});})();
 var myEmote=null,posDirty=true;
 $('uvb').addEventListener('click',function(){
   if(!me.inv.uv)return;
@@ -2001,7 +2023,7 @@ function hostMsg(t){$('hostMsg').textContent=t;}
 function openHost(){
   var at=finaleAt(),d=new Date(at),p=function(x){return String(x).padStart(2,'0');};
   $('hostTime').value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
-  hostMsg('אדומים: '+members('r').length+' · כחולים: '+members('b').length+' · מתייוונים: '+((cfg.thr?1:0)+(cfg.thb?1:0))+'/2 (מוגרלים אוטומטית כשיש 2 שחקנים בקבוצה)');
+  hostMsg('אדומים: '+members('r').length+' · כחולים: '+members('b').length+' · מתייוונים: '+((cfg.thr?1:0)+(cfg.thb?1:0))+'/2 (מוגרלים אוטומטית כשיש 3 שחקנים בכל קבוצה)');
   openM('host');
 }
 $('bHost').addEventListener('click',openHost);
@@ -2030,12 +2052,31 @@ function openCat(filter){
   });
   b.appendChild(grid);b.appendChild(det);openM('cat');
 }
+
+/* ===== טבלת אדמין: מי מחובר והיסטוריה ===== */
+var admT=null;
+function fmtT(ts){if(!ts)return '—';var d=new Date(ts),p=function(n){return ('0'+n).slice(-2);};return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes());}
+function isOnline(id){if(id===me.id)return true;var o=posMap[id];return !!(o&&Date.now()-o.t<8000);}
+function renderAdm(){
+  var tb=$('admT');tb.textContent='';var R=roster(),ids=Object.keys(R);
+  var on=ids.filter(isOnline).length;
+  $('admSum').textContent='מחוברים עכשיו: '+on+' מתוך '+ids.length+' · 🔵 '+ids.filter(function(i){return teamOf(i)==='b';}).length+' · 🔴 '+ids.filter(function(i){return teamOf(i)==='r';}).length+' · מתעדכן כל 5 שניות';
+  var hr=el('tr');['','שחקן','קבוצה','נק׳','כניסה אחרונה','פעילות אחרונה','כניסות'].forEach(function(h){var th=el('th','',h);th.style.cssText='padding:5px;text-align:right;border-bottom:1px solid #6a5a7a;position:sticky;top:0;background:#1d1733';hr.appendChild(th);});tb.appendChild(hr);
+  ids.sort(function(a,b){return (isOnline(b)?1:0)-(isOnline(a)?1:0)||((((players[b]||{}).seen)||0)-(((players[a]||{}).seen)||0));}).forEach(function(id){
+    var pl=players[id]||{},lg=(id===me.id?me.lg:pl.lg)||[],tr=el('tr');tr.style.cursor='pointer';
+    var cells=[isOnline(id)?'🟢':'⚪',(R[id].emoji||'')+' '+R[id].name,TE[teamOf(id)]||'',String(effPts(id)),fmtT(lg[lg.length-1]),isOnline(id)?'עכשיו':fmtT(id===me.id?Date.now():pl.seen),String(lg.length)];
+    cells.forEach(function(c){var td=el('td','',c);td.style.cssText='padding:5px;border-bottom:1px solid #2a2340';tr.appendChild(td);});
+    tb.appendChild(tr);
+    tr.addEventListener('click',function(){var nx=tr.nextSibling;if(nx&&nx.className==='admH'){nx.remove();return;}var h=el('tr','admH'),td=el('td','','היסטוריית כניסות: '+(lg.length?lg.slice().reverse().map(fmtT).join(' · '):'אין נתונים'));td.colSpan=7;td.style.cssText='padding:6px;background:#241d44;font-size:12px';h.appendChild(td);tr.after(h);});
+  });
+}
+$('hostAdm').addEventListener('click',function(){closeM('host');renderAdm();openM('adm');clearInterval(admT);admT=setInterval(function(){if(!$('adm').classList.contains('open')){clearInterval(admT);return;}renderAdm();},5000);});
 $('hostCat').addEventListener('click',function(){closeM('host');openCat(null);});
 
 function writeCfg(patch){cfg=Object.assign({},cfg,patch);pub('s/cfg',cfg,true);dirty=true;hostMsg('נשמר ✓');}
 $('hostSave').addEventListener('click',function(){var v=$('hostTime').value;if(!v){hostMsg('בחרו תאריך ושעה');return;}writeCfg({finaleAt:new Date(v).getTime()});});
 $('hostTraitor').addEventListener('click',function(){
-  if(members('r').length<2||members('b').length<2){hostMsg('צריך לפחות 2 שחקנים בכל קבוצה');return;}
+  if(members('r').length<3||members('b').length<3){hostMsg('צריך לפחות 3 שחקנים בכל קבוצה');return;}
   var salt=Math.random().toString(36).slice(2,10),patch={salt:salt};
   ['r','b'].forEach(function(t){var ids=members(t);patch['th'+t]=h32(ids[Math.floor(Math.random()*ids.length)]+salt);});
   writeCfg(patch);hostMsg('הוגרלו שני מתייוונים חדשים. אף אחד לא יודע מי.');
@@ -2249,9 +2290,16 @@ function groupStep(mode){
   resetNet();setGroup(g,pw);cfg={};players={};votes={};fin={phase:'idle'};chatLog=[];
   gm.textContent='מתחבר…';
   var tm=setTimeout(function(){if(onReady)gm.textContent='החיבור איטי, ממשיכים לנסות…';},9000);
-  onReady=function(){
+  var tries=0,sbi=lsGet('bi_'+gkey);if(typeof sbi==='number')bi=sbi;
+  var ready=function(){
     clearTimeout(tm);
-    if(mode==='join'&&!cfg.gname){gm.textContent='הקבוצה לא נמצאה או שהסיסמה שגויה.';resetNet();return;}
+    if(mode==='join'&&!cfg.gname){
+      if(tries<BROKERS.length-1){tries++;bi++;gm.textContent='בודק שרת אחר…';resetNet();cfg={};players={};onReady=ready;netConnect();return;}
+      var bak=lsGet('cfgbak_'+gkey);
+      if(bak&&bak.gname){cfg=bak;pub('s/cfg',cfg,true);gm.textContent='';}
+      else{gm.textContent='הקבוצה לא נמצאה או שהסיסמה שגויה. אם יצרתם אותה במכשיר אחר, כנסו ממנו קודם.';resetNet();return;}
+    }
+    lsSet('bi_'+gkey,bi%BROKERS.length);
     if(mode==='new'){
       if(cfg.gname){gm.textContent='כבר קיימת קבוצה כזו. עברו ל"הצטרפות לקבוצה".';resetNet();return;}
       cfg={gname:gname,epoch:nowT()};pub('s/cfg',cfg,true);
@@ -2262,6 +2310,7 @@ function groupStep(mode){
     $('step2').style.display='';rebuildPrev();
     var ss=lsGet('sess');if(ss&&ss.u&&ss.w){$('nm').value=ss.u;$('up').value=ss.w;userStep();}
   };
+  onReady=ready;
   netConnect();
 }
 function userStep(){
@@ -2279,7 +2328,7 @@ function userStep(){
   }
   lsSet('sess',Object.assign(lsGet('sess')||{},{u:n,w:pw}));
   if(!cfg.admin){cfg=Object.assign({},cfg,{admin:id});pub('s/cfg',cfg,true);}
-  $('intro').style.display='none';started=true;dirty=true;saveMe();playBgm();ac();
+  me.lg=((players[id]&&players[id].lg)||[]).concat(Date.now()).slice(-40);$('intro').style.display='none';started=true;dirty=true;saveMe();playBgm();ac();
   if(!lsGet('howto_'+id)){lsSet('howto_'+id,1);setTimeout(function(){openM('howto');},900);}
   toast(d?('ברוך שובך, '+n+'! ההתקדמות שלך נטענה.'):'ברוכים הבאים! מצאו את 8 הסימנים הזוהרים בחדר ופתרו אותם. מפתח נחושת מוסתר איפשהו בחדר 🔍');
 }
