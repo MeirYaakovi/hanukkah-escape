@@ -856,21 +856,44 @@ function travelTo(id){
   curRoom=r;camera.position.x=sp[0];camera.position.z=sp[1];camera.position.y=1.55+(r.y||0);yaw=sp[2];pitch=0;posDirty=true;
   closeM('map');if(r.id==='archive')drawArchive();toast(r.emoji+' '+r.name);sfx('pick');return true;
 }
+var mapLevel='all';
 function renderMap(){
   var b=$('mapBody');updateLocks();b.innerHTML='';
-  var counts={};Object.keys(posMap).forEach(function(i){var o=posMap[i];if(typeof o.x==='number'&&typeof o.z==='number'){var k=roomOfPos(o.x,o.z);counts[k]=(counts[k]||0)+1;}});
-  [3,2,1,0,-1].forEach(function(fl){
-    var rs=ROOMS.filter(function(r){return r.floor===fl;});if(!rs.length)return;
-    b.appendChild(el('div','',({3:'🏚️ עליית גג',2:'⬆️ קומה שנייה',1:'🚪 אגפי היציאה והחוץ',0:'🏠 קומת הקרקע','-1':'⬇️ מרתף'})[fl]));b.lastChild.style.cssText='font-weight:700;margin:10px 0 4px;color:#ffb347';
-    var row=el('div','');row.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
-    rs.forEach(function(r){
-      var st=roomState(r),here=curRoom===r,btn=document.createElement('button');
-      btn.style.cssText='flex:1 1 44%;min-width:120px;text-align:center;padding:10px 6px;border-radius:12px;background:'+(here?'#2a2350':'#17122c')+';color:#fff;border:2px solid '+(here?'#ffb347':(st.ok?'#4cd07a':'#6a5a7a'))+';opacity:'+(st.ok?1:.6)+';font:inherit';
-      btn.innerHTML='<div style="font-size:24px">'+(st.ok?r.emoji:'🔒')+'</div><div style="font-weight:700">'+r.name+'</div><div style="font-size:12px;opacity:.85">'+(here?'📍 אתם כאן':st.why)+'</div>'+(counts[r.id]?'<div style="font-size:12px">👥 '+counts[r.id]+'</div>':'');
-      btn.addEventListener('click',function(){travelTo(r.id);});row.appendChild(btn);
-    });
-    b.appendChild(row);
+  var LV=[['all','🗺️ הכול'],[3,'🏚️ גג'],[2,'⬆️ קומה 2'],[0,'🏠 קרקע'],[1,'🚪 חוץ ויציאות'],[-1,'⬇️ מרתף']];
+  var bar=el('div','hostrow');
+  LV.forEach(function(l){if(l[0]!=='all'&&!ROOMS.some(function(r){return r.floor===l[0];}))return;var x=el('button','sm',l[1]);if(mapLevel===l[0])x.style.borderColor='#ffb347';x.addEventListener('click',function(){mapLevel=l[0];renderMap();});bar.appendChild(x);});
+  b.appendChild(bar);
+  var rs=ROOMS.filter(function(r){return mapLevel==='all'||r.floor===mapLevel;});
+  if(!rs.length){b.appendChild(el('p','','אין חדרים בקומה הזו עדיין.'));return;}
+  var x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+  rs.forEach(function(r){x0=Math.min(x0,r.b[0]);x1=Math.max(x1,r.b[1]);z0=Math.min(z0,r.b[2]);z1=Math.max(z1,r.b[3]);});
+  var pad=1.5;x0-=pad;x1+=pad;z0-=pad;z1+=pad;
+  var W=x1-x0,H=z1-z0,NS='http://www.w3.org/2000/svg';
+  function se(t,a){var e=document.createElementNS(NS,t);Object.keys(a).forEach(function(k){e.setAttribute(k,a[k]);});return e;}
+  var svg=se('svg',{viewBox:x0+' '+z0+' '+W+' '+H,width:'100%'});svg.style.cssText='background:#0d0a1c;border-radius:12px;max-height:62vh;touch-action:manipulation';
+  /* x הפוך לתצוגה: מזרח (+x) בצד ימין, צפון למעלה */
+  var counts={};Object.keys(posMap).forEach(function(i2){var o=posMap[i2];if(typeof o.x==='number'&&typeof o.z==='number'){var k=roomOfPos(o.x,o.z);counts[k]=(counts[k]||0)+1;}});
+  /* פתחים */
+  CONNS.forEach(function(c){if(mapLevel!=='all'){var rr=ridx(c.room);if(rr.floor!==mapLevel)return;}var ok=connOpen[c.room]!==false;svg.appendChild(se('rect',{x:c.rect[0],y:c.rect[2],width:c.rect[1]-c.rect[0],height:c.rect[3]-c.rect[2],fill:ok?'#d9a441':'#5a2a2a',opacity:.9}));});
+  rs.forEach(function(r){
+    var st=roomState(r),here=curRoom===r,w=r.b[1]-r.b[0],h=r.b[3]-r.b[2];
+    var g=se('g',{style:'cursor:pointer'});
+    var team=r.team==='r'?'#5a1a20':r.team==='b'?'#1a2a5a':'#241d44';
+    g.appendChild(se('rect',{x:r.b[0],y:r.b[2],width:w,height:h,rx:0.35,fill:st.ok?team:'#15121f',stroke:here?'#ffb347':(st.ok?'#4cd07a':'#6a5a7a'),'stroke-width':here?0.25:0.14}));
+    var fs=Math.max(0.55,Math.min(1.1,w/6));
+    var t1=se('text',{x:r.b[0]+w/2,y:r.b[2]+h/2-fs*0.2,'text-anchor':'middle','font-size':fs*1.5,fill:'#fff'});t1.textContent=st.ok?r.emoji:'🔒';g.appendChild(t1);
+    var f2=Math.min(fs*0.82,(w-0.4)/(r.name.length*0.55));var t2=se('text',{x:r.b[0]+w/2,y:r.b[2]+h/2+fs*1.0,'text-anchor':'middle','font-size':f2,fill:'#ffe9b0','font-weight':'700'});t2.textContent=r.name;g.appendChild(t2);
+    var t3=se('text',{x:r.b[0]+w/2,y:r.b[2]+h/2+fs*2.0,'text-anchor':'middle','font-size':Math.min(fs*0.6,(w-0.4)/(String(here?'📍 אתם כאן':st.why).length*0.5)),fill:'#c9c0e0'});t3.textContent=here?'📍 אתם כאן':(counts[r.id]?'👥 '+counts[r.id]:(st.ok?'פתוח':st.why));g.appendChild(t3);
+    g.addEventListener('click',function(){travelTo(r.id);});svg.appendChild(g);
   });
+  /* אני */
+  var me2=se('g',{});me2.appendChild(se('circle',{cx:camera.position.x,cy:camera.position.z,r:0.45,fill:'#ffb347',stroke:'#fff','stroke-width':0.12}));
+  me2.appendChild(se('line',{x1:camera.position.x,y1:camera.position.z,x2:camera.position.x-Math.sin(yaw)*1.2,y2:camera.position.z-Math.cos(yaw)*1.2,stroke:'#fff','stroke-width':0.15}));
+  if(mapLevel==='all'||(ridx(roomOfPos(camera.position.x,camera.position.z)).floor===mapLevel))svg.appendChild(me2);
+  /* שחקנים אחרים */
+  Object.keys(posMap).forEach(function(i3){var o=posMap[i3];if(i3===me.id||typeof o.x!=='number')return;var tm=teamOf(i3);svg.appendChild(se('circle',{cx:o.x,cy:o.z,r:0.32,fill:tm==='r'?'#ff5a5a':'#5a9aff',stroke:'#fff','stroke-width':0.08}));});
+  b.appendChild(svg);
+  b.appendChild(el('p','hint','לחיצה על חדר מעבירה אליו אם הוא פתוח. 🟡 פתח פתוח · 🔴 נעול · 🟠 אתם · 🔴🔵 שחקנים'));
 }
 $('bMap').addEventListener('click',function(){renderMap();openM('map');});
 var codeCfg=null;
@@ -1091,7 +1114,8 @@ function arcClick(rc){
   if(w.mirror)cl=w.w.cols-1-cl;
   var ix=w.off+rw*w.w.cols+cl;if(ix<0||ix>=160)return true;
   var mine=me.id?planFor(me.id,me.tier):[],n=mine.indexOf(ix)+1;
-  if(n>0){toast('📁 תיק '+(ix+1)+' הוא תחנה '+n+' שלכם'+(me.solved[n]?' (פתרתם ✅)':'')+'. חזרה לסלון...');setTimeout(function(){travelTo('hall');},900);}
+  if(n>0){if(me.solved[n]){toast('📁 תיק '+(ix+1)+' (תחנה '+n+') כבר פתרתם ✅');}else{openStage(n);}}
+  else if(cfg.admin&&me.id===cfg.admin){openCat(null);}
   else{var t=by0[ix];toast('📁 תיק '+(ix+1)+(t?(' · נפתר בקבוצה '+(t==='r'?'האדומה':t==='b'?'הכחולה':'משותף')):' · לא שלכם'));}
   return true;
 }

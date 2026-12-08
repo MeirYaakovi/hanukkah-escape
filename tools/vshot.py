@@ -13,7 +13,7 @@ def build():
     hook=("window.__v=function(x,z,y,p,h){camera.position.x=x;camera.position.z=z;camera.position.y=(h!=null?h:1.55+groundY(x,z));yaw=y;pitch=p||0;};"
           "window.__goto=function(id){var r=roomById(id);curRoom=r;camera.position.x=r.spawn[0];camera.position.z=r.spawn[1];camera.position.y=1.55+(r.y||0);yaw=r.spawn[2];if(id==='archive')drawArchive();};"
           "window.__esc=function(){me.inv=me.inv||{};me.inv.esc=1;updateLocks();};window.__walk=function(x,z){return walkOK(x,z);};"
-          "window.__rooms=function(){return ROOMS.map(function(r){return r.id;});};")
+          "window.__map=function(l){if(l!=null)mapLevel=l;renderMap();openM(\"map\");};window.__rooms=function(){return ROOMS.map(function(r){return r.id;});};")
     s=s.replace("window.addEventListener('resize',resize);resize();","window.addEventListener('resize',resize);resize();"+hook,1)
     p=os.path.join(REPO,'.vshot_tmp.html');open(p,'w',encoding='utf8').write(s);return p
 async def main():
@@ -40,6 +40,7 @@ async def main():
             args=','.join(str(x) for x in f)
             await pg.evaluate(f"__v({args})");await pg.wait_for_timeout(900)
             await pg.screenshot(path=os.path.join(out,n+'.png'));print('shot',n)
+        await pg.evaluate('__map()');await pg.wait_for_timeout(500);await pg.screenshot(path=os.path.join(out,'map.png'))
         print('rooms:',await pg.evaluate('__rooms().join(",")'))
         await b.close()
     os.remove(p0)
