@@ -1392,6 +1392,147 @@ try{(function(){
   })();
   if(late)flush();
 })();}catch(e){console.warn('attic hourly block',e);}
+/* ===== ריצה שעתית 2026-12-08 (ב): נרות חנוכה, זיכרון אורות, מנעול משפחתי, טלסקופ, מובייל יונים, שבשבת ===== */
+try{(function(){
+  var late=AT.children.length>0;if(late)BT={};
+  var hit=function(item,x,y,z,r){var h;C.atY(FY,function(){h=C.mkHit(item,x,y,z,r);});SCENEOBJ.push(h);return h;};
+  /* 1. אולם הכניסה: מדף נרות. מדליקים משמאל לימין לפי השלט, טעות מכבה הכול (+15) */
+  (function(){
+    bx('dwood',.2,.05,.9,2.55,1.1,-39.2,0x4a3018);bx('dwood',.04,.05,.9,2.47,1.06,-39.2,0x3a2614);
+    var fm=new T.MeshBasicMaterial({color:0xffc060}),fg=new T.ConeGeometry(.018,.07,5),fl=[],n=0;
+    for(var i=0;i<4;i++){
+      var cz=-38.85-i*.2;
+      cy('paper',.024,.024,.15,2.55,1.2,cz,[0xe8e0c8,0xd8d0b0,0xf0e8d0,0xe0d8c0][i],0,0,8);
+      var f=new T.Mesh(fg,fm);f.position.set(2.55,1.32,cz);f.visible=false;AT.add(f);fl.push(f);
+      var h=hit('at_hcandle',2.5,1.25,cz,.11);h.userData.k=i;
+    }
+    sign('ליל רביעי\nמדליקים משמאל לימין',.9,.34,2.6,1.62,-39.2,-Math.PI/2,{fs:34});
+    function shown(){var I=C.me&&C.me.inv;return !!(I&&I.at_hc);}
+    C.items.at_hcandle=function(h){
+      if(shown()){C.toast('🕯️ ארבעת הנרות דולקים, והאולם מרגיש קצת פחות נטוש.');return;}
+      var k=h.userData.k;
+      if(k===n){fl[k].visible=true;n++;C.sfx('pick');
+        if(n===4)giveOnce('at_hc',15,'🕯️ ארבעה נרות דולקים לפי הסדר. הלהבות מרקדות בשמחה.');
+      }else{n=0;fl.forEach(function(f){f.visible=false;});C.sfx('bad');C.toast('💨 הנרות כבו בבת אחת. נסו שוב, ושימו לב לכיוון.');}
+    };
+    ANIMS.push(function(t){if(shown()&&!fl[0].visible)fl.forEach(function(f){f.visible=true;});
+      if(fl[0].visible){var q=1+Math.sin(t*12)*.12;fl.forEach(function(f,i){f.scale.set(1,q+Math.sin(t*17+i)*.1,1);});}});
+    C.feat.push('attic_hall_candles');
+  })();
+  /* 2. אולם החנוכה: לוח "זיכרון אורות". זוכרים רצף של ארבעה צבעים (+20) */
+  (function(){
+    var cols=[0xd83a3a,0x3a8ad8,0x3ab84a,0xe8c030],btn=[],dim=[0x4a1818,0x18304a,0x184a20,0x4a4010];
+    bx('dwood',.06,.34,1.0,2.6,1.4,-42.4,0x2a1a0e);
+    for(var i=0;i<4;i++){
+      var m=new T.Mesh(new T.PlaneGeometry(.2,.2),new T.MeshBasicMaterial({color:dim[i]}));
+      m.position.set(2.565,1.4,-42.4+(i-1.5)*.22);m.rotation.y=-Math.PI/2;AT.add(m);btn.push(m);
+      var h=hit('at_sbtn',2.5,1.4,-42.4+(i-1.5)*.22,.12);h.userData.k=i;
+    }
+    sp('brass',.04,.04,.04,2.55,1.12,-42.4,0xb8903a,8);hit('at_sstart',2.5,1.12,-42.4,.12);
+    sign('זיכרון אורות\nלחצו על הנחושת',1.0,.3,2.6,1.78,-42.4,-Math.PI/2,{fs:32});
+    var st=0,seq=[],pos=0,nx=0,fk=-1,fe=0;
+    function lit(k,on){btn[k].material.color.setHex(on?cols[k]:dim[k]);}
+    function flash(k,ms){if(fk>=0)lit(fk,false);fk=k;lit(k,true);fe=performance.now()+ms;C.sfx('pick');}
+    C.items.at_sstart=function(){if(st!==0)return;seq=[Math.floor(Math.random()*4)];pos=0;st=1;nx=performance.now()+500;C.toast('💡 צפו ברצף...');};
+    C.items.at_sbtn=function(h){
+      if(st!==2)return;var k=h.userData.k;flash(k,250);
+      if(k!==seq[pos]){st=0;C.sfx('bad');C.toast('❌ הרצף נשכח. לוחצים על הנחושת ומתחילים מחדש.');return;}
+      pos++;
+      if(pos===seq.length){
+        if(seq.length>=4){st=0;if(!giveOnce('at_simon',20,'🌈 זכרתם את כל הרצף! הלוח זוהר בחגיגיות.'))C.toast('🌈 שוב הצלחתם. הלוח מרוצה.');}
+        else{seq.push(Math.floor(Math.random()*4));pos=0;st=1;nx=performance.now()+900;C.toast('👏 נכון! הרצף מתארך...');}
+      }
+    };
+    ANIMS.push(function(){
+      if(st===0&&fk<0)return;var now=performance.now();
+      if(fk>=0&&now>fe){lit(fk,false);fk=-1;}
+      if(st===1&&fk<0&&now>=nx){
+        if(pos<seq.length){flash(seq[pos],450);pos++;nx=now+750;}
+        else{st=2;pos=0;C.toast('🎯 תורכם!');}
+      }
+    });
+    C.feat.push('attic_main_simon');
+  })();
+  /* 3. המחסן: מנעול משפחתי עם שלוש גלגלות ספרות. הרמזים בחדר עצמו (+20) */
+  (function(){
+    var X=-11.5,Z=-42.3,dg=[0,0,0],goal=[7,5,1],ms=[],lamp=null;
+    bx('dwood',.14,.5,.8,X,1.3,Z,0x3a2614);bx('brass',.02,.5,.04,X+.06,1.3,Z-.4,0xb8903a);bx('brass',.02,.5,.04,X+.06,1.3,Z+.4,0xb8903a);
+    function dtex(){return C.canvasTex(320,64,function(c,w,h){c.fillStyle='#e8dcc0';c.fillRect(0,0,w,h);c.fillStyle='#2a1a0e';c.font='bold 44px Arial';c.textAlign='center';c.textBaseline='middle';for(var i=0;i<10;i++)c.fillText(''+i,i*32+16,34);});}
+    for(var i=0;i<3;i++){
+      var tx=dtex();tx.repeat.set(.1,1);tx.offset.x=0;
+      var m=new T.Mesh(new T.PlaneGeometry(.17,.26),new T.MeshBasicMaterial({map:tx}));
+      m.position.set(X+.075,1.3,Z-.24+i*.24);m.rotation.y=Math.PI/2;AT.add(m);ms.push(m);
+      var h=hit('at_ldial',X+.15,1.3,Z-.24+i*.24,.13);h.userData.k=i;
+    }
+    lamp=new T.Mesh(new T.SphereGeometry(.03,6,5),new T.MeshBasicMaterial({color:0x4a1818}));lamp.position.set(X+.075,1.6,Z);AT.add(lamp);
+    sign('מנעול משפחתי\nתמונות · מחטים · בובות',1.0,.3,X+.04,1.82,Z,Math.PI/2,{fs:30});
+    function done(){var I=C.me&&C.me.inv;return !!(I&&I.at_lbox);}
+    C.items.at_ldial=function(h){
+      var k=h.userData.k;dg[k]=(dg[k]+1)%10;ms[k].material.map.offset.x=dg[k]*.1;C.sfx('pick');
+      if(dg[0]===goal[0]&&dg[1]===goal[1]&&dg[2]===goal[2]){
+        lamp.material.color.setHex(0x3aff6a);
+        if(!giveOnce('at_lbox',20,'🔓 קליק! המנעול המשפחתי נפתח. בפנים רק עוד אבק, וחיוך של סבתא.'))C.toast('🔓 המנעול כבר פתוח.');
+      }else lamp.material.color.setHex(0x4a1818);
+    };
+    ANIMS.push(function(){if(done()&&lamp.material.color.getHex()!==0x3aff6a)lamp.material.color.setHex(0x3aff6a);});
+    C.feat.push('attic_store_lockbox');
+  })();
+  /* 4. המצפה: טלסקופ על חצובה. חמש תצפיות שונות מזכות בבונוס (+10) */
+  (function(){
+    var x=10.2,z=-43.1;
+    for(var k=0;k<3;k++){var a=k*2.094+.5;cy('dwood',.015,.02,1.1,x+Math.cos(a)*.14,.52,z+Math.sin(a)*.14,0x3a2614,Math.sin(a)*.18,-Math.cos(a)*.18,6);}
+    bx('brass',.08,.05,.08,x,1.08,z,0xb8903a);
+    var g=new T.Group();g.position.set(x,1.16,z);AT.add(g);
+    var tube=new T.Mesh(new T.CylinderGeometry(.045,.06,.7,10),new T.MeshStandardMaterial({color:0x2a4a6a,roughness:.5,metalness:.4}));tube.rotation.x=Math.PI/2;tube.position.z=-.3;g.add(tube);
+    var ring=new T.Mesh(new T.TorusGeometry(.065,.012,5,10),new T.MeshStandardMaterial({color:0xb8903a,metalness:.8,roughness:.3}));ring.position.z=-.66;g.add(ring);
+    var T5=[[-1.2,.5,'🔭 קבוצת הדוב הגדול מנצנצת, ומשם אפשר לחשב איפה צפון.'],[-.4,.7,'🔭 ירח דק שנראה כמו חיוך. בחנוכה הלילות חשוכים, כי הירח כמעט לא נראה.'],[.5,.35,'🔭 כוכב אדום וחם, כנראה מאדים, מחזיק פנס בחושך.'],[1.3,.6,'🔭 להקת ציפורים חוצה את הירח בדממה.'],[2.4,.45,'🔭 מישהו על גג הבית ממול מנופף אליכם. נופפו בחזרה.']];
+    var cur=0,tgY=0,tgX=.3;
+    hit('at_tele',x,1.2,z,.5);
+    C.items.at_tele=function(){
+      var I=C.me.inv=C.me.inv||{},k=Math.floor(Math.random()*5);if(k===cur)k=(k+1)%5;cur=k;tgY=T5[k][0];tgX=T5[k][1];C.sfx('chat');
+      var m=(I.at_tele||0)|(1<<k);I.at_tele=m;C.saveMe();
+      C.toast(T5[k][2]);if(m===31)giveOnce('at_tele5',10,'🌌 ראיתם את כל חמש התצפיות. אסטרונומים בעליית הגג!');
+    };
+    ANIMS.push(function(){g.rotation.y+=(tgY-g.rotation.y)*.06;g.rotation.x+=(tgX-g.rotation.x)*.06;});
+    C.feat.push('attic_obs_telescope');
+  })();
+  /* 5. הלול: מובייל יונים מנייר מסתובב מהקורה, לחיצה מסובבת מהר ויונה מנהמת */
+  (function(){
+    var g=new T.Group();g.position.set(.9,2.3,-47.0);AT.add(g);
+    var sm=new T.MeshStandardMaterial({color:0x8a7a5a,roughness:1}),dm=new T.MeshStandardMaterial({color:0xf0ece0,roughness:1,side:T.DoubleSide});
+    var s=new T.Mesh(new T.CylinderGeometry(.005,.005,.5,4),sm);s.position.y=.25;g.add(s);
+    var r=new T.Mesh(new T.TorusGeometry(.32,.01,4,18),sm);r.rotation.x=Math.PI/2;r.position.y=-.05;g.add(r);
+    var bg=new T.SphereGeometry(1,8,6),wg=new T.PlaneGeometry(.16,.07),wings=[];
+    for(var i=0;i<4;i++){
+      var a=i*Math.PI/2,d=new T.Group();d.position.set(Math.cos(a)*.32,-.28,Math.sin(a)*.32);d.rotation.y=-a;g.add(d);
+      var th=new T.Mesh(new T.CylinderGeometry(.003,.003,.22,3),sm);th.position.y=.15;d.add(th);
+      var b=new T.Mesh(bg,dm);b.scale.set(.05,.032,.028);d.add(b);
+      var w=new T.Mesh(wg,dm);w.position.set(0,.02,0);w.rotation.x=-Math.PI/2;d.add(w);wings.push(w);
+    }
+    var sp0=.3,vel=0;hit('at_mobile',.9,2.0,-47.0,.5);
+    C.items.at_mobile=function(){vel=2.2;C.sfx('chat');C.toast('🕊️ מובייל היונים מסתובב מהר, ומישהו בקן עונה לו בגוּ-גוּ.');};
+    ANIMS.push(function(t){vel*=.985;g.rotation.y+=(sp0+vel)*.016;var f=Math.sin(t*(2+vel*3))*(.25+Math.min(vel,1.5)*.3);wings.forEach(function(w,i){w.rotation.z=f*(i%2?1:-1);});g.position.y=2.3+Math.sin(t*.8)*.02;});
+    C.feat.push('attic_loft_mobile');
+  })();
+  /* 6. הגג: שבשבת תרנגול מסתובבת ברוח, לחיצה מסובבת מהר */
+  (function(){
+    var x=9.2,z=-49.6,y0=3;
+    cy('metal',.02,.03,1.7,x,y0+.85,z,0x4a4a52,0,0,8);
+    bx('metal',.7,.02,.02,x,y0+1.45,z,0x4a4a52);bx('metal',.02,.02,.7,x,y0+1.45,z,0x4a4a52);sp('brass',.04,.04,.04,x,y0+1.7,z,0xb8903a,8);
+    var g=new T.Group();g.position.set(x,y0+1.82,z);AT.add(g);
+    var mm=new T.MeshStandardMaterial({color:0x2a2a30,roughness:.6,metalness:.6}),mr=new T.MeshStandardMaterial({color:0xb83a2a,roughness:.7});
+    var sh=new T.Mesh(new T.BoxGeometry(.8,.015,.015),mm);g.add(sh);
+    var hd=new T.Mesh(new T.ConeGeometry(.06,.18,4),mm);hd.rotation.z=-Math.PI/2;hd.position.x=.45;g.add(hd);
+    var tl=new T.Mesh(new T.BoxGeometry(.02,.3,.26),mm);tl.position.set(-.4,0,0);g.add(tl);
+    var bd=new T.Mesh(new T.SphereGeometry(1,8,6),mm);bd.scale.set(.1,.07,.05);bd.position.set(.08,.08,0);g.add(bd);
+    var cb=new T.Mesh(new T.BoxGeometry(.04,.05,.012),mr);cb.position.set(.15,.17,0);g.add(cb);
+    var an=0,vel=0;hit('at_vane',x,y0+1.8,z,.6);
+    C.items.at_vane=function(){vel=.35;C.sfx('chat');C.toast('🐓 התרנגול על השבשבת מסתובב כמו משוגע, ואז מצביע לכיוון הרוח.');};
+    ANIMS.push(function(t){vel*=.98;an+=vel+.004;g.rotation.y=an+Math.sin(t*.4)*.3;});
+    C.feat.push('attic_roof_vane');
+  })();
+  if(late)flush();
+})();}catch(e){console.warn('attic hourly block 2',e);}
 C.rebuildLocks();
 });
 
