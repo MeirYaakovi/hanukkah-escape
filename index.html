@@ -537,7 +537,7 @@ var rug=new THREE.Mesh(new THREE.CircleGeometry(1.9,40),mat(0x3a0e0e,1));rug.rot
 var rug2=new THREE.Mesh(new THREE.RingGeometry(1.2,1.4,40),mat(0xd8a64a,1));rug2.rotation.x=-Math.PI/2;rug2.position.set(0,0.013,-0.4);scene.add(rug2);
 (function(){
   var t=canvasTex(512,160,function(g){g.fillStyle='#1b2f6b';g.fillRect(0,0,512,160);g.strokeStyle='#d8a64a';g.lineWidth=6;g.strokeRect(6,6,500,148);g.fillStyle='#ffe9b0';g.font='bold 62px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('חג אורים שמח',256,82);});
-  var p=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.75),new THREE.MeshBasicMaterial({map:t,color:0xbbbbbb}));p.position.set(0,2.5,-3.94);scene.add(p);
+  var p=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.75),new THREE.MeshBasicMaterial({map:t,color:0xbbbbbb}));p.position.set(0,2.74,-3.94);scene.add(p);
   var sky=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.3),new THREE.MeshBasicMaterial({color:0x0c1a40}));sky.position.set(-3.98,1.85,0.6);sky.rotation.y=Math.PI/2;scene.add(sky);
   var sp=[];for(var i=0;i<46;i++)sp.push(-3.96,1.85+(Math.random()-.5)*1.2,0.6+(Math.random()-.5)*1.5);
   var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:0.03})));
