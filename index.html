@@ -158,13 +158,13 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 <div class="modal" id="howto"><div class="card"><button class="x" data-close="howto">✕</button><h2>❓ איך משחקים</h2>
 <p>1. <b>הליכה:</b> ג׳ויסטיק שמאלי, או WASD/חצים במחשב. <b>הסתכלות:</b> ג׳ויסטיק ימני, או גרירה עם העכבר.</p>
 <p>2. <b>8 חידות:</b> הקישו על הסימנים הזוהרים בחדר. כל פתרון מדליק נר בחנוכייה שלכם.</p>
-<p>2א. <b>🗺️ מפה:</b> הטירה בנויה מכמה חדרים וקומות. לחצו על "מפה" כדי לעבור בין חדרים ולראות מה פתוח ומה נעול. חדרי היציאה נפתחים רק לחברי הקבוצה שלהם, כשהקבוצה מתקדמת.</p>
-<p>2ב. <b>🎥 חדר ההפקה:</b> אחרי כל שתי חידות צוות ההפקה עוצר אתכם. עברו לחדר ההפקה (הדלת הזהב בקיר הדרומי של הסלון, או במפה), ספרו מה ראיתם ומי לדעתכם המתייוון. רק אז אפשר להמשיך.</p>
-<p>2ג. <b>🕎 המנורה בסלון:</b> נר נדלק כשחבר באחת הקבוצות פותר את התחנה שלו. הפס על הפמוט צבוע בצבע הקבוצה שהדליקה יותר נרות. כשכל 8 דולקים וחמישה מהם שלכם, אפשר לברוח דרך דלת היציאה.</p>
-<p>3. <b>🔑 מפתח:</b> מוסתר איפשהו בחדר, תחפשו טוב. הוא פותח את הארגז, ואת הדלתות לחדרים של חברי הקבוצה.</p>
-<p>4. <b>🚪 ביקור:</b> אפשר לעזור לחבר קבוצה (+10 לשניכם). הכניסה נרשמת ביומן שלו.</p>
-<p>5. <b>😈 מתייוון:</b> בכל קבוצה אחד עובד בשביל השנייה וגונב נקודות. בדקו את היומן!</p>
-<p>6. <b>הפינאלה:</b> סופגניות, ריצה, הצבעה והכרזת הקבוצה המנצחת.</p>
+<p>3. <b>🗺️ מפה:</b> הטירה בנויה מכמה חדרים וקומות. לחצו על "מפה" כדי לעבור בין חדרים ולראות מה פתוח ומה נעול. חדרי היציאה נפתחים רק לחברי הקבוצה שלהם, כשהקבוצה מתקדמת.</p>
+<p>4. <b>🎥 חדר ההפקה:</b> אחרי כל שתי חידות צוות ההפקה עוצר אתכם. עברו לחדר ההפקה (הדלת הזהב בקיר הדרומי של הסלון, או במפה), ספרו מה ראיתם ומי לדעתכם המתייוון. רק אז אפשר להמשיך.</p>
+<p>5. <b>🕎 המנורה בסלון:</b> נר נדלק כשחבר באחת הקבוצות פותר את התחנה שלו. הפס על הפמוט צבוע בצבע הקבוצה שהדליקה יותר נרות. כשכל 8 דולקים וחמישה מהם שלכם, אפשר לברוח דרך דלת היציאה.</p>
+<p>6. <b>🔑 מפתח:</b> מוסתר איפשהו בחדר, תחפשו טוב. הוא פותח את הארגז, ואת הדלתות לחדרים של חברי הקבוצה.</p>
+<p>7. <b>🚪 ביקור:</b> אפשר לעזור לחבר קבוצה (+10 לשניכם). הכניסה נרשמת ביומן שלו.</p>
+<p>8. <b>😈 מתייוון:</b> בכל קבוצה אחד עובד בשביל השנייה וגונב נקודות. בדקו את היומן!</p>
+<p>9. <b>הפינאלה:</b> סופגניות, ריצה, הצבעה והכרזת הקבוצה המנצחת.</p>
 <p class="hint">חפצים לא חשובים (ציורים, פתקים, נרות מזויפים) נועדו לבלבל. לא כל מה שזוהר קל.</p><button class="go" data-close="howto">הבנתי, יאללה!</button></div></div>
 <div class="modal" id="lead"><div class="card"><button class="x" data-close="lead">✕</button><h2>🏆 דירוג</h2><div id="leadList"></div></div></div>
 <div class="modal" id="car"><div class="card"><button class="x" data-close="car">✕</button><h2 id="carT">🚗 הנעת הרכב</h2>
@@ -978,7 +978,7 @@ function mapBuild(b){
   /* שחקנים אחרים */
   Object.keys(posMap).forEach(function(i3){var o=posMap[i3];if(i3===me.id||typeof o.x!=='number')return;var tm=teamOf(i3);svg.appendChild(se('circle',{cx:o.x,cy:o.z,r:0.32,fill:tm==='r'?'#ff5a5a':'#5a9aff',stroke:'#fff','stroke-width':0.08}));});
   var mw=el('div','');mw.id='mapWrap';mw.style.cssText='overflow-x:auto;overflow-y:hidden;border-radius:12px;direction:ltr';mw.appendChild(svg);b.appendChild(mw);
-  b.appendChild(el('p','hint','לחיצה על חדר מעבירה אליו אם הוא פתוח. 🟡 פתח פתוח · 🔴 נעול · 🟠 אתם · 🔴🔵 שחקנים'));
+  b.appendChild(el('p','hint','לחיצה על חדר מעבירה אליו אם הוא פתוח. 🟩 מסגרת ירוקה: פתוח · 🔒 נעול · 🟠 אתם · 🔴🔵 שחקנים'));
 }
 $('bMap').addEventListener('click',function(){if(!mapTouched&&curRoom&&typeof curRoom.floor==='number'&&ROOMS.some(function(r){return r.floor===curRoom.floor;}))mapLevel=curRoom.floor;renderMap(true);openM('map');if($('mapWrap')&&mapLevel==='all')$('mapWrap').scrollLeft=($('mapWrap').scrollWidth-$('mapWrap').clientWidth)/2;});
 $('mapBody').addEventListener('pointerdown',function(){mapDown=true;});['pointerup','pointercancel','click'].forEach(function(ev){document.addEventListener(ev,function(){setTimeout(function(){mapDown=false;},50);},true);});

@@ -294,6 +294,11 @@ async def main():
         await A.wait_for_timeout(1500)
         mp=await E(A,"[window.__mn,document.getElementById('mapWrap').scrollLeft,window.__sl]")
         check('UI: רענון המפה לא מאפס גלילה ולא בונה DOM מחדש',mp[1]==mp[2] and mp[0]<=1,mp)
+        hw=await E(A,"Array.from(document.querySelectorAll('#howto p')).map(function(p){return p.textContent.trim().slice(0,3);})")
+        nums=[x for x in hw if x[:1].isdigit()]
+        check('UI: מספור "איך משחקים" רציף וללא אותיות עברית ליד ספרות (RTL)',len(nums)>=8 and all(x[1:2]=='.' for x in nums) and [x[0] for x in nums]==[str(k) for k in range(1,len(nums)+1)],hw)
+        lg=await E(A,"document.documentElement.innerHTML.indexOf('פתח פתוח')")
+        check('UI: מקרא המפה ללא שגיאת הקלדה "פתח פתוח"',lg==-1,lg)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         # ---- רשת ומרובי שחקנים, חלק ב (tools/regress_multi.py): שרת מושבת, ניתוקים, 6 שחקנים, שני מכשירים, רענון באמצע פינאלה
         nt=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_multi.py')],capture_output=True,text=True,timeout=1800)
