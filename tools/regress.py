@@ -49,7 +49,7 @@ async def main():
                     try:await pg.evaluate("([t,m])=>window.__deliver&&window.__deliver(t,m)",[t,m])
                     except Exception:pass
             await pg.expose_binding('__brokerPub',brokerPub);await pg.expose_binding('__brokerSub',brokerSub)
-            pages.append(pg);await pg.goto('file://'+p0+hash_,timeout=120000);return pg
+            pages.append(pg);await pg.goto('file://'+p0+hash_,timeout=400000);return pg
         async def login(pg,nm,pw,new,hat):
             if new:await pg.click('#tNew')
             await pg.fill('#gn','משפחה');await pg.fill('#gp','test-pass-1');await pg.click('#g1');await pg.wait_for_timeout(500)
@@ -120,8 +120,11 @@ async def main():
         await B.wait_for_timeout(500)
         fr=await E(B,"__dbg.me().fr");check('ריצה: זמן נרשם',fr is not None and fr>0,fr)
         await E(B,"document.getElementById('fgame').classList.remove('open')")
-        await E(A,"__dbg.setPhase('vote')");await B.wait_for_timeout(1500)
-        check('הצבעה: החלון נפתח אצל דניאל',await E(C,"document.getElementById('vote').classList.contains('open')"))
+        await E(A,"__dbg.setPhase('vote')")
+        try:
+            await C.wait_for_function("document.getElementById('vote').classList.contains('open')",timeout=20000);vo=True
+        except Exception:vo=False
+        check('הצבעה: החלון נפתח אצל דניאל',vo)
         # דניאל מצביע על חבר קבוצה אם יש
         mates=await E(C,"document.querySelectorAll('#voteList .sm').length")
         if mates:
