@@ -365,6 +365,9 @@ async def main():
         nt=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_multi.py')],capture_output=True,text=True,timeout=1800)
         nfl=[l for l in nt.stdout.splitlines() if l.startswith('FAIL ')]
         check('רשת: כל בדיקות regress_multi עברו',nt.returncode==0 and not nfl,nfl[:6] or (nt.stdout[-300:]+nt.stderr[-300:]))
+        n2=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net2.py')],capture_output=True,text=True,timeout=1800)
+        n2f=[l for l in n2.stdout.splitlines() if l.startswith('FAIL ')]
+        check('רשת: כל בדיקות regress_net2 עברו (רשומה ישנה אחרי איפוס פינאלה, הצבעה עם שעון מאחר)',n2.returncode==0 and not n2f,n2f[:6] or (n2.stdout[-300:]+n2.stderr[-300:]))
         # ---- חידות: נרמול תשובות, מספרים, תרגילי חישוב, קטלוג מארח, שחרור זיכרון (ציד #5)
         check('חידות: ״הפיל״ מתקבל כ״פיל״ וסימני פיסוק מתעלמים',await E(A,"__dbg.ansOK(['פיל'],'הפיל')&&__dbg.ansOK(['פיל'],'פִּיל!')&&__dbg.ansOK(['פיל'],' (פיל) ')"))
         check('חידות: מילה שונה או קצרה לא מתקבלת',not await E(A,"__dbg.ansOK(['פיל'],'פילים')||__dbg.ansOK(['פיל'],'ה')||__dbg.ansOK(['פיל'],'')"))

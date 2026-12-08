@@ -476,7 +476,7 @@ function onMsg(t,s){
   if(a[1]==='p'){
     if(!s)delete players[a[2]];else{var pd=JSON.parse(s);players[a[2]]=pd;if(a[2]===me.id&&started&&!STAGE_MODE)mergeOwn(pd);}
   }else if(a[1]==='v'){
-    if(!s)delete votes[a[2]];else votes[a[2]]=JSON.parse(s);
+    if(!s)delete votes[a[2]];else{var vv0=JSON.parse(s);if(voteStale(vv0))delete votes[a[2]];else votes[a[2]]=vv0;}
     if($('vote').classList.contains('open'))renderVote();
   }else if(a[1]==='vl'){
     var hh=a[2],vv=a[3];if(hh&&vv){vlogs[hh]=vlogs[hh]||{};if(!s)delete vlogs[hh][vv];else vlogs[hh][vv]=JSON.parse(s);}
@@ -494,6 +494,8 @@ function mergeOwn(d){
   var ch=false,gain=0,ds=d.solved||{};
   Object.keys(ds).forEach(function(n){if(!me.solved[n]){me.solved[n]=ds[n];gain+=ds[n]||0;ch=true;}});
   var sc=d.sec?dec(d.sec,me.pw||''):null;me.inv=me.inv||{};me.dig=me.dig||{};
+  /* רשומה שנשמרה לפני "אפס פינאלה" והגיעה אחרי שהאיפוס כבר הוחל כאן (הודעה שמורה שנמסרה באיחור אחרי חיבור מחדש, או מכשיר שני) לא מחיה תוצאות וניקוד של הפינאלה */
+  var stale=!!(fin.rs&&sc&&sc.i&&(sc.i.frs||0)<fin.rs),dpts=(d.pts||0)-(stale?(+sc.i.fp||0):0);
   if(sc){
     Object.keys(sc.i||{}).forEach(function(k){var v=sc.i[k];
       if(v&&typeof v==='object'){var mine=me.inv[k]=me.inv[k]||{};Object.keys(v).forEach(function(q){if(mine[q]==null){mine[q]=v[q];if(k==='rc'&&typeof v[q]==='number')gain+=v[q];if(k==='rep')gain+=20;ch=true;}});}
@@ -502,9 +504,9 @@ function mergeOwn(d){
     if(sc.s!=null&&sc.s<me.sab){me.sab=sc.s;ch=true;}
   }
   if((d.w||0)>me.w){me.w=d.w;ch=true;}if((d.h||0)>me.h){me.h=d.h;ch=true;}
-  if(me.fd==null&&d.fd!=null){me.fd=d.fd;ch=true;}if(me.fr==null&&d.fr!=null){me.fr=d.fr;ch=true;}
-  if(d.bonus&&!me.bonus){me.bonus=true;ch=true;}
-  var np=Math.max(me.pts+gain,d.pts||0);if(np!==me.pts){me.pts=np;ch=true;}
+  if(!stale){if(me.fd==null&&d.fd!=null){me.fd=d.fd;ch=true;}if(me.fr==null&&d.fr!=null){me.fr=d.fr;ch=true;}
+  if(d.bonus&&!me.bonus){me.bonus=true;ch=true;}}
+  var np=Math.max(me.pts+gain,dpts);if(np!==me.pts){me.pts=np;ch=true;}
   if(ch){saveMe();dirty=true;}
 }
 function saveMe(){
@@ -1943,7 +1945,7 @@ window.addEventListener('keydown',function(e){var t=e.target&&e.target.tagName;i
 function castVote(id){
   if(!me.name)return;var m=$('voteMsg');
   if(!netOK){m.textContent='אין חיבור, אי אפשר להצביע.';return;}
-  votes[me.id]={t:id};pub('s/v/'+me.id,{t:id,ts:Date.now()},true);m.textContent='ההצבעה נקלטה ✓';renderVote();
+  votes[me.id]={t:id,ts:nowT(),rs:fin.rs||0};pub('s/v/'+me.id,votes[me.id],true);m.textContent='ההצבעה נקלטה ✓';renderVote();
 }
 function renderVote(){
   var box=$('voteList');box.textContent='';var r=roster(),mine=votes[me.id]&&votes[me.id].t,t=teamOf(me.id);
@@ -1978,9 +1980,11 @@ var lastPhase='idle';
 function runPts(ms){var sec=ms/1000;return Math.max(30,Math.min(240,Math.round(240-Math.max(0,sec-12)*14)));}
 function addFinPts(n){me.pts+=n;me.inv=me.inv||{};me.inv.fp=(me.inv.fp||0)+n;}
 /* "אפס פינאלה" של המארח: כל שחקן מבטל תוצאות סופגניות/ריצה/בונוס והנקודות שלהן, גם אם היה מנותק ברגע האיפוס */
+/* הצבעה ישנה = נעשתה לפני "אפס פינאלה" האחרון. ההצבעה נושאת את סימן האיפוס שהיה בתוקף כשנעשתה (לא משווים שעונים: טלפון שהשעון בו מאחר לא מאבד הצבעה חדשה); הצבעות ישנות בלי סימן נבדקות לפי זמן */
+function voteStale(v){var rs=fin&&fin.rs;if(!v||!rs)return false;return v.rs!=null?v.rs<rs:(v.ts||0)<rs;}
 function finReset(){
   var rs=fin&&fin.rs;if(!rs||STAGE_MODE)return;
-  Object.keys(votes).forEach(function(i){if(votes[i]&&(votes[i].ts||0)<rs)delete votes[i];});
+  Object.keys(votes).forEach(function(i){if(voteStale(votes[i]))delete votes[i];});
   if(!me.id||!me.name)return;
   me.inv=me.inv||{};if(me.inv.frs===rs)return;
   var had=me.fd!=null||me.fr!=null||me.bonus||me.inv.fp;
