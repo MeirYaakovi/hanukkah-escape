@@ -1206,6 +1206,7 @@ function bubbleSprite(emoji){
 var avatars={};
 function updateAvatars(dt,t){
   var now=Date.now();
+  var inHall=curRoom&&curRoom.id==='hall';for(var q=1;q<=8;q++){stations[q].marker.visible=inHall;stations[q].halo.visible=inHall;}
   Object.keys(posMap).forEach(function(id){if(now-posMap[id].t>7000)delete posMap[id];});
   Object.keys(posMap).forEach(function(id){
     var o=posMap[id];if(typeof o.n!=='string'||typeof o.x!=='number'||typeof o.z!=='number')return;
@@ -1216,6 +1217,7 @@ function updateAvatars(dt,t){
     var g2=a.g,dx=o.x-g2.position.x,dz=o.z-g2.position.z;
     if(Math.abs(dx)+Math.abs(dz)>8){g2.position.x=o.x;g2.position.z=o.z;dx=0;dz=0;}else{g2.position.x+=dx*Math.min(1,dt*8);g2.position.z+=dz*Math.min(1,dt*8);}
     g2.rotation.y=typeof o.q==='number'?o.q:0;
+    var ar=roomAtPos(g2.position.x,g2.position.z);g2.visible=!!ar&&ar===curRoom;
     var sp=Math.hypot(dx,dz)/Math.max(dt,0.001),amp=Math.min(1,sp/1.2)*0.7*Math.sin(t*9);
     g2.userData.legs[0].rotation.x=amp;g2.userData.legs[1].rotation.x=-amp;g2.userData.arms[0].rotation.x=-amp;g2.userData.arms[1].rotation.x=amp;
     var show=o.r&&o.rl&&now-o.rl<3800;
