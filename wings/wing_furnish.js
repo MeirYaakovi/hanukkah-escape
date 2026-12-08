@@ -638,6 +638,25 @@ function extras(){
   /* 9. חדרי יציאה: עציצים */
   (function(){if(C.plant){C.plant(-10.2,-2.6,1.0);C.plant(10.2,-2.6,1.0);}FEAT('exit-plants');})();
 }
+/* ================= סבב קרקע 2 ================= */
+function FT(k,r){C.feat=C.feat||{};C.feat[k]=r;}
+function extras2(){
+  /* 1. מוסך: כלב שומר ישן על שטיח ליד הדלת המזרחית */
+  (function(){var R=new T.Group(),x=11.55,z=5.5;
+    var rg=grp(R,x,0,z,.3);cy(rg,.5,.5,.015,M(0x7a2a24,.9),0,.01,0,null,20);cy(rg,.38,.38,.017,M(0xd8c8a0,.9),0,.012,0,null,20);flush(R);
+    var d=C.putAnimal('dog',x,z,2.4,1.0);var hh=decoy(x,.3,z,.5,['🐕 כלב השמירה של המוסך ישן עמוק. מישהו שם לו לצד הכרית שלט: "אל תעירו, הוא עבד כל הלילה".','🐕 הוא חולם על סופגניות. הזנב זז.']);
+    FT('ground_garagedog','garage');})();
+  /* 2. מרפסות הבריכה: פלמינגו מתנפח צף ומתנדנד */
+  ['pool_r','pool_b'].forEach(function(id,k){var r=C.ridx(id),wx=r.cx,wz=r.cz-1.2,R=new T.Group(),a=grp(scene,wx+(k?.6:-.6),.2,wz+.1,k?.5:2.5);
+    tor(a,.4,.12,M(0xff7aa8,.5),0,0,0,[PI/2,0,0],PI*2,8,20);sp(a,.1,.14,.1,M(0xff7aa8,.5),.4,.3,0);rod(a,.4,.35,0,.4,.65,0,.03,M(0xff7aa8,.5),6);sp(a,.07,.06,.06,M(0xff7aa8,.5),.45,.7,0);con(a,.03,.1,M(0x222,.5),.55,.7,0,[0,0,-PI/2],6);
+    ANIM.push(function(t){a.position.y=.2+Math.sin(t*1.3+k)*.015;a.rotation.z=Math.sin(t*.9+k*2)*.05;a.position.x=wx+(k?.6:-.6)+Math.sin(t*.2+k)*.1;});
+    decoy(wx+(k?.6:-.6),.4,wz+.1,.6,['🦩 פלמינגו מתנפח צף בבריכה. מישהו כתב לו על הכנף: "תפוס! (חצי שעה)".']);FT('ground_flamingo',id);});
+  /* 3. חדרי יציאה: חלון לילה עם וילונות בקיר הצפוני */
+  [['exit_r',-6.2],['exit_b',6.2]].forEach(function(q){var R=new T.Group(),x=q[1],z=-3.02;
+    if(C.nightWindow)C.nightWindow(x,1.7,z,0,1.1,1.2);
+    [-.7,.7].forEach(function(dx){bx(R,.3,1.5,.04,FAB(q[0]=='exit_r'?0xa8262c:0x1f4fa8),x+dx,1.7,z+.05);});rod(R,x-.85,2.5,z+.05,x+.85,2.5,z+.05,.015,BRASS,6);
+    flush(R);FT('ground_exitwindow',q[0]);});
+}
 
 /* ================= תוספות (סבב נוסף) ================= */
 function extrasB(){
@@ -686,6 +705,6 @@ function extrasB(){
     var hit=C.mkHit('decoy',r.cx,.35,r.cz-.2,1.1);hit.userData.di=C.DECOYS.length-1;hit.userData.item='splashy';});
 }
 /* ---------- הרצה ---------- */
-[['hall',typeof hall==='function'?hall:null],['studio',typeof studio==='function'?studio:null],['garage',typeof garage==='function'?garage:null],['archive',typeof archive==='function'?archive:null],['tower',typeof tower==='function'?tower:null],['exits',typeof exits==='function'?exits:null],['pools',typeof pools==='function'?pools:null],['extras',extras],['extrasB',extrasB]].forEach(function(p){if(p[1])try{p[1]();}catch(e){ERR(p[0],e);}});
+[['hall',typeof hall==='function'?hall:null],['studio',typeof studio==='function'?studio:null],['garage',typeof garage==='function'?garage:null],['archive',typeof archive==='function'?archive:null],['tower',typeof tower==='function'?tower:null],['exits',typeof exits==='function'?exits:null],['pools',typeof pools==='function'?pools:null],['extras',extras],['extrasB',extrasB],['extras2',extras2]].forEach(function(p){if(p[1])try{p[1]();}catch(e){ERR(p[0],e);}});
 C.winAnim.push(function(t){ANIM.forEach(function(f){f(t);});FL.forEach(function(s,i){var q=1+Math.sin(t*10+i*2)*.12+Math.sin(t*17+i)*.07;s.scale.set(.07*q,.1*(2-q),1);});});
 });
