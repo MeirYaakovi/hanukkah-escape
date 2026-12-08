@@ -210,6 +210,11 @@ async def main():
         check('חשיפה: מוצג מנצח או תיקו',('ניצחו' in body) or ('תיקו' in body),body[:80])
         check('חשיפה: מוצג מתייוון',('המתייוון' in body) or ('לא נבחר' in body),body[:200])
         sp=await E(S,"document.body.innerText");check('מסך הטלוויזיה מציג תוצאה',('ניצח' in sp) or ('תיקו' in sp) or ('🔴' in sp))
+        # ---- ניווט והתקדמות (tools/navcheck.py): מסלולים, רצפות, מנעולים, עקיפות, חפצים נגישים
+        import subprocess
+        nv=subprocess.run([sys.executable,os.path.join(REPO,'tools','navcheck.py')],capture_output=True,text=True,timeout=600)
+        nf=[l for l in nv.stdout.splitlines() if l.startswith('FAIL ')]
+        check('ניווט: כל החדרים נגישים, בלי עקיפות מנעולים ובלי קפיצות רצפה',nv.returncode==0 and not nf,nf[:6] or (nv.stdout[-300:]+nv.stderr[-300:]))
         check('אין שגיאות JS',len(errs)==0,errs)
         await b.close()
     os.remove(p0)

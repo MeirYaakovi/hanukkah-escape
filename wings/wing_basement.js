@@ -194,9 +194,9 @@ SX.forEach(function(sx,si){
   var x0=sx-.6,x1=sx+.6,roomId=si===0?'archive':'garage';
   C.addStairs(sx-.6,sx+.6,SZ0,SZ1,'z',0,-3.6,'basement_hall'+'');
   /* החלפת חדר המדרגות של המוסך כך שייסגר כשהמוסך נעול */
-  var cc=C.CONNS[C.CONNS.length-1];if(si===1)cc.room='garage';
+  /* המדרגות והנחיתה נשארות תחת מנעול basement_hall (NEED): מדרגות המוסך עקפו את המנעול של המרתף; הדלת העליונה במוסך נשארת תחת 'garage' */
   C.addConn({room:roomId,rect:[sx-.65,sx+.65,10.3,11.3]});
-  C.addConn({room:si===1?'garage':'basement_hall',rect:[sx-.6,sx+.6,17.6,18.4]});
+  C.addConn({room:'basement_hall',rect:[sx-.6,sx+.6,17.6,18.4],ramp:{axis:'z',a:[17.6,-3.6],b:[18.4,-3.6]}});/* נחיתה בגובה המרתף (בלי ramp הנחיתה של המוסך קיבלה גובה 0 וקפצה 3.6 מטר) */
   /* משטח מתחת למדרגות, קירות צד, תקרה משופעת */
   var zA=SZ0,zB=SZ1,yA=0,yB=-3.6,hA=2.4;
   quad(MAT.stoneD,[[sx-.7,-.15,zA],[sx+.7,-.15,zA],[sx+.7,yB-.15,zB],[sx-.7,yB-.15,zB]].map(function(p,i){return p;}),[[0,0],[1,0],[1,3],[0,3]]);
@@ -367,7 +367,7 @@ function door(x,z,ax,kA,kB,secretFlag){
 /* מעברי הליכה */
 function conn(room,x,z,ax){C.addConn({room:room,rect:ax==='x'?[x-.6,x+.6,z-.45,z+.45]:[x-.45,x+.45,z-.6,z+.6]});}
 conn('b_cellar',-9.7,21.5,'x');conn('b_boiler',0,21.5,'x');conn('b_storage',9.7,21.5,'x');
-conn('b_boiler',-5,26,'z');conn('b_storage',5,26,'z');conn('b_laundry',-9.7,30,'x');conn('b_vault',0,30,'x');conn('b_vault',-5,34,'z');conn('b_secret',5,34,'z');
+conn('b_boiler',-5,26,'z');conn('b_boiler',5,26,'z');/* המעבר בין המחסן לדוד ננעל לפי הדוד (NEED גבוה יותר), אחרת עוקפים אותו דרך המחסן */conn('b_laundry',-9.7,30,'x');conn('b_vault',0,30,'x');conn('b_vault',-5,34,'z');conn('b_secret',5,34,'z');
 /* דלתות עם שלט: שלוש מהמסדרון עם C.doorway, השאר מותאמות */
 inY(function(){
   C.doorway(-9.7,21.5,PI,{front:'🍷 יקב היין',back:'⬅ המסדרון',frontRoom:'b_cellar',backRoom:'basement_hall'});
