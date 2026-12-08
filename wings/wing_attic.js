@@ -1636,3 +1636,129 @@ C.rebuildLocks();
 });
 
 
+
+/* ---------- ריצה 4 (2026-12-08): שבע תוספות בעליית הגג ---------- */
+addWing('attic_r4',function(C){
+try{
+var T=C.THREE,FY=7.2,F=function(k){(C.feats=C.feats||[]).push('r4:attic:'+k);};
+var G=new T.Group();G.position.set(0,FY,0);C.scene.add(G);G.visible=false;
+var HITS=[],ANI=[];
+function inv(){var m=C.me;m.inv=m.inv||{};return m.inv;}
+function once(flag,pts,msg){var I=inv();if(I[flag])return false;I[flag]=1;C.me.pts=(C.me.pts||0)+pts;C.saveMe();C.refreshAll();C.sfx('ok');C.toast(msg+' +'+pts+' נק׳');return true;}
+function hit(item,x,y,z,r){var h;C.atY(FY,function(){h=C.mkHit(item,x,y,z,r);});h.visible=false;HITS.push(h);return h;}
+function M(c,r){return new T.MeshStandardMaterial({color:c,roughness:r==null?.85:r});}
+function mesh(g,geo,m,x,y,z,p){var o=new T.Mesh(geo,m);o.position.set(x,y,z);if(p)o.rotation.set(p[0]||0,p[1]||0,p[2]||0);g.add(o);return o;}
+/* צילום מצלמה (כמו באגף הראשי) כדי להסתיר כשלא בעליית הגג */
+var CAM=null,spy=new T.Mesh(new T.PlaneGeometry(.01,.01),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));spy.frustumCulled=false;spy.onBeforeRender=function(r,s,cam){CAM=cam;};C.scene.add(spy);spy.position.set(0,-50,0);
+C.winAnim.push(function(t){
+  if(!CAM)return;var up=CAM.position.y>4.5&&CAM.position.y<15&&CAM.position.z<-34.05;
+  if(G.visible!==up){G.visible=up;HITS.forEach(function(h){h.visible=up;});}
+  if(up)for(var i=0;i<ANI.length;i++)ANI[i](t);
+});
+
+/* 1. אולם הכניסה: חתול ישן על ארגז; לחיצה מעירה אותו, הוא מגרגר וחוזר לישון */
+(function(){
+  var g=new T.Group();g.position.set(1.85,0,-38.9);G.add(g);
+  mesh(g,new T.BoxGeometry(.6,.4,.45),M(0x5a3a1c),0,.2,0);mesh(g,new T.BoxGeometry(.62,.03,.47),M(0x3a2410),0,.41,0);
+  var a=C.animal('cat');G.add(a.g);a.g.position.set(1.85,.41,-38.9);a.g.rotation.y=-.5;a.g.scale.set(.9,.9,.9);
+  var awake=0,tl=0;
+  C.items.r4_cat=function(){C.sfx('pick');awake=performance.now()+4000;C.toast('🐈‍⬛ החתול פוקח עין אחת... מגרגר... ואז חוזר לישון על הארגז.');};
+  hit('r4_cat',1.85,.7,-38.9,.5);
+  ANI.push(function(t){var up=performance.now()<awake;a.g.position.y=.41+(up?Math.abs(Math.sin(t*10))*.02:0);a.g.rotation.z=up?0:.0;a.g.scale.y=.9*(up?1.08:.82+Math.sin(t*1.6)*.02);if(a.tail)a.tail.rotation.z=Math.sin(t*(up?6:1.2))*.5;});
+  F('hall-cat');
+})();
+
+/* 2. גרם המדרגות: עכבר רץ לאורך הקיר; לחיצה על חור העכבר ממש מפחידה אותו (+5) */
+(function(){
+  var a=C.animal('mouse');G.add(a.g);a.g.scale.set(1.5,1.5,1.5);
+  var z=-34.55,fast=0;
+  mesh(G,new T.CircleGeometry(.07,10),new T.MeshBasicMaterial({color:0x0a0604}),-8.45,.1,-34.2+.01,[0,Math.PI,0]);
+  C.items.r4_mouse=function(){C.sfx('chat');fast=performance.now()+2500;once('r4_mouse',5,'🐭 צ׳יק! העכבר נבהל ורץ לחור שלו. הוא השאיר פירור גבינה.');};
+  hit('r4_mouse',-9.8,.2,z,.45);
+  ANI.push(function(t){var f=performance.now()<fast,u=(t*(f?.9:.18))%2,x=u<1?-10.9+u*2.4:-8.5-(u-1)*2.4;a.g.position.set(x,0,z);a.g.rotation.y=u<1?-Math.PI/2:Math.PI/2;a.g.position.y=Math.abs(Math.sin(t*14))*.01;});
+  F('stairs-mouse');
+})();
+
+/* 3. המצפה: גלובוס כוכבים מסתובב על חצובה; לחיצה מאיצה אותו */
+(function(){
+  var g=new T.Group();g.position.set(7.2,0,-45.0);G.add(g);
+  mesh(g,new T.CylinderGeometry(.03,.03,.9,6),M(0x3a2410),0,.45,0);
+  [0,2.1,4.2].forEach(function(a){mesh(g,new T.CylinderGeometry(.015,.02,.5,4),M(0x3a2410),Math.cos(a)*.18,.22,Math.sin(a)*.18,[Math.sin(a)*.4,0,-Math.cos(a)*.4]);});
+  var tx=C.canvasTex(256,128,function(c,w,h){c.fillStyle='#10204a';c.fillRect(0,0,w,h);for(var i=0;i<90;i++){c.fillStyle='rgba(255,240,180,'+(.4+Math.random()*.6)+')';var s=1+Math.random()*2.5;c.fillRect(Math.random()*w,Math.random()*h,s,s);}c.strokeStyle='rgba(255,230,150,.5)';c.beginPath();for(var k=0;k<7;k++)c.lineTo(20+k*34,30+(k*53%70));c.stroke();});
+  var gl=mesh(g,new T.SphereGeometry(.3,14,10),new T.MeshStandardMaterial({map:tx,roughness:.5}),0,1.2,0,[0,0,.4]);
+  mesh(g,new T.TorusGeometry(.33,.012,5,20),M(0xb8903a,.3),0,1.2,0,[Math.PI/2.2,0,.4]);
+  var v=0;
+  C.items.r4_globe=function(){v=3;C.sfx('pick');C.toast('🌐 גלובוס הכוכבים מסתובב, והנברשת של קבוצת העגלה עוברת מול העיניים.');};
+  hit('r4_globe',7.2,1.2,-45.0,.5);
+  ANI.push(function(t){v*=.985;gl.rotation.y+=.004+v*.016;});
+  F('obs-globe');
+})();
+
+/* 4. הגג: שני דגלונים בצבעי חנוכה מתנופפים על מוט; לחיצה מנפנפת חזק */
+(function(){
+  var g=new T.Group();g.position.set(10.9,3,-50.8);G.add(g);
+  mesh(g,new T.CylinderGeometry(.02,.025,1.6,6),M(0x6a6a72,.4),0,.8,0);mesh(g,new T.SphereGeometry(.04,8,6),M(0xc9a24a,.3),0,1.62,0);
+  var sh=new T.Shape();sh.moveTo(0,0);sh.lineTo(.6,.12);sh.lineTo(0,.34);var gg=new T.ShapeGeometry(sh);
+  var f1=new T.Mesh(gg,new T.MeshStandardMaterial({color:0x2a5aa8,side:T.DoubleSide,roughness:.9})),f2=new T.Mesh(gg,new T.MeshStandardMaterial({color:0xf0ece0,side:T.DoubleSide,roughness:.9}));
+  f1.position.set(.02,1.2,0);f2.position.set(.02,.85,0);g.add(f1);g.add(f2);
+  var v=0;
+  C.items.r4_flag=function(){v=1;C.sfx('chat');C.toast('🚩 הדגלונים מתנפנפים ברוח: כחול-לבן, כמו כל חג טוב.');};
+  hit('r4_flag',10.9,4.3,-50.8,.6);
+  ANI.push(function(t){v*=.985;var a=.12+v*.4;f1.rotation.y=Math.sin(t*3)*a;f2.rotation.y=Math.sin(t*3+1.2)*a;f1.rotation.x=Math.sin(t*5)*.05*(1+v*3);});
+  F('roof-pennants');
+})();
+
+/* 5. המחסן: דובי קטן על ארגז; לחיצה לוחצת על הבטן וצורמת "אמא!" */
+(function(){
+  var g=new T.Group();g.position.set(-5.6,0,-43.2);G.add(g);
+  var fu=M(0x9a6a3a,1),b=new T.Group();b.position.set(0,0,0);b.scale.set(1.3,1.3,1.3);g.add(b);
+  mesh(b,new T.SphereGeometry(.16,10,8),fu,0,.16,0);mesh(b,new T.SphereGeometry(.11,10,8),fu,0,.38,0);
+  mesh(b,new T.SphereGeometry(.04,6,5),fu,-.08,.47,0);mesh(b,new T.SphereGeometry(.04,6,5),fu,.08,.47,0);
+  mesh(b,new T.SphereGeometry(.015,5,4),M(0x111111),-.04,.4,.1);mesh(b,new T.SphereGeometry(.015,5,4),M(0x111111),.04,.4,.1);mesh(b,new T.SphereGeometry(.03,6,5),M(0xd8b090),0,.36,.105);
+  mesh(b,new T.SphereGeometry(.06,6,5),fu,-.15,.2,.04);mesh(b,new T.SphereGeometry(.06,6,5),fu,.15,.2,.04);
+  var sq=0;
+  C.items.r4_teddy=function(){sq=1;C.sfx('chat');C.toast('🧸 חרררק... "אמא!" הדובי משמיע קול ישן ומקוצר מאוד.');};
+  hit('r4_teddy',-5.6,.4,-43.2,.45);
+  ANI.push(function(t){sq*=.93;b.scale.set(1.3+sq*.2,1.3-sq*.15,1.3+sq*.2);b.rotation.z=Math.sin(t*.7)*.04+sq*Math.sin(t*30)*.1;});
+  F('store-teddy');
+})();
+
+/* 6. אולם החנוכה: מיון נרות מהקצר אל הארוך */
+(function(){
+  var last=null;
+  function el(tag,css,txt,par){var e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
+  var f=function(box,done){
+    var g={won:false};last=g;box.textContent='';box.style.direction='rtl';
+    el('div','font-size:18px;font-weight:bold;color:#ffe9b0;text-align:center;margin:4px 0',"🕯️ מיון נרות החנוכה",box);
+    el('div','font-size:14px;opacity:.85;text-align:center;margin-bottom:8px;line-height:1.4',"הנרות התערבבו בארגז. לחצו עליהם לפי הסדר, מהקצר ביותר אל הארוך ביותר. טעות מתחילה מחדש.",box);
+    var hs=[],a=[0,1,2,3,4,5,6,7];for(var i=7;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}
+    var row=el('div','display:flex;gap:6px;justify-content:center;align-items:flex-end;direction:ltr;height:190px;background:#2a1a10;border-radius:14px;padding:10px',null,box),btns=[],nxt=0;
+    a.forEach(function(h,idx){var b=el('button','width:34px;height:'+(40+h*18)+'px;border-radius:6px 6px 3px 3px;border:2px solid rgba(255,255,255,.3);background:linear-gradient(#f4e6c0,#d9c48a);color:#a03;font-size:18px;cursor:pointer;touch-action:manipulation;padding:0',"🔥",row);btns.push([b,h]);
+      b.onclick=function(){if(g.won)return;if(h===nxt){b.disabled=true;b.style.opacity='.45';b.textContent='✔';nxt++;C.sfx('pick');if(nxt===8){g.won=true;setTimeout(function(){done('כל הנרות מסודרים מהקצר אל הארוך: הארגז נסגר והאולם דולק.');},250);}}
+        else{nxt=0;C.sfx('bad');btns.forEach(function(p){p[0].disabled=false;p[0].style.opacity='1';p[0].textContent='🔥';});}};});
+    g.solve=function(){btns.slice().sort(function(p,q){return p[1]-q[1];}).forEach(function(p){p[0].click();});};
+  };
+  f.roomId='attic_main';f.solveForTest=function(box){if(last&&last.solve)last.solve(box);};C.roomGames.attic_main=f;F('main-candle-sort');
+})();
+
+/* 7. לול היונים: משחק זיכרון, זוגות של עופות ופריטי לול */
+(function(){
+  var last=null;
+  function el(tag,css,txt,par){var e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
+  var f=function(box,done){
+    var g={won:false};last=g;box.textContent='';box.style.direction='rtl';
+    el('div','font-size:18px;font-weight:bold;color:#ffe9b0;text-align:center;margin:4px 0','🕊️ זיכרון הלול',box);
+    el('div','font-size:14px;opacity:.85;text-align:center;margin-bottom:8px;line-height:1.4','מצאו את כל ארבעת הזוגות. הקלפים הלא תואמים נהפכים חזרה.',box);
+    var sy=['🕊️','🦉','🥚','🪶'],d=sy.concat(sy);for(var i=7;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=d[i];d[i]=d[j];d[j]=t;}
+    var grid=el('div','display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:300px;margin:0 auto;background:#2a1a10;padding:10px;border-radius:14px',null,box);
+    var cells=[],open=[],lock=false,found=0;
+    d.forEach(function(s,k){var b=el('button','height:64px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font-size:28px;cursor:pointer;touch-action:manipulation;padding:0','❔',grid);cells.push(b);
+      b.onclick=function(){if(g.won||lock||b.disabled||open.indexOf(k)>=0)return;b.textContent=s;b.style.background='#ffb347';open.push(k);C.sfx('pick');
+        if(open.length===2){var p=open[0],q=open[1];if(d[p]===d[q]){cells[p].disabled=cells[q].disabled=true;open=[];found++;C.sfx('ok');if(found===4){g.won=true;setTimeout(function(){done('כל הזוגות נמצאו: היונים והינשופים חוזרים לשבת בשקט.');},250);}}
+          else{lock=true;setTimeout(function(){[p,q].forEach(function(z){cells[z].textContent='❔';cells[z].style.background='rgba(255,255,255,.12)';});open=[];lock=false;},700);}}};});
+    g.solve=function(){lock=false;sy.forEach(function(s){var ix=[];d.forEach(function(v,k){if(v===s)ix.push(k);});cells[ix[0]].click();cells[ix[1]].click();});};
+  };
+  f.roomId='attic_loft';f.solveForTest=function(box){if(last&&last.solve)last.solve(box);};C.roomGames.attic_loft=f;F('loft-memory');
+})();
+}catch(e){console.warn('attic_r4',e);}
+});

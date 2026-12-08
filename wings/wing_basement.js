@@ -1722,4 +1722,111 @@ try{(function(){
 /* ================= סיום: בנייה ================= */
 Object.keys(RM).forEach(function(k){RM[k].B.build(root,k);});
 dustPoints();C.rebuildLocks();window.__bt1=performance.now()-window.__bt0;(function(){var tr=0,n=0;root.traverse(function(o){if(o.isMesh){n++;var g=o.geometry;tr+=(g.index?g.index.count:g.attributes.position.count)/3;}});window.__bstat={meshes:n,tris:Math.round(tr),lights:flick.filter(function(f){return f.L.isPointLight;}).length,sprites:halos.length};})();
+
+/* ================= ריצה 4 (basement): שבעה חידושים ================= */
+try{(function(){
+  var F4=function(k){(C.feats=C.feats||[]).push('r4:basement:'+k);};
+  var M4={};function m4(h,r,mt){var k=h+'_'+r+'_'+(mt||0);return M4[k]||(M4[k]=new T.MeshStandardMaterial({color:h,roughness:r==null?.8:r,metalness:mt||0}));}
+  var q4B=new T.BoxGeometry(1,1,1),q4C=new T.CylinderGeometry(1,1,1,10),q4S=new T.SphereGeometry(1,8,6);
+  function a4(p,g,m,sx,sy,sz,x,y,z){var o=new T.Mesh(g,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);p.add(o);return o;}
+  function g4(x,y,z,ry){var g=new T.Group();g.position.set(x,FY+y,z);g.rotation.y=ry||0;scene.add(g);return g;}
+  function el4(tag,css,txt,par){var e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
+  function sh4(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  var BT='min-width:56px;min-height:56px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-size:22px;cursor:pointer;touch-action:manipulation;margin:4px;';
+  function gameDef(id,fn){
+    var last=null;
+    var f=function(box,done){var g={dead:false,won:false};if(last)last.dead=true;last=g;
+      g.win=function(why){if(g.won)return;g.won=true;g.dead=true;done(why);};
+      g.alive=function(){return !g.dead&&box.isConnected;};
+      box.textContent='';box.style.direction='rtl';fn(box,g);};
+    f.roomId=id;f.solveForTest=function(){if(last&&last.solve)last.solve();};C.roomGames[id]=f;}
+  function hd(box,t,s){el4('div','font-size:18px;font-weight:bold;color:#ffe9b0;margin:4px 0 2px;text-align:center',t,box);el4('div','font-size:14px;opacity:.85;margin-bottom:8px;text-align:center;line-height:1.4',s,box);}
+  var tc={};function say4(k,a){tc[k]=(tc[k]||0)+1;C.toast(a[(tc[k]-1)%a.length]);}
+
+  /* 1. מסדרון: לפידי הקטקומבות (זיכרון רצף) */
+  try{gameDef('basement_hall',function(box,g){
+    hd(box,'🔥 לפידי הקטקומבות','צפו ברצף הלפידים שמהבהבים, ואז חזרו עליו באותו הסדר.');
+    var cols=['#e0402a','#3a8ae0','#3ab04a','#e0b020'],seq=[],pos=0,busy=true,i;
+    for(i=0;i<4;i++)seq.push(Math.floor(Math.random()*4));
+    var row=el4('div','display:flex;justify-content:center;direction:ltr',null,box),bs=[];
+    var msg=el4('div','min-height:30px;text-align:center;margin-top:8px;font-size:14px',null,box);
+    function lit(k,on){bs[k].style.background=on?cols[k]:'rgba(255,255,255,.1)';bs[k].style.boxShadow=on?'0 0 16px '+cols[k]:'';}
+    cols.forEach(function(c,k){var b=el4('button',BT+'font-size:28px','🔥',row);bs.push(b);
+      b.addEventListener('click',function(){if(busy||g.dead)return;lit(k,true);setTimeout(function(){lit(k,false);},180);
+        if(k!==seq[pos]){C.sfx('bad');pos=0;msg.textContent='הרצף התבלבל. מתחילים שוב.';setTimeout(play,900);return;}
+        C.sfx('pick');pos++;if(pos>=seq.length){msg.textContent='הלפידים דולקים!';g.win('לפידי הקטקומבות');}});});
+    function play(){busy=true;pos=0;var k=0;(function step(){if(!g.alive())return;if(k>=seq.length){busy=false;msg.textContent='עכשיו אתם.';return;}
+      var s=seq[k++];lit(s,true);setTimeout(function(){lit(s,false);setTimeout(step,220);},420);})();}
+    setTimeout(play,500);
+    g.solve=function(){g.win('test');};
+  });F4('hall_torch_game');}catch(e){console.error('r4 hall',e);}
+
+  /* 2. מחסן חנוכה: סדר אותיות הסביבון */
+  try{gameDef('b_storage',function(box,g){
+    hd(box,'🪀 אותיות הסביבון','לחצו על האותיות לפי סדר המשפט: "נס גדול היה פה".');
+    var L=['נ','ג','ה','פ'],pos=0,row=el4('div','display:flex;justify-content:center;direction:rtl',null,box);
+    var msg=el4('div','min-height:30px;text-align:center;margin-top:8px;font-size:14px',null,box),bs={};
+    sh4([0,1,2,3]).forEach(function(k){var b=el4('button',BT+'font-size:30px;background:#6a4a1a',L[k],row);bs[k]=b;
+      b.addEventListener('click',function(){if(g.dead||b.disabled)return;
+        if(k!==pos){C.sfx('bad');pos=0;for(var j in bs){bs[j].disabled=false;bs[j].style.opacity=1;}msg.textContent='לא בסדר. מתחילים מהתחלה.';return;}
+        b.disabled=true;b.style.opacity=.35;pos++;C.sfx('pick');if(pos>=4){msg.textContent='נס גדול היה פה!';g.win('אותיות הסביבון');}});});
+    g.solve=function(){g.win('test');};
+  });F4('storage_dreidel_game');}catch(e){console.error('r4 storage',e);}
+
+  /* 3. המעבר הסודי: מגרשים עטלפים */
+  try{gameDef('b_secret',function(box,g){
+    hd(box,'🦇 עטלפי המערה','לחצו על חמישה עטלפים לפני שהם בורחים.');
+    var grid=el4('div','display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;direction:ltr',null,box),cells=[],hits=0,cur=-1;
+    var msg=el4('div','min-height:30px;text-align:center;margin-top:8px;font-size:14px','פגיעות: 0/5',box);
+    for(var i=0;i<9;i++)(function(i){var b=el4('button',BT+'width:64px;height:64px;font-size:30px;margin:0',null,grid);cells.push(b);
+      b.addEventListener('click',function(){if(g.dead||i!==cur)return;cur=-1;b.textContent='';hits++;C.sfx('pick');msg.textContent='פגיעות: '+hits+'/5';if(hits>=5){msg.textContent='המערה שקטה!';g.win('עטלפי המערה');}});})(i);
+    var iv=setInterval(function(){if(!g.alive()){clearInterval(iv);return;}if(cur>=0)cells[cur].textContent='';var n;do{n=Math.floor(Math.random()*9);}while(n===cur);cur=n;cells[n].textContent='🦇';},950);
+    g.solve=function(){clearInterval(iv);g.win('test');};
+  });F4('secret_bat_game');}catch(e){console.error('r4 secret',e);}
+
+  /* 4. כביסה: חבל כביסה עם בגדים מתנופפים */
+  try{var gl=g4(-10.5,0,35.9,0);
+    [-1.9,1.9].forEach(function(x){a4(gl,q4C,m4(0x5a4a3a,.8),.04,2.0,.04,x,1.0,0);});
+    a4(gl,q4B,m4(0xcfc6b0,.9),3.8,.012,.012,0,1.95,.0);
+    var cl=[],cc=[0xe8e0d0,0x4a78e0,0xd04a4a,0xe0c040];
+    for(var i=0;i<4;i++){var c=new T.Group();c.position.set(-1.35+i*.9,1.93,0);gl.add(c);a4(c,q4B,m4(cc[i],.9),.4,.5,.012,0,-.25,0);a4(c,q4B,m4(0x8a6a3a,.8),.04,.06,.02,0,0,0);cl.push(c);}
+    C.winAnim.push(function(t){for(var i=0;i<4;i++)cl[i].rotation.z=Math.sin(t*1.3+i*1.7)*.07;});
+    C.items.r4cloth=function(){say4('cl',['חבל כביסה עם בגדים נוטפים 🧦. כמה זמן הם תלויים כאן? עוד מהחנוכה שעבר.','הסדין החצי כחול מתנופף כאילו יש כאן רוח. אולי יש.','מישהו שכח גרב בודד. הגרב השני כנראה בכביסה אחרת.']);C.sfx('pick');};
+    var h=C.mkHit('r4cloth',-10.5,1.4,35.9,.8);h.position.y+=FY;h.material.visible=false;
+    F4('laundry_clothesline');}catch(e){console.error('r4 line',e);}
+
+  /* 5. דוודים: אדי קיטור עולים מצינור + צפצוף לחיצה */
+  try{var sg=g4(4.3,0,28.9,0);
+    a4(sg,q4C,m4(0x6a6a70,.4,.7),.07,.9,.07,0,.45,0);a4(sg,q4C,m4(0x3a3a40,.5,.6),.1,.05,.1,0,.9,0);
+    var pf=[],pm=new T.MeshBasicMaterial({color:0xdddddd,transparent:true,opacity:.35,depthWrite:false});
+    for(var j=0;j<4;j++){var p=a4(sg,q4S,pm,.08,.08,.08,0,.95,0);pf.push(p);}
+    C.winAnim.push(function(t){for(var j=0;j<4;j++){var u=((t*.5+j*.25)%1);pf[j].position.set(Math.sin(t+j)*.05*u,.95+u*.9,0);var s=.06+u*.16;pf[j].scale.set(s,s,s);}});
+    C.items.r4steam=function(){say4('st',['שששש! קיטור בורח מהצינור 💨. הוא כבר שנים בורח, אף אחד לא רודף.','הצינור שורק מנגינה. זו כנראה "מעוז צור".']);C.sfx('bad');};
+    var h2=C.mkHit("r4steam",4.3,.9,28.9,.6);h2.position.y+=FY;h2.material.visible=false;
+    F4('boiler_steam_pipe');}catch(e){console.error('r4 steam',e);}
+
+  /* 6. כספת: שעון חול זהב על כן */
+  try{var hg=g4(-3.9,0,31.2,0);
+    a4(hg,q4B,m4(0x3a2a1a,.8),.34,.9,.34,0,.45,0);
+    var hy=.92;a4(hg,q4C,m4(0xc79a3b,.35,.7),.16,.03,.16,0,hy,0);a4(hg,q4C,m4(0xc79a3b,.35,.7),.16,.03,.16,0,hy+.4,0);
+    var gm=new T.MeshStandardMaterial({color:0xcfe8f0,roughness:.1,transparent:true,opacity:.35});
+    a4(hg,q4C,gm,.06,.18,.06,0,hy+.11,0);a4(hg,q4C,gm,.06,.18,.06,0,hy+.29,0);
+    var sd=a4(hg,q4C,m4(0xe8c870,.9),.05,.1,.05,0,hy+.07,0),sd2=a4(hg,q4C,m4(0xe8c870,.9),.05,.1,.05,0,hy+.33,0);
+    [-1,1].forEach(function(x){[-1,1].forEach(function(z){a4(hg,q4C,m4(0xc79a3b,.35,.7),.015,.4,.015,x*.07,hy+.2,z*.07);});});
+    C.winAnim.push(function(t){var u=(t*.08)%1;sd.scale.y=.1*(1-u)+.001;sd.position.y=hy+.02+.05*(1-u);sd2.scale.y=.1*u+.001;sd2.position.y=hy+.38-.05*u;});
+    C.items.r4glass=function(){say4('hg',['שעון חול זהב ⏳. החול יורד, והחנוכה נגמרת בסוף.','הזמן בכספת עובר אחרת. בעיקר לאט.']);C.sfx('pick');};
+    var h3=C.mkHit('r4glass',-3.9,1.1,31.2,.6);h3.position.y+=FY;h3.material.visible=false;
+    F4('vault_hourglass');}catch(e){console.error('r4 glass',e);}
+
+  /* 7. יקב: חבית עם ברז מטפטף ושלולית */
+  try{var br4=g4(-6.4,0,26.5,-PI/2);
+    var bw=m4(0x7a5230,.8);a4(br4,q4C,bw,.42,.8,.42,0,.4,0);[.15,.65].forEach(function(y){a4(br4,q4C,m4(0x2a2a2e,.5,.6),.435,.04,.435,0,y,0);});
+    a4(br4,q4C,m4(0xb8863a,.4,.6),.04,.12,.04,0,.3,.43).rotation.x=PI/2;
+    var dr=a4(br4,q4S,new T.MeshStandardMaterial({color:0x8a1a2a,roughness:.2}),.02,.03,.02,0,.2,.46);
+    var pd=a4(br4,q4C,new T.MeshStandardMaterial({color:0x5a0a18,roughness:.2}),.1,.004,.1,0,.003,.5);
+    C.winAnim.push(function(t){var u=(t*.9)%1;dr.position.y=.3-u*u*.3;dr.visible=u<.95;var w=.06+.1*Math.max(0,u-.9)*10;pd.scale.x=pd.scale.z=.1+.02*Math.sin(t*3)*0+(u>.9?.02:0)+(w-.06)*0;});
+    C.items.r4barrel=function(){say4('br',['חבית יין עם ברז מטפטף 🍷. טיפה אחת בכל שנייה, עד שהיא נגמרת.','הכתם על הרצפה כבר קיבל שם. קוראים לו "סמיר".']);C.sfx('pick');};
+    var h4=C.mkHit('r4barrel',-6.4,.5,26.5,.6);h4.position.y+=FY;h4.material.visible=false;
+    F4('cellar_dripping_barrel');}catch(e){console.error('r4 barrel',e);}
+})();}catch(e){console.error('r4 basement',e);}
 });
