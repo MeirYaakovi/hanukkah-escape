@@ -862,14 +862,15 @@ $('bMap').addEventListener('click',function(){renderMap();openM('map');});
 var codeCfg=null;
 function openCode(c){
   if(me.inv&&me.inv[c.k]){toast(c.done);return;}
-  codeCfg=c;$('carT').textContent=c.t;$('carP').textContent=c.p;$('carIn').value='';$('carMsg').textContent='';openM('car');
+  codeCfg=c;$('carIn').style.display='';$('carGo').textContent='🔑 אישור';$('carT').textContent=c.t;$('carP').textContent=c.p;$('carIn').value='';$('carMsg').textContent='';openM('car');
 }
-function openCar(){openCode({k:'car',t:'🚗 הנעת הרכב',p:'על ההגה פתק: "קוד ההנעה = מספר קני החנוכייה הקטנה שבארון היודאיקה + מספר הכרכים עם הפס הזהב בספריית הקודש". שניהם בסלון.',ans:20,r:60,ok:'🎉 המנוע נוהם! בתא הכפפות מצאתם פרס. +60 נק׳',bad:'הרכב משתעל ונכבה 💨. בדקו שוב בסלון: ארון היודאיקה וספריית הקודש.',done:'הרכב כבר מונע ומוכן 🚗💨'});}
-function openSafe(){openCode({k:'safe',t:'🔐 כספת ההפקה',p:'על הכספת שלט: "קוד = מספר הסצנה × מספר הטייק". את הנתונים רושמים על לוח הקלאקטה בחדר ההפקה.',ans:21,r:50,ok:'🔓 הכספת נפתחת! בפנים שכר טרחה לכוכב הערב. +50 נק׳',bad:'הכספת מצפצפת בכעס. כנראה סצנה אחרת, או טייק אחר. בדקו בחדר ההפקה 🎬',done:'הכספת כבר ריקה. מישהו הקדים אתכם 😉'});}
+function openCar(){openCode({k:'car',t:'🚗 הנעת הרכב',p:'על ההגה פתק: "קוד ההנעה = מספר קני החנוכייה הקטנה שבארון היודאיקה + מספר הכרכים עם הפס הזהב בספריית הקודש". שניהם בסלון.',ans:20,r:60,next:'📍 מה הלאה: בתא הכפפות פתק: "הכספת נמצאת בחדר היציאה של הקבוצה שלכם. הקוד שלה = מספר הסצנה × מספר הטייק, כתובים על לוח הקלאקטה בחדר ההפקה". המפה תוביל אתכם.',ok:'🎉 המנוע נוהם! בתא הכפפות מצאתם פרס. +60 נק׳',bad:'הרכב משתעל ונכבה 💨. בדקו שוב בסלון: ארון היודאיקה וספריית הקודש.',done:'הרכב כבר מונע ומוכן 🚗💨'});}
+function openSafe(){openCode({k:'safe',t:'🔐 כספת ההפקה',p:'על הכספת שלט: "קוד = מספר הסצנה × מספר הטייק". את הנתונים רושמים על לוח הקלאקטה בחדר ההפקה.',ans:21,r:50,next:'📍 מה הלאה: בחזרה למשחק. כדי לצאת מהטירה כל 8 הנרות בסלון צריכים להידלק, לפחות 5 מהם של הקבוצה שלכם, ואז פותחים את דלת היציאה שלכם.',ok:'🔓 הכספת נפתחת! בפנים שכר טרחה לכוכב הערב. +50 נק׳',bad:'הכספת מצפצפת בכעס. כנראה סצנה אחרת, או טייק אחר. בדקו בחדר ההפקה 🎬',done:'הכספת כבר ריקה. מישהו הקדים אתכם 😉'});}
 $('carGo').addEventListener('click',function(){
   var c=codeCfg;if(!c)return;
+  if(me.inv&&me.inv[c.k]){closeM('car');return;}
   var v=parseInt(String($('carIn').value).replace(/\D/g,''),10);
-  if(v===c.ans){me.inv=me.inv||{};me.inv[c.k]=1;me.pts+=c.r;$('carMsg').textContent=c.ok;sfx('pick');saveMe();refreshAll();setTimeout(function(){closeM('car');},1600);}
+  if(v===c.ans){me.inv=me.inv||{};me.inv[c.k]=1;me.pts+=c.r;$('carMsg').textContent=c.ok+'\n\n'+(c.next||'');$('carMsg').style.whiteSpace='pre-line';$('carIn').style.display='none';$('carGo').textContent='הבנתי, סגור';sfx('pick');saveMe();refreshAll();}
   else{$('carMsg').textContent=c.bad;sfx('bad');}
 });
 function tryEscape(){
