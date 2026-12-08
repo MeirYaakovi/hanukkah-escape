@@ -1280,6 +1280,77 @@ C.winAnim.push(function(t){
   ANIMS.forEach(function(f){f(t);});
   EXTRA.forEach(function(f){f(t);});
 });
+/* ===== ריצה שעתית: 5 שדרוגים בעליית הגג (מתלה מעילים, בובת חייט, סוס נדנדה, פעמוני רוח, קן ביצים) ===== */
+try{(function(){
+  var late=AT.children.length>0;if(late)BT={};
+  var hit=function(item,x,y,z,r){var h;C.atY(FY,function(){h=C.mkHit(item,x,y,z,r);});SCENEOBJ.push(h);return h;};
+  var decoy=function(x,y,z,r,msgs){C.DECOYS.push({p:[0,0,0],m:msgs});var h=hit('decoy',x,y,z,r);h.userData.di=C.DECOYS.length-1;return h;};
+  /* 1. אולם הכניסה: מתלה מעילים עם כובע ומטרייה */
+  (function(){
+    var x=2.2,z=-36.8;
+    cy('dwood',.16,.2,.04,x,.02,z,0x3a2614,0,0,12);cy('dwood',.025,.025,1.7,x,.9,z,0x4a3018,0,0,8);sp('brass',.04,.04,.04,x,1.78,z,0xb8903a,8);
+    for(var k=0;k<4;k++){var a=k*Math.PI/2+.4;bx('dwood',.2,.025,.025,x+Math.cos(a)*.09,1.55,z+Math.sin(a)*.09,0x4a3018,-a);}
+    cy('cloth',.2,.17,.04,x-.12,1.48,z+.02,0x2a2a38,0,0,12);cy('cloth',.1,.1,.12,x-.12,1.55,z+.02,0x2a2a38,0,0,12);
+    bx('cloth',.34,.8,.07,x+.05,1.15,z-.1,0x5a2a2a,.2);bx('cloth',.1,.5,.06,x+.05,.9,z-.12,0x4a2020,.2);
+    cy('dwood',.012,.012,.8,x+.3,.42,z+.1,0x222222,.3,0,6);tor('dwood',.05,.012,x+.37,.85,z+.1,0x4a3018,0,0,0,Math.PI);
+    decoy(x,1.2,z,.5,['🧥 מתלה מעילים ישן. על הקולב מעיל צמר בצבע בורדו, כובע מגבעת ומטרייה. בעליית גג לא יורד גשם, אבל המטרייה נשארת מסיבות של ביטחון.']);
+    C.feat.push('attic_coat_rack');
+  })();
+  /* 2. המחסן: בובת חייט עם סרט מדידה */
+  (function(){
+    var x=-10.7,z=-37.4;
+    cy('dwood',.14,.17,.04,x,.02,z,0x3a2614,0,0,12);cy('dwood',.02,.02,1.0,x,.54,z,0x4a3018,0,0,8);
+    sp('cloth',.17,.3,.12,x,1.25,z,0xd8c8a0,12);sp('cloth',.1,.1,.1,x,1.62,z,0xc8b88a,8);cy('brass',.025,.03,.05,x,1.74,z,0xb8903a,0,0,8);
+    tor('cloth',.17,.012,x,1.38,z,0x3a8a4a,Math.PI/2,0,0);bx('cloth',.015,.5,.004,x+.1,1.1,z+.12,0xe8d8a0,0,.1);
+    for(var k=0;k<5;k++)sp('brass',.008,.008,.008,x-.05+k*.03,1.3+(k%2)*.04,z+.115,0xdddddd,4);
+    decoy(x,1.2,z,.45,['🧵 בובת חייט עם סרט מדידה ירוק ומחטים. מישהו תפר כאן פעם בגדי חג. המידה היחידה שנשארה: "גדול מדי, נקצר מחר".']);
+    C.feat.push('attic_dress_form');
+  })();
+  /* 3. אולם החנוכה: סוס נדנדה - לחיצה מנדנדת אותו */
+  var horse=null;
+  (function(){
+    var x=1.9,z=-44.9;horse=new T.Group();horse.position.set(x,0,z);horse.rotation.y=-Math.PI/2;AT.add(horse);
+    var mw=new T.MeshStandardMaterial({color:0x8a5a30,roughness:.8}),md=new T.MeshStandardMaterial({color:0x2a1a0e,roughness:.9}),mc=new T.MeshStandardMaterial({color:0xb83a3a,roughness:1});
+    function add(g,m,px,py,pz,sx,sy,sz,rx){var o=new T.Mesh(g,m);o.position.set(px,py,pz);o.scale.set(sx,sy,sz);if(rx)o.rotation.x=rx;horse.add(o);}
+    var bg=new T.BoxGeometry(1,1,1),cg=new T.CylinderGeometry(1,1,1,8);
+    [-1,1].forEach(function(s){var o=new T.Mesh(new T.TorusGeometry(.5,.02,5,14,Math.PI),md);o.rotation.set(0,Math.PI/2,Math.PI);o.position.set(s*.12,.55,0);horse.add(o);});
+    add(bg,mw,0,.62,0,.2,.2,.55);add(bg,mw,0,.78,.34,.14,.34,.16,-.4);add(bg,mw,0,.95,.44,.14,.14,.26);add(bg,mc,0,.7,0,.22,.04,.3);
+    add(bg,md,0,1.06,.4,.03,.12,.18);add(bg,md,0,.78,-.3,.04,.24,.04,.5);
+    [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(p){add(cg,mw,p[0]*.08,.4,p[1]*.2,.02,.2,.02,p[1]*.2);});
+    var eg=new T.SphereGeometry(1,6,5);add(eg,md,.075,1.0,.52,.015,.015,.015);add(eg,md,-.075,1.0,.52,.015,.015,.015);
+    var tl=0,ang=0,vel=0;
+    hit('at_horse',x,.7,z,.55);
+    C.items.at_horse=function(){vel=.09;C.sfx('chat');C.toast('🐴 סוס הנדנדה חורק ונדנד קדימה ואחורה. הוא עדיין זוכר את הילדים.');};
+    ANIMS.push(function(t){if(Math.abs(vel)<.0004&&Math.abs(ang)<.002)return;vel+=-ang*.06;vel*=.975;ang+=vel;horse.rotation.z=ang;});
+    C.feat.push('attic_rocking_horse');
+  })();
+  /* 4. הגג: פעמוני רוח על מעמד */
+  (function(){
+    var x=7.0,z=-47.0,y0=3;
+    cy('dwood',.03,.04,1.9,x,y0+.95,z,0x3a2614,0,0,8);bx('dwood',.8,.04,.04,x+.35,y0+1.88,z,0x3a2614);
+    var g=new T.Group();g.position.set(x+.35,y0+1.86,z);AT.add(g);
+    var mb=new T.MeshStandardMaterial({color:0xb8a060,metalness:.8,roughness:.3});
+    var rods=[];[[-.3,.55],[-.15,.7],[0,.5],[.15,.75],[.3,.6]].forEach(function(r,i){
+      var gr=new T.Group();gr.position.set(r[0],0,0);g.add(gr);
+      gr.add(new T.Mesh(new T.CylinderGeometry(.004,.004,.2,4),new T.MeshBasicMaterial({color:0x888888})));gr.children[0].position.y=-.1;
+      var rod=new T.Mesh(new T.CylinderGeometry(.012,.012,r[1],6),mb);rod.position.y=-.2-r[1]/2;gr.add(rod);rods.push(gr);});
+    var ck=0;hit('at_chimes',x+.35,y0+1.4,z,.6);
+    C.items.at_chimes=function(){ck=1;C.sfx('ok');C.toast('🎐 פעמוני הרוח מצלצלים בעדינות מעל הגג.');};
+    ANIMS.push(function(t){ck*=.985;rods.forEach(function(r,i){r.rotation.z=Math.sin(t*1.3+i*1.1)*.05+Math.sin(t*9+i*2)*.15*ck;r.rotation.x=Math.cos(t*1.1+i)*.04;});});
+    C.feat.push('attic_wind_chimes');
+  })();
+  /* 5. לול היונים: קן קש עם ביצים ושלט */
+  (function(){
+    var x=2.0,z=-50.9;
+    for(var k=0;k<14;k++){var a=k/14*Math.PI*2;bx('paper',.34,.025,.03,x+Math.cos(a)*.26,.06+(k%3)*.012,z+Math.sin(a)*.26,[0xc8a850,0xb89840,0xd8b860][k%3],-a+Math.PI/2);}
+    cy('paper',.24,.2,.05,x,.03,z,0xb89840,0,0,14);
+    [[-.07,.04],[.07,.02],[0,-.08]].forEach(function(e,i){sp('paper',.045,.06,.045,x+e[0],.1,z+e[1],[0xf0e8d8,0xe8dcc0,0xf0ece0][i],8);});
+    sign('ביצים! נא לא להפריע',.9,.22,x,.7,-51.6,0,{fs:40});
+    decoy(x,.2,z,.4,['🥚 קן עם שלוש ביצים. היונה יושבת עליהן רוב היום, ועכשיו יצאה לסידורים. לא נוגעים.']);
+    C.feat.push('attic_nest');
+  })();
+  if(late)flush();
+})();}catch(e){console.warn('attic hourly block',e);}
 C.rebuildLocks();
 });
 

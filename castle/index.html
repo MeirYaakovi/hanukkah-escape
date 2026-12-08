@@ -199,6 +199,9 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
   <input class="in" type="datetime-local" id="hostTime" style="font-size:16px">
   <div class="hostrow"><button class="sm" id="hostSave">שמור מועד</button><button class="sm" id="hostTraitor">😈 הגרל מתייוונים מחדש</button><button class="sm" id="hostShuffle">🔀 חלק קבוצות מחדש</button></div>
   <div class="msg" id="hostMsg"></div>
+  <p style="margin-top:10px">כלי מארח:</p>
+  <input class="in" id="hostAnn" maxlength="140" placeholder="הודעה לכל השחקנים" style="font-size:16px">
+  <div class="hostrow"><button class="sm" id="hostAnnBtn">📢 שדר הודעה לכולם</button><button class="sm" id="hostLights">💡 החזר חשמל לכולם</button></div>
   <p style="margin-top:10px">שלבי הפינאלה:</p>
   <div class="hostrow"><button class="sm" id="hostVote">🗳️ פתח הצבעה</button><button class="sm" id="hostDonut">🍩 תחרות סופגניות</button><button class="sm" id="hostRun">🏃 ריצת 100 מ׳</button><button class="sm" id="hostReveal">🎆 הכרזת מנצחים</button><button class="sm" id="hostReset">↺ אפס פינאלה</button></div>
   <p style="margin-top:10px">איפוס מלא (נקודות, חפצים והמתייוון של כולם):</p>
@@ -439,7 +442,15 @@ function onMsg(t,s){
       darkUntil=Date.now()+9000;sfx('zap');
       if(!STAGE_MODE&&started&&!iAmTraitor())toast('⚡ הפסקת חשמל! נראה שמישהו שיחק במפסק…');
     }else if(a[1]==='fake'){
-      if(!STAGE_MODE&&started&&me.id&&teamOf(me.id)!==o2.t){toast('🔔 הקבוצה השנייה הדליקה עוד נר!');sfx('ok');}
+      if(!STAGE_MODE&&started&&me.id&&teamOf(me.id)!==o2.t){
+        if(o2.k==='room'){var rr=ROOMS[o2.r|0];if(rr){toast('👣 זוהתה כניסה ל'+rr.name+' '+rr.emoji);feedLine({e:'👣',n:'יומן הטירה',m:'מישהו נכנס ל'+rr.name,t:''});sfx('ok');}}
+        else if(o2.k==='flick'){darkUntil=Date.now()+2500;sfx('zap');dirty=true;}
+        else{toast('🔔 הקבוצה השנייה הדליקה עוד נר!');sfx('ok');}
+      }
+    }else if(a[1]==='ann'){
+      if(STAGE_MODE||!started)return;
+      if(o2.k==='lights'){darkUntil=0;dirty=true;toast('💡 המארח החזיר את החשמל');sfx('ok');}
+      else if(o2.m){showAnn(String(o2.m).slice(0,140));sfx('chat');}
     }
     return;
   }
@@ -1345,7 +1356,7 @@ window.CASTLE={
   get me(){return me;},teamOf:function(id){return teamOf(id);},saveMe:function(){saveMe();},refreshAll:function(){refreshAll();},
   items:CUSTOM_ITEMS,
   /* משחקי חדר מותאמים: C.roomGames[roomId]=function(box,done){...} ; done(why) מסיים את האתגר ומעניק נקודות ופותח חדרים */
-  roomGames:CUSTOM_RG,
+  roomGames:CUSTOM_RG,feat:[],
   /* מריץ קוד בנייה כך שכל אובייקט שמתווסף לסצנה מוזז ב-y (לבניית קומות). */
   atY:function(y,fn){var add=scene.add;scene.add=function(o){if(o&&o.position)o.position.y+=y;return add.apply(scene,arguments);};try{fn();}finally{scene.add=add;}},
   /* מוסיף חדר: def={id,name,emoji,floor,y,b:[x0,x1,z0,z1],spawn:[x,z,yaw],cx,cz,gate:function(){return {ok,why}}} */
@@ -2014,13 +2025,19 @@ $('sab').addEventListener('click',function(){
 
 /* ===== כלי המתייוון ===== */
 var lastTk=0,FRAMES=['אני חושד שמישהו מאיתנו עובד בשביל השניים. תבדקו את היומן.','מצאתי משהו מוזר בחדר שלי, מי היה כאן?','לא פתרתי כלום, מישהו יכול לעזור לי?','שימו לב למי שנכנס לחדרים בלי לפתור חידות…'];
-function tkc(){me.tk=me.tk||{spy:3,frame:2,fake:2};return me.tk;}
+function tkc(){me.tk=me.tk||{spy:3,frame:2,fake:2};var c=me.tk;if(c.ent==null)c.ent=2;if(c.flick==null)c.flick=2;if(c.decoy==null)c.decoy=2;return c;}
+var DECOYS_TXT=['שמעתי שהמפתח מוסתר מתחת לשטיח בסלון.','נראה לי שהקוד קשור לתאריך של החנוכה הראשונה.','כדאי לבדוק קודם את הקומה העליונה, שם הכול מתחיל.','אל תסמכו על הרמזים של החדר הקודם.'];
+function showAnn(m){var b=$('annBanner');if(!b){b=el('div','');b.id='annBanner';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:60;text-align:center;direction:rtl;background:rgba(255,179,71,.95);color:#1a1020;font-weight:700;font-size:17px;padding:12px 16px;display:none';b.addEventListener('click',function(){b.style.display='none';});document.body.appendChild(b);}b.textContent='📢 '+m;b.style.display='block';clearTimeout(b._t);b._t=setTimeout(function(){b.style.display='none';},9000);}
+window.CASTLE.feat.push('tk_enter','tk_flicker','tk_decoy','host_announce','host_lights');
 function tkRender(){
   var box=$('tkList');box.textContent='';var c=tkc(),t=teamOf(me.id);
   function row(lbl,n,fn){var b=el('button','sm',lbl+' ('+n+')');b.style.display='block';b.style.margin='6px 0';b.disabled=n<=0;b.addEventListener('click',fn);box.appendChild(b);}
   row('🔍 ריגול: כמה נקודות יש לקבוצה השנייה?',c.spy,function(){if(tkCool())return;c.spy--;saveMe();$('tkMsg').textContent='🔍 '+(t==='r'?'🔵':'🔴')+' לקבוצה השנייה יש '+teamScore(opp(t),false)+' נקודות.';tkRender();});
   row('🎭 הודעה מזויפת בשם חבר קבוצה',c.frame,function(){if(tkCool())return;var ms=members(t).filter(function(i){return i!==me.id;}),R=roster();if(!ms.length){$('tkMsg').textContent='אין חברי קבוצה נוספים.';return;}var f=ms[Math.floor(Math.random()*ms.length)],pl=R[f]||{};c.frame--;saveMe();pub('ev/chat',{i:f,n:pl.name||'?',e:pl.emoji||'🙂',t:t,m:FRAMES[Math.floor(Math.random()*FRAMES.length)],ts:nowT(),tm:1},false);$('tkMsg').textContent='🎭 נשלחה הודעה לצ׳אט הקבוצה בשם '+(pl.name||'?')+'.';tkRender();});
   row('🔔 התראת שווא לקבוצה השנייה',c.fake,function(){if(tkCool())return;c.fake--;saveMe();pub('ev/fake',{t:t,ts:nowT()},false);$('tkMsg').textContent='🔔 הקבוצה השנייה חושבת שהדלקתם נר.';tkRender();});
+  row('👣 כניסה מזויפת לחדר (ביומן הקבוצה השנייה)',c.ent,function(){if(tkCool())return;var r=Math.floor(Math.random()*ROOMS.length);c.ent--;saveMe();pub('ev/fake',{t:t,k:'room',r:r,ts:nowT()},false);$('tkMsg').textContent='👣 הקבוצה השנייה חושבת שמישהו נכנס ל'+ROOMS[r].name+'.';tkRender();});
+  row('🕯️ הבהוב חשיכה קצר אצל הקבוצה השנייה',c.flick,function(){if(tkCool())return;c.flick--;saveMe();pub('ev/fake',{t:t,k:'flick',ts:nowT()},false);$('tkMsg').textContent='🕯️ המסך של הקבוצה השנייה הבהב.';tkRender();});
+  row('🧭 רמז מטעה בצ׳אט הקבוצה השנייה',c.decoy,function(){if(tkCool())return;c.decoy--;saveMe();pub('ev/chat',{i:'',n:'רמז אלמוני',e:'🕯️',t:opp(t),m:DECOYS_TXT[Math.floor(Math.random()*DECOYS_TXT.length)],ts:nowT(),tm:1},false);$('tkMsg').textContent='🧭 נשלח רמז מטעה לצ׳אט הקבוצה השנייה.';tkRender();});
 }
 function tkCool(){if(Date.now()-lastTk<30000){$('tkMsg').textContent='חכו '+Math.ceil((30000-(Date.now()-lastTk))/1000)+' שניות.';return true;}lastTk=Date.now();return false;}
 $('tkb').addEventListener('click',function(){if(!iAmTraitor())return;$('tkMsg').textContent='';tkRender();openM('tkm');});
@@ -2094,6 +2111,8 @@ $('hostShuffle').addEventListener('click',function(){
   var ids=Object.keys(roster()),r=rng(String(Date.now())),sh=shuf(ids,r),tov={};sh.forEach(function(id,i){tov[id]=i%2?'b':'r';});
   writeCfg({tov:tov,thr:null,thb:null});hostMsg('הקבוצות חולקו מחדש. המתייוונים יוגרלו שוב אוטומטית.');
 });
+$('hostAnnBtn').addEventListener('click',function(){var m=$('hostAnn').value.trim();if(!m){hostMsg('כתבו הודעה');return;}pub('ev/ann',{m:m.slice(0,140),ts:nowT()},false);showAnn(m.slice(0,140));$('hostAnn').value='';hostMsg('ההודעה שודרה ✓');});
+$('hostLights').addEventListener('click',function(){pub('ev/ann',{k:'lights',ts:nowT()},false);darkUntil=0;dirty=true;hostMsg('החשמל הוחזר לכולם ✓');});
 function setPhase(ph){fin={phase:ph,ts:Date.now()};pub('s/fin',fin,true);onFin();hostMsg('שלב: '+ph);}
 $('hostDonut').addEventListener('click',function(){setPhase('donut');});
 $('hostRun').addEventListener('click',function(){setPhase('run');});

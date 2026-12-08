@@ -1135,4 +1135,53 @@ C.winAnim.push(function(t){flames.forEach(function(f){var q=1+Math.sin(t*9+f.p)*
 });
 flush(layers.gr,allMeshes);
 if(cam){C.winAnim.push(function(t){var v=cam.position.z<-3.5||cam.position.y>2.2;if(v!==allMeshes._v){allMeshes._v=v;allMeshes.forEach(function(m){m.visible=v;});}});}
+
+/* ===== ריצת בנייה: 5 שדרוגים בקומה השנייה (מנורת תלויה, טבלת גובה, ברומטר, תמונת תווים, דגלונים) ===== */
+try{(function(){
+  C.feat=C.feat||[];
+  L=layers.up={};
+  function fillTex(w,h,fn){return new T.MeshBasicMaterial({map:C.canvasTex(w,h,fn),color:0xe6e2da});}
+  function seg(m,x1,y1,x2,y2,z,th){var dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy);B(m,len,th,th,(x1+x2)/2,(y1+y2)/2-th/2,z,0,Math.atan2(dy,dx));}
+  C.atY(Y0,function(){
+    /* 1. חדר השינה: מנורת תלויה עם אהיל בד ושושנת תקרה */
+    try{var px=-7.6,pz=-18.9;
+      Cy(mCream,.16,.03,px,3.17,pz,16);Cy(mBrass,.07,.03,px,3.14,pz,10);Cy(mBrass,.008,.62,px,2.52,pz,6);
+      Cy(mBrass,.035,.04,px,2.48,pz,8);Cn(mShade,.26,.14,.22,px,2.26,pz,16);Cy(mBrass,.2,.012,px,2.25,pz,16);
+      Sp(mLampOn,.05,.06,.05,px,2.34,pz);Tor(mBrass,.14,.006,px,2.47,pz,PI/2,0,0);
+      C.feat.push('master_pendant');}catch(e){}
+    /* 2. חדר הילדים: טבלת גובה על הקיר, עם סימונים בעברית */
+    try{var hm=fillTex(128,512,function(c,W,H){c.fillStyle='#f0dcae';c.fillRect(0,0,W,H);c.fillStyle='#8a1a26';c.fillRect(0,0,W,52);
+        c.fillStyle='#fff';c.font='bold 26px Arial, sans-serif';c.textAlign='center';c.direction='rtl';c.fillText('כמה גדלנו?',W/2,35);
+        for(var i=0;i<=12;i++){var y=H-30-i*(H-96)/12;c.fillStyle='#3a2410';c.fillRect(i%2?W-36:W-52,y,i%2?36:52,3);if(i%2===0){c.font='bold 17px Arial';c.textAlign='left';c.fillText(String(60+i*10),6,y+6);}}
+        [[5,'#2a6aa8','בן 3'],[8,'#2a8a4a','בן 5'],[10,'#d2693a','בן 7']].forEach(function(m){var y=H-30-m[0]*(H-96)/12;c.fillStyle=m[1];c.fillRect(34,y-2,52,6);c.font='bold 15px Arial';c.textAlign='center';c.fillText(m[2],60,y-8);});});
+      F(11.2,0,-20.78,0,function(){B(mPine,.3,1.6,.02,0,.05,0);B(mWalnut,.34,.04,.04,0,1.65,0);B(mWalnut,.34,.04,.04,0,.03,0);Pl(hm,.26,1.5,0,.8,.012,0);});
+      C.feat.push('nurs_height_chart');}catch(e){}
+    /* 3. הספרייה: ברומטר בנג'ו מעץ אגוז ופליז */
+    try{var bm=fillTex(256,256,function(c,W,H){c.fillStyle='#f4ecd6';c.beginPath();c.arc(128,128,124,0,6.3);c.fill();c.strokeStyle='#3a2a14';c.lineWidth=5;c.stroke();
+        c.fillStyle='#2a1a0a';c.font='bold 26px Arial';c.textAlign='center';c.direction='rtl';[['בהיר',128,56],['יפה',190,100],['שינוי',128,206],['גשם',66,100],['סערה',66,160]].forEach(function(t){c.fillText(t[0],t[1],t[2]);});
+        c.lineWidth=2;for(var a=0;a<24;a++){var an=a/24*6.283;c.beginPath();c.moveTo(128+Math.cos(an)*106,128+Math.sin(an)*106);c.lineTo(128+Math.cos(an)*116,128+Math.sin(an)*116);c.stroke();}
+        c.strokeStyle='#9a1a1a';c.lineWidth=5;c.beginPath();c.moveTo(128,128);c.lineTo(168,84);c.stroke();c.fillStyle='#d4a63c';c.beginPath();c.arc(128,128,9,0,6.3);c.fill();});
+      F(3.43,1.75,-24.55,PI/2,function(){B(mWalnut,.13,.52,.03,0,-.28,0);Sp(mWalnut,.07,.07,.02,0,-.28,.0);B(mWalnut,.2,.06,.03,0,.4,0);Cy(mWalnut,.18,.03,0,.3,.0,20,PI/2);
+        CyZ(mBrass,.165,.04,0,.4,.03,24);Pl(bm,.28,.28,0,.4,.052,0);Sp(mBrass,.035,.035,.02,0,-.06,.02);Sp(mBrass,.03,.03,.015,0,-.46,.02);});
+      C.feat.push('lib_barometer');}catch(e){}
+    /* 4. חדר המוזיקה: תווים ממוסגרים על הקיר (שיר חנוכה מוכר, בלי רמזים לחידות) */
+    try{var sm=fillTex(256,192,function(c,W,H){c.fillStyle='#efe2bc';c.fillRect(0,0,W,H);seedv=9;for(var i=0;i<260;i++){c.fillStyle='rgba(120,90,40,'+sr()*.07+')';c.fillRect(sr()*W,sr()*H,3,3);}
+        c.fillStyle='#2a1a0a';c.font='bold 24px Arial';c.textAlign='center';c.direction='rtl';c.fillText('מעוז צור',W/2,30);
+        for(var r=0;r<3;r++){var y0=60+r*44;c.strokeStyle='#4a3a20';c.lineWidth=1.3;for(var l=0;l<5;l++){c.beginPath();c.moveTo(14,y0+l*6);c.lineTo(W-14,y0+l*6);c.stroke();}
+          c.fillStyle='#2a1a0a';for(var n=0;n<7;n++){var nx=34+n*29,ny=y0+((n*3+r*2)%5)*3;c.beginPath();c.ellipse(nx,ny+3,4.4,3.2,-.3,0,6.3);c.fill();c.fillRect(nx+3.5,ny-12,1.4,15);}}});
+      F(7.6,1.55,-30.17,0,function(){var w=.5,h=.38,fw=.04;B(mWalnut,w+fw*2,fw,.05,0,h/2,0);B(mWalnut,w+fw*2,fw,.05,0,-h/2-fw,0);B(mWalnut,fw,h,.05,-w/2-fw/2,-h/2,0);B(mWalnut,fw,h,.05,w/2+fw/2,-h/2,0);B(mBrass,w+.02,.01,.052,0,h/2-.01,0);Pl(sm,w,h,0,0,.012,0);});
+      C.feat.push('music_score_frame');}catch(e){}
+    /* 5. חדר המשחקים: שרשרת דגלונים צבעוניים תלויה בתקרה */
+    try{var fc=[0xd23a4a,0xf0c040,0x2a7ab8,0x3e8a34,0xe8e0d0].map(function(h){return col(h,.85);});
+      [[-31.4,2.78],[-33.0,2.84]].forEach(function(row){var z=row[0],yb=row[1],x0=4.1,x1=11.1,pts=[];
+        for(var i=0;i<=14;i++){var t=i/14;pts.push([x0+(x1-x0)*t,yb-.22*Math.sin(t*PI)]);}
+        for(var j=0;j<14;j++){seg(mBlack,pts[j][0],pts[j][1],pts[j+1][0],pts[j+1][1],z,.008);
+          var mx=(pts[j][0]+pts[j+1][0])/2,my=(pts[j][1]+pts[j+1][1])/2;addG(fc[(j+(z<-32?2:0))%5],gCyl(0,1,3),mx,my-.1,z,PI,0,0,.1,.2,.012);}
+        Cy(mBrass,.012,.05,x0-.05,yb-.02,z,6);Cy(mBrass,.012,.05,x1+.05,yb-.02,z,6);});
+      C.feat.push('games_bunting');}catch(e){}
+    var before=allMeshes.length;flush(layers.up,allMeshes);
+    for(var q=before;q<allMeshes.length;q++)allMeshes[q].visible=allMeshes._v!==false;
+  });
+})();}catch(e){}
+
 });
