@@ -756,4 +756,42 @@ try{(function(){
     C.feat.push('hall_umbrellas');}catch(e){ERR('fx5',e);}
   flush(R);
 })();}catch(e){ERR('round-ground',e);}
+
+/* ================= סבב קרקע 3 (ריצה 2026-12-08 ג) ================= */
+try{(function(){
+  var R=new T.Group();
+  /* 1. סלון: שעון סבא עם מטוטלת מתנדנדת וצליל */
+  try{var x=3.72,z=-2.7,gc=grp(R,x,0,z,-PI/2),wd=WOOD(0x4a2a14,.5);
+    bx(gc,.5,.18,.32,wd,0,.09,0);bx(gc,.4,1.2,.26,wd,0,.78,0);bx(gc,.5,.5,.3,wd,0,1.62,0);bx(gc,.56,.06,.34,wd,0,1.9,0);bx(gc,.44,.08,.3,BRASS,0,.2,0);
+    bx(gc,.3,.7,.02,M(0x0c0a08,.6),0,.85,.131);
+    var fc=ct(128,128,function(g,w,h){g.fillStyle='#f4ecd4';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.strokeStyle='#3a2a10';g.lineWidth=4;g.stroke();g.fillStyle='#3a2a10';g.font='bold 18px Arial';g.textAlign='center';g.textBaseline='middle';[12,3,6,9].forEach(function(n,i){var a=i*PI/2-PI/2;g.fillText(n,64+Math.cos(a)*44,64+Math.sin(a)*44);});g.lineWidth=5;g.beginPath();g.moveTo(64,64);g.lineTo(64,28);g.stroke();g.beginPath();g.moveTo(64,64);g.lineTo(90,74);g.stroke();});
+    pln(gc,.38,.38,MB(fc),0,1.62,.152);
+    var pv=grp(scene,x-.14,1.25,z,-PI/2);rod(pv,0,0,0,0,-.55,0,.008,BRASS,5);cy(pv,.08,.08,.02,BRASS,0,-.58,0,[PI/2,0,0],14);
+    var ph=0;ANIM.push(function(t){pv.rotation.z=Math.sin(t*3.14)*.22;});
+    C.mkHit('fxGrandClock',x-.4,1.3,z,.55);C.items.fxGrandClock=function(){C.sfx('pick');try{var d=new Date(),n=d.getHours()%12||12;C.toast('🕰️ שעון הסבא מצלצל '+n+' פעמים. הוא תמיד מאחר בדקה, אבל בטוח שהוא צודק.');}catch(e){}};
+    FT('ground_grandclock','hall');}catch(e){ERR('g3-1',e);}
+  /* 2. הפקה: מיקרופון בום על מעמד (רואים את הפרווה האפורה) */
+  try{var mx=2.9,mz=9.6,mg=grp(R,mx,0,mz,0),dk=M(0x1a1a1f,.5,.5);
+    cy(mg,.28,.3,.04,dk,0,.02,0,null,14);cy(mg,.03,.03,1.6,dk,0,.8,0,null,8);
+    rod(mg,0,1.6,0,-.9,1.85,.2,.02,dk,6);bx(mg,.12,.1,.1,BRASS,0,1.6,0);
+    cy(mg,.05,.05,.3,M(0x8a8a90,1),-.95,1.85,.22,[0,0,PI/2],10);sp(mg,.06,.05,.05,M(0x8a8a90,1),-1.1,1.85,.22);
+    cy(mg,.012,.012,.5,M(0x111,.8),-.2,1.75,.2,[0,0,1.2],4);
+    pln(mg,.34,.1,MB(label('שקט! מצלמים',160,48,'#c22a22','#fff',null,26)),0,1.95,0,[0,PI/2,0]);
+    decoy(mx-.5,1.7,mz,.6,['🎙️ מיקרופון בום: מקליט הכול. גם את מה שאמרתם על הבמאי לפני רגע.','🎙️ הפרווה על המיקרופון נקראת "ארנבון מת". אל תשאלו, זה מונח מקצועי.']);
+    FT('ground_boommic','studio');}catch(e){ERR('g3-2',e);}
+  /* 3. ארכיון: סולם ספריה נשען על הקיר המערבי עם פס מסילה */
+  try{var lg=grp(R,-12.45,0,7.2,0),wd2=WOOD(0x7a5230,.6);
+    rod(lg,0,2.45,-.15,.75,.05,-.15,.022,wd2,6);rod(lg,0,2.45,.15,.75,.05,.15,.022,wd2,6);
+    for(var i=0;i<7;i++){var u=.12+i*.13;bx(lg,.04,.03,.34,wd2,.75*u,2.45-2.4*u,0);}
+    rod(lg,-.05,2.55,-1.2,-.05,2.55,1.2,.02,BRASS,6);bx(lg,.06,.1,.06,BRASS,-.03,2.5,-.15);bx(lg,.06,.1,.06,BRASS,-.03,2.5,.15);
+    flush(R);}catch(e){ERR('g3-3',e);}
+  FT('ground_ladder','archive');
+  /* 4. מוסך: שני חביות שמן עם שלט "דליק!" ופח זבל */
+  try{var R2=new T.Group(),bg=grp(R2,5.3,0,10.05,0),rd=M(0xb02a22,.5,.3),bl=M(0x1f4a8a,.5,.3),bn=M(0x222226,.4,.7);
+    [[0,rd],[.62,bl]].forEach(function(q){cy(bg,.27,.27,.85,q[1],q[0],.425,0,null,16);[.2,.65].forEach(function(y){tor(bg,.27,.014,bn,q[0],y,0,[PI/2,0,0],PI*2,6,16);});cy(bg,.22,.22,.02,bn,q[0],.86,0,null,14);});
+    pln(bg,.36,.18,MB(label('דליק!',128,64,'#ffd23a','#7a1010','#7a1010',34)),0,.9,.275);
+    decoy(5.3,.6,9.7,.55,['🛢️ חביות שמן: אחת אדומה ואחת כחולה. מישהו כתב "שמן זית?" והמכונאי כעס מאוד.','🛢️ שמן לחנוכה? לא, זה של המכוניות. אל תטגנו בזה סופגניות.']);
+    flush(R2);FT('ground_barrels','garage');}catch(e){ERR('g3-4',e);}
+  flush(R);
+})();}catch(e){ERR('round-ground3',e);}
 });

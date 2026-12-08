@@ -101,6 +101,30 @@ async def main():
                 if has!='function':print('note: item key not found',it,has)
             for it in ['f2xylostart','f2xylo','f2darts']:
                 check('אגפים: פריט '+it+' קיים',await E(A,f"typeof CASTLE.items['{it}']")=='function')
+            for _k in ["tasting","candlebox","storymural","hang_lantern","warn_lamp","vault_mouse"]:
+                check('מרתף ג: feat '+_k,await E(A,f"!!CASTLE.feat['basement_{_k}']"),_k)
+            for _i in ["btaste","bcandles","bstory","blantern","bwarn","bmouse"]:
+                check('מרתף ג: פריט '+_i,await E(A,f"typeof CASTLE.items['{_i}']")=='function',_i)
+            for _k,_r in [('f2_cups','f2_nurs'),('f2_spools','f2_work'),('f2_alarm','f2_master'),('f2_scope','f2_balc'),('f2_mbox','f2_music'),('f2_anemo','f2_balc')]:
+                check('floor2 feat '+_k, await E(A, "CASTLE.feat&&CASTLE.feat['"+_k+"']==='"+_r+"'"))
+            for _i in ['f2cups','f2spools','f2alarm','f2scope','f2mbox','f2anemo']:
+                check('floor2 item '+_i, await E(A, "typeof CASTLE.items['"+_i+"']==='function'"))
+            for k in ['attic_hall_candles','attic_main_simon','attic_store_lockbox','attic_obs_telescope','attic_loft_mobile','attic_roof_vane']:
+                check('עליית גג: feat '+k,await E(A,f"CASTLE.feat.indexOf('{k}')>=0"),k)
+            for it in ['at_hcandle','at_sstart','at_sbtn','at_ldial','at_tele','at_mobile','at_vane']:
+                check('עליית גג: פריט '+it,await E(A,f"typeof CASTLE.items['{it}']")=='function',it)
+            for it in ['g_mole','g_cand','g_coin','g_dfly','g_hive','g_vane']:
+                has=await E(A,f"typeof CASTLE.items['{it}']")
+                check('אגפים: פריט גן '+it,has=='function',has)
+            for k,rm in [('garden_mole','g_pond'),('garden_candles','g_green'),('garden_coins','g_court'),('garden_dragonflies','g_pond'),('garden_hive','g_orchard'),('garden_vane','g_stable')]:
+                v=await E(A,f"CASTLE.feat['{k}']")
+                check('אגפים: סמן feat '+k,v==rm,v)
+            ge=await E(A,"(CASTLE.feats||[]).filter(function(x){return /^garden:(pond-mole|green-candles|court-coins|pond-dragonflies|orchard-hive|stable-vane)$/.test(x)}).length")
+            check('אגפים: שישה סמני garden:* חדשים',ge==6,ge)
+            for k in ['ground_nim','ground_dive','ground_grandclock','ground_boommic','ground_ladder','ground_barrels']:
+                check('קרקע ג: feat '+k,await E(A,f"!!(CASTLE.feat&&CASTLE.feat['{k}'])"),k)
+            for it in ['fxGrandClock','mgPlay']:
+                check('קרקע ג: פריט '+it,await E(A,f"typeof CASTLE.items['{it}']")=='function')
         check('מתייוון לא מוגרל כשאין 3 שחקנים בכל קבוצה',(await E(A,"__dbg.cfgTh()"))==False)
         # ---- שקיפות אובייקטים
         gl=await E(A,"__dbg.ghostInfo()");check('יש אובייקטים שיכולים להפוך שקופים',gl>20,gl)
@@ -120,8 +144,13 @@ async def main():
         await E(B,"document.querySelectorAll('#tkList button')[0].click()")
         msg=await E(B,"document.getElementById('tkMsg').textContent");check('ריגול מציג נקודות של הקבוצה השנייה',('נקודות' in msg),msg)
         # ---- יכולות מתייוון חדשות ושידור מארח
-        check('6 שורות כלי מתייוון',await E(B,"document.querySelectorAll('#tkList button').length")==6)
+        check('8 שורות כלי מתייוון',await E(B,"document.querySelectorAll('#tkList button').length")==8)
         for key,idx in (('ent',3),('flick',4),('decoy',5)):
+            n0=await E(B,f"__dbg.me().tk.{key}");await E(B,"__dbg.tkReset()")
+            await E(B,f"document.querySelectorAll('#tkList button')[{idx}].click()")
+            check(f'כלי מתייוון {key} מוריד שימוש',await E(B,f"__dbg.me().tk.{key}")==n0-1,(n0,))
+            await B.wait_for_timeout(1000)
+        for key,idx in (('steps',6),('solve',7)):
             n0=await E(B,f"__dbg.me().tk.{key}");await E(B,"__dbg.tkReset()")
             await E(B,f"document.querySelectorAll('#tkList button')[{idx}].click()")
             check(f'כלי מתייוון {key} מוריד שימוש',await E(B,f"__dbg.me().tk.{key}")==n0-1,(n0,))
@@ -134,6 +163,13 @@ async def main():
         check('שידור מארח מגיע לשחקנים',await E(B,"(document.getElementById('annBanner')||{}).textContent")=='📢 בדיקת שידור')
         await E(A,"document.getElementById('hostLights').click()");await B.wait_for_timeout(1200)
         check('החזרת חשמל מבטלת חשיכה',not await E(B,"__dbg.dark()"))
+        check('כלי מארח: רמז ותרועה קיימים',await E(A,"!!document.getElementById('hostHint')&&!!document.getElementById('hostFan')"))
+        await E(A,"document.getElementById('hostAnn').value='רמז בדיקה';document.getElementById('hostHint').click()")
+        await B.wait_for_timeout(1500)
+        check('רמז מארח מגיע לשחקנים',await E(B,"(document.getElementById('annBanner')||{}).textContent")=='💡 רמז מהמארח: רמז בדיקה')
+        await E(B,"document.getElementById('toast')&&(document.getElementById('toast').textContent='')")
+        await E(A,"document.getElementById('hostFan').click()");await B.wait_for_timeout(1500)
+        check('תרועת מארח מגיעה לשחקנים',('תרועה' in await E(B,"document.body.innerText")) or ('כל הכבוד' in await E(B,"document.body.innerText")))
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")

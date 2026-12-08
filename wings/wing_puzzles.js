@@ -695,7 +695,45 @@ function musicBox(){
   C.feat=C.feat||{};C.feat.ground_musicbox='hall';
 }
 try{musicBox();}catch(e){console.error('musicBox',e);}
+/* --- 7. חדרי יציאה: משחק המטבעות (ניים, 15 מטבעות, לוקחים 1-3) --- */
+function nim(){
+  mgOpen('🪙 משחק המטבעות','יש 15 מטבעות. כל תור לוקחים 1, 2 או 3. מי שלוקח את המטבע האחרון מנצח. אתם פותחים.',function(area,msg,onStop){
+    var n=15,busy=false,tm=[],cn=el('div'),row=el('div','mgG');cn.style.cssText='font-size:22px;line-height:1.5;min-height:70px;word-break:break-all';
+    onStop(function(){tm.forEach(clearTimeout);busy=true;});
+    area.appendChild(cn);row.style.gridTemplateColumns='repeat(3,76px)';area.appendChild(row);
+    function draw(){cn.textContent=n>0?new Array(n+1).join('🪙'):'—';}
+    function reset(){n=15;busy=false;draw();msg.textContent='תורכם: קחו 1 עד 3 ('+n+' נשארו)';}
+    [1,2,3].forEach(function(k){var b=el('button','mgB',String(k));b.addEventListener('click',function(){
+      if(busy||k>n)return;n-=k;draw();beep(300+k*60);
+      if(n===0){busy=true;msg.textContent='🏆 לקחתם את האחרון! ניצחתם את השומר.';reward('mg_nim',25,'🪙 משחק המטבעות');return;}
+      busy=true;msg.textContent='השומר חושב...';
+      tm.push(setTimeout(function(){var t=n%4;if(t===0||Math.random()<.2)t=1+Math.floor(Math.random()*Math.min(3,n));if(t>n)t=n;n-=t;draw();beep(220);
+        if(n===0){msg.textContent='השומר לקח את האחרון. נסו שוב!';C.sfx('bad');tm.push(setTimeout(reset,1400));}
+        else{busy=false;msg.textContent='תורכם: קחו 1 עד 3 ('+n+' נשארו)';}},800));
+    });row.appendChild(b);});
+    reset();
+  });
+}
+/* --- 8. מרפסות הבריכה: קפיצה מדויקת (עצרו את הסמן באזור הירוק 3 פעמים ברצף) --- */
+function dive(){
+  mgOpen('🏊 קפיצה לבריכה','לחצו "קפצו!" כשהסמן באזור הירוק. צריך 3 קפיצות מושלמות ברצף.',function(area,msg,onStop){
+    var W=280,tr=el('div'),zn=el('div'),mk=el('div'),go=el('button','mgX','קפצו! 🏊'),ok=0,x=0,dir=1,sp=3.2,iv=null,dead=false,zx=0;
+    tr.style.cssText='position:relative;width:'+W+'px;height:34px;margin:12px auto;background:#1c4a7a;border:2px solid #c9a24a;border-radius:10px;overflow:hidden';
+    zn.style.cssText='position:absolute;top:0;height:100%;width:56px;background:#4ac86a;opacity:.85';
+    mk.style.cssText='position:absolute;top:0;height:100%;width:8px;background:#ffd23a';
+    tr.appendChild(zn);tr.appendChild(mk);area.appendChild(tr);area.appendChild(go);
+    onStop(function(){dead=true;clearInterval(iv);});
+    function zone(){zx=20+Math.floor(Math.random()*(W-56-40));zn.style.left=zx+'px';}
+    zone();msg.textContent='קפיצות מושלמות: 0/3';
+    iv=setInterval(function(){if(dead)return;x+=dir*sp;if(x<=0){x=0;dir=1;}if(x>=W-12){x=W-12;dir=-1;}mk.style.left=x+'px';},16);
+    go.addEventListener('click',function(){if(dead)return;
+      if(x+4>=zx&&x+4<=zx+56){ok++;beep(500+ok*120);sp+=1.2;zone();msg.textContent='💦 צלילה יפה! '+ok+'/3';
+        if(ok>=3){dead=true;clearInterval(iv);msg.textContent='🏆 שלוש קפיצות מושלמות! המציל מוחא כפיים.';reward('mg_dive',25,'🏊 קפיצה לבריכה');}}
+      else{ok=0;sp=3.2;C.sfx('bad');msg.textContent='בטן! מתחילים מחדש (0/3)';zone();}});
+  });
+}
 MGS.pairs=pairs;MGS.whack=whack;
+MGS.nim=nim;MGS.dive=dive;
 /* ארכיון: לוח קלפים על הקיר הדרומי */
 (function(){var r=C.ridx('archive'),g=new T.Group();g.position.set(r.cx-2.6,1.5,r.cz+2.9);sc.add(g);
   mb(g,.8,.7,.06,mat(0x2a3a22,.7),0,0,0);
@@ -708,5 +746,18 @@ MGS.pairs=pairs;MGS.whack=whack;
   for(var i=0;i<9;i++){mb(g,.12,.12,.02,mat(0xffd23a,.4,i==4?0x6a4a00:0),-.2+(i%3)*.2,.2-Math.floor(i/3)*.2,.04);}
   tag(g,'תפסו את הסביבון',0,.5,.04,0,.7);
   C.mkHit('mgPlay',r.cx-3.2,1.5,r.cz-1.3,.65).userData.mg='whack';C.feat=C.feat||{};C.feat.ground_whack='tower';})();
+/* חדרי יציאה: לוח מטבעות על הקיר החיצוני */
+['exit_r','exit_b'].forEach(function(id,k){var r=C.ridx(id),sgn=k?1:-1,g=new T.Group();g.position.set(sgn*5.0,1.7,3.0);g.rotation.y=Math.PI;g.scale.set(.75,.75,.75);sc.add(g);
+  mb(g,.8,.7,.06,mat(0x3a2414,.7),0,0,0);
+  for(var i=0;i<5;i++){mb(g,.1,.1,.02,mat(0xd9b13a,.3,i%2?0:0x4a3a00),-.24+i*.12,.1,.04);}
+  mb(g,.5,.04,.02,mat(0xd9b13a,.3),0,-.08,.04);
+  tag(g,'משחק המטבעות',0,.5,.04,0,.7);
+  C.mkHit('mgPlay',sgn*5.0,1.7,2.55,.65).userData.mg='nim';C.feat=C.feat||{};C.feat.ground_nim=id;});
+/* מרפסות הבריכה: לוח קפיצה על הקיר הדרומי */
+['pool_r','pool_b'].forEach(function(id,k){var r=C.ridx(id),g=new T.Group();g.position.set(r.cx+(k?-1.6:1.6),1.6,-4.3);g.rotation.y=Math.PI;sc.add(g);
+  mb(g,.8,.7,.06,mat(0x16507a,.6),0,0,0);
+  mb(g,.6,.05,.02,mat(0xffffff,.5),0,.12,.04);mb(g,.12,.12,.02,mat(0x4ac86a,.5),.1,.12,.05);mb(g,.04,.2,.02,mat(0xffd23a,.4),-.12,.12,.05);
+  tag(g,'קפיצה לבריכה',0,.5,.04,0,.7);
+  C.mkHit('mgPlay',r.cx+(k?-1.6:1.6),1.6,-4.8,.65).userData.mg='dive';C.feat=C.feat||{};C.feat.ground_dive=id;});
 })();
 });
