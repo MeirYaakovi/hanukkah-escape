@@ -830,6 +830,11 @@ var HALL_BACK={studio:[-2.75,3.0,0],exit_r:[-3.0,2.5,-Math.PI/2],exit_b:[3.0,2.5
 function roomById(id){for(var i=0;i<ROOMS.length;i++)if(ROOMS[i].id===id)return ROOMS[i];return ROOMS[0];}
 function teamStages(t){var r=roster(),c=0;for(var n=1;n<=8;n++){var f=false;Object.keys(r).forEach(function(id){if(!f&&teamOf(id)===t&&r[id].solved&&r[id].solved[n])f=true;});if(f)c++;}return c;}
 function roomState(r){
+  var s0=roomState0(r);
+  if(s0.ok&&r.need!=null){var c0=rcCount();if(c0<r.need)return {ok:false,why:'🔒 פתרו עוד '+(r.need-c0)+' אתגרי חדרים'};}
+  return s0;
+}
+function roomState0(r){
   if(r.gate){try{return r.gate();}catch(e){}}
   if(r.pool){var mt0=me.id?teamOf(me.id):'r';if(mt0!==r.team)return {ok:false,why:'המרפסת של '+TN[r.team]+' בלבד'};return me.inv&&me.inv.esc?{ok:true,why:'יצאתם מהטירה, הברמן מחכה'}:{ok:false,why:'נפתחת אחרי היציאה מהטירה'};}
   if(r.team){
@@ -921,6 +926,62 @@ function tryEscape(){
   pub('ev/chat',{i:me.id,n:me.name,e:me.emoji,t:t,m:'🚪🎉 יצא/ה מהטירה דרך דלת היציאה! +100',ts:nowT()},false);
   saveMe();refreshAll();sfx('ok');codeCfg={k:'esc'};$('carT').textContent='🚪🎉 יצאתם מהטירה!';$('carP').textContent='הדלת נפתחת, +100 נקודות. אתם בחוץ, אבל המשחק של הקבוצה ממשיך.';$('carIn').style.display='none';$('carGo').textContent='הבנתי, סגור';$('carMsg').style.whiteSpace='pre-line';$('carMsg').textContent='📍 מה עכשיו:\n• ממשיכים לפתור תחנות: כל פתרון מוסיף נקודות ועוזר להדליק נרות לקבוצה.\n• חזרו לחדרים כדי לעזור לחברי הקבוצה (צ׳אט קבוצתי 💬) ולחשוף את המתייוון 😈.\n• ביום חמישי 20:30 הפינאלה החי: סופגניות, ריצת 100 מטר והצבעה.';openM('car');
 }
+
+/* ===== אתגרי חדרים: בכל חדר חידה/משחק מהמאגר. פתרון פותח חדרים חדשים בהדרגה ===== */
+var NEED={tower:1,g_court:2,g_rose:3,g_veg:4,g_pond:5,g_orchard:6,g_green:7,g_stable:8,
+ basement_hall:2,b_cellar:3,b_storage:4,b_laundry:5,b_boiler:6,b_vault:7,b_secret:8,
+ f2_hall:3,f2_nurs:4,f2_master:5,f2_bath:5,f2_lib:6,f2_work:7,f2_music:8,f2_games:9,f2_balc:10,
+ attic_stairs:10,attic_hall:11,attic_store:12,attic_main:13,attic_genizah:14,attic_obs:15,attic_loft:16,attic_roof:18,attic_secret:18};
+var NOCHAL={hall:1,exit_r:1,exit_b:1,pool_r:1,pool_b:1,garage:1};
+function rcDone(){return (me.inv&&me.inv.rc)||{};}
+function rcCount(){return Object.keys(rcDone()).length;}
+var rcMarkers={};
+function setupChallenges(){
+  ROOMS.forEach(function(r){
+    if(NEED[r.id]!=null)r.need=NEED[r.id];
+    if(NOCHAL[r.id]||rcMarkers[r.id])return;
+    var cx=(r.b[0]+r.b[1])/2,cz=(r.b[2]+r.b[3])/2,y=(r.y||0)+1.45;
+    var tex=canvasTex(128,128,function(g){var gr=g.createRadialGradient(64,64,6,64,64,60);gr.addColorStop(0,'rgba(255,230,140,.95)');gr.addColorStop(.6,'rgba(255,190,60,.35)');gr.addColorStop(1,'rgba(255,190,60,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);g.font='54px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🧩',64,66);});
+    var mk=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));mk.scale.set(0.9,0.9,1);mk.position.set(cx,y,cz);scene.add(mk);
+    var h=mkHit('rchal',cx,y,cz,0.95);h.userData.room=r.id;rcMarkers[r.id]={sp:mk,hit:h,tex:tex};
+    var base=y;winAnim.push(function(t){mk.position.y=base+Math.sin(t*1.6+cx)*0.07;});
+  });
+  updateLocks();refreshChallengeMarkers();
+}
+function refreshChallengeMarkers(){
+  var d=rcDone();Object.keys(rcMarkers).forEach(function(id){var m=rcMarkers[id];var ok=!!d[id];m.sp.material.color.set(ok?0x7fe0a0:0xffffff);m.sp.material.opacity=ok?.55:1;});
+}
+function challengePool(id){
+  var plan=planFor(me.id,me.tier),allow=me.tier==='kid'?[1,2]:(me.tier==='adult'?[2,3]:[1,2,3]);
+  var idx=[];for(var i=0;i<POOL.length;i++)if(allow.indexOf(POOL[i].lvl)>=0&&plan.indexOf(i)<0)idx.push(i);
+  var r=rng(gkey+'|'+me.id+'|rc|'+id);return shuf(idx,r)[0];
+}
+function openRoomChallenge(id){
+  if(visiting){toast('אתם אורחים בחדר הזה 🙅');return;}
+  if(typeof POOL==='undefined'||POOL.length<8){toast('מאגר החידות לא נטען. רעננו את הדף.');return;}
+  var r=ridx(id);clearT();
+  var st=POOL[challengePool(id)];
+  cur={n:0,room:id,st:st,t0:Date.now(),w:0,h:false,sh:null,i:0};
+  $('pzt').textContent='🧩 אתגר: '+r.name;
+  $('pzi').textContent=rcDone()[id]?'כבר פתרתם את האתגר הזה ✓':'פתרו כדי להתקדם: כל אתגר פותח עוד חדרים בטירה.';
+  $('pzm').textContent='';$('pzh').style.display=rcDone()[id]?'none':'';renderFrag();
+  if(rcDone()[id]){var bx=$('pza');bx.textContent='';bx.appendChild(el('p','','כבר פתרתם את האתגר הזה ✓ ('+rcDone()[id]+' נקודות)'));openM('pz');return;}
+  renderAnswer();openM('pz');
+}
+function solveRoom(){
+  var id=cur.room;me.inv=me.inv||{};me.inv.rc=me.inv.rc||{};if(me.inv.rc[id])return;clearT();
+  var before=ROOMS.filter(function(r){return roomState(r).ok;}).map(function(r){return r.id;});
+  var pts=Math.round(score(cur)*0.6);me.inv.rc[id]=pts;me.pts+=pts;
+  sfx('ok');saveMe();updateLocks();refreshAll();refreshChallengeMarkers();burst();
+  var opened=ROOMS.filter(function(r){return roomState(r).ok&&before.indexOf(r.id)<0;});
+  var box=$('pza');box.textContent='';$('pzf').textContent='';
+  box.appendChild(el('div','bigc','✓'));
+  box.appendChild(el('p','','האתגר נפתר! קיבלתם '+pts+' נקודות.'));
+  if(cur.st.why)box.appendChild(el('p','hint','💡 '+cur.st.why));
+  box.appendChild(el('p','',opened.length?('🔓 נפתחו חדרים חדשים: '+opened.map(function(r){return r.emoji+' '+r.name;}).join(' · ')):'כל אתגר פותח עוד חדרים. המשיכו לחקור! 🗺️'));
+  var b=el('button','go','המשך');b.addEventListener('click',function(){closeM('pz');});box.appendChild(b);pzMsg('',true);
+}
+window.addEventListener('load',function(){setTimeout(setupChallenges,50);});
 function mkRoom(r,w,d,tint,lightCol,gaps){
   var wm=wall.clone();wm.color.set(tint);var fm=wood.clone();var cx=r.cx,cz=r.cz;
   plane(w,d,fm,cx,0,cz,-Math.PI/2,0);plane(w,d,dark,cx,3.2,cz,Math.PI/2,0);
@@ -957,8 +1018,17 @@ function doorway(x,z,ry,o){
   var h1=mkHit('goto',x+fx,1.2,z+fz,0.9);h1.userData.room=o.frontRoom||'hall';
   var h2=mkHit('goto',x-fx,1.2,z-fz,0.9);h2.userData.room=o.backRoom||'hall';
 }
+var BARS=[],barMat=null;
 function updateLocks(){
   CONNS.forEach(function(c){var ok=roomState(ridx(c.room)).ok;connOpen[c.room]=ok;if(LEAVES[c.room])LEAVES[c.room].visible=!ok;});
+  if(!barMat){var bt=canvasTex(128,256,function(g,w,h){var gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,170,60,.10)');gr.addColorStop(.5,'rgba(255,190,80,.35)');gr.addColorStop(1,'rgba(255,170,60,.10)');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,200,100,.7)';g.lineWidth=4;g.strokeRect(2,2,w-4,h-4);g.font='64px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🔒',w/2,h/2);});barMat=new THREE.MeshBasicMaterial({map:bt,transparent:true,side:THREE.DoubleSide,depthWrite:false});}
+  CONNS.forEach(function(c,i){
+    var ok=connOpen[c.room]!==false;
+    if(!ok&&!BARS[i]){var r=c.rect,dx=r[1]-r[0],dz=r[3]-r[2],horiz=dx<dz,w=Math.min(horiz?dx:dz,2.4);
+      var m=new THREE.Mesh(new THREE.PlaneGeometry(w,2.5),barMat);var rr=ridx(c.room);var base=c.ramp?Math.min(c.ramp.a[1],c.ramp.b[1]):(rr.y||0);
+      m.position.set((r[0]+r[1])/2,base+1.25,(r[2]+r[3])/2);if(!horiz)m.rotation.y=Math.PI/2;scene.add(m);BARS[i]=m;}
+    if(BARS[i]){BARS[i].userData._culled=false;BARS[i].visible=!ok;}
+  });
   var esc=!!(me.inv&&me.inv.esc),tm=me.id?teamOf(me.id):null;['r','b'].forEach(function(t){(EXLEAF[t]||[]).forEach(function(o){o.visible=!(esc&&tm===t);});});
 }
 var EXLEAF={};
@@ -1597,6 +1667,7 @@ $('pzh').addEventListener('click',function(){if(!cur||cur.h||me.solved[cur.n])re
 function pzMsg(t,ok){var m=$('pzm');m.textContent=t;m.style.color=ok?'#7fe0a0':'#ff9a8a';}
 function wrong(){sfx('bad');cur.w++;me.w++;saveMe();var c=$('pzc');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');pzMsg('לא מדויק, נסו שוב (‎−20 נקודות)');}
 function solve(){
+  if(cur&&cur.room){solveRoom();return;}
   var n=cur.n;if(me.solved[n])return;clearT();
   var pts=score(cur);me.solved[n]=pts;me.pts+=pts;
   sfx('ok');saveMe();refreshAll();burst();
@@ -2017,6 +2088,7 @@ function pickItem(h){
   if(it==='goto'){travelTo(h.userData.room);return;}
   if(it==='exitdoor'){if(me.inv&&me.inv.esc){travelTo(teamOf(me.id)==='r'?'pool_r':'pool_b');}else tryEscape();return;}
   if(it==='drink'){me.inv=me.inv||{};if(!me.inv.drink){me.inv.drink=1;me.pts+=30;saveMe();refreshAll();toast('🍹 הברמן מגיש משקה קר: "שתו, הרווחתם את זה!" +30 נק׳');sfx('ok');}else{toast(['🧊 עוד משקה קר? בסדר, אבל זה על חשבון הבית.','🍹 אל תשכחו לעזור לקבוצה אחרי השתייה.'][Math.floor(Math.random()*2)]);}return;}
+  if(it==='rchal'){openRoomChallenge(h.userData.room);return;}
   if(CUSTOM_ITEMS[it]){CUSTOM_ITEMS[it](h);return;}
   if(it==='decoy'){var d=DECOYS[h.userData.di];h.userData.n=((h.userData.n||0)+1);toast(d.m[(h.userData.n-1)%d.m.length]);sfx('chat');return;}
   if(it==='key'){me.inv.key=true;h.visible=false;toast('🔑 מצאת מפתח נחושת! הוא פותח את הארגז, ואת הדלתות לחדרים של חברי הקבוצה.');}
