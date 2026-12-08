@@ -181,6 +181,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
   <p class="hint">"לכולם" נראה לשתי הקבוצות. "🔒 לצוות" נראה רק לקבוצה שלכם, אבל גם המתייוון שלכם קורא אותו… 😉</p></div></div>
 <div class="modal" id="vote"><div class="card"><h2>🗳️ הצבעה: מי המתייוון שלנו?</h2><p>בחרו מחבר קבוצה אחד את מי שלדעתכם עובד בשביל הקבוצה השנייה. אי אפשר להצביע על עצמכם. צדקתם: +150.</p><div id="voteList"></div><div class="msg" id="voteMsg"></div></div></div>
 <div class="modal" id="reveal"><div class="card" style="text-align:center"><h2 style="padding:0">הפרשה נחשפת…</h2><div id="revBody"></div><button class="go" id="revOk">סגור</button></div></div>
+<div class="modal" id="cat"><div class="card" style="max-width:640px"><button class="x" data-close="cat">✕</button><h2>📋 כל החידות</h2><div id="catBody"></div></div></div>
 <div class="modal" id="host"><div class="card"><button class="x" data-close="host">✕</button><h2>⚙ מארח</h2>
   <p>מועד הפינאלה (שעון המכשיר שלך):</p>
   <input class="in" type="datetime-local" id="hostTime" style="font-size:16px">
@@ -189,6 +190,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
   <p style="margin-top:10px">שלבי הפינאלה:</p>
   <div class="hostrow"><button class="sm" id="hostVote">🗳️ פתח הצבעה</button><button class="sm" id="hostDonut">🍩 תחרות סופגניות</button><button class="sm" id="hostRun">🏃 ריצת 100 מ׳</button><button class="sm" id="hostReveal">🎆 הכרזת מנצחים</button><button class="sm" id="hostReset">↺ אפס פינאלה</button></div>
   <p style="margin-top:10px">איפוס מלא (נקודות, חפצים והמתייוון של כולם):</p>
+  <div class="hostrow"><button class="sm" id="hostCat">📋 כל 160 החידות (תצוגת מארח)</button></div>
   <div class="hostrow"><button class="sm" id="hostWipe" style="border-color:#ff8a7a;color:#ff8a7a">🧹 אפס את כל המשחק</button></div>
   <p class="hint">מסך משותף לטלוויזיה: פתחו את הכתובת עם <b>#stage</b> בסוף, והזינו שם קבוצה וסיסמה. מועד הפינאלה, ההגרלה והשלבים נקבעים כאן בלבד, לפי שעון אמין ולא לפי שעון הטלפון של השחקנים.</p>
 </div></div>
@@ -903,7 +905,7 @@ function doorway(x,z,ry,o){
     var t=canvasTex(32,64,function(c2,w2,h2){c2.fillStyle='#14102a';c2.fillRect(0,0,w2,h2);c2.fillStyle='#ffe9b0';c2.font='bold 30px Arial, sans-serif';c2.textAlign='center';c2.textBaseline='middle';c2.fillText('ש',w2/2,h2/2);});
     var m=new THREE.Mesh(new THREE.PlaneGeometry(0.03,0.12),new THREE.MeshBasicMaterial({map:t}));m.position.set(px,1.75,zz+(flip?-0.0185:0.0185));m.rotation.z=flip?0.25:-0.25;if(flip)m.rotation.y=Math.PI;g.add(m);
   }
-  mz(0.17,0.66,false);mz(-0.17,-0.66,true);
+  mz(0.17,0.66,false);
   if(o.leafFor){
     var lf=new THREE.Group();
     var lv=new THREE.Mesh(new THREE.BoxGeometry(1.3,2.4,0.1),mat(0x5b3a22,.7));lv.position.set(0,1.2,0);lv.castShadow=true;lf.add(lv);
@@ -913,8 +915,8 @@ function doorway(x,z,ry,o){
     g.add(lf);LEAVES[o.leafFor]=lf;
   }
   var fx=Math.sin(ry)*0.8,fz=Math.cos(ry)*0.8;
-  var h1=mkHit('goto',x+fx,1.2,z+fz,0.9);h1.userData.room=o.backRoom||'hall';
-  var h2=mkHit('goto',x-fx,1.2,z-fz,0.9);h2.userData.room=o.frontRoom||'hall';
+  var h1=mkHit('goto',x+fx,1.2,z+fz,0.9);h1.userData.room=o.frontRoom||'hall';
+  var h2=mkHit('goto',x-fx,1.2,z-fz,0.9);h2.userData.room=o.backRoom||'hall';
 }
 function updateLocks(){
   CONNS.forEach(function(c){var ok=roomState(ridx(c.room)).ok;connOpen[c.room]=ok;if(LEAVES[c.room])LEAVES[c.room].visible=!ok;});
@@ -1695,6 +1697,33 @@ function openHost(){
   openM('host');
 }
 $('bHost').addEventListener('click',openHost);
+/* קטלוג חידות למארח: כל 160 התיקים, לחיצה על מספר מציגה שאלה, תשובה ורמז */
+function fmtAns(a){if(a==null)return '';if(Array.isArray(a))return a.map(function(x){return typeof x==='object'?JSON.stringify(x):String(x);}).join(' | ');if(typeof a==='object')return JSON.stringify(a);return String(a);}
+function openCat(filter){
+  var b=$('catBody');b.innerHTML='';
+  var cats={};POOL.forEach(function(p){cats[p.cat]=1;});
+  var bar=el('div','hostrow');
+  var all=el('button','sm','הכול');all.addEventListener('click',function(){openCat(null);});bar.appendChild(all);
+  Object.keys(cats).forEach(function(c){var x=el('button','sm',c);x.addEventListener('click',function(){openCat(c);});bar.appendChild(x);});
+  b.appendChild(bar);
+  var grid=el('div','');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin:8px 0';
+  var det=el('div','');det.style.cssText='border:1px solid #d8a64a;border-radius:10px;padding:10px;min-height:60px;text-align:right;direction:rtl';det.textContent='לחצו על מספר כדי לראות את החידה.';
+  POOL.forEach(function(p,i){
+    if(filter&&p.cat!==filter)return;
+    var x=el('button','sm',String(i+1));x.style.padding='6px 0';x.title=p.title;
+    x.addEventListener('click',function(){
+      det.innerHTML='';det.appendChild(el('h3','','#'+(i+1)+' · '+p.title));
+      det.appendChild(el('p','','קטגוריה: '+p.cat+' · רמה '+p.lvl+' · סוג: '+p.type+' · '+p.id));
+      if(p.q)det.appendChild(el('p','','❓ '+p.q));
+      Object.keys(p).forEach(function(k){if(['id','cat','lvl','title','type','q','hint','why'].indexOf(k)>=0)return;var v=fmtAns(p[k]);if(v)det.appendChild(el('p','',(k==='ans'?'✅ תשובה: ':k+': ')+v));});
+      if(p.hint)det.appendChild(el('p','','💡 רמז: '+p.hint));
+      if(p.why)det.appendChild(el('p','','📖 הסבר: '+p.why));
+    });grid.appendChild(x);
+  });
+  b.appendChild(grid);b.appendChild(det);openM('cat');
+}
+$('hostCat').addEventListener('click',function(){closeM('host');openCat(null);});
+
 function writeCfg(patch){cfg=Object.assign({},cfg,patch);pub('s/cfg',cfg,true);dirty=true;hostMsg('נשמר ✓');}
 $('hostSave').addEventListener('click',function(){var v=$('hostTime').value;if(!v){hostMsg('בחרו תאריך ושעה');return;}writeCfg({finaleAt:new Date(v).getTime()});});
 $('hostTraitor').addEventListener('click',function(){
@@ -1741,7 +1770,7 @@ function interact(cx,cy){
   if(visiting){toast('אתם אורחים בחדר הזה 🚪');return;}
   var nd=new THREE.Vector2((cx/window.innerWidth)*2-1,-(cy/window.innerHeight)*2+1);
   ray.setFromCamera(nd,camera);
-  var list=hitList.slice();itemHits.forEach(function(h){if(h.visible)list.push(h);});
+  var list=[];hitList.concat(itemHits).forEach(function(h){if(h.visible===false)return;var hr=roomAtPos(h.position.x,h.position.z);if(hr&&hr!==curRoom)return;list.push(h);});
   var r=ray.intersectObjects(list,false);if(!r.length)return;
   var o=r[0].object;
   if(r[0].distance>4.2){toast('התקרבו עוד קצת');return;}
