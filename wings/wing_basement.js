@@ -321,7 +321,7 @@ var DEF={
  secret:{id:'b_secret',b:[5.25,13.75,30.25,37.75],spawn:[6.6,34,-PI/2]}
 };
 var RM={};
-Object.keys(DEF).forEach(function(k){RM[k]={A:new Atlas(1024,512),B:null};RM[k].B=new Builder(RM[k].A);});
+Object.keys(DEF).forEach(function(k){RM[k]={A:new Atlas(1024,(k==='hall'||k==='storage')?1024:512),B:null};RM[k].B=new Builder(RM[k].A);});
 function secretOpen(){var m=C.me;return !!(m&&m.inv&&m.inv.bsafe);}
 Object.keys(DEF).forEach(function(k){var d=DEF[k];d.cx=(d.b[0]+d.b[1])/2;d.cz=(d.b[2]+d.b[3])/2;
   var def={id:d.id,name:NAMES[k],emoji:EMO[k],floor:-1,y:FY,b:d.b,spawn:d.spawn,cx:d.cx,cz:d.cz};
@@ -1185,10 +1185,10 @@ C.items.bsocks=function(){
 
   /* 7. כביסה: חבל כביסה עם בגדים מתנדנדים */
   (function(){
-    var g=grp(-11.4,0,32.0,0);var cols=[0xd04040,0x4060d0,0xe0c040,0x40a060,0xf0f0f0,0xc060c0,0x40b0c0];
+    var g=grp(-12.2,0,32.0,0);g.scale.x=.7;var cols=[0xd04040,0x4060d0,0xe0c040,0x40a060,0xf0f0f0,0xc060c0,0x40b0c0];
     var rope=bx(g,sm(0xb8a070,1),4.2,.012,.012,0,2.3,0);bx(g,iron,.05,.1,.05,-2.1,2.3,0);bx(g,iron,.05,.1,.05,2.1,2.3,0);
     var cl=[];cols.forEach(function(c,i){var p=new T.Group();p.position.set(-1.8+i*.6,2.3,0);g.add(p);var o=bx(p,sm(c,.95),i%3===1?.2:.36,i%3===1?.3:.5,.012,0,-.17,0);if(i%3===2)o.scale.set(.4,.22,.012),o.position.y=-.11;cl.push(p);});
-    hit(-11.4,1.9,32.2,.9,['חבל כביסה עם גרביים, חולצות וצעיף מנצח 🧦. בגד אחד נראה כמו דגל של אומה שלא הוכרה.','גרב אחת תמיד חסרה. אולי הסוד של הכספת קשור לגרב. לא.']);
+    hit(-12.2,1.9,32.2,.9,['חבל כביסה עם גרביים, חולצות וצעיף מנצח 🧦. בגד אחד נראה כמו דגל של אומה שלא הוכרה.','גרב אחת תמיד חסרה. אולי הסוד של הכספת קשור לגרב. לא.']);
     anims.push(function(t){for(var i=0;i<cl.length;i++)cl[i].rotation.z=Math.sin(t*1.3+i*.9)*.09;});
     F('laundry-line');
   })();
@@ -1626,6 +1626,97 @@ try{(function(){
     s.position.set(0,2.1,.02);g.add(s);
     item('bhallsign',4.5,2.1,18.5,.8,['שלט אזהרה: "זהירות: תקרה נמוכה". התקרה נמוכה, אבל היא הרבה יותר אמינה מהמדרגות.','מי שהחליט לתלות שלט ולא לתקן את התקרה, קיבל הכרה.'],'pick');F('hall_ceiling_sign');
   })();
+})();}catch(e){}
+
+/* ================= ריצה 3 (basement): שישה חידושים ================= */
+try{(function(){
+  var F=function(k,room){C.feat=C.feat||[];C.feat['basement_'+k]=room;(C.feats=C.feats||[]).push('basement:'+k);};
+  var SM={};function sm(h,r,m){var k=h+'_'+r+'_'+(m||0);return SM[k]||(SM[k]=new T.MeshStandardMaterial({color:h,roughness:r==null?.8:r,metalness:m||0}));}
+  var gB=new T.BoxGeometry(1,1,1),gC=new T.CylinderGeometry(1,1,1,12),gS=new T.SphereGeometry(1,10,8);
+  function ad(p,g,m,sx,sy,sz,x,y,z){var o=new T.Mesh(g,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);p.add(o);return o;}
+  function gp(x,y,z,ry){var g=new T.Group();g.position.set(x,FY+y,z);g.rotation.y=ry||0;scene.add(g);return g;}
+  var wd=sm(0x6b4528,.85),dw=sm(0x4a3018,.9),br=sm(0xc79a3b,.35,.7);
+  function alive(u){return u.bx&&u.bx.parentNode&&u.bx.parentNode.parentNode;}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  var tn={};function say(k,a){tn[k]=(tn[k]||0)+1;C.toast(a[(tn[k]-1)%a.length]);}
+
+  /* 1. יקב: שולחן טעימות + משחק "מיון יינות" */
+  try{var g=gp(-12.5,0,23.3,0);
+    ad(g,gC,dw,.42,.04,.42,0,.8,0);ad(g,gC,wd,.07,.76,.07,0,.4,0);ad(g,gC,dw,.26,.03,.26,0,.02,0);
+    var wc=[0xe8d890,0xd88a8a,0x8a1a2a,0x2a0a14];
+    wc.forEach(function(c,i){var a=i*1.57+.4;ad(g,gC,sm(c,.15,.1),.04,.09,.04,Math.cos(a)*.22,.87,Math.sin(a)*.22);});
+    ad(g,gC,sm(0x1c3a1c,.25,.1),.05,.2,.05,0,.92,0);ad(g,gC,sm(0x1c3a1c,.25),.02,.07,.02,0,1.06,0);
+    C.items.btaste=function(){
+      var u=bOvl('🍷 שולחן הטעימות','לחצו על הכוסות מהבהיר ביותר לכהה ביותר.');
+      var cols=[['#f0e4a0','צהוב'],['#e0909a','ורוד'],['#9a1a30','אדום'],['#3a0a18','בורדו']],ord=shuffle([0,1,2,3]),pos=0,msg=bMsg(u.bx);
+      var row=document.createElement('div');row.style.cssText='display:flex;justify-content:center;gap:8px;margin:8px 0';
+      ord.forEach(function(ci){var b=document.createElement('button');b.style.cssText='width:56px;height:84px;border-radius:6px 6px 24px 24px;border:3px solid #f4e2b0;cursor:pointer;background:'+cols[ci][0];
+        b.addEventListener('click',function(){if(b.disabled)return;if(ci!==pos){C.sfx('bad');pos=0;row.childNodes.forEach(function(x){x.disabled=false;x.style.opacity=1;});msg.textContent='הטעימה התערבבה. מתחילים שוב.';return;}
+          b.disabled=true;b.style.opacity=.35;pos++;C.sfx('pick');if(pos>=4){var d=bReward(20,'b_taste','🍷 מיון מושלם! היינן מרוצה. +20 נק׳');msg.textContent=d?'כל הכבוד!':'כבר טעמתם הכול, אין עוד נקודות.';setTimeout(u.close,900);}});
+        row.appendChild(b);});
+      u.bx.insertBefore(row,msg);bClose(u);};
+    ihit('btaste',-12.5,.9,23.3,.55);F('tasting','b_cellar');}catch(e){}
+
+  /* 2. מחסן חנוכה: ארגז חנוכיית ילדים + משחק "הדליקו את הנרות" */
+  try{var g2=gp(12.5,0,22.45,0);
+    ad(g2,gB,wd,.9,.3,.42,0,.15,0);ad(g2,gB,br,.92,.04,.44,0,.31,0);
+    var fl=[];for(var i=0;i<9;i++){var x=-.4+i*.1,mid=i===4;ad(g2,gC,sm(mid?0xe8c030:[0x4a78e0,0xf0f0f0][i%2],.7),.014,mid?.12:.09,.014,x,.31+(mid?.06:.045),0);
+      var f=ad(g2,gS,new T.MeshBasicMaterial({color:0xffc040}),.014,.026,.014,x,.31+(mid?.14:.11),0);fl.push(f);}
+    ad(g2,gB,dw,.9,.04,.1,0,.3,.1);
+    anims.push(function(t){for(var i=0;i<9;i++){var s=1+Math.sin(t*9+i*1.3)*.25;fl[i].scale.set(.014*s,.026*(1+Math.sin(t*7+i)*.3),.014*s);}});
+    C.items.bcandles=function(){
+      var n=2+Math.floor(Math.random()*7),u=bOvl('🕯️ חנוכיית הילדים','הלילה הוא ליל '+n+' של חנוכה. הדליקו את מספר הנרות הנכון, ואל תשכחו מי מדליק את כולם.');
+      var on=[],msg=bMsg(u.bx),row=document.createElement('div');row.style.cssText='display:flex;justify-content:center;gap:4px;margin:8px 0;direction:ltr';
+      for(var i=0;i<9;i++)(function(i){on[i]=false;var b=bBtn(i===4?'שמש':'🕯',function(){on[i]=!on[i];b.style.background=on[i]?'#c8801a':(i===4?'#3a3a18':'#3a2c18');C.sfx('pick');},30);b.style.minWidth='30px';b.style.padding='10px 2px';b.style.fontSize='13px';row.appendChild(b);})(i);
+      u.bx.insertBefore(row,msg);
+      u.bx.insertBefore(bBtn('הדליקו!',function(){var c=0;for(var i=0;i<9;i++)if(i!==4&&on[i])c++;
+        if(c===n&&on[4]){var d=bReward(20,'b_candles','🕯️ הנרות דולקים כמו שצריך! +20 נק׳');msg.textContent=d?'יפה מאוד!':'נהדר, אבל כבר קיבלתם נקודות.';setTimeout(u.close,900);}
+        else{C.sfx('bad');msg.textContent=!on[4]?'השמש לא דולק, מי ידליק את השאר?':(c<n?'חסרים נרות.':'יותר מדי נרות!');}},120),msg);
+      bClose(u);};
+    ihit('bcandles',12.5,.4,22.45,.55);F('candlebox','b_storage');}catch(e){}
+
+  /* 3. המעבר הסודי: ציורי מערה + משחק "סיפור החג" */
+  try{var g3=gp(13.62,0,33.1,-PI/2);
+    var tx=C.canvasTex(512,160,function(c,w,h){c.fillStyle='#5a4a38';c.fillRect(0,0,w,h);c.fillStyle='#7a6a54';c.fillRect(5,5,w-10,h-10);c.font='56px Arial';c.textAlign='center';['🫙','🕎','⚔️','🏛️'].forEach(function(e,i){c.globalAlpha=.8;c.fillText(e,64+i*128,100);});c.globalAlpha=1;c.fillStyle='#2a1c0c';for(var i=1;i<4;i++)c.fillRect(i*128-2,12,4,h-24);});
+    var pn=new T.Mesh(new T.PlaneGeometry(1.5,.47),new T.MeshBasicMaterial({map:tx}));pn.position.set(0,1.6,.01);g3.add(pn);
+    ad(g3,gB,dw,1.56,.03,.03,0,1.85,.02);ad(g3,gB,dw,1.56,.03,.03,0,1.35,.02);
+    C.items.bstory=function(){
+      var u=bOvl('🏛️ ציורי המערה','לחצו על הציורים לפי סדר הסיפור, מההתחלה ועד הנר.');
+      var st=[['⚔️','ניצחון המכבים'],['🏛️','חזרה להיכל'],['🫙','פך שמן קטן'],['🕎','הנר דולק שמונה ימים']],ord=shuffle([0,1,2,3]),pos=0,msg=bMsg(u.bx);
+      var row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0';
+      ord.forEach(function(si){var b=document.createElement('button');b.innerHTML='<div style="font-size:30px">'+st[si][0]+'</div><div style="font-size:13px">'+st[si][1]+'</div>';b.style.cssText='padding:8px;border-radius:12px;border:3px solid #b8863a;background:#3a2c18;color:#f4e2b0;cursor:pointer';
+        b.addEventListener('click',function(){if(b.disabled)return;if(si!==pos){C.sfx('bad');pos=0;row.childNodes.forEach(function(x){x.disabled=false;x.style.opacity=1;});msg.textContent='הסיפור התבלבל. מתחילים מההתחלה.';return;}
+          b.disabled=true;b.style.opacity=.4;pos++;C.sfx('pick');if(pos>=4){var d=bReward(25,'b_story','🏛️ הסיפור שלם! הציורים זוהרים לרגע. +25 נק׳');msg.textContent=d?'מצוין!':'הסיפור כבר נשלם.';setTimeout(u.close,900);}});
+        row.appendChild(b);});
+      u.bx.insertBefore(row,msg);bClose(u);};
+    ihit('bstory',13.4,1.6,33.1,.8);F('storymural','b_secret');}catch(e){}
+
+  /* 4. מסדרון: פנס שמן מתנדנד */
+  try{var g4=gp(2.2,0,19.75,0),lt=new T.Group();lt.position.y=3.2;g4.add(lt);
+    ad(lt,gC,iron(),.008,.45,.008,0,-.22,0);ad(lt,gC,sm(0x2e2e32,.5,.6),.09,.03,.09,0,-.46,0);ad(lt,gC,sm(0xffd070,.3),.06,.1,.06,0,-.53,0);ad(lt,gC,sm(0x2e2e32,.5,.6),.08,.02,.08,0,-.6,0);
+    var gl=ad(lt,gS,new T.MeshBasicMaterial({color:0xffe090}),.025,.035,.025,0,-.53,0);
+    function iron(){return sm(0x2e2e32,.5,.6);}
+    anims.push(function(t){lt.rotation.z=Math.sin(t*.9)*.09;gl.scale.y=.035*(1+Math.sin(t*8)*.12);});
+    C.items.blantern=function(){say('lant',['פנס שמן ישן מתנדנד על שרשרת 🏮. אולי רוח, אולי רוח רפאים.','הפנס חורק. מישהו כבר ניסה להחליף לו נורה.','תלוי כאן מאז שהמרתף היה חדש.']);};
+    ihit('blantern',2.2,2.7,19.75,.6);F('hang_lantern','basement_hall');}catch(e){}
+
+  /* 5. חדר הדוודים: נורת אזהרה מהבהבת על הקיר המערבי */
+  try{var g5=gp(-2.6,0,21.82,0);
+    ad(g5,gB,sm(0x2a2a2e,.5,.5),.2,.26,.06,0,2.0,0);var wl=new T.MeshBasicMaterial({color:0xff2010});ad(g5,gS,wl,.06,.06,.05,0,2.0,.05);
+    ad(g5,gB,sm(0xe0c030,.6),.2,.04,.065,0,1.84,0);ad(g5,gB,sm(0x1a1a1a,.6),.04,.04,.07,.06,1.84,0);
+    var wc2=new T.Color(0x601008),wc1=new T.Color(0xff3018);
+    anims.push(function(t){var k=Math.max(0,Math.sin(t*3.4));wl.color.copy(wc2).lerp(wc1,k);});
+    C.items.bwarn=function(){say('warn',['נורת אזהרה מהבהבת 🚨. היא מהבהבת מאז ההקמה, ואף אחד לא ממש בודק.','אדום זה כנראה סימן טוב. או לא.','הלחץ בדוד תקין. יחסית.']);};
+    ihit('bwarn',-2.6,2.0,21.9,.5);F('warn_lamp','b_boiler');}catch(e){}
+
+  /* 6. הכספת: עכבר עם פירור גבינה ליד הקיר המערבי */
+  try{var g6=gp(-3.6,0,35.4,0);
+    var mm=sm(0x8a8480,.9);ad(g6,gS,mm,.06,.04,.035,0,.04,0);ad(g6,gS,mm,.03,.025,.025,.06,.05,0);ad(g6,gS,sm(0x4a2a28,.9),.008,.008,.008,.085,.05,0);
+    [-1,1].forEach(function(s){ad(g6,gS,sm(0xb89a98,.9),.012,.014,.006,.05,.075,s*.02);});ad(g6,gB,sm(0xb89a98,.9),.1,.004,.004,-.1,.03,0);
+    var ch=ad(g6,gB,sm(0xe8c040,.6),.07,.04,.05,.2,.02,.0);ch.rotation.y=.4;
+    anims.push(function(t){var k=Math.sin(t*2);g6.children[0].position.y=.04+Math.max(0,Math.sin(t*6))*.004;g6.children[0].rotation.z=k*.03;});
+    C.items.bmouse=function(){say('mouse',['עכבר קטן 🐭 אוכל פירור גבינה ליד הכספת. הוא לא יודע את הצירוף.','פיפ! הוא ביקש שלא תגלו לאף אחד על הגבינה.','העכבר עצר ללעוס והסתכל עליכם.']);C.sfx('pick');};
+    ihit('bmouse',-3.6,.15,35.4,.4);F('vault_mouse','b_vault');}catch(e){}
 })();}catch(e){}
 
 /* ================= סיום: בנייה ================= */

@@ -16,7 +16,9 @@ HOOK=("window.__dbg={me:function(){return me;},players:function(){return Object.
  "toast:function(t){toast(t);},fgs:function(){return fgT.length;},donut:function(){donutGame();},pzIdx:function(i){cur={n:1,st:POOL[i],t0:Date.now(),w:0,h:false,sh:null,i:0};$('pzt').textContent='x';$('pzi').textContent='';$('pzm').textContent='';renderFrag();renderAnswer();openM('pz');return 1;},"
  "setPhase:function(p){setPhase(p);},chat:function(){return chatLog.map(function(c){return c.m;});},traitor:function(t){return traitorId(t);},"
  "score:function(t){return teamScore(t,true);},move:function(x,z){camera.position.x=x;camera.position.z=z;posDirty=true;},roster:function(){return roster();},"
- "votes:function(){return votes;},cfgTh:function(){return !!(cfg.thr||cfg.thb);},isTr:function(){return iAmTraitor();},fig:function(h){return buildFigure({sk:0,co:1,h:h}).children.length;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;},tkReset:function(){lastTk=0;},dark:function(){return Date.now()<darkUntil;}};")
+ "votes:function(){return votes;},cfgTh:function(){return !!(cfg.thr||cfg.thb);},isTr:function(){return iAmTraitor();},fig:function(h){return buildFigure({sk:0,co:1,h:h}).children.length;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;},tkReset:function(){lastTk=0;},dark:function(){return Date.now()<darkUntil;},"
+ "ansOK:function(list,v){return ansMatch(list,v);},numP:function(v){return parseNum(v);},poolAns:function(id,v){var p=POOL.filter(function(x){return x.id===id;})[0];return ansMatch(p.ans,v);},"
+ "disp:function(){var g=new THREE.Group(),n=0,geo=new THREE.BoxGeometry(1,1,1),tex=new THREE.Texture(),mt=new THREE.MeshBasicMaterial({map:tex});geo.dispose=function(){n++;};tex.dispose=function(){n++;};mt.dispose=function(){n++;};g.add(new THREE.Mesh(geo,mt));disposeObj(g);return n;}};")
 def build():
     s=open(os.path.join(REPO,'index.html'),encoding='utf8').read()
     k=s.index('</script>',s.index('function frame(now)'));e=s.rindex('})();',0,k)
@@ -26,8 +28,15 @@ def build():
 RES=[]
 def check(name,ok,info=''):
     RES.append((name,bool(ok)));print(('PASS ' if ok else 'FAIL ')+name+((' | '+str(info)) if (info!='' and not ok) else ''),flush=True)
+def unit_wings():
+    import subprocess
+    r=subprocess.run(['node',os.path.join(REPO,'tools','regress_puzzles_unit.js')],capture_output=True,text=True)
+    for ln in r.stdout.splitlines():
+        if ln.startswith('PASS ') or ln.startswith('FAIL '):check(ln[5:],ln.startswith('PASS '),'')
+    check('בדיקות יחידה של חידות הפנקס',r.returncode==0,r.stdout[-300:]+r.stderr[-300:])
 async def main():
-    p0=build();retained={};pages=[];errs=[]
+    unit_wings()
+    p0=build();retained={};pages=[];errs=[];warns=[]
     async with async_playwright() as p:
         b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-webgl","--ignore-gpu-blocklist"])
         throttle="window.requestAnimationFrame=function(f){return setTimeout(function(){f(performance.now())},200);};"
@@ -35,6 +44,7 @@ async def main():
             ctx=await b.new_context(viewport={'width':390,'height':780},has_touch=True)
             pg=await ctx.new_page()
             pg.on('pageerror',lambda e,n=name:errs.append(n+' PAGEERR '+str(e)))
+            pg.on('console',lambda m,n=name:warns.append(n+' '+m.text) if m.type=='warning' and 'atlas full' in m.text else None)
             await pg.add_init_script(throttle)
             await pg.route('**/mqtt.min.js',lambda r:r.fulfill(body=MOCK,content_type='application/javascript'))
             async def brokerPub(src,t,m,retain):
@@ -101,6 +111,30 @@ async def main():
                 if has!='function':print('note: item key not found',it,has)
             for it in ['f2xylostart','f2xylo','f2darts']:
                 check('אגפים: פריט '+it+' קיים',await E(A,f"typeof CASTLE.items['{it}']")=='function')
+            for _k in ["tasting","candlebox","storymural","hang_lantern","warn_lamp","vault_mouse"]:
+                check('מרתף ג: feat '+_k,await E(A,f"!!CASTLE.feat['basement_{_k}']"),_k)
+            for _i in ["btaste","bcandles","bstory","blantern","bwarn","bmouse"]:
+                check('מרתף ג: פריט '+_i,await E(A,f"typeof CASTLE.items['{_i}']")=='function',_i)
+            for _k,_r in [('f2_cups','f2_nurs'),('f2_spools','f2_work'),('f2_alarm','f2_master'),('f2_scope','f2_balc'),('f2_mbox','f2_music'),('f2_anemo','f2_balc')]:
+                check('floor2 feat '+_k, await E(A, "CASTLE.feat&&CASTLE.feat['"+_k+"']==='"+_r+"'"))
+            for _i in ['f2cups','f2spools','f2alarm','f2scope','f2mbox','f2anemo']:
+                check('floor2 item '+_i, await E(A, "typeof CASTLE.items['"+_i+"']==='function'"))
+            for k in ['attic_hall_candles','attic_main_simon','attic_store_lockbox','attic_obs_telescope','attic_loft_mobile','attic_roof_vane']:
+                check('עליית גג: feat '+k,await E(A,f"CASTLE.feat.indexOf('{k}')>=0"),k)
+            for it in ['at_hcandle','at_sstart','at_sbtn','at_ldial','at_tele','at_mobile','at_vane']:
+                check('עליית גג: פריט '+it,await E(A,f"typeof CASTLE.items['{it}']")=='function',it)
+            for it in ['g_mole','g_cand','g_coin','g_dfly','g_hive','g_vane']:
+                has=await E(A,f"typeof CASTLE.items['{it}']")
+                check('אגפים: פריט גן '+it,has=='function',has)
+            for k,rm in [('garden_mole','g_pond'),('garden_candles','g_green'),('garden_coins','g_court'),('garden_dragonflies','g_pond'),('garden_hive','g_orchard'),('garden_vane','g_stable')]:
+                v=await E(A,f"CASTLE.feat['{k}']")
+                check('אגפים: סמן feat '+k,v==rm,v)
+            ge=await E(A,"(CASTLE.feats||[]).filter(function(x){return /^garden:(pond-mole|green-candles|court-coins|pond-dragonflies|orchard-hive|stable-vane)$/.test(x)}).length")
+            check('אגפים: שישה סמני garden:* חדשים',ge==6,ge)
+            for k in ['ground_nim','ground_dive','ground_grandclock','ground_boommic','ground_ladder','ground_barrels']:
+                check('קרקע ג: feat '+k,await E(A,f"!!(CASTLE.feat&&CASTLE.feat['{k}'])"),k)
+            for it in ['fxGrandClock','mgPlay']:
+                check('קרקע ג: פריט '+it,await E(A,f"typeof CASTLE.items['{it}']")=='function')
         check('מתייוון לא מוגרל כשאין 3 שחקנים בכל קבוצה',(await E(A,"__dbg.cfgTh()"))==False)
         # ---- שקיפות אובייקטים
         gl=await E(A,"__dbg.ghostInfo()");check('יש אובייקטים שיכולים להפוך שקופים',gl>20,gl)
@@ -120,8 +154,13 @@ async def main():
         await E(B,"document.querySelectorAll('#tkList button')[0].click()")
         msg=await E(B,"document.getElementById('tkMsg').textContent");check('ריגול מציג נקודות של הקבוצה השנייה',('נקודות' in msg),msg)
         # ---- יכולות מתייוון חדשות ושידור מארח
-        check('6 שורות כלי מתייוון',await E(B,"document.querySelectorAll('#tkList button').length")==6)
+        check('8 שורות כלי מתייוון',await E(B,"document.querySelectorAll('#tkList button').length")==8)
         for key,idx in (('ent',3),('flick',4),('decoy',5)):
+            n0=await E(B,f"__dbg.me().tk.{key}");await E(B,"__dbg.tkReset()")
+            await E(B,f"document.querySelectorAll('#tkList button')[{idx}].click()")
+            check(f'כלי מתייוון {key} מוריד שימוש',await E(B,f"__dbg.me().tk.{key}")==n0-1,(n0,))
+            await B.wait_for_timeout(1000)
+        for key,idx in (('steps',6),('solve',7)):
             n0=await E(B,f"__dbg.me().tk.{key}");await E(B,"__dbg.tkReset()")
             await E(B,f"document.querySelectorAll('#tkList button')[{idx}].click()")
             check(f'כלי מתייוון {key} מוריד שימוש',await E(B,f"__dbg.me().tk.{key}")==n0-1,(n0,))
@@ -134,6 +173,13 @@ async def main():
         check('שידור מארח מגיע לשחקנים',await E(B,"(document.getElementById('annBanner')||{}).textContent")=='📢 בדיקת שידור')
         await E(A,"document.getElementById('hostLights').click()");await B.wait_for_timeout(1200)
         check('החזרת חשמל מבטלת חשיכה',not await E(B,"__dbg.dark()"))
+        check('כלי מארח: רמז ותרועה קיימים',await E(A,"!!document.getElementById('hostHint')&&!!document.getElementById('hostFan')"))
+        await E(A,"document.getElementById('hostAnn').value='רמז בדיקה';document.getElementById('hostHint').click()")
+        await B.wait_for_timeout(1500)
+        check('רמז מארח מגיע לשחקנים',await E(B,"(document.getElementById('annBanner')||{}).textContent")=='💡 רמז מהמארח: רמז בדיקה')
+        await E(B,"document.getElementById('toast')&&(document.getElementById('toast').textContent='')")
+        await E(A,"document.getElementById('hostFan').click()");await B.wait_for_timeout(1500)
+        check('תרועת מארח מגיעה לשחקנים',('תרועה' in await E(B,"document.body.innerText")) or ('כל הכבוד' in await E(B,"document.body.innerText")))
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
@@ -291,7 +337,43 @@ async def main():
         await A.wait_for_timeout(1500)
         mp=await E(A,"[window.__mn,document.getElementById('mapWrap').scrollLeft,window.__sl]")
         check('UI: רענון המפה לא מאפס גלילה ולא בונה DOM מחדש',mp[1]==mp[2] and mp[0]<=1,mp)
+        hw=await E(A,"Array.from(document.querySelectorAll('#howto p')).map(function(p){return p.textContent.trim().slice(0,3);})")
+        nums=[x for x in hw if x[:1].isdigit()]
+        check('UI: מספור "איך משחקים" רציף וללא אותיות עברית ליד ספרות (RTL)',len(nums)>=8 and all(x[1:2]=='.' for x in nums) and [x[0] for x in nums]==[str(k) for k in range(1,len(nums)+1)],hw)
+        lg=await E(A,"document.documentElement.innerHTML.indexOf('פתח פתוח')")
+        check('UI: מקרא המפה ללא שגיאת הקלדה "פתח פתוח"',lg==-1,lg)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        # ---- רשת ומרובי שחקנים, חלק ב (tools/regress_multi.py): שרת מושבת, ניתוקים, 6 שחקנים, שני מכשירים, רענון באמצע פינאלה
+        nt=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_multi.py')],capture_output=True,text=True,timeout=1800)
+        nfl=[l for l in nt.stdout.splitlines() if l.startswith('FAIL ')]
+        check('רשת: כל בדיקות regress_multi עברו',nt.returncode==0 and not nfl,nfl[:6] or (nt.stdout[-300:]+nt.stderr[-300:]))
+        # ---- חידות: נרמול תשובות, מספרים, תרגילי חישוב, קטלוג מארח, שחרור זיכרון (ציד #5)
+        check('חידות: ״הפיל״ מתקבל כ״פיל״ וסימני פיסוק מתעלמים',await E(A,"__dbg.ansOK(['פיל'],'הפיל')&&__dbg.ansOK(['פיל'],'פִּיל!')&&__dbg.ansOK(['פיל'],' (פיל) ')"))
+        check('חידות: מילה שונה או קצרה לא מתקבלת',not await E(A,"__dbg.ansOK(['פיל'],'פילים')||__dbg.ansOK(['פיל'],'ה')||__dbg.ansOK(['פיל'],'')"))
+        check('חידות: ״מודעין״ מתקבל (איות חסר)',await E(A,"__dbg.poolAns('p1_08','מודעין')&&__dbg.poolAns('p1_08','מודיעין')"))
+        check('חידות מספר: 0.5 / 1/2 לא נקראים כ-5 / 12',await E(A,"isNaN(__dbg.numP('0.5'))&&isNaN(__dbg.numP('1/2'))&&isNaN(__dbg.numP('8.0'))&&isNaN(__dbg.numP('abc'))"))
+        check('חידות מספר: 12 / 1,000 / רווחים נקראים נכון',await E(A,"__dbg.numP(' 12 ')===12&&__dbg.numP('1,000')===1000&&__dbg.numP('-3')===-3"))
+        ni=await E(A,"POOL.findIndex(function(p){return p.id==='p1_02';})")
+        await E(A,f"__dbg.pzIdx({ni})");await A.wait_for_timeout(300)
+        w0=await E(A,"__dbg.me().w")
+        await E(A,"(function(){var i=document.querySelector('#pza input');i.value='0.8';document.querySelector('#pza button.go').click();})()")
+        check('חידות מספר: 0.8 נדחה בחידה שתשובתה 8',(await E(A,"__dbg.me().w"))==w0+1 and not await E(A,"!!__dbg.me().solved[1]"),w0)
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        ri=await E(A,"POOL.findIndex(function(p){return p.id==='p5_04';})")
+        e0=len(errs)
+        await E(A,f"__dbg.pzIdx({ri})");await A.wait_for_timeout(300)
+        w1=await E(A,"__dbg.me().w")
+        await E(A,"document.querySelector('#pza button.sm').click()");await A.wait_for_timeout(300)
+        check('תרגילי חישוב: ״אישור״ לפני ״התחל״ לא קורס ולא מעניש',len(errs)==e0 and (await E(A,"__dbg.me().w"))==w1,errs[e0:])
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        await E(A,"document.getElementById('hostCat').click()");await A.wait_for_timeout(300)
+        ci=await E(A,"POOL.findIndex(function(p){return p.type==='choice';})")
+        await E(A,f"[].filter.call(document.querySelectorAll('#catBody button'),b=>b.textContent==='{ci+1}')[0].click()");await A.wait_for_timeout(200)
+        want=await E(A,f"POOL[{ci}].opts[POOL[{ci}].ans]")
+        check('קטלוג מארח: תשובת בחירה מוצגת כטקסט ולא כמספר',('תשובה: '+want) in await E(A,"document.querySelector('#catBody').textContent"),want)
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        check('שחרור זיכרון: disposeObj משחרר גיאומטריה, חומר ומרקם',await E(A,"__dbg.disp()")==3)
+        if WINGS:check('אגף המרתף: אין אזהרת atlas full (שלט שנחתך)',len(warns)==0,warns)
         check('אין שגיאות JS',len(errs)==0,errs)
         await b.close()
     os.remove(p0)

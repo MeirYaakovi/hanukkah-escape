@@ -124,4 +124,21 @@ ROOMS.forEach(function(r){if(NOCHAL[r.id])return;var cx=(r.b[0]+r.b[1])/2,cz=(r.
   me.inv.key=1;updateLocks();if(!roomState(ridx('g_court')).ok)F('הגינה לא נפתחת עם מפתח ומספיק אתגרים');
   me.inv={rc:{}};updateLocks();
 })();
+// 12. רגרסיה: שחקן שעומד בתוך פתח שננעל (איפוס/ירידת נרות) לא נשאר קפוא
+(function(){
+  var bad=[],n=0,cx0=camera.position.x,cz0=camera.position.z;
+  me.inv={rc:{}};updateLocks();
+  CONNS.forEach(function(c){var mx=(c.rect[0]+c.rect[1])/2,mz=(c.rect[2]+c.rect[3])/2;if(roomAtPos(mx,mz))return;if(walkOK(mx,mz))return;
+    n++;camera.position.x=mx;camera.position.z=mz;var moved=unstick();
+    if(!moved||!walkOK(camera.position.x,camera.position.z))bad.push(c.room);
+    });
+  // עם הרשאה מלאה לחדר אחד: השחקן מוזז לחדר הפתוח ולא לנעול
+  me.inv={rc:{},key:1};for(var q=0;q<20;q++)me.inv.rc['fake'+q]=1;updateLocks();var okc=0;
+  var gc=CONNS.filter(function(c){return c.room==='studio';})[0];
+  if(gc){var sx=(gc.rect[0]+gc.rect[1])/2,sz=(gc.rect[2]+gc.rect[3])/2;connOpen.studio=false;camera.position.x=sx;camera.position.z=sz;unstick();var rm0=roomAtPos(camera.position.x,camera.position.z);if(!rm0||!roomState(rm0).ok)bad.push('studio->לא חדר פתוח');connOpen.studio=true;}
+  camera.position.x=cx0;camera.position.z=cz0;
+  if(!n)I('אין פתחים נעולים לבדיקת unstick');
+  if(bad.length)F('שחקן בתוך פתח נעול נשאר קפוא או הוזז לחדר נעול: '+bad.join(','));else P('unstick: שחקן בפתח שננעל מוזז לחדר פתוח ('+n+' פתחים)');
+  me.inv={rc:{}};updateLocks();
+})();
 return {report:rep};
