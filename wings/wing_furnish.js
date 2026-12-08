@@ -446,7 +446,7 @@ function exitRoom(id,s,mainCol,hex,teamTxt){
   var cv=document.createElement('canvas');cv.width=512;cv.height=256;var tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;var lastPts=-9;
   function drawSB(){var pts=0;try{pts=C.me&&C.me.pts||0;}catch(e){}if(pts===lastPts)return;lastPts=pts;var g=cv.getContext('2d');g.fillStyle='#0a0c12';g.fillRect(0,0,512,256);g.strokeStyle=hex;g.lineWidth=8;g.strokeRect(6,6,500,244);g.fillStyle='#ffe9b0';g.font='bold 40px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(teamTxt,256,42);
     g.fillStyle='#14182a';g.fillRect(40,78,432,100);g.fillStyle=hex;g.font='bold 74px monospace';g.fillText(('0000'+pts).slice(-4),256,130);g.fillStyle='#8a93a3';g.font='bold 22px Arial, sans-serif';g.fillText('הניקוד שלי',256,194);for(var i=0;i<9;i++){g.fillStyle=i===4?'#ffd27a':'#d8a64a';g.beginPath();g.arc(70+i*46,228,7,0,6.3);g.fill();}tx.needsUpdate=true;}
-  drawSB();var sbm=new T.Mesh(UP,new T.MeshBasicMaterial({map:tx}));sbm.scale.set(2.3,1.15,1);sbm.position.set(X(-3.46),1.95,-1.0);sbm.rotation.y=ry0;scene.add(sbm);ANIM.push(function(t){if((t*2|0)%6===0)drawSB();});
+  drawSB();var sbm=new T.Mesh(UP,new T.MeshBasicMaterial({map:tx}));sbm.scale.set(2.3,1.15,1);sbm.position.set(X(-3.4),1.95,-1.0);sbm.rotation.y=ry0+PI;scene.add(sbm);ANIM.push(function(t){if((t*2|0)%6===0)drawSB();});
   bx(R,.06,1.3,2.5,M(0x15151a,.5,.4),X(-3.48),1.95,-1.0);
   [-1.1,1.1].forEach(function(z){rod(R,X(-3.44),2.55,z-.0-1.0,X(-3.44),3.1,z-1.0,.01,IRON,4);});
   /* --- מתלה מעילים --- */
