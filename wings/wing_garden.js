@@ -1046,11 +1046,59 @@ function hasB(f,k){var iv=C.me&&C.me.inv||{};return !!((iv[f]||0)&(1<<k));}
   decoy(null,17.0,1.3,19.6,1.4,['פרפר 🦋 כתום בתוך החממה. הוא התבלבל וחושב שעכשיו אביב.','פרפרים לא אוהבים לעמוד במקום. אל תנסו לתפוס, הם מהירים יותר מהלביבות.']);
   /* חתול האסם ישן על חבילת חציר */
   var cat=C.animal('cat');cat.g.position.set(27.8,1.1,18.2);cat.g.rotation.y=-.6;cat.g.scale.set(.9,.66,.9);root.add(cat.g);
-  var zz=new T.Sprite(new T.SpriteMaterial({map:C.canvasTex(64,64,function(c,w,h){c.fillStyle='#fff';c.font='bold 44px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('Z',32,34);}),transparent:true,depthWrite:false,opacity:0}));zz.scale.set(.2,.2,1);root.add(zz);
+  var zz=new T.Sprite(new T.SpriteMaterial({map:C.canvasTex(64,64,function(c,w,h){c.fillStyle='#fff';c.font='bold 36px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('Z',32,34);}),transparent:true,depthWrite:false,opacity:0}));zz.scale.set(.2,.2,1);root.add(zz);
   anim(function(t){if(cat.tail)cat.tail.rotation.y=Math.sin(t*.9)*.25;cat.g.scale.y=.66*(1+Math.sin(t*1.6)*.03);var k=(t*.35)%1;zz.position.set(27.7-k*.1,1.55+k*.55,18.0);zz.material.opacity=.7*Math.sin(k*PI);zz.scale.setScalar(.12+k*.18);});
   decoy(null,27.8,1.3,18.2,.7,['חתול האסם 🐈 ישן על החציר. אם יש עכברים, הם יודעים שזו שעת הפסקה.','הוא פותח עין אחת: "אל תעירו אותי לפני הדלקת הנר השמיני".']);
 })();
 })();
+
+/* ===== ריצה 2026-12-08 (סוכן גן): 5 שיפורים נוספים בגן ===== */
+try{(function(){
+  function F(id){(C.feat=C.feat||[]).push(id);}
+  var gp=new T.Group();root.add(gp);
+  var texG=C.canvasTex(64,64,function(c,w,h){var gr=c.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,220,140,1)');gr.addColorStop(1,'rgba(255,140,40,0)');c.fillStyle=gr;c.fillRect(0,0,64,64);});
+  function spr(x,y,z,sz,op){var m=new T.Sprite(new T.SpriteMaterial({map:texG,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:op}));m.scale.set(sz,sz,1);m.position.set(x,y,z);root.add(m);return m;}
+  /* 1. g_court: שלט כיוונים מעץ ליד הכניסה */
+  (function(){var X=22.7,Z=2.5,g=Gp(gp,X,0,Z,-.7);
+    Cy(g,.07,.08,2.1,mWoodD,0,1.05,0,8);Bx(g,1.5,.8,.06,mWoodL,0,1.65,.05);Bx(g,1.58,.88,.04,mWoodD,0,1.65,.02);
+    var tx=C.canvasTex(512,270,function(c,w,h){c.fillStyle='#b88a52';c.fillRect(0,0,w,h);c.fillStyle='#2a1a0c';c.direction='rtl';c.textAlign='center';c.textBaseline='middle';c.font='bold 36px Arial';
+      c.fillText('צפונה: גן הוורדים',w/2,50);c.fillText('מזרחה: הפרדס והאגם',w/2,135);c.fillText('דרומה: החממה והאורווה',w/2,220);
+      c.strokeStyle='#5a3a1c';c.lineWidth=4;c.beginPath();c.moveTo(30,92);c.lineTo(w-30,92);c.moveTo(30,178);c.lineTo(w-30,178);c.stroke();});
+    var pl=new T.Mesh(new T.PlaneGeometry(1.44,.76),new T.MeshStandardMaterial({map:tx,roughness:.85}));pl.position.set(0,1.65,.1);g.add(pl);
+    Cy(g,.14,.18,.1,mStoneD,0,.05,0,8);mergeLocal(g);block(X-.3,Z-.3,X+.3,Z+.3);
+    decoy(null,X,1.4,Z,.9,['🪧 שלט הכיוונים. אין עליו "אתם כאן", כי כולם יודעים שהם כאן.','השלט מציין שלושה כיוונים. הרביעי הוא חזרה למוסך.']);F('court-signpost');})();
+  /* 2. g_rose: שעון שמש מאבן */
+  (function(){var X=23.6,Z=-7.0,g=Gp(gp,X,0,Z);var br=M(0xb08a40,.4,.6);
+    Cy(g,.3,.36,.12,mStoneD,0,.06,0,12);Cy(g,.16,.2,.62,mStone,0,.43,0,10);Cy(g,.36,.2,.1,mStone,0,.79,0,16);Disc(g,.33,br,0,.85,0,24);
+    for(var i=0;i<12;i++){var a=i/12*PI*2;Bx(g,.03,.012,.07,mBlack,Math.sin(a)*.27,.858,Math.cos(a)*.27,a);}
+    var gn=Cn(g,.1,.3,br,0,1.0,0,3,[0,0,0]);gn.scale.z=.2;gn.rotation.set(-.5,0,0);gn.position.set(0,.98,-.03);
+    block(X-.45,Z-.45,X+.45,Z+.45);mergeLocal(g);
+    decoy(null,X,.9,Z,.8,['🕰️ שעון שמש. הוא מראה את השעה רק כשיש שמש, ובחנוכה בערב זה לא עוזר.','על השעון חרוטה המילה "אור". זה כל מה שהוא יודע לעשות.','הצל של הסמן נוטה צפונה. שעת צהריים של חורף.']);F('rose-sundial');})();
+  /* 3. g_veg: חבית מי גשם ומזלף */
+  (function(){var X=34.4,Z=-5.3,g=Gp(gp,X,0,Z,.4),wd=M(0x7a5230,.85);
+    Cy(g,.34,.3,.8,wd,0,.4,0,14);[.15,.62].forEach(function(y){Cy(g,.355,.355,.04,mIron,0,y,0,14);});Disc(g,.3,mWater,0,.7,0,16,1);
+    var wc=Gp(g,-.7,0,.1,-.5);Cy(wc,.12,.14,.22,M(0x6a9aa8,.4,.6),0,.11,0,10);Cy(wc,.015,.03,.3,M(0x6a9aa8,.4,.6),.18,.25,0,6,[0,0,-.9]);
+    var hd=new T.Mesh(new T.TorusGeometry(.09,.012,5,10,PI),M(0x6a9aa8,.4,.6));hd.position.set(-.1,.24,0);hd.rotation.set(0,0,.2);wc.add(hd);
+    block(X-.5,Z-.5,X+.5,Z+.5);mergeLocal(g);
+    decoy(null,X,.6,Z,.9,['🛢️ חבית מי גשם. ירקות אוהבים אותה יותר מהברז.','במים צף עלה אחד ועכביש קטן. הם שותפים לדירה.','המזלף ליד החבית מחכה לתור שלו. הוא בטוח שהוא מצחיק.']);F('veg-rainbarrel');})();
+  /* 4. g_pond: סירות נייר עם נרות צפות */
+  (function(){var PX=40.8,PZ=-4.4,boats=[];
+    for(var i=0;i<3;i++){var b=Gp(root,PX,.12,PZ),pm=M(0xf4efe0,.9);Bx(b,.26,.04,.12,pm,0,0,0);Bx(b,.1,.05,.12,pm,.16,.03,0,0);Bx(b,.1,.05,.12,pm,-.16,.03,0);Cy(b,.015,.015,.1,mWhite,0,.08,0,6);
+      var cm=new T.Mesh(new T.SphereGeometry(.018,6,5),new T.MeshBasicMaterial({color:0xffb040}));cm.position.y=.15;b.add(cm);mergeLocal(b);b.userData.keep=true;
+      var f=spr(PX,.3,PZ,.28,.85);boats.push({b:b,f:f,ph:i*2.1,rx:.5+i*.28,rz:.35+i*.2});}
+    anim(function(t){for(var i=0;i<3;i++){var o=boats[i],a=t*.12+o.ph,x=PX+.6+Math.cos(a)*o.rx,z=PZ+Math.sin(a*1.3)*o.rz,y=.12+Math.sin(t*1.7+o.ph)*.012;
+      o.b.position.set(x,y,z);o.b.rotation.set(Math.sin(t*1.3+o.ph)*.05,-a,Math.cos(t*1.1+o.ph)*.05);o.f.position.set(x,y+.2,z);var q=.26+Math.sin(t*11+i*2)*.03;o.f.scale.set(q,q*1.2,1);}});
+    decoy(null,PX+.6,.3,PZ,1.6,['⛵ סירות נייר קטנות עם נרות צפות באגם. כל סירה מביאה איתה משאלה.','הנרות על המים מהבהבים. הברווזים מסתכלים בהם מרחוק, בכבוד.']);F('pond-candle-boats');})();
+  /* 5. g_stable: עמוד פנס קיר-אורווה מהבהב */
+  (function(){var X=43.5,Z=16.3,g=Gp(gp,X,0,Z);
+    Cy(g,.06,.08,2.3,mWoodD,0,1.15,0,8);Bx(g,.5,.06,.06,mWoodD,-.22,2.2,0);Bx(g,.05,.3,.05,mWoodD,-.4,2.05,0);
+    Cy(g,.006,.006,.25,mIron,-.42,2.05,0,4);Bx(g,.2,.03,.2,mIron,-.42,1.9,0);Bx(g,.2,.03,.2,mIron,-.42,2.1,0);
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){Bx(g,.015,.2,.015,mIron,-.42+q[0]*.09,2.0,q[1]*.09);});
+    var gl=new T.Mesh(new T.BoxGeometry(.16,.18,.16),new T.MeshBasicMaterial({color:0xffc060}));gl.position.set(-.42,2.0,0);g.add(gl);
+    block(X-.3,Z-.3,X+.3,Z+.3);mergeLocal(g);var fl=spr(X-.42,2.0,Z,.9,.7);
+    anim(function(t){var q=.8+Math.sin(t*9)*.05+Math.sin(t*5.3)*.05;fl.scale.set(q,q,1);fl.material.opacity=.6+Math.sin(t*7.7)*.1;});
+    decoy(null,X-.4,2,Z,.9,['🏮 פנס האורווה מהבהב כל הלילה. הסוסים אומרים שהוא "נר תשיעי" ולא מסכימים לשנות את דעתם.','הפנס תלוי גבוה כדי שהחמור לא יכבה אותו בטעות.']);F('stable-lantern-post');})();
+})();}catch(e){console.error('garden run-3',e);}
 finalizeRoom(wo);
 root.traverse(function(o){if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
 });

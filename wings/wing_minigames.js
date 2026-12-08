@@ -166,4 +166,83 @@ addWing('wing_minigames',function(C){
     setTimeout(spawn,500);
     g.solve=function(){score=0;cells.forEach(function(c){clearTimeout(c.t);c.k=null;});for(var k=0;k<NEED;k++){var c=cells[k];c.k='d';c.b.click();}};
   });
+
+  /* 9. הכספת: מנעול צירופים מרמזים שמוצגים במשחק */
+  def('b_vault',function(box,g){
+    head(box,'🔐 הכספת','סובבו את שלוש הגלגלים לפי שלושת הרמזים, ולחצו על פתיחה.');
+    var a=rnd(10),b=rnd(10),c=rnd(10),x=rnd(a+1),code=[a,b,c],v=[0,0,0],i,ds=[];
+    var hints=[
+      '1️⃣ הספרה הראשונה היא '+x+' + '+(a-x),
+      '2️⃣ הספרה השנייה '+(b>=a?'גדולה מהראשונה ב-'+(b-a):'קטנה מהראשונה ב-'+(a-b))+(b===a?' (שווה לה)':''),
+      '3️⃣ סכום שלוש הספרות הוא '+(a+b+c)];
+    if(b===a)hints[1]='2️⃣ הספרה השנייה זהה לראשונה';
+    var hb=el('div','background:rgba(0,0,0,.3);border-radius:10px;padding:8px;margin-bottom:10px;font-size:16px;line-height:1.7',null,box);
+    hints.forEach(function(h){el('div','',h,hb);});
+    var row=el('div','display:flex;gap:10px;justify-content:center;direction:ltr',null,box);
+    for(i=0;i<3;i++)(function(i){var col=el('div','display:flex;flex-direction:column;align-items:center;gap:6px',null,row);
+      var up=el('button',BTN+'width:64px',"▲",col),d=el('div','width:64px;height:56px;line-height:56px;text-align:center;font-size:32px;font-weight:bold;background:#1b1420;border:2px solid #c9a24a;border-radius:10px;color:#ffe9b0',0,col),dn=el('button',BTN+'width:64px','▼',col);
+      ds.push(d);up.onclick=function(){if(g.won)return;v[i]=(v[i]+1)%10;d.textContent=v[i];};dn.onclick=function(){if(g.won)return;v[i]=(v[i]+9)%10;d.textContent=v[i];};})(i);
+    var ok=el('button',BTN+'display:block;margin:12px auto 0;width:70%;background:#2b7a3d','🔓 פתיחה',box);
+    ok.onclick=function(){if(g.won)return;if(v[0]===code[0]&&v[1]===code[1]&&v[2]===code[2]){C.sfx&&C.sfx('ok');setTimeout(function(){g.win('הצירוף נפתח: חישבתם אותו מהרמזים.');},200);}else{C.sfx&&C.sfx('bad');row.style.outline='2px solid #e5484d';setTimeout(function(){row.style.outline='';},400);}};
+    g.solve=function(){for(var k=0;k<3;k++){v[k]=code[k];ds[k].textContent=v[k];}ok.click();};
+  });
+
+  /* 10. הספרייה: סידור ספרים לפי גובה בהחלפות */
+  def('f2_lib',function(box,g){
+    head(box,'📚 סידור המדף','הקישו על שני ספרים כדי להחליף ביניהם. סדרו מהנמוך לגבוה משמאל לימין.');
+    var N=6,h=shuf([40,56,72,88,104,120]),sel=-1,cols=['#8b3a3a','#2d5f8a','#3f7a4a','#8a6a2d','#6a3f8a','#2d7a7a'],i,btns=[];
+    function sorted(){for(var k=1;k<N;k++)if(h[k]<h[k-1])return false;return true;}
+    while(sorted())h=shuf(h);
+    var shelf=el('div','display:flex;gap:6px;align-items:flex-end;justify-content:center;direction:ltr;height:140px;border-bottom:8px solid #6b4a22;padding:0 6px',null,box);
+    function draw(){for(var k=0;k<N;k++){var b=btns[k];b.style.height=h[k]+'px';b.style.background=cols[(h[k]/16-2.5)|0];b.style.outline=k===sel?'3px solid #ffe9b0':'';b.textContent='📖';}}
+    for(i=0;i<N;i++)(function(i){var b=el('button',BTN+'flex:1;max-width:52px;font-size:18px;border-radius:6px 6px 2px 2px',null,shelf);btns.push(b);
+      b.onclick=function(){if(g.won)return;if(sel<0){sel=i;draw();return;}if(sel!==i){var t=h[sel];h[sel]=h[i];h[i]=t;C.sfx&&C.sfx('pick');}sel=-1;draw();
+        if(sorted())setTimeout(function(){g.win('הספרים סודרו על המדף לפי גובה.');},250);};})(i);
+    draw();
+    g.solve=function(){if(sel>=0)btns[sel].click();for(var k=0;k<N-1;k++){var m=k;for(var j=k+1;j<N;j++)if(h[j]<h[m])m=j;if(m!==k){btns[m].click();btns[k].click();}}};
+  });
+
+  /* 11. החצר: עצירת מחוג בתזמון מדויק, שלוש פעמים ברצף */
+  def('g_court',function(box,g){
+    head(box,'⏱️ שעון השמש','לחצו על עצירה כשהמחוג בתוך האזור הזהוב. שלוש פעמים ברצף, והאזור מצטמצם.');
+    var p=0,dir=1,hits=0,W=[.3,.22,.15],cen=.5,sp=.018,st=el('div','text-align:center;font-size:20px;margin-bottom:6px',null,box);
+    var bar=el('div','position:relative;height:44px;background:#1b1420;border:2px solid #888;border-radius:10px;overflow:hidden;direction:ltr',null,box);
+    var zone=el('div','position:absolute;top:0;bottom:0;background:rgba(255,212,0,.55)',null,bar),mk=el('div','position:absolute;top:0;bottom:0;width:6px;background:#fff;box-shadow:0 0 8px #fff',null,bar);
+    var btn=el('button',BTN+'display:block;margin:14px auto 0;width:70%;height:64px;font-size:24px;background:#b0392b','✋ עצירה',box);
+    function zn(){cen=.2+Math.random()*.6;zone.style.left=((cen-W[hits]/2)*100)+'%';zone.style.width=(W[hits]*100)+'%';st.textContent='☀️ '+hits+' / 3';}zn();
+    var iv=setInterval(function(){if(!alive(box,g)){clearInterval(iv);return;}p+=dir*sp;if(p>=1){p=1;dir=-1;}if(p<=0){p=0;dir=1;}mk.style.left='calc('+(p*100)+'% - 3px)';},40);
+    btn.onclick=function(){if(g.won)return;if(Math.abs(p-cen)<=W[hits]/2){hits++;C.sfx&&C.sfx('pick');if(hits>=3){clearInterval(iv);setTimeout(function(){g.win('עצרתם את המחוג בזמן המדויק שלוש פעמים.');},250);return;}}else{hits=0;C.sfx&&C.sfx('bad');}zn();};
+    g.solve=function(){for(var k=0;k<3&&!g.won;k++){p=cen;btn.click();}};
+  });
+
+  /* 12. חדר האמבט: חידת אריחים (הפיכת שכנים) */
+  def('f2_bath',function(box,g){
+    head(box,'🛁 אריחי האמבט','כל לחיצה הופכת את האריח ואת שכניו (למעלה, למטה, ימין, שמאל). הכבו את כל האריחים הזוהרים.');
+    var S=3,on=[],hist=[],i,btns=[];for(i=0;i<9;i++)on.push(false);
+    function tog(k){var r=(k/S)|0,c=k%S;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var rr=r+d[0],cc=c+d[1];if(rr>=0&&rr<S&&cc>=0&&cc<S){on[rr*S+cc]=!on[rr*S+cc];}});}
+    var n=0;while(n<5||on.every(function(x){return !x;})){var k=rnd(9);if(hist.indexOf(k)<0){hist.push(k);tog(k);n++;}}
+    var grid=el('div','display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:240px;margin:0 auto;direction:ltr',null,box);
+    function draw(){for(var k=0;k<9;k++){btns[k].style.background=on[k]?'#7fe0ff':'#2a3a4a';btns[k].style.boxShadow=on[k]?'0 0 14px #7fe0ff':'';btns[k].textContent=on[k]?'💧':'';}}
+    for(i=0;i<9;i++)(function(i){var b=el('button',BTN+'height:72px;font-size:28px',null,grid);btns.push(b);
+      b.onclick=function(){if(g.won)return;tog(i);C.sfx&&C.sfx('pick');draw();if(on.every(function(x){return !x;}))setTimeout(function(){g.win('כל האריחים כבו: תכננתם את סדר ההפיכות.');},250);};})(i);
+    draw();
+    g.solve=function(){hist.forEach(function(k){btns[k].click();});};
+  });
+
+  /* 13. המטע: מאזניים, חלוקת תפוחים לשני צדדים שווי משקל */
+  def('g_orchard',function(box,g){
+    head(box,'🍎 מאזני המטע','הקישו על כל תפוח כדי לשלוח אותו לצד ימין, שמאל או להחזיר. שני הצדדים חייבים להיות שווים במשקל.');
+    var w=[],L,R,i;for(var tries=0;tries<200;tries++){var a=[1+rnd(9),1+rnd(9),1+rnd(9)],d=1+rnd(9),e=1+rnd(9),f=a[0]+a[1]+a[2]-d-e;if(f>=1&&f<=9){w=a.concat([d,e,f]);break;}}
+    if(w.length<6)w=[3,5,7,4,6,5];
+    var side=[0,0,0,0,0,0],sol=[1,1,1,2,2,2],btns=[];
+    var info=el('div','display:flex;justify-content:space-around;font-size:22px;font-weight:bold;margin-bottom:8px;direction:ltr',null,box),lt=el('div','',null,info),rt=el('div','',null,info);
+    var tab=el('div','display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px',null,box);
+    function sums(){var s=[0,0,0];for(var k=0;k<6;k++)s[side[k]]+=w[k];return s;}
+    function draw(){var s=sums();lt.textContent='⚖️ שמאל: '+s[1];rt.textContent='ימין: '+s[2]+' ⚖️';for(var k=0;k<6;k++){btns[k].style.background=side[k]===1?'#2471c9':side[k]===2?'#c0392b':'rgba(255,255,255,.1)';btns[k].textContent='🍎 '+w[k]+(side[k]===1?' ⬅':side[k]===2?' ➡':'');}}
+    for(i=0;i<6;i++)(function(i){var b=el('button',BTN+'height:60px;font-size:20px',null,tab);btns.push(b);
+      b.onclick=function(){if(g.won)return;side[i]=(side[i]+1)%3;C.sfx&&C.sfx('pick');draw();var s=sums();if(side.indexOf(0)<0&&s[1]===s[2])setTimeout(function(){g.win('המאזניים מאוזנים: חילקתם את התפוחים בשווה.');},250);};})(i);
+    draw();
+    g.solve=function(){for(var k=0;k<6;k++){while(side[k]!==sol[k])btns[k].click();}};
+  });
+  ['b_vault','f2_lib','g_court','f2_bath','g_orchard'].forEach(function(r){C.feat.push('game_'+r);});
 });

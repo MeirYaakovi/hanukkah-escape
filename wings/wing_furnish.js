@@ -707,4 +707,53 @@ function extrasB(){
 /* ---------- הרצה ---------- */
 [['hall',typeof hall==='function'?hall:null],['studio',typeof studio==='function'?studio:null],['garage',typeof garage==='function'?garage:null],['archive',typeof archive==='function'?archive:null],['tower',typeof tower==='function'?tower:null],['exits',typeof exits==='function'?exits:null],['pools',typeof pools==='function'?pools:null],['extras',extras],['extrasB',extrasB],['extras2',extras2]].forEach(function(p){if(p[1])try{p[1]();}catch(e){ERR(p[0],e);}});
 C.winAnim.push(function(t){ANIM.forEach(function(f){f(t);});FL.forEach(function(s,i){var q=1+Math.sin(t*10+i*2)*.12+Math.sin(t*17+i)*.07;s.scale.set(.07*q,.1*(2-q),1);});});
+
+/* ================= סבב מוסיף (ריצה 2026-12-08, קומת קרקע) ================= */
+try{(function(){
+  C.feat=C.feat||[];
+  var R=new T.Group();
+  /* 1. הפקה: מטף כיבוי על הקיר המערבי עם שלט */
+  try{var a=grp(R,-.6,0,10.55,PI),rd=M(0xc22a22,.4,.2);
+    bx(a,.16,.5,.02,M(0x3a3a40,.5,.6),0,1.1,.01);cy(a,.075,.075,.42,rd,0,1.1,.09,null,12);sp(a,.075,.05,.075,rd,0,1.33,.09);
+    cy(a,.025,.025,.08,SILVER,0,1.4,.09,null,8);bx(a,.14,.025,.03,M(0x222228,.5),.04,1.45,.09);
+    rod(a,.07,1.38,.09,.13,1.0,.16,.012,M(0x111114,.7),5);bx(a,.1,.06,.005,M(0xf2f2ee,.5),0,1.0,.166);
+    pln(a,.3,.2,MB(label('מטף כיבוי',192,128,'#c22a22','#fff','#fff',42)),0,1.7,.01);
+    decoy(-.6,1.2,10.4,.4,['🧯 מטף כיבוי: בדיקה אחרונה לפני שלוש חנוכות. הבמאי אמר "זה בסך הכול סופגניות".','🧯 תמיד עדיף שיהיה ליד הסט, במיוחד כשיש נרות.']);
+    C.feat.push('studio_extinguisher');}catch(e){ERR('fx1',e);}
+  /* 2. מוסך: לוח כלים (פגבורד) על הקיר המזרחי */
+  try{var b=grp(R,12.55,0,8.3,-PI/2),pb=M(0x8a6a44,.85),mt=M(0x9a9aa2,.35,.8),hw=WOOD(0x5a3a20,.6);
+    bx(b,1.3,.9,.03,pb,0,1.5,.015);bx(b,1.34,.04,.05,hw,0,1.97,.02);bx(b,1.34,.04,.05,hw,0,1.03,.02);
+    bx(b,.04,.02,.04,mt,-.5,1.7,.05);bx(b,.025,.3,.025,hw,-.5,1.52,.05);bx(b,.14,.07,.04,mt,-.5,1.7,.06);
+    bx(b,.03,.4,.02,mt,-.15,1.5,.05);tor(b,.06,.02,mt,-.15,1.74,.05,null,PI*1.5,6,10);
+    bx(b,.5,.06,.02,mt,.3,1.7,.05);for(var i=0;i<9;i++)bx(b,.02,.03,.015,mt,.07+i*.05,1.665,.05);
+    cy(b,.03,.03,.25,M(0xd8a020,.5),.1,1.3,.06,[0,0,PI/2],8);bx(b,.1,.04,.02,M(0xc22a22,.5),.45,1.3,.05);
+    [-.45,-.15,.2,.5].forEach(function(x){bx(b,.025,.025,.02,M(0x333338,.7),x,1.2,.04);});
+    pln(b,.5,.1,MB(label('כל כלי במקומו',256,64,'#f2e8a0','#3a2414','#3a2414',32)),0,2.1,.02);
+    decoy(12.35,1.5,8.3,.6,['🔨 לוח הכלים: מצוירים קווי מתאר סביב כל כלי. את הפטיש כנראה ממש לא החזירו.','🔧 כל כלי יושב בצורה המדויקת שלו. ברגים לא מחפשים כאן סיפורים.']);
+    C.feat.push('garage_pegboard');}catch(e){ERR('fx2',e);}
+  /* 3. ארכיון: קורי עכביש בפינה המערבית-דרומית */
+  try{var wb=ct(128,128,function(g,w,h){g.strokeStyle='rgba(235,235,230,.75)';g.lineWidth=1.2;
+      for(var i=0;i<=6;i++){var an=i/6*PI/2;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(an)*w*.98,Math.sin(an)*h*.98);g.stroke();}
+      for(var r=1;r<=6;r++){var rr=r*20;g.beginPath();for(var j=0;j<=6;j++){var an2=j/6*PI/2,q=rr*(j%2?.86:1);g.lineTo(Math.cos(an2)*q,Math.sin(an2)*q);}g.stroke();}});
+    var web=new T.Mesh(UP,new T.MeshBasicMaterial({map:wb,transparent:true,depthWrite:false,side:DS}));web.scale.set(1.0,1.0,1);web.position.set(-12.52,2.55,10.1);web.rotation.y=PI/2;scene.add(web);
+    decoy(-12.2,2.5,10.1,.45,['🕸️ קורי עכביש עתיקים. העכביש יצא לפנסיה ועבר למרתף.','🕸️ מי שמנקה כאן את הפינות יחכה עוד הרבה חנוכות.']);
+    C.feat.push('archive_cobweb');}catch(e){ERR('fx3',e);}
+  /* 4. מבוא המגדל: לפיד קיר בברזל עם להבה */
+  try{var t=grp(R,-3.55,0,-6.5,PI/2),ir=M(0x2a2a30,.6,.6);
+    bx(t,.1,.3,.02,ir,0,2.0,.01);rod(t,0,1.9,.02,0,1.8,.2,.02,ir,6);cy(t,.07,.04,.12,ir,0,1.86,.2,null,10);
+    cy(t,.05,.05,.3,WOOD(0x4a2a14,.8),0,2.0,.2,[.12,0,0],8);cy(t,.075,.075,.04,ir,0,2.12,.2,null,10);
+    var fl=M2(0xff8a20,.5);fl.emissive=new T.Color(0xff6a10);fl.emissiveIntensity=1.1;
+    con(t,.07,.22,fl,0,2.25,.2,null,8);con(t,.04,.14,ME(0xffd860,0xffc040,1.2),0,2.24,.2,null,8);
+    decoy(-3.4,2.1,-6.5,.4,['🔥 לפיד קיר: מישהו הדליק אותו עוד לפני שהטירה נבנתה. אל תשאלו מי מחליף שמן.','🔥 הלהבה לא מפסיקה לעמוד בדיוק במקום אחד. בטח מגנט.']);
+    C.feat.push('tower_torch');}catch(e){ERR('fx4',e);}
+  /* 5. סלון: מעמד מטריות נחושת בפינה */
+  try{var u=grp(R,-2.85,0,-3.05,0),br=M(0xb08a3a,.35,.8);
+    cy(u,.17,.15,.55,br,0,.275,0,null,16);tor(u,.17,.014,br,0,.55,0,[PI/2,0,0],PI*2,6,16);cy(u,.15,.15,.02,M(0x6a4a1a,.5,.5),0,.02,0,null,16);
+    [[-.06,0x1f3a6a,.1],[.06,0x7a1d1d,-.08],[0,0x222226,.0]].forEach(function(q,i){
+      rod(u,q[0]*.5,.4,q[2]*.8,q[0],1.0+i*.05,q[2]+.0,.012,M(0x2a2a2e,.5,.4),5);cy(u,.002,.07,.5,M(q[1],.8),q[0],.88+i*.05,q[2],null,10);
+      tor(u,.03,.01,M(0x6a4424,.6),q[0],.38+i*.0,q[2]*.8,[PI/2,0,0],PI,6,10);});
+    decoy(-2.85,.7,-3.05,.45,['☂️ מעמד מטריות: שלוש מטריות ואף אחת לא יבשה. בטירה הזאת תמיד יורד גשם של רמזים.','☂️ המטריה האדומה שייכת לבמאי. גם היא מסתובבת בלי רשות.']);
+    C.feat.push('hall_umbrellas');}catch(e){ERR('fx5',e);}
+  flush(R);
+})();}catch(e){ERR('round-ground',e);}
 });

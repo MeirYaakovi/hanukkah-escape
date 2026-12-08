@@ -1361,6 +1361,59 @@ C.items.bsocks=function(){
     ihit('bknight',-3.4,1.1,18.75,.6);F('knight','basement_hall');
   })();
 })();
+/* ================= ריצה 9 (basement): חמישה פרטים חדשים ================= */
+try{(function(){
+  var M={};function mt(h,r,m){var k=h+'_'+r+'_'+m;return M[k]||(M[k]=new T.MeshStandardMaterial({color:h,roughness:r,metalness:m||0}));}
+  var gb=new T.BoxGeometry(1,1,1),gc=new T.CylinderGeometry(1,1,1,10),gs=new T.SphereGeometry(1,8,6);
+  function add(par,g,m,sx,sy,sz,x,y,z){var o=new T.Mesh(g,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);par.add(o);return o;}
+  function grp(x,y,z,ry){var g=new T.Group();g.position.set(x,FY+y,z);g.rotation.y=ry||0;scene.add(g);return g;}
+  function feat(id){(C.feat=C.feat||[]).push(id);}
+  function label(w,h,tw,th,draw){var tx=C.canvasTex(tw,th,draw);return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));}
+
+  /* 1. חדר הכביסה: סל כביסה עם מגבת וקרש כביסה נשען על הקיר */
+  try{var g1=grp(-6.2,0,37.2,0);
+    add(g1,gc,mt(0x9a7840,.9),.3,.5,.3,0,.25,0);add(g1,gc,mt(0x6b4a22,.9),.31,.04,.31,0,.5,0);
+    add(g1,gs,mt(0xe8e4d8,1),.26,.09,.26,0,.52,0);add(g1,gb,mt(0x4a78a8,1),.18,.02,.1,.04,.6,.02);
+    var wb=new T.Group();wb.position.set(.62,.36,.38);wb.rotation.x=-.18;g1.add(wb);
+    add(wb,gb,mt(0x8a6038,.85),.3,.72,.03,0,0,0);[-.2,-.1,0,.1,.2].forEach(function(y){add(wb,gb,mt(0x9aa0a4,.4,.7),.24,.012,.012,0,y,.02);});
+    hit(-6.2,.6,37.2,.5,['סל כביסה עם מגבת כחולה 🧺 וקרש כביסה ישן. כביסה ידנית זה שרירים של חנוכייה.','הקרש משמש גם כנגינה: טרררר. השכנים לא אהבו.']);
+    feat('laundry_basket_washboard');}catch(e){}
+
+  /* 2. חדר הדוודים: דלי פחם ומרית */
+  try{var g2=grp(4.2,0,29.3,0);
+    add(g2,gc,mt(0x2a2a2e,.5,.6),.22,.36,.22,0,.18,0);add(g2,gc,mt(0x1a1a1c,.9),.2,.02,.2,0,.37,0);
+    for(var i=0;i<7;i++){add(g2,gs,mt(0x141416,.6),.05+(i%3)*.01,.04,.05,Math.cos(i*2.1)*.1,.4+(i%2)*.02,Math.sin(i*2.1)*.1);}
+    add(g2,gc,mt(0x2e2e32,.5,.6),.15,.015,.15,0,.36,0);
+    var sh=new T.Group();sh.position.set(.3,.5,.12);sh.rotation.z=-.32;g2.add(sh);
+    add(sh,gb,mt(0x5a3a1c,.85),.025,.9,.025,0,.1,0);add(sh,gb,mt(0x303034,.5,.6),.16,.02,.2,0,-.4,.06);
+    hit(4.2,.5,29.3,.5,['דלי פחם ומרית ליד הדוד 🔥. הדוד אוהב לאכול, והוא אף פעם לא אומר תודה.','הפחם שחור, האש כתומה, והאבא עדיין שואל מי השאיר את הדלת פתוחה.']);
+    feat('boiler_coal_bucket');}catch(e){}
+
+  /* 3. הכספת: שלט פליז בעברית על הקיר המזרחי */
+  try{var g3=grp(4.76,0,32.1,-PI/2);
+    var pl=label(.9,.34,256,96,function(c,w,h){c.fillStyle='#7a5a1c';c.fillRect(0,0,w,h);c.fillStyle='#d9b45a';c.fillRect(6,6,w-12,h-12);c.fillStyle='#4a3208';c.font='bold 30px Arial';c.textAlign='center';c.textBaseline='middle';c.direction='rtl';c.fillText('אוצרות המשפחה',w/2,34);c.font='22px Arial';c.fillText('נא לא לגעת בידיים',w/2,68);});
+    pl.position.set(0,1.9,.01);g3.add(pl);[-.4,.4].forEach(function(x){add(g3,gs,mt(0x3a2a0c,.4,.6),.018,.018,.012,x,1.9+.14,.015);add(g3,gs,mt(0x3a2a0c,.4,.6),.018,.018,.012,x,1.9-.14,.015);});
+    hit(4.6,1.9,32.1,.5,['שלט פליז: "אוצרות המשפחה, נא לא לגעת בידיים" 🪙. הידיים כבר נגעו, בלי לשאול.','מי כתב את השלט? כנראה מי שכבר איבד מטבע אחד.']);
+    feat('vault_brass_plaque');}catch(e){}
+
+  /* 4. המחסן: ערימת ארגזי עץ עם שלט "שביר" */
+  try{var g4=grp(6.4,0,29.2,0),cw=mt(0x8a6a3a,.9),cd=mt(0x5a4224,.9);
+    [[0,0,.5,0],[.52,0,.45,.1],[.1,.5,.42,-.12]].forEach(function(q){var y=q[1]+.25;add(g4,gb,cw,q[2],.48,q[2],q[0]-.3,y,0).rotation.y=q[3];
+      [-1,1].forEach(function(s){var o=add(g4,gb,cd,q[2]+.02,.05,q[2]+.02,q[0]-.3,y+s*.17,0);o.rotation.y=q[3];});});
+    var fr=label(.3,.18,128,80,function(c,w,h){c.fillStyle='#e8dcc0';c.fillRect(0,0,w,h);c.strokeStyle='#a02818';c.lineWidth=6;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#a02818';c.font='bold 44px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('שביר!',w/2,h/2);});
+    fr.position.set(.22,.26,.24);g4.add(fr);
+    hit(6.1,.6,29.2,.55,['ארגזי עץ ישנים עם מדבקה "שביר!" 📦. בפנים נרות, או זכרונות, או קרשים.','מישהו הניח כאן "שביר" וגם ישב על הארגז. סדר עדיפויות.']);
+    feat('storage_crates_fragile');}catch(e){}
+
+  /* 5. היקב: עכברוש רץ לאורך הקיר הדרומי ונעלם בחור */
+  try{var rt=new T.Group();scene.add(rt);var rm=mt(0x5a5450,.9);
+    add(rt,gs,rm,.07,.05,.04,0,.05,0);add(rt,gs,rm,.035,.03,.03,.07,.06,0);add(rt,gs,mt(0x3a2a28,.9),.012,.012,.012,.1,.06,0);
+    add(rt,gb,mt(0x9a7a78,.9),.12,.004,.004,-.12,.04,0).rotation.z=.15;[-1,1].forEach(function(z){add(rt,gs,mt(0x8a6a68,.9),.012,.014,.006,.065,.095,z*.02);});
+    var rh=hit(-9,.3,29.5,.4,['עכברוש קטן 🐀 רץ לחור בקיר. הוא שמע מישהו מדבר על גבינה.','פיפ! העכברוש הבטיח לא לגעת ביין.']);
+    var RP=16;anims.push(function(t){var k=(t%RP)/RP;if(k>.35){rt.visible=false;rh.position.y=-50;return;}
+      var u=k/.35,x=-12.6+u*6.1;rt.visible=true;rt.position.set(x,FY+Math.sin(u*60)*.006,29.55);rt.rotation.y=PI;rh.position.set(x,FY+.3,29.5);});
+    feat('cellar_running_rat');}catch(e){}
+})();}catch(e){}
 
 /* ================= סיום: בנייה ================= */
 Object.keys(RM).forEach(function(k){RM[k].B.build(root,k);});

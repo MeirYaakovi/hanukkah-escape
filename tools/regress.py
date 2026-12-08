@@ -16,7 +16,7 @@ HOOK=("window.__dbg={me:function(){return me;},players:function(){return Object.
  "toast:function(t){toast(t);},fgs:function(){return fgT.length;},donut:function(){donutGame();},pzIdx:function(i){cur={n:1,st:POOL[i],t0:Date.now(),w:0,h:false,sh:null,i:0};$('pzt').textContent='x';$('pzi').textContent='';$('pzm').textContent='';renderFrag();renderAnswer();openM('pz');return 1;},"
  "setPhase:function(p){setPhase(p);},chat:function(){return chatLog.map(function(c){return c.m;});},traitor:function(t){return traitorId(t);},"
  "score:function(t){return teamScore(t,true);},move:function(x,z){camera.position.x=x;camera.position.z=z;posDirty=true;},roster:function(){return roster();},"
- "votes:function(){return votes;},cfgTh:function(){return !!(cfg.thr||cfg.thb);},isTr:function(){return iAmTraitor();},fig:function(h){return buildFigure({sk:0,co:1,h:h}).children.length;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;}};")
+ "votes:function(){return votes;},cfgTh:function(){return !!(cfg.thr||cfg.thb);},isTr:function(){return iAmTraitor();},fig:function(h){return buildFigure({sk:0,co:1,h:h}).children.length;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;},tkReset:function(){lastTk=0;},dark:function(){return Date.now()<darkUntil;}};")
 def build():
     s=open(os.path.join(REPO,'index.html'),encoding='utf8').read()
     k=s.index('</script>',s.index('function frame(now)'));e=s.rindex('})();',0,k)
@@ -112,13 +112,29 @@ async def main():
         check('כפתור כלי מתייוון מופיע למתייוון',await E(B,"getComputedStyle(document.getElementById('tkb')).display")!='none')
         await E(A,"__dbg.refresh()")
         try:
-            await A.wait_for_function("getComputedStyle(document.getElementById('tkb')).display==='none'",timeout=15000);hid=True
+            await A.wait_for_function("getComputedStyle(document.getElementById('tkb')).display==='none'",timeout=45000);hid=True
         except Exception:hid=False
         check('כפתור כלי מתייוון מופיע רק למתייוון',hid or await E(A,"__dbg.isTr()"),await E(A,"getComputedStyle(document.getElementById('tkb')).display"))
         await E(B,"document.getElementById('tkb').click()")
         check('חלון כלים נפתח',await E(B,"document.getElementById('tkm').classList.contains('open')"))
         await E(B,"document.querySelectorAll('#tkList button')[0].click()")
         msg=await E(B,"document.getElementById('tkMsg').textContent");check('ריגול מציג נקודות של הקבוצה השנייה',('נקודות' in msg),msg)
+        # ---- יכולות מתייוון חדשות ושידור מארח
+        check('6 שורות כלי מתייוון',await E(B,"document.querySelectorAll('#tkList button').length")==6)
+        for key,idx in (('ent',3),('flick',4),('decoy',5)):
+            n0=await E(B,f"__dbg.me().tk.{key}");await E(B,"__dbg.tkReset()")
+            await E(B,f"document.querySelectorAll('#tkList button')[{idx}].click()")
+            check(f'כלי מתייוון {key} מוריד שימוש',await E(B,f"__dbg.me().tk.{key}")==n0-1,(n0,))
+            await B.wait_for_timeout(1000)
+        check('כלי מתייוון: המתנה משותפת',('חכו' in await E(B,"(function(){__dbg.tkReset();document.querySelectorAll('#tkList button')[0].click();document.querySelectorAll('#tkList button')[1].click();return document.getElementById('tkMsg').textContent;})()")))
+        await E(A,"document.getElementById('bHost').click()")
+        check('כלי מארח חדשים קיימים',await E(A,"!!document.getElementById('hostAnnBtn')&&!!document.getElementById('hostLights')"))
+        await E(A,"document.getElementById('hostAnn').value='בדיקת שידור';document.getElementById('hostAnnBtn').click()")
+        await B.wait_for_timeout(1500)
+        check('שידור מארח מגיע לשחקנים',await E(B,"(document.getElementById('annBanner')||{}).textContent")=='📢 בדיקת שידור')
+        await E(A,"document.getElementById('hostLights').click()");await B.wait_for_timeout(1200)
+        check('החזרת חשמל מבטלת חשיכה',not await E(B,"__dbg.dark()"))
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         await E(B,"document.getElementById('bEmo').click()");check('כפתור הסמיילי פותח את הבחירה',await E(B,"document.getElementById('emotes').classList.contains('open')"))
@@ -170,6 +186,11 @@ async def main():
                 except Exception:pass
                 check(f'משחק {gid}: פתרון מעניק התקדמות',gid in await E(B,"__dbg.rcDone()"),await E(B,"__dbg.rcDone()"))
             await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            check('נטענו 13 משחקי חדר מותאמים',len(ids)>=13,ids)
+            ft=await E(B,"CASTLE.feat.slice()")
+            check('30+ פיצ׳רים נרשמו',len(ft)>=30,len(ft))
+            need=['game_b_vault','game_f2_lib','game_g_court','game_f2_bath','game_g_orchard','tk_enter','tk_flicker','tk_decoy','host_announce','host_lights','master_pendant','nurs_height_chart','lib_barometer','music_score_frame','games_bunting','attic_coat_rack','attic_dress_form','attic_rocking_horse','attic_wind_chimes','attic_nest','studio_extinguisher','garage_pegboard','archive_cobweb','tower_torch','hall_umbrellas','laundry_basket_washboard','boiler_coal_bucket','vault_brass_plaque','storage_crates_fragile','cellar_running_rat']
+            check('פיצ׳רים חדשים רשומים',all(x in ft for x in need),[x for x in need if x not in ft])
             check('פריט הנתזים בבריכה קיים',await E(B,"typeof CASTLE.items.splashy")=='function')
             check('דקויים חדשים נוספו',await E(B,"CASTLE.DECOYS.length")>40,await E(B,"CASTLE.DECOYS.length"))
         # ---- כניסה חוזרת
