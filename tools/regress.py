@@ -14,6 +14,7 @@ HOOK=("window.__dbg={me:function(){return me;},players:function(){return Object.
  "solveN:function(n){openPuzzle(n);solve();},rc:function(id){openRoomChallenge(id);solveRoom();},rcCount:function(){return rcCount();},"
  "setup:function(){setupChallenges();},rcOpen:function(id){openRoomChallenge(id);},rcDone:function(){return Object.keys(me.inv.rc||{});},rooms:function(){return ROOMS.filter(function(r){return roomState(r).ok;}).map(function(r){return r.id;});},"
  "toast:function(t){toast(t);},fgs:function(){return fgT.length;},donut:function(){donutGame();},pzIdx:function(i){cur={n:1,st:POOL[i],t0:Date.now(),w:0,h:false,sh:null,i:0};$('pzt').textContent='x';$('pzi').textContent='';$('pzm').textContent='';renderFrag();renderAnswer();openM('pz');return 1;},"
+ "setP:function(id,o){players[id]=o;dirty=true;},mapLv:function(l){mapLevel=l;mapTouched=true;renderMap(true);},"
  "setPhase:function(p){setPhase(p);},chat:function(){return chatLog.map(function(c){return c.m;});},traitor:function(t){return traitorId(t);},"
  "score:function(t){return teamScore(t,true);},move:function(x,z){camera.position.x=x;camera.position.z=z;posDirty=true;},roster:function(){return roster();},"
  "votes:function(){return votes;},cfgTh:function(){return !!(cfg.thr||cfg.thb);},isTr:function(){return iAmTraitor();},fig:function(h){return buildFigure({sk:0,co:1,h:h}).children.length;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;},tkReset:function(){lastTk=0;},dark:function(){return Date.now()<darkUntil;},"
@@ -345,6 +346,18 @@ async def main():
         hw=await E(A,"Array.from(document.querySelectorAll('#howto p')).map(function(p){return p.textContent.trim().slice(0,3);})")
         nums=[x for x in hw if x[:1].isdigit()]
         check('UI: מספור "איך משחקים" רציף וללא אותיות עברית ליד ספרות (RTL)',len(nums)>=8 and all(x[1:2]=='.' for x in nums) and [x[0] for x in nums]==[str(k) for k in range(1,len(nums)+1)],hw)
+        # מפה: בקומה בודדת הטקסט קריא (>=8px) והמפה גוללת, לא מכווצת
+        await E(A,"__dbg.mapLv(1)");await A.wait_for_timeout(400)
+        mt=await E(A,"(()=>{var sv=document.querySelector('#mapWrap svg'),k=sv.getScreenCTM().a,m=99;sv.querySelectorAll('text[font-weight=\"700\"]').forEach(t=>{m=Math.min(m,parseFloat(t.getAttribute('font-size'))*k)});return [m,document.getElementById('mapWrap').scrollWidth>document.getElementById('mapWrap').clientWidth]})()")
+        check('UI: במפת קומה שמות החדרים קריאים (>=8px) והמפה גוללת',mt[0]>=8 and mt[1],mt)
+        await E(A,"__dbg.mapLv('all')")
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        # דירוג: שמות ארוכים בלי רווחים לא דוחפים את הניקוד אל מחוץ לעמודה
+        await E(A,"__dbg.setP('zz1',{name:'ChristopherAlex',emoji:'🦊',pts:70000,solved:{},look:{sk:0,co:1,h:1},jt:5,seen:Date.now()});__dbg.setP('zz2',{name:'דניאל_הגדול_מא',emoji:'🐼',pts:99999,solved:{},look:{sk:0,co:1,h:1},jt:6,seen:Date.now()})")
+        await E(A,"document.getElementById('bLead').click()");await A.wait_for_timeout(300)
+        lo=await E(A,"(()=>{var o=[];document.querySelectorAll('#leadList .tcol').forEach(c=>{var cr=c.getBoundingClientRect();c.querySelectorAll('.lrow').forEach(r=>{r.querySelectorAll('.nm,b').forEach(e=>{var q=e.getBoundingClientRect();if(q.right>cr.right+1||q.left<cr.left-1||e.scrollWidth>e.clientWidth+1)o.push(e.textContent)})})});return o})()")
+        check('UI: דירוג, שמות ארוכים וניקוד נשארים בתוך עמודת הקבוצה',len(lo)==0,lo)
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         lg=await E(A,"document.documentElement.innerHTML.indexOf('פתח פתוח')")
         check('UI: מקרא המפה ללא שגיאת הקלדה "פתח פתוח"',lg==-1,lg)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")

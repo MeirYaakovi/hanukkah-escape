@@ -49,7 +49,7 @@ body.stage #toast{left:50%;transform:translateX(-50%);max-width:84%}
 #mid{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center}
 #mid .ib{font-size:20px;padding:8px 14px}
 #emotes{display:none;gap:6px;background:rgba(10,8,20,.8);border-radius:14px;padding:6px;pointer-events:auto;flex-wrap:wrap;justify-content:center;max-width:104px}
-.tcols{display:flex;gap:8px;direction:rtl}.tcol{flex:1;min-width:0;border:2px solid;border-radius:10px;overflow:hidden}.tch{padding:6px;text-align:center;font-weight:700;font-size:14px}.tcol .lrow{padding:4px 6px;font-size:13px}
+.tcols{display:flex;gap:8px;direction:rtl}.tcol{flex:1;min-width:0;border:2px solid;border-radius:10px;overflow:hidden}.tch{padding:6px;text-align:center;font-weight:700;font-size:14px}.tcol .lrow{padding:4px 6px;font-size:13px;gap:6px}.tcol .lrow .em{font-size:20px}
 #emotes.open{display:flex}
 #bEmo.on{background:rgba(255,179,71,.35);border-color:#ffb347}
 .emoF{position:fixed;left:50%;bottom:120px;font-size:64px;pointer-events:none;z-index:50;animation:emoF 1.6s ease-out forwards}
@@ -138,7 +138,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 .slot{width:34px;height:42px;border:1px solid rgba(255,179,71,.6);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;color:var(--gold)}
 .slot i{font-size:9px;opacity:.6;font-style:normal}
 .lrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px}
-.lrow .em{font-size:22px}.lrow .nm{flex:1}.lrow.me{color:var(--gold)}
+.lrow .em{font-size:22px;flex-shrink:0}.lrow .nm{flex:1;min-width:0;overflow-wrap:anywhere}.lrow b{flex-shrink:0}.lrow.me{color:var(--gold)}
 .lrow button{min-width:80px}
 .bar{height:6px;border-radius:3px;background:rgba(255,179,71,.7);margin-top:3px}
 .hint{font-size:11px;opacity:.65;line-height:1.5;margin-top:8px}
@@ -942,10 +942,10 @@ function renderMap(force){
   var tmp=document.createElement('div');mapBuild(tmp);
   var sig=tmp.innerHTML;
   if(!force&&sig===mapSig&&b.firstChild)return;
-  var oldW=$('mapWrap'),keep=(!force&&mapLvSig===mapLevel&&oldW)?oldW.scrollLeft:null;
+  var oldW=$('mapWrap'),keep=(!force&&mapLvSig===mapLevel&&oldW)?oldW.scrollLeft:null,keepT=(keep!==null)?oldW.scrollTop:0;
   mapSig=sig;mapLvSig=mapLevel;
   b.innerHTML='';while(tmp.firstChild)b.appendChild(tmp.firstChild);
-  var mw=$('mapWrap');if(mw&&mapLevel==='all')mw.scrollLeft=(keep!==null)?keep:(mw.scrollWidth-mw.clientWidth)/2;
+  var mw=$('mapWrap');if(mw){mw.scrollLeft=(keep!==null)?keep:(mw.scrollWidth-mw.clientWidth)/2;mw.scrollTop=keepT;}
 }
 function mapBuild(b){
   var LV=[['all','🗺️ הכול'],[3,'🏚️ גג'],[2,'⬆️ קומה 2'],[0,'🏠 קרקע'],[1,'🚪 חוץ ויציאות'],[-1,'⬇️ מרתף']];
@@ -959,7 +959,7 @@ function mapBuild(b){
   var pad=1.5;x0-=pad;x1+=pad;z0-=pad;z1+=pad;
   var W=x1-x0,H=z1-z0,NS='http://www.w3.org/2000/svg';
   function se(t,a){var e=document.createElementNS(NS,t);Object.keys(a).forEach(function(k){e.setAttribute(k,a[k]);});return e;}
-  var svg=se('svg',{viewBox:x0+' '+z0+' '+W+' '+H,width:'100%'});svg.style.cssText='background:#0d0a1c;border-radius:12px;touch-action:manipulation'+(mapLevel==='all'?';min-width:820px':';max-height:62vh');
+  var svg=se('svg',{viewBox:x0+' '+z0+' '+W+' '+H,width:'100%'});svg.style.cssText='background:#0d0a1c;border-radius:12px;touch-action:manipulation'+(mapLevel==='all'?';min-width:820px':';display:block;min-width:'+Math.round(W*14)+'px');
   /* x הפוך לתצוגה: מזרח (+x) בצד ימין, צפון למעלה */
   var counts={};Object.keys(posMap).forEach(function(i2){var o=posMap[i2];if(typeof o.x==='number'&&typeof o.z==='number'){var k=roomOfPos(o.x,o.z);counts[k]=(counts[k]||0)+1;}});
   /* פתחים */
@@ -982,7 +982,7 @@ function mapBuild(b){
   if(mapLevel==='all'||(ridx(roomOfPos(camera.position.x,camera.position.z)).floor===mapLevel))svg.appendChild(me2);
   /* שחקנים אחרים */
   Object.keys(posMap).forEach(function(i3){var o=posMap[i3];if(i3===me.id||typeof o.x!=='number')return;var tm=teamOf(i3);svg.appendChild(se('circle',{cx:o.x,cy:o.z,r:0.32,fill:tm==='r'?'#ff5a5a':'#5a9aff',stroke:'#fff','stroke-width':0.08}));});
-  var mw=el('div','');mw.id='mapWrap';mw.style.cssText='overflow-x:auto;overflow-y:hidden;border-radius:12px;direction:ltr';mw.appendChild(svg);b.appendChild(mw);
+  var mw=el('div','');mw.id='mapWrap';mw.style.cssText='overflow:auto;'+(mapLevel==='all'?'overflow-y:hidden;':'max-height:62vh;')+'border-radius:12px;direction:ltr';mw.appendChild(svg);b.appendChild(mw);
   b.appendChild(el('p','hint','לחיצה על חדר מעבירה אליו אם הוא פתוח. 🟩 מסגרת ירוקה: פתוח · 🔒 נעול · 🟠 אתם · 🔴🔵 שחקנים'));
 }
 $('bMap').addEventListener('click',function(){if(!mapTouched&&curRoom&&typeof curRoom.floor==='number'&&ROOMS.some(function(r){return r.floor===curRoom.floor;}))mapLevel=curRoom.floor;renderMap(true);openM('map');if($('mapWrap')&&mapLevel==='all')$('mapWrap').scrollLeft=($('mapWrap').scrollWidth-$('mapWrap').clientWidth)/2;});
