@@ -517,7 +517,52 @@ function terrace(id,tcols){
   flush(R);
 }
 function pools(){terrace('pool_r',[0xd8302c,0x1d9ad6,0xe8dcc0]);terrace('pool_b',[0x1f4fa8,0xe5484d,0xe8dcc0]);}
+/* ================= תוספות סבב 2: קישוטים ומשחקונים ================= */
+function FEAT(id){(C.feats=C.feats||[]).push('furnish:'+id);}
+function fxOnce(k,pts,msg){var m=C.me;if(!m)return;m.inv=m.inv||{};if(m.inv[k])return;m.inv[k]=1;m.pts=(m.pts||0)+pts;try{C.saveMe();C.refreshAll();}catch(e){}C.toast(msg);C.sfx('ok');}
+function extras(){
+  /* 1. סלון: שרשרת דגלוני חנוכה תלויה */
+  (function(){var R=new T.Group(),cols=[0x1d6fd6,0xf2f2ee,0xe8c030,0xf2f2ee],a=[-3.9,2.1],b=[3.9,2.1],n=14,prev=null;
+    for(var i=0;i<=n;i++){var u=i/n,x=a[0]+(b[0]-a[0])*u,y=2.95-Math.sin(u*PI)*.22;if(prev)rod(R,prev[0],prev[1],a[1],x,y,a[1],.004,M(0x5a4a3a,.8),4);prev=[x,y];
+      if(i>0&&i<n){var t=new T.Mesh(UP,M2(cols[i%4],.8));t.scale.set(.22,.26,1);t.position.set(x,y-.14,a[1]);t.rotation.z=PI;R.add(t);}}
+    flush(R);FEAT('hall-bunting');})();
+  /* 2. סלון: קופת צדקה אינטראקטיבית */
+  (function(){var R=new T.Group(),x=-2.5,z=3.55;
+    cy(R,.16,.18,.7,M(0x5a3a20,.6),x,.35,z,null,12);cy(R,.19,.19,.04,BRASS,x,.72,z,null,14);cy(R,.17,.17,.04,BRASS,x,.02,z,null,14);bx(R,.1,.012,.02,M(0x111,.5),x,.745,z);
+    pln(R,.2,.3,MB(label('צדקה',128,192,'#f0e4c8','#7a2a1a','#7a2a1a',54)),x,.38,z+.19);flush(R);
+    var h=C.mkHit('fxPushke',x,.45,z,.45);var n=0;C.items.fxPushke=function(){n++;C.sfx('pick');
+      if(n<7)C.toast('🪙 קלינק! ('+n+'/7) תרמתם מטבע לקופת הצדקה');else{n=0;fxOnce('fxPushke',5,'🪙 הקופה מלאה! דמי חנוכה לכולם (+5)');}};
+    FEAT('hall-pushke');})();
+  /* 3. הפקה: שעון קיר דיגיטלי "שעת צילום" שמתעדכן כל שנייה */
+  (function(){var R=new T.Group(),x=3.55,y=2.6,z=5.6,cv=document.createElement('canvas');cv.width=256;cv.height=96;var g=cv.getContext('2d'),tx=new T.CanvasTexture(cv),last='';
+    function draw(){var d=new Date(),str=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);if(str===last)return;last=str;g.fillStyle='#050805';g.fillRect(0,0,256,96);g.fillStyle='#ff4040';g.font='bold 16px Arial, sans-serif';g.textAlign='center';g.fillText('שעת צילום',128,20);g.fillStyle='#ff6a4a';g.font='bold 48px monospace';g.fillText(str,128,74);tx.needsUpdate=true;}
+    draw();var cm=new T.Mesh(UP,new T.MeshBasicMaterial({map:tx}));cm.scale.set(.8,.3,1);cm.position.set(x-.04,y,z);cm.rotation.y=-PI/2;scene.add(cm);
+    bx(R,.05,.36,.88,M(0x1a1a1e,.6),x-.005,y,z);flush(R);var tk=0;ANIM.push(function(t){if(t-tk>1){tk=t;draw();}});
+    C.mkHit('fxStudioClock',x-.4,y,z,.6);C.items.fxStudioClock=function(){C.sfx('pick');C.toast('🕒 שעת הצילום: מה שנראה כמו 25:00 הוא בעצם באג בשעון');};
+    FEAT('studio-clock');})();
+  /* 4. הפקה: קלפר אינטראקטיבי שסופר טייקים */
+  (function(){var R=new T.Group(),x=-1.2,z=5.6,y=.9,g=grp(R,x,y,z,PI);bx(R,.7,.05,.5,WOOD(0x6a4424,.6),x,y-.03,z);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){cy(R,.025,.02,.88,WOOD(0x6a4424,.6),x+q[0]*.3,.44,z+q[1]*.2,null,6);});
+    bx(g,.34,.22,.02,M(0x151518,.5),0,.12,0);bx(g,.34,.05,.02,M(0xf2f2ee,.5),0,.26,0,[0,0,.12]);
+    pln(g,.3,.18,MB(label('טייק 1',256,150,'#151518','#f2f2ee',null,60)),0,.12,.012);flush(R);
+    var tk=0;C.mkHit('fxClap',x,y+.15,z,.4);C.items.fxClap=function(){tk++;C.sfx('pick');C.toast('🎬 קלפר! טייק '+tk+': "ליל חנוכה, אותו דבר שוב"'+(tk%5==0?' (הבמאי מתעצבן)':''));};
+    FEAT('studio-clapper');})();
+  /* 5. מוסך: מד לחץ אוויר, משחק קצב */
+  (function(){var R=new T.Group(),x=7.2,z=10.5,y=2.3,face=ct(256,256,function(g,w,h){g.fillStyle='#f4f2ec';g.beginPath();g.arc(128,128,120,0,7);g.fill();g.fillStyle='#4ac86a';g.beginPath();g.moveTo(128,128);g.arc(128,128,100,-1.1,-.2);g.fill();g.fillStyle='#f4f2ec';g.beginPath();g.arc(128,128,70,0,7);g.fill();g.strokeStyle='#222';g.lineWidth=6;g.beginPath();g.arc(128,128,120,0,7);g.stroke();g.fillStyle='#222';g.font='bold 26px Arial, sans-serif';g.textAlign='center';g.fillText('ליטר',128,200);});
+    var gg=grp(scene,x,y,z-.02,0);cy(gg,.2,.2,.06,M(0x222228,.4,.6),0,0,-.02,[PI/2,0,0],24);pln(gg,.36,.36,new T.MeshBasicMaterial({map:face,transparent:true}),0,0,-.052,[0,PI,0]);gg.rotation.y=0;
+    face.needsUpdate=true;var nd=grp(gg,0,0,-.06,0),needle=bx(nd,.012,.15,.004,M(0xc02020,.4),0,.07,0);var pr=0;
+    ANIM.push(function(t){pr=Math.max(0,pr-.004);nd.rotation.z=-(-2.3+pr*3.2);});
+    C.mkHit('fxGauge',x,y,z-.2,.45);var ok=0;C.items.fxGauge=function(){C.sfx('pick');if(pr>.3&&pr<.75){ok++;pr=.45;C.toast('✅ לחץ מושלם! ('+ok+'/3)');if(ok>=3){ok=0;fxOnce('fxGauge',5,'🛞 כל הצמיגים מנופחים בול! (+5)');}}else{pr=Math.min(1,pr+.35);C.toast(pr>.8?'💨 יותר מדי! הצמיג כמעט התפוצץ':'🛞 עוד קצת אוויר... נפחו שוב כשהמחוג בירוק');ok=0;}};
+    FEAT('garage-gauge');})();
+  /* 6. מוסך: גלגל חילוף על קיר + שלט */
+  (function(){var R=new T.Group();tire(R,10.95,1.95,10.5,.32,[PI/2,0,0]);bx(R,.7,.06,.12,WOOD(0x6a4424,.7),10.95,1.55,10.5);
+    var sg=new T.Mesh(UP,MB(label('חלפים: יום א׳–ה׳',256,80,'#1a2a4a','#f2e8a0','#f2e8a0',38)));sg.scale.set(1.0,.32,1);sg.position.set(10.0,2.7,10.54);sg.rotation.y=PI;scene.add(sg);flush(R);FEAT('garage-spare');})();
+  /* 7. ארכיון: עכבר ספרים ועציץ קטן */
+  (function(){var a=C.putAnimal('mouse',-11.9,10.0,2.2,1.0);var hh=C.mkHit('decoy',-11.9,.15,10.0,.4);C.DECOYS.push({p:[-11.9,.15,10.0],m:['🐭 עכבר ספרים: כרסם עמוד שלם בספר "דיני נרות". הוא מתעקש שזה היה דף חמישי.','🐭 הוא נושא פירור סופגנייה. איך הוא הגיע לארכיון?']});hh.userData.di=C.DECOYS.length-1;FEAT('archive-mouse');})();
+  (function(){if(C.plant){C.plant(-4.9,5.0,1.0);}FEAT('archive-plant');})();
+  /* 9. חדרי יציאה: עציצים */
+  (function(){if(C.plant){C.plant(-10.2,-2.6,1.0);C.plant(10.2,-2.6,1.0);}FEAT('exit-plants');})();
+}
 /* ---------- הרצה ---------- */
-[['hall',typeof hall==='function'?hall:null],['studio',typeof studio==='function'?studio:null],['garage',typeof garage==='function'?garage:null],['archive',typeof archive==='function'?archive:null],['tower',typeof tower==='function'?tower:null],['exits',typeof exits==='function'?exits:null],['pools',typeof pools==='function'?pools:null]].forEach(function(p){if(p[1])try{p[1]();}catch(e){ERR(p[0],e);}});
+[['hall',typeof hall==='function'?hall:null],['studio',typeof studio==='function'?studio:null],['garage',typeof garage==='function'?garage:null],['archive',typeof archive==='function'?archive:null],['tower',typeof tower==='function'?tower:null],['exits',typeof exits==='function'?exits:null],['pools',typeof pools==='function'?pools:null],['extras',extras]].forEach(function(p){if(p[1])try{p[1]();}catch(e){ERR(p[0],e);}});
 C.winAnim.push(function(t){ANIM.forEach(function(f){f(t);});FL.forEach(function(s,i){var q=1+Math.sin(t*10+i*2)*.12+Math.sin(t*17+i)*.07;s.scale.set(.07*q,.1*(2-q),1);});});
 });
