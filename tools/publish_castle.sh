@@ -4,7 +4,8 @@ set -e
 git checkout -q main
 mkdir -p castle
 git show castle:index.html | sed '0,/<head>/s//<head>\n<base href="..\/">/' > castle/index.html
-git add castle
+git checkout castle -- wings
+git add castle wings
 git commit -q -m "Update castle preview
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

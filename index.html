@@ -2028,6 +2028,36 @@ canvas.addEventListener('pointercancel',function(e){if(e.pointerId===lookId)look
 
 /* ================= LOOP ================= */
 var last=performance.now(),lastPres=0,lastUI=0,lastX=0,lastZ=0,lastYaw=0,prevR=null,prevS=null,prevCam=null,prevAv=null;
+
+/* ביצועים: מציגים רק מה שקרוב לשחקן, ומפעילים רק את 7 האורות הקרובים ביותר (מספר קבוע = בלי קומפילציה מחדש של שיידרים) */
+var cull={n:0,items:[],lights:[],t:0,off:[]};
+var POOLN=7;
+function cullRebuild(){
+  cull.n=scene.children.length;cull.items=[];cull.lights=[];
+  var bb=new THREE.Box3(),sp=new THREE.Sphere();
+  scene.children.forEach(function(o){
+    if(o===main||o===uvLight||o===camera)return;
+    if(o.isLight){if(o.isPointLight)cull.lights.push(o);return;}
+    if(o.userData&&o.userData.noCull)return;
+    if(!o.userData._cr){bb.makeEmpty();bb.setFromObject(o);if(bb.isEmpty()){o.userData._cr=null;}else{bb.getBoundingSphere(sp);o.userData._cr={x:sp.center.x,y:sp.center.y,z:sp.center.z,r:sp.radius};}}
+    if(o.userData._cr)cull.items.push(o);
+  });
+}
+function cullTick(dt){
+  cull.t-=dt;if(cull.t>0)return;cull.t=0.35;
+  if(STAGE_MODE)return;
+  if(scene.children.length!==cull.n)cullRebuild();
+  var cx=camera.position.x,cy=camera.position.y,cz=camera.position.z,R=16;
+  cull.items.forEach(function(o){
+    var c=o.userData._cr,dx=c.x-cx,dy=c.y-cy,dz=c.z-cz,d=Math.sqrt(dx*dx+dy*dy*2.2+dz*dz)-c.r;
+    if(d>R){if(o.visible&&!o.userData._culled){o.userData._culled=true;o.visible=false;}}
+    else if(o.userData._culled){o.userData._culled=false;o.visible=true;}
+  });
+  var L=cull.lights;if(L.length<=POOLN){L.forEach(function(l){l.visible=true;});return;}
+  var arr=L.map(function(l){var dx=l.position.x-cx,dy=(l.position.y-cy)*2,dz=l.position.z-cz;return [dx*dx+dy*dy+dz*dz,l];});
+  arr.sort(function(a,b){return a[0]-b[0];});
+  arr.forEach(function(p,i){p[1].visible=i<POOLN;});
+}
 function frame(now){
   requestAnimationFrame(frame);
   var dt=Math.min(0.05,(now-last)/1000);last=now;var t=now/1000;
@@ -2059,7 +2089,7 @@ function frame(now){
   for(var k=0;k<9;k++){var fl=flames[k];if(!fl.visible)continue;var q=1+Math.sin(t*10+k*1.7)*0.08+Math.sin(t*17+k)*0.05;fl.scale.set(0.3*q,0.38*(2-q),1);}
   dreidel.rotation.y=t*2.2;
   for(var s2=1;s2<=8;s2++){stations[s2].halo.material.opacity=0.45+Math.sin(t*2+s2)*0.2;stations[s2].marker.position.y=STATION_POS[s2][1]+Math.sin(t*1.6+s2)*0.04;}
-  updateAvatars(dt,t);tickSparks(dt);npcTick(t,dt);
+  updateAvatars(dt,t);tickSparks(dt);npcTick(t,dt);cullTick(dt);
   if(dirty||now-lastUI>1000){dirty=false;lastUI=now;refreshAll();}
   renderer.render(scene,camera);
   if(prevAv&&$('intro').style.display!=='none'){prevAv.rotation.y=Math.PI+Math.sin(t*1.2)*0.7;prevR.render(prevS,prevCam);}

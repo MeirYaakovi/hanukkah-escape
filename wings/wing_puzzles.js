@@ -1,2 +1,555 @@
-/* wing_puzzles: stub. נבנה על ידי סוכן האגף. ראו wings/README.md */
-addWing('wing_puzzles',function(C){});
+/* wing_puzzles: ציד האוצר של הטירה — 11 חידות פיזיות + חידת בונוס + חידת-על, ופנקס חידות (HUD: bQuest).
+   הערת תכנון: התשובות לא נשמרות כטקסט. כל תשובה עוברת נרמול (בלי ניקוד, אותיות סופיות, רווחים, סימנים; מספרים נשמרים כספרות בלבד)
+   ונשמרת כאן רק כגיבוב כפול FNV-1a (ראו PZH למטה). כך אי אפשר לקרוא תשובה בקוד במקרה; רק לנסות ולנחש.
+   מצב שחקן: C.me.inv['pz_<id>']=1 לחידה שנפתרה (פרס פעם אחת), C.me.inv.pzh = רמות רמזים, C.me.inv.pzs = ממצאים שנראו. */
+addWing('wing_puzzles',function(C){
+var THREE=C.THREE,doc=document;
+function $(id){return doc.getElementById(id);}
+function el(tag,cls,txt){var e=doc.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function inv(){var m=C.me;if(!m)return {};m.inv=m.inv||{};return m.inv;}
+
+/* ===== נרמול וגיבוב תשובות ===== */
+/*PZH-BEGIN*/
+function fnv(s,h){for(var i=0;i<s.length;i++){h=(h^s.charCodeAt(i))>>>0;h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+function hsh(s){return fnv(s,2166136261).toString(36)+'-'+fnv('pz|'+s,0x2f6b9d3).toString(36);}
+function nz(s){
+  s=String(s==null?'':s).toLowerCase().replace(/[֑-ׇ]/g,'');
+  if(/^[\d\s:.,\-\/׳'״"]+$/.test(s)&&/\d/.test(s))return 'd'+s.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
+  s=s.replace(/[^א-תa-z0-9]/g,'');
+  return s.replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ');
+}
+/*PZH-END*/
+var A={
+  dreidel:['iuea45-1tsgr4j'],
+  painting:['75g9to-6ge4au'],
+  mirror:['wt2msc-16o3eqe','u2w6ky-1w5gye8'],
+  gallery:['1qst54t-1cpy7q3'],
+  xylo:['94lccn-17ds63d'],
+  clock:['1eqsws9-xbwm2j'],
+  atbash:['1yodtuz-f2uawl'],
+  timeline:['15hitym-13n914w','f6dqac-1x6p63u'],
+  candles:['198l5tz-8bklbl'],
+  riddles:['r362s8-d0k28m','staknu-ooz51w'],
+  logic:['160vhrr-10b1v0h','1uw1tjk-1x98yya'],
+  jugs:['12lkfj3-8l6r85'],
+  meta:['29dk42-aixvwc']
+};
+function check(id,val){var h=hsh(nz(val)),a=A[id]||[];for(var i=0;i<a.length;i++)if(a[i]===h)return true;return false;}
+
+/* ===== נתוני החידות ===== */
+var ROOMN={hall:'🏛️ הסלון',studio:'🎥 חדר ההפקה',garage:'🚗 המוסך',archive:'📚 ארכיון החידות',tower:'🏰 מבוא המגדל',exit:'🚪 חדר היציאה של הקבוצה שלכם',pool:'🍹 מרפסת הבריכה (אחרי היציאה מהטירה)'};
+var HINT_COST=[5,10];
+/* האות המוצפנת (אתב״ש) של כל חידה, לפי סדר הפנקס. מפוענחת: נסגדולהיהשם */
+var P=[
+ {id:'dreidel',t:'קיר הסביבונים',room:'hall',pts:30,need:[],L:'ט',
+  story:'במדף שעל קיר הסלון, משמאל לפתח המגדל, עומדים סביבונים. רק הזהובים שייכים לחידה: על כל אחד חרותה אות מהנס הגדול. את ערכי האותיות תמצאו על לוחית במבוא המגדל.',
+  q:'מהו סכום ערכי הגימטריה של ארבע האותיות שעל הסביבונים הזהובים?',
+  h:['האותיות שעל הזהובים הן ראשי התיבות של ״נס גדול היה שם״. התעלמו מהכחולים.','מצאו בלוחית הגימטריה שבמבוא המגדל את הערך של כל אות, וחברו ארבעה מספרים.'],
+  why:'נ=50, ג=3, ה=5, ש=300, ובסך הכול 358. בגימטריה כל אות היא גם מספר, ולפעמים מילים שונות מגלות את אותו ערך.'},
+ {id:'painting',t:'שולחן החג',room:'tower',pts:40,need:[],L:'ח',
+  story:'צייר זהיר צייר את שולחן החג ולא שכח אף פרט. הציור תלוי במבוא המגדל.',
+  q:'כפלו את מספר הסופגניות במספר הסביבונים שבציור, ואז חסרו את מספר מטבעות הזהב. מה התוצאה?',
+  h:['ספרו כל סוג בנפרד: סופגניות (עגולות עם ריבה), סביבונים ומטבעות זהב. הלביבות והנרות אינם חלק מהחישוב.','קודם כפל ואחר כך חיסור.'],
+  why:'7 סופגניות × 3 סביבונים = 21, פחות 9 מטבעות = 12. סופגניות ולביבות מטוגנות בשמן, זכר לנס פך השמן.'},
+ {id:'mirror',t:'הכתובת במראה',room:'tower',pts:40,need:['dreidel'],L:'ר',
+  story:'במבוא המגדל כתב השומר משפט על לוחית נחושת. הוא כתב אותו מול מראה, ולכן הכתב הפוך.',
+  q:'קחו את האות הראשונה של כל מילה במשפט שעל הלוחית. איזו מילה מתקבלת?',
+  h:['המשפט הוא ארבע מילים משירת הים. האות הראשונה של כל מילה יוצרת מילה אחת.','המילה האחרונה כתובה במלואה: יהוה. האות הראשונה שלה היא י. התוצאה היא כינוי של גיבור החג.'],
+  why:'מי כמוכה באלים יהוה: מ-כ-ב-י, מכבי. זה אחד ההסברים לשם ״המכבי״ שקיבל יהודה (יש הסברים נוספים, כמו ״מקבת״ שפירושה פטיש).'},
+ {id:'gallery',t:'חמשת הבנים',room:'tower',pts:60,need:['mirror'],L:'ק',
+  story:'בקיר המזרחי תלויים חמישה דיוקנאות: בני מתתיהו הכהן, מי שהצית את המרד. בכל ציור מסתתרים כמה פכי שמן.',
+  q:'כתבו ברצף את מספר הפכים בדיוקן של כל אחד מהבנים, לפי סדר השמות שעל הלוחית (חמש ספרות).',
+  h:['הציורים תלויים בסדר שונה מהרשימה. את שם הבן קוראים בתחתית כל ציור.','ספרו כל פך בנפרד, ורשמו מספר לכל שם לפי הסדר שברשימה.'],
+  why:'חמשת בני מתתיהו: יוחנן, שמעון, יהודה, אלעזר ויונתן. יהודה המכבי הוביל את המרד, ואחריו המשיכו אחיו שמעון ויונתן.'},
+ {id:'xylo',t:'קסילופון האותיות',room:'studio',pts:50,need:['clock'],L:'פ',
+  story:'בחדר ההפקה נשכח קסילופון קטן, ולידו דף תווים. יחד הם מנגנים מילה.',
+  q:'נגנו את התווים לפי הסדר שבדף. אילו אותיות הם מנגנים? כתבו את המילה.',
+  h:['המוטות ממוספרים 1 עד 8 משמאל לימין. כל מספר בדף הוא מוט אחד.','רשמו את האות שעל כל מוט לפי סדר הנגינה. המילה קשורה לגיבורי החג.'],
+  why:'ג-ב-ו-ר-ה: גבורה. חנוכה מציין גם את גבורת המכבים וגם את נס פך השמן.'},
+ {id:'clock',t:'השעון בסלפי',room:'studio',pts:50,need:['painting'],L:'כ',
+  story:'על מסך המצלמה בחדר ההפקה מוצג שעון הקיר, אבל המצלמה במצב סלפי, ולכן התמונה הפוכה כמו במראה.',
+  q:'מהי השעה האמיתית של שעון הקיר? (למשל: 7:45)',
+  h:['במראה ימין הופך לשמאל. דמיינו איפה היו המחוגים בלי ההיפוך.','טריק: מחסרים את השעה המוצגת מ־11:60.'],
+  why:'במסך נראית השעה 8:35, והשעה האמיתית היא 3:25. 11:60 פחות 8:35 הם 3:25.'},
+ {id:'atbash',t:'מגילת אתב״ש',room:'archive',pts:60,need:[],L:'צ',
+  story:'בארכיון נמצאה מגילה. מי שכתב אותה השתמש בשיטה עתיקה: אתב״ש, שכבר מופיעה בספר ירמיהו.',
+  q:'פענחו את המילה המוצפנת שבמגילה: איזו עיר מסתתרת בה?',
+  h:['אתב״ש: האות הראשונה (א) מוחלפת באחרונה (ת), השנייה (ב) בלפני האחרונה (ש), וכן הלאה. האותיות הסופיות כמו הרגילות.','כתבו את האלפבית בשורה אחת, ומתחתיו אותו אלפבית בסדר הפוך: א-ת, ב-ש, ג-ר, ד-ק, ה-צ, ו-פ, ז-ע, ח-ס, ט-נ, י-מ, כ-ל.'],
+  why:'י→מ, פ→ו, ק→ד, מ→י, ז→ע, מ→י, ט→נ: מודיעין. בעיירה מודיעין התחיל מתתיהו ובניו את המרד.'},
+ {id:'timeline',t:'הלוח השבור',room:'archive',pts:50,need:['atbash'],L:'מ',
+  story:'לוח ציר הזמן שבארכיון התפרק לחמש חתיכות. על כל אחת אירוע, ובפינה אות חרותה.',
+  q:'סדרו את האירועים מהקדום למאוחר וכתבו את האותיות לפי הסדר. איזו מילה מתקבלת?',
+  h:['שימו לב: ״לפנה״ס״ סופרים אחורה, כך שמספר גדול יותר פירושו אירוע קדום יותר.','הראשון הוא בית המקדש הראשון, והאחרון הוא חורבן בית שני.'],
+  why:'בית ראשון (כ־960 לפנה״ס), אלכסנדר (332), מרד המכבים (167), חנוכת המקדש (164), חורבן בית שני (70 לספירה): מ-נ-ו-ר-ה, מנורה.'},
+ {id:'candles',t:'שובר הנרות',room:'garage',pts:30,need:[],L:'צ',
+  story:'המוסך משמש גם מחסן. ליד ארגזי הנרות נשכח שובר אספקה מצהיב.',
+  q:'כמה נרות צריך להזמין לכל החג, כולל השמשים?',
+  h:['חנוכייה אחת: סכום המספרים 1 עד 8, ועוד שמונה שמשים.','זה מספר הנרות לחנוכייה אחת. עכשיו כפלו במספר החנוכיות.'],
+  why:'1+2+…+8 = 36, ועוד 8 שמשים הם 44 נרות לחנוכייה. כפול 3 חנוכיות = 132.'},
+ {id:'riddles',t:'לוח החידות',room:'garage',pts:40,need:['candles'],L:'ב',
+  story:'על קיר המוסך תלוי לוח חידות שהשאיר השומר: שלוש חידות והוראה אחת.',
+  q:'פתרו את שלוש החידות וקחו את האות הראשונה של כל תשובה, לפי הסדר. איזו מילה מתקבלת?',
+  h:['הראשונה היא כלי קטן ושמן בתוכו. השנייה מאירה ונמסה. השלישית היא צעצוע החג.','האותיות הראשונות יוצרות מילה שקשורה לתאורה.'],
+  why:'פך, נר, סביבון: ראשי התיבות יוצרים ״פנס״. פך השמן הקטן הוא לב הסיפור: נשאר פך אחד שלא חולל, ודלק שמונה ימים.'},
+ {id:'logic',t:'התור לנר',room:'exit',pts:70,need:['timeline','riddles'],L:'י',
+  story:'על לוח הגיר בחדר היציאה ארבעה ילדים מחכים בתור להדליק נר, והרשימה נמחקה למחצה.',
+  q:'כתבו את ארבעת השמות לפי הסדר, מהראשון לאחרון (עם רווח בין שם לשם).',
+  h:['דנה ואלי צמודים זה לזה. בדקו באילו מקומות בתור הם יכולים לעמוד.','נועה לא ראשונה ולא אחרונה, ולכן היא שנייה או שלישית. נסו כל אפשרות.'],
+  why:'הסדר היחיד שמתאים לכל הרמזים: דנה, אלי, נועה, גיל. שיטת עבודה טובה: מתייחסים לזוג הצמוד כאל בלוק אחד ובודקים איפה הוא יכול לעמוד.'},
+ {id:'jugs',t:'שני הכדים',room:'pool',pts:50,need:[],L:'',bonus:1,
+  story:'בבר שליד הבריכה שכחו חידה: שני כדי שמן, אחד של 5 ליטר ואחד של 3, בלי סימני מדידה.',
+  q:'כמה פעולות לכל הפחות צריך (מילוי, ריקון או שפיכה מכד לכד) כדי למדוד בדיוק 4 ליטר?',
+  h:['התחילו במילוי הכד הגדול ושפכו ממנו אל הקטן.','אחרי כל פעולה רשמו כמה ליטרים יש בכל כד.'],
+  why:'שש פעולות: למלא את ה־5, לשפוך אל ה־3 (נשארו 2), לרוקן את ה־3, לשפוך את ה־2 אל ה־3, למלא שוב את ה־5, ולשפוך אל ה־3 עד שיתמלא. בכד הגדול נשארו 4.'}
+];
+var BYID={};P.forEach(function(p,i){BYID[p.id]=p;p.n=i+1;});
+var CORE=P.filter(function(p){return !p.bonus;});
+var ATBASH=[['א','ת'],['ב','ש'],['ג','ר'],['ד','ק'],['ה','צ'],['ו','פ'],['ז','ע'],['ח','ס'],['ט','נ'],['י','מ'],['כ','ל']];
+var META_PTS=400;
+
+/* ===== מצב ===== */
+function solved(id){return !!inv()['pz_'+id];}
+function unlocked(p){return p.need.every(solved);}
+function seenMap(){var i=inv();return i.pzs||(i.pzs={});}
+function seen(pid,key){return !!seenMap()[pid+'.'+key];}
+function hintLv(id){return (inv().pzh||{})[id]||0;}
+function coreDone(){return CORE.filter(function(p){return solved(p.id);}).length;}
+function metaOpen(){return coreDone()===CORE.length;}
+function save(){C.saveMe();C.refreshAll();updBtn();}
+
+/* ===== עיצוב ===== */
+var st=el('style');st.textContent=
+'.pzx{max-width:420px}.pzx h2{margin-bottom:4px}.pz-story{font-size:13px;opacity:.9;line-height:1.55;margin:0 0 8px}'+
+'.pz-slots{display:flex;flex-direction:row;gap:3px;flex-wrap:nowrap;justify-content:center;margin:8px 0 10px;direction:rtl}'+
+'.pz-slot{width:24px;height:34px;border:1px solid rgba(255,179,71,.55);border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:19px;color:var(--gold);background:rgba(255,179,71,.06)}'+
+'.pz-slot i{font-size:8px;opacity:.55;font-style:normal;line-height:1}.pz-slot.on{background:rgba(255,179,71,.18)}'+
+'.pz-row{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:right;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:9px 10px;margin:0 0 6px;font-size:14px}'+
+'.pz-row .st{font-size:18px;width:24px;text-align:center}.pz-row .nm{flex:1}.pz-row .rm{font-size:11px;opacity:.65}'+
+'.pz-row.done{border-color:rgba(109,255,138,.45)}.pz-row.lock{opacity:.55}.pz-row.meta{border-color:rgba(255,179,71,.7)}'+
+'.pz-box{background:rgba(255,179,71,.09);border:1px dashed rgba(255,179,71,.45);border-radius:12px;padding:8px 10px;margin:0 0 9px;font-size:13px;line-height:1.55}'+
+'.pz-box b{display:block;font-size:11px;opacity:.7;font-weight:400;margin-bottom:2px}'+
+'.pz-ok{background:rgba(109,255,138,.1);border:1px solid rgba(109,255,138,.5);border-radius:12px;padding:10px;font-size:14px;line-height:1.6;white-space:pre-line;margin:8px 0}'+
+'.pz-bad{color:#ff9a8a}.pz-tbl{width:100%;border-collapse:collapse;font-size:15px;text-align:center}.pz-tbl td{padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.1)}'+
+'.pz-cv{width:100%;height:auto;border-radius:10px;display:block;margin:0 auto 8px;background:#000}'+
+'.pz-bars{display:flex;direction:ltr;gap:5px;justify-content:center;margin:10px 0}.pz-bar{flex:1;max-width:44px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:#b9803c;color:#2a1606;font-size:22px;font-weight:700;padding:6px 0 4px;text-align:center}'+
+'.pz-bar i{display:block;font-size:10px;font-style:normal;opacity:.7}.pz-bar.hit{background:#ffd36d}'+
+'.pz-big{font-size:26px;text-align:center;letter-spacing:5px;color:var(--gold);margin:8px 0}'+
+'.pz-tick{display:flex;gap:8px;margin:0 0 6px;align-items:flex-start;font-size:14px;line-height:1.5}.pz-tick b{min-width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2a1606;display:flex;align-items:center;justify-content:center;font-size:15px}';
+doc.head.appendChild(st);
+
+function mkModal(id,cls){
+  var m=el('div','modal');m.id=id;var c=el('div','card '+(cls||''));m.appendChild(c);
+  var x=el('button','x','✕');x.setAttribute('aria-label','סגירה');x.addEventListener('click',function(){m.classList.remove('open');});
+  c.appendChild(x);
+  m.addEventListener('pointerdown',function(e){m._bd=(e.target===m);});
+  m.addEventListener('click',function(e){if(e.target===m&&m._bd)m.classList.remove('open');m._bd=false;});
+  doc.body.appendChild(m);return {m:m,c:c,x:x};
+}
+function clear(c,keep){while(c.childNodes.length>keep)c.removeChild(c.lastChild);}
+function canvasEl(fn,w,h,opt){var cv=doc.createElement('canvas');cv.width=w;cv.height=h;cv.className='pz-cv';fn(cv.getContext('2d'),w,h,opt||{});return cv;}
+var FONT='Arial,"Segoe UI","Noto Sans Hebrew",sans-serif';
+function tx(g,s,x,y,size,col,al,bold){g.direction='rtl';g.textAlign=al||'center';g.textBaseline='middle';g.fillStyle=col||'#fff';g.font=(bold===false?'':'bold ')+size+'px '+FONT;g.fillText(s,x,y);}
+function fit(g,s,x,y,maxW,size,col,al,bold){var f=size;do{g.font=(bold===false?'':'bold ')+f+'px '+FONT;f-=2;}while(g.measureText(s).width>maxW&&f>10);tx(g,s,x,y,f+2,col,al,bold);}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath();}
+
+/* ===== ציורים (משמשים גם כמרקם תלת-ממדי וגם בחלון הרמז) ===== */
+function drawDreidel(g,cx,cy,s,col,letter,ink){
+  g.save();g.translate(cx,cy);g.scale(s,s);
+  g.fillStyle='#e9dfc2';g.fillRect(-4,-66,8,28);
+  g.fillStyle=col;g.fillRect(-30,-38,60,58);
+  g.beginPath();g.moveTo(-30,20);g.lineTo(30,20);g.lineTo(0,62);g.closePath();g.fill();
+  g.fillStyle='rgba(0,0,0,.16)';g.beginPath();g.moveTo(8,20);g.lineTo(30,20);g.lineTo(0,62);g.closePath();g.fill();g.fillRect(14,-38,16,58);
+  g.fillStyle='rgba(255,255,255,.28)';g.fillRect(-30,-38,6,58);
+  tx(g,letter,-2,-9,46,ink,'center');
+  g.restore();
+}
+function drawShelf(g,w,h){
+  var gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#6a4426');gr.addColorStop(1,'#4a2e18');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(0,0,0,.18)';for(var i=0;i<14;i++)g.fillRect(0,i*h/14,w,2);
+  g.fillStyle='#2b190c';g.fillRect(0,h*0.47,w,10);g.fillRect(0,h-14,w,14);g.fillStyle='rgba(255,220,160,.25)';g.fillRect(0,h*0.47,w,2);
+  var top=['ש','ה','ג','נ'];
+  for(var k=0;k<4;k++)drawDreidel(g,w*(0.14+k*0.24),h*0.25,0.95,'#d9a441',top[k],'#2a1606');
+  var bot=['פ','ה'];
+  for(var j=0;j<2;j++)drawDreidel(g,w*(0.3+j*0.4),h*0.72,0.95,'#2f5fb3',bot[j],'#ffffff');
+}
+function drawGem(g,w,h){
+  g.fillStyle='#e7d6a8';g.fillRect(0,0,w,h);g.strokeStyle='#7a5a24';g.lineWidth=6;g.strokeRect(8,8,w-16,h-16);
+  tx(g,'גימטריה',w/2,h*0.1,Math.round(h*0.075),'#4a2e0c');
+  var L=[['א',1],['ב',2],['ג',3],['ד',4],['ה',5],['ו',6],['ז',7],['ח',8],['ט',9],['י',10],['כ',20],['ל',30],['מ',40],['נ',50],['ס',60],['ע',70],['פ',80],['צ',90],['ק',100],['ר',200],['ש',300],['ת',400]];
+  var cols=4,rows=6,cw=(w-40)/cols,rh=(h*0.82)/rows;
+  for(var i=0;i<L.length;i++){var cx=w-20-cw*(i%cols)-cw/2,cy=h*0.17+rh*Math.floor(i/cols)+rh/2;tx(g,L[i][0]+' '+L[i][1],cx,cy,Math.round(rh*0.55),'#2a1606');}
+}
+function drawPainting(g,w,h){
+  var bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#3a2a52');bg.addColorStop(0.45,'#5a3d62');bg.addColorStop(0.46,'#7a4a28');bg.addColorStop(1,'#5a331a');g.fillStyle=bg;g.fillRect(0,0,w,h);
+  g.fillStyle='#ffe9b0';for(var s=0;s<14;s++){g.fillRect((s*97)%w,(s*53)%90+8,3,3);}
+  g.fillStyle='#b88a3a';g.fillRect(w/2-90,150,180,12);g.fillRect(w/2-6,100,12,52);
+  for(var c=-4;c<=4;c++){var cx=w/2+c*20,hh=(c===0)?64:46;g.fillStyle='#e8d8b0';g.fillRect(cx-4,150-hh+(c===0?-8:0),8,hh);g.fillStyle='#ffcc4d';g.beginPath();g.ellipse(cx,150-hh-8+(c===0?-8:0),5,9,0,0,6.3);g.fill();}
+  g.fillStyle='rgba(255,255,255,.07)';g.fillRect(0,h*0.46,w,6);
+  var R=rng(77),placed=[];
+  function spot(r,x0,y0,x1,y1){for(var t=0;t<4000;t++){var x=x0+R()*(x1-x0),y=y0+R()*(y1-y0),ok=true;for(var i=0;i<placed.length;i++){var dx=placed[i][0]-x,dy=placed[i][1]-y,m=placed[i][2]+r+6;if(dx*dx+dy*dy<m*m){ok=false;break;}}if(ok){placed.push([x,y,r]);return [x,y];}}return [x0,y0];}
+  var X0=50,X1=w-50,Y0=h*0.52,Y1=h-40,i,p;
+  for(i=0;i<7;i++){p=spot(26,X0,Y0,X1,Y1);g.fillStyle='#c27a35';g.beginPath();g.arc(p[0],p[1],24,0,6.3);g.fill();g.fillStyle='#e29a50';g.beginPath();g.arc(p[0]-3,p[1]-4,19,0,6.3);g.fill();g.fillStyle='#fff';for(var q=0;q<7;q++){g.fillRect(p[0]-15+q*5,p[1]-8+((q*7)%14),2,2);}g.fillStyle='#c4123b';g.beginPath();g.arc(p[0],p[1],6,0,6.3);g.fill();}
+  for(i=0;i<3;i++){p=spot(34,X0,Y0,X1,Y1);drawDreidel(g,p[0],p[1]-4,0.55,['#2f7fb3','#b33f6a','#4aa35a'][i],['נ','ג','ה'][i],'#fff');}
+  for(i=0;i<9;i++){p=spot(15,X0,Y0,X1,Y1);g.fillStyle='#b8860b';g.beginPath();g.arc(p[0],p[1],13,0,6.3);g.fill();g.fillStyle='#ffd24d';g.beginPath();g.arc(p[0],p[1],10,0,6.3);g.fill();tx(g,'★',p[0],p[1]+1,12,'#a8740a','center');}
+  for(i=0;i<3;i++){p=spot(26,X0,Y0,X1,Y1);g.fillStyle='#8a6a3a';g.beginPath();g.ellipse(p[0],p[1],27,13,0.2,0,6.3);g.fill();g.fillStyle='#a8854a';g.beginPath();g.ellipse(p[0],p[1]-2,22,9,0.2,0,6.3);g.fill();}
+  g.strokeStyle='#d8a64a';g.lineWidth=5;g.strokeRect(3,3,w-6,h-6);
+}
+function drawBrother(g,w,h,o){
+  var bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,o.c1);bg.addColorStop(1,o.c2);g.fillStyle=bg;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(w/2,h*0.47,w*0.34,h*0.12,0,0,6.3);g.fill();
+  g.fillStyle=o.coat;g.beginPath();g.ellipse(w/2,h*0.5,w*0.3,h*0.16,0,Math.PI,0);g.fill();g.fillRect(w/2-w*0.3,h*0.5-2,w*0.6,6);
+  g.fillStyle='#e8bf96';g.beginPath();g.ellipse(w/2,h*0.28,w*0.15,h*0.12,0,0,6.3);g.fill();
+  g.fillStyle=o.hair;g.beginPath();g.ellipse(w/2,h*0.2,w*0.16,h*0.07,0,Math.PI,0);g.fill();g.fillRect(w/2-w*0.16,h*0.2-2,w*0.32,h*0.05);
+  g.fillStyle='#2a1606';g.fillRect(w/2-w*0.07,h*0.275,5,5);g.fillRect(w/2+w*0.04,h*0.275,5,5);
+  g.fillStyle='#8a4a2a';g.fillRect(w/2-w*0.04,h*0.335,w*0.08,3);
+  g.fillStyle='rgba(0,0,0,.38)';rr(g,10,h*0.56,w-20,h*0.3,10);g.fill();
+  var per=5,jw=Math.min(40,(w-40)/per-8);
+  for(var i=0;i<o.n;i++){var row=Math.floor(i/per),col=i%per,cnt=(row===0)?Math.min(per,o.n):o.n-per,cx=w/2+(col-(cnt-1)/2)*(jw+10),cy=h*0.63+row*h*0.11;
+    g.fillStyle='#b5651d';g.beginPath();g.ellipse(cx,cy+4,jw*0.45,jw*0.5,0,0,6.3);g.fill();g.fillStyle='#8a4a14';g.fillRect(cx-jw*0.14,cy-jw*0.52,jw*0.28,jw*0.22);g.fillStyle='#d79a55';g.beginPath();g.ellipse(cx-jw*0.14,cy,jw*0.12,jw*0.3,0,0,6.3);g.fill();}
+  g.fillStyle='#d9a441';rr(g,14,h-h*0.12,w-28,h*0.09,8);g.fill();
+  fit(g,o.name,w/2,h-h*0.075,w-50,Math.round(h*0.065),'#2a1606');
+  g.strokeStyle='#d8a64a';g.lineWidth=5;g.strokeRect(2,2,w-4,h-4);
+}
+var BROS=[
+ {name:'יהודה',n:5,c1:'#2c3e6b',c2:'#17203a',coat:'#7b2222',hair:'#4a3020'},
+ {name:'יונתן',n:9,c1:'#3b5a3a',c2:'#1d2e1d',coat:'#34506b',hair:'#2a1c10'},
+ {name:'יוחנן',n:3,c1:'#6b3b2c',c2:'#3a1d17',coat:'#2e6b4a',hair:'#6a4a2a'},
+ {name:'אלעזר',n:2,c1:'#4a2c6b',c2:'#251739',coat:'#8a6a22',hair:'#1c1c1c'},
+ {name:'שמעון',n:7,c1:'#2c6b6b',c2:'#173a3a',coat:'#5a2e6b',hair:'#8a8a8a'}
+];
+function drawMirrorPlate(g,w,h,o){
+  var gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#b07a38');gr.addColorStop(0.5,'#d9a85a');gr.addColorStop(1,'#8a5a22');
+  var off=doc.createElement('canvas');off.width=w;off.height=h;var q=off.getContext('2d');
+  q.fillStyle=gr;q.fillRect(0,0,w,h);q.strokeStyle='#5a3a12';q.lineWidth=6;q.strokeRect(8,8,w-16,h-16);
+  fit(q,'מי כמוכה באלים יהוה',w/2,h*0.36,w-70,Math.round(h*0.26),'#3a2208');
+  fit(q,'קחו את האות הראשונה של כל מילה',w/2,h*0.72,w-70,Math.round(h*0.15),'#3a2208');
+  if(o&&o.fix){g.drawImage(off,0,0);}else{g.save();g.translate(w,0);g.scale(-1,1);g.drawImage(off,0,0);g.restore();}
+  g.fillStyle='rgba(255,255,255,.07)';g.beginPath();g.moveTo(0,0);g.lineTo(w*0.35,0);g.lineTo(0,h*0.6);g.fill();
+}
+function drawMirrorFrame(g,w,h){
+  var gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#cfe0ea');gr.addColorStop(0.5,'#8fa8b8');gr.addColorStop(1,'#d6e6ee');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(w*0.1,0);g.lineTo(w*0.45,0);g.lineTo(w*0.05,h);g.lineTo(0,h);g.lineTo(0,h*0.4);g.fill();
+}
+function drawClock(g,w,h){
+  g.fillStyle='#0d1015';g.fillRect(0,0,w,h);
+  g.save();g.translate(w,0);g.scale(-1,1);
+  var cx=w/2,cy=h/2+4,R=Math.min(w,h)*0.4;
+  g.fillStyle='#f3ead4';g.beginPath();g.arc(cx,cy,R,0,6.3);g.fill();g.strokeStyle='#4a3010';g.lineWidth=8;g.stroke();
+  for(var i=1;i<=12;i++){var a=i*Math.PI/6;tx(g,String(i),cx+Math.sin(a)*R*0.8,cy-Math.cos(a)*R*0.8,Math.round(R*0.26),'#2a1606','center');}
+  for(var m=0;m<60;m++){var b=m*Math.PI/30,l=(m%5===0)?0.1:0.05;g.strokeStyle='#4a3010';g.lineWidth=m%5===0?3:1;g.beginPath();g.moveTo(cx+Math.sin(b)*R*0.94,cy-Math.cos(b)*R*0.94);g.lineTo(cx+Math.sin(b)*R*(0.94-l),cy-Math.cos(b)*R*(0.94-l));g.stroke();}
+  var ha=(3*30+12.5)*Math.PI/180,ma=150*Math.PI/180;
+  g.strokeStyle='#1a1008';g.lineCap='round';g.lineWidth=9;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.sin(ha)*R*0.5,cy-Math.cos(ha)*R*0.5);g.stroke();
+  g.lineWidth=5;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.sin(ma)*R*0.78,cy-Math.cos(ma)*R*0.78);g.stroke();
+  g.fillStyle='#1a1008';g.beginPath();g.arc(cx,cy,7,0,6.3);g.fill();
+  g.restore();
+  g.fillStyle='#e5484d';g.beginPath();g.arc(22,20,7,0,6.3);g.fill();tx(g,'REC',w-80,20,18,'#ff9a8a','left');
+  tx(g,'מצב סלפי',w-14,h-14,16,'#9fb4c8','right');
+}
+function drawScroll(g,w,h){
+  var gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#d9c28f');gr.addColorStop(1,'#bfa56d');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.fillStyle='#8a6a3a';g.fillRect(0,0,w,14);g.fillRect(0,h-14,w,14);
+  tx(g,'אתב״ש',w/2,h*0.15,Math.round(h*0.12),'#4a2e0c');
+  var y=h*0.3;for(var i=0;i<4;i++){tx(g,ATBASH[i][0]+'  ↔  '+ATBASH[i][1],w*(i%2?0.28:0.72),y+Math.floor(i/2)*h*0.1,Math.round(h*0.075),'#4a2e0c');}
+  tx(g,'ועוד… (כל האלפבית, בצורה הפוכה)',w/2,h*0.52,Math.round(h*0.055),'#6a4a22',null,false);
+  g.strokeStyle='#6a4a22';g.lineWidth=2;g.beginPath();g.moveTo(w*0.1,h*0.6);g.lineTo(w*0.9,h*0.6);g.stroke();
+  tx(g,'מילת הסוד:',w/2,h*0.7,Math.round(h*0.07),'#4a2e0c');
+  tx(g,'יפקמזמט',w/2,h*0.85,Math.round(h*0.14),'#7a1a1a');
+}
+function drawSheet(g,w,h){
+  g.fillStyle='#f4ecd6';g.fillRect(0,0,w,h);g.strokeStyle='#8a7a5a';g.lineWidth=3;g.strokeRect(6,6,w-12,h-12);
+  tx(g,'תיבת הנגינה',w/2,h*0.12,Math.round(h*0.1),'#3a2208');
+  g.strokeStyle='#777';g.lineWidth=1.5;for(var l=0;l<5;l++){g.beginPath();g.moveTo(24,h*0.3+l*10);g.lineTo(w-24,h*0.3+l*10);g.stroke();}
+  var N=[6,1,5,3,2];
+  for(var i=0;i<5;i++){var x=w*0.14+i*(w*0.72/4);tx(g,String(N[i]),x,h*0.62,Math.round(h*0.22),'#7a1a1a');}
+  tx(g,'המוטות ממוספרים 1 עד 8 משמאל לימין',w/2,h*0.88,Math.round(h*0.07),'#3a2208',null,false);
+}
+function drawBars(g,w,h){
+  g.fillStyle='#2a1c10';g.fillRect(0,0,w,h);
+  var L=['ב','ה','ר','ל','ו','ג','מ','ט'];
+  for(var i=0;i<8;i++){var x=14+i*(w-28)/8,bw=(w-28)/8-6,bh=h*0.8-i*4;g.fillStyle=['#c0392b','#d35400','#d4a017','#27ae60','#16a085','#2980b9','#8e44ad','#c0392b'][i];rr(g,x,h*0.08,bw,bh,6);g.fill();tx(g,L[i],x+bw/2,h*0.2,Math.round(bw*0.7),'#fff');tx(g,String(i+1),x+bw/2,h*0.86,Math.round(bw*0.4),'#ffe9b0');}
+}
+function drawBoard(g,w,h,title,lines,ink,bg,frame){
+  g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=frame;g.lineWidth=10;g.strokeRect(5,5,w-10,h-10);
+  fit(g,title,w/2,h*0.17,w-60,Math.round(h*0.14),ink);
+  for(var i=0;i<lines.length;i++)fit(g,lines[i],w/2,h*(0.38+i*0.17),w-60,Math.round(h*0.1),ink,null,false);
+}
+
+/* ===== חלון רמז (מציג חפץ שמצאתם) ===== */
+var CL=mkModal('pzClue','pzx');var clTitle=el('h2'),clBody=el('div'),clFoot=el('div');
+CL.c.appendChild(clTitle);CL.c.appendChild(clBody);CL.c.appendChild(clFoot);
+var CLUES={};   /* pid.key -> def */
+function openClue(pid,key){
+  var p=BYID[pid],d=CLUES[pid+'.'+key];if(!p||!d)return;
+  clTitle.textContent=d.t;clear(clBody,0);clear(clFoot,0);
+  if(!unlocked(p)){
+    var nm=p.need.filter(function(i){return !solved(i);}).map(function(i){return '״'+BYID[i].t+'״';}).join(' ו');
+    clBody.appendChild(el('p','pz-story','🔒 החותם של השומר שמור על החפץ הזה, והכתב מטושטש. כדי לשבור אותו פתרו קודם בפנקס את: '+nm+'.'));
+  }else{
+    var sm=seenMap();if(!sm[pid+'.'+key]){sm[pid+'.'+key]=1;save();}
+    d.render(clBody,p);
+  }
+  var b=el('button','go',unlocked(p)&&!solved(pid)?'📜 לפנקס, לפתרון':'📜 לפנקס');
+  b.addEventListener('click',function(){CL.m.classList.remove('open');openJournal(pid);});
+  clFoot.appendChild(b);
+  J.m.classList.remove('open');CL.m.classList.add('open');C.sfx('pick');
+}
+C.items.pzClue=function(h){var d=h.userData.pz;openClue(d[0],d[1]);};
+function clue(pid,key,def){CLUES[pid+'.'+key]=def;}
+function hit(pid,key,x,y,z,r){var h=C.mkHit('pzClue',x,y,z,r||0.5);h.userData.pz=[pid,key];return h;}
+function html(box,s){var d=el('div');d.innerHTML=s;box.appendChild(d);return d;}
+function imgClue(draw,w,h,cap,opt){return function(box){box.appendChild(canvasEl(draw,w,h,opt));if(cap)html(box,'<p>'+cap+'</p>');};}
+
+/* ----- הגדרות הרמזים ----- */
+clue('dreidel','shelf',{t:'קיר הסביבונים',note:'בסלון, ליד פתח המגדל: על המדף 4 סביבונים זהובים ו-2 כחולים. רק הזהובים נספרים.',
+  render:function(b){b.appendChild(canvasEl(drawShelf,512,384));html(b,'<p>על המדף עומדים שישה סביבונים: ארבעה זהובים ושניים כחולים. מתחת למדף חרוט: ״רק הזהב מדבר״.</p><p class="hint">איפה נחבא ערך האותיות? חפשו לוחית במבוא המגדל, שמעבר לפתח.</p>');}});
+clue('dreidel','gem',{t:'לוחית הגימטריה',note:'לוחית גימטריה: א=1 ב=2 ג=3 ד=4 ה=5 ו=6 ז=7 ח=8 ט=9 י=10 כ=20 ל=30 מ=40 נ=50 ס=60 ע=70 פ=80 צ=90 ק=100 ר=200 ש=300 ת=400.',
+  render:function(b){b.appendChild(canvasEl(drawGem,480,420));html(b,'<p>בגימטריה לכל אות יש ערך מספרי.</p>');}});
+clue('painting','art',{t:'שולחן החג',note:'ציור שולחן חג עם סופגניות, סביבונים, מטבעות זהב ולביבות.',
+  render:function(b){b.appendChild(canvasEl(drawPainting,640,480));html(b,'<p>שמן על בד. על לוחית הזהב: ״הצייר ספר הכול, כך שגם אתם תספרו״.</p>');}});
+var mirrorFix=false;
+clue('mirror','plate',{t:'הלוחית הפוכה',note:'לוחית נחושת עם משפט בכתב ראי.',
+  render:function(b){var holder=el('div');b.appendChild(holder);
+    function paint(){clear(holder,0);holder.appendChild(canvasEl(drawMirrorPlate,640,260,{fix:mirrorFix}));}
+    paint();var bt=el('button','sm',mirrorFix?'🪞 החזירו להפוך':'🪞 הציבו מראה');bt.addEventListener('click',function(){mirrorFix=!mirrorFix;bt.textContent=mirrorFix?'🪞 החזירו להפוך':'🪞 הציבו מראה';paint();});
+    b.appendChild(bt);html(b,'<p class="hint">הכתב הפוך כי נכתב מול מראה. אפשר לקרוא אותו בקושי, או להציב מראה.</p>');}});
+BROS.forEach(function(br,i){clue('gallery','b'+i,{t:'דיוקן: '+br.name,note:'ראיתם את הדיוקן של '+br.name+'.',
+  render:function(b){b.appendChild(canvasEl(function(g,w,h){drawBrother(g,w,h,br);},320,420));html(b,'<p>דיוקן של '+br.name+', אחד מבני מתתיהו. מתחת לדיוקן מונחים פכי שמן.</p>');}});});
+clue('gallery','plaque',{t:'לוחית הבנים',note:'סדר בני מתתיהו: יוחנן, שמעון, יהודה, אלעזר, יונתן.',
+  render:function(b){html(b,'<div class="pz-box"><b>על הלוחית חרוט</b>מתתיהו הכהן ממודיעין היה אב לחמישה בנים, לפי הסדר:<br><br>1. יוחנן<br>2. שמעון<br>3. יהודה<br>4. אלעזר<br>5. יונתן</div><p class="hint">הציורים בקיר תלויים בסדר אחר. בכל דיוקן יש פכי שמן.</p>');}});
+
+/* קסילופון: אינטראקטיבי */
+var AC=null;
+function beep(f){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.7);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+0.75);}catch(e){}}
+var XL=['ב','ה','ר','ל','ו','ג','מ','ט'],XF=[262,294,330,349,392,440,494,523];
+clue('xylo','bars',{t:'קסילופון',note:'לקסילופון 8 מוטות. מהמוט הראשון משמאל: ב, ה, ר, ל, ו, ג, מ, ט.',
+  render:function(b){html(b,'<p>שמונה מוטות ממוספרים משמאל לימין. לחצו על מוט כדי לשמוע אותו.</p>');var row=el('div','pz-bars');
+    XL.forEach(function(l,i){var bt=el('button','pz-bar');bt.innerHTML=l+'<i>'+(i+1)+'</i>';bt.style.height=(150-i*8)+'px';bt.addEventListener('click',function(){beep(XF[i]);bt.classList.add('hit');setTimeout(function(){bt.classList.remove('hit');},220);});row.appendChild(bt);});b.appendChild(row);}});
+clue('xylo','sheet',{t:'דף תווים',note:'דף התווים: 6 · 1 · 5 · 3 · 2 (מספרי מוטות, משמאל לימין).',
+  render:function(b){b.appendChild(canvasEl(drawSheet,520,300));html(b,'<p>הדף מציג חמישה מספרים לפי סדר הנגינה: כל מספר הוא מוט אחד בקסילופון.</p>');}});
+clue('clock','screen',{t:'מסך המצלמה',note:'מסך מצלמה במצב סלפי מציג את שעון הקיר הפוך כמו בראי.',
+  render:function(b){b.appendChild(canvasEl(drawClock,520,420));html(b,'<p>המצלמה שומרת על תמונת מראה. השעון האמיתי תלוי בקיר שמול המצלמה, והיא רואה אותו הפוך.</p>');}});
+clue('atbash','scroll',{t:'מגילת אתב״ש',note:'מגילה: אתב״ש (א↔ת, ב↔ש, ג↔ר, ד↔ק, ...). המילה המוצפנת: יפקמזמט.',
+  render:function(b){b.appendChild(canvasEl(drawScroll,520,420));html(b,'<p>על המגילה ארבעה זוגות ראשונים בלבד. השאר בידיכם: האלפבית כולו מתהפך.</p>');}});
+var TL=[['ר','חנוכת המקדש מחדש, ראשיתו של חג החנוכה','164 לפנה״ס'],['מ','שלמה המלך חונך את בית המקדש הראשון','כ־960 לפנה״ס'],['ה','חורבן בית המקדש השני','70 לספירה'],['ו','פרוץ מרד המכבים','167 לפנה״ס'],['נ','אלכסנדר מוקדון עובר בארץ ישראל','332 לפנה״ס']];
+clue('timeline','board',{t:'הלוח השבור',note:'חמש חתיכות עם אות לכל אירוע: ר-חנוכת המקדש (164 לפנה״ס), מ-בית ראשון (כ־960 לפנה״ס), ה-חורבן בית שני (70 לספירה), ו-מרד המכבים (167 לפנה״ס), נ-אלכסנדר (332 לפנה״ס).',
+  render:function(b){html(b,'<p>חמש חתיכות מהלוח, בסדר מבולבל:</p>');TL.forEach(function(t){html(b,'<div class="pz-tick"><b>'+t[0]+'</b><span>'+t[1]+'<br><span class="hint">'+t[2]+'</span></span></div>');});}});
+clue('candles','slip',{t:'שובר אספקה',note:'3 חנוכיות. בכל חנוכייה, בכל לילה: נר לכל לילה לפי מספרו, ועוד שמש.',
+  render:function(b){html(b,'<div class="pz-box"><b>שובר אספקה: נרות חג</b>משפחה אחת מדליקה בכל לילה שלוש חנוכיות: של סבתא, של אבא ושל הילדים.<br><br>בכל חנוכייה, בכל לילה: נר אחד לכל מספר הלילה (בליל הראשון נר אחד, בליל השני שניים, וכן הלאה עד שמונה), ועוד נר שמש אחד.<br><br>החג נמשך שמונה לילות.</div>');}});
+clue('riddles','board',{t:'לוח החידות',note:'שלוש חידות: (1) כלי קטן עם שמן, (2) יש לו פתיל ונמס, (3) ארבע פנים ואות על כל אחת. הוראה: לקחת אות ראשונה מכל תשובה.',
+  render:function(b){html(b,'<div class="pz-box"><b>חידה 1</b>קטן אני, חרס וחתום. בי שמן ליום אחד, והאיר שמונה.</div><div class="pz-box"><b>חידה 2</b>יש לי פתיל ואין לי חוט. אני נמס כדי להאיר.</div><div class="pz-box"><b>חידה 3</b>ארבע פנים לי, ואות על כל פן. אני סב וסב ואז נופל על צד אחד.</div><p class="hint">ההוראה בתחתית הלוח: ״האות הראשונה של כל תשובה, לפי הסדר״.</p>');}});
+clue('logic','board',{t:'לוח הגיר',note:'דנה, אלי, נועה וגיל בתור. 1) נועה לא ראשונה ולא אחרונה. 2) אלי מיד אחרי דנה. 3) גיל אחרי נועה.',
+  render:function(b){html(b,'<div class="pz-box"><b>לוח הגיר</b>ארבעה ילדים עומדים בתור להדליק נר: דנה, אלי, נועה וגיל.<br><br>1. נועה אינה הראשונה ואינה האחרונה.<br>2. אלי עומד מיד אחרי דנה.<br>3. גיל עומד אחרי נועה (לא בהכרח מיד אחריה).</div><p class="hint">הרשימה המקורית נמחקה. מי עומד איפה?</p>');}});
+clue('jugs','jars',{t:'שני כדי שמן',note:'כד של 5 ליטר וכד של 3 ליטר, בלי סימונים. צריך למדוד בדיוק 4 ליטר.',
+  render:function(b){html(b,'<div class="pz-box"><b>על הלוח שליד הכדים</b>כד אחד מחזיק 5 ליטר, השני מחזיק 3 ליטר. אין סימנים על הכדים. יש מקור שמן בלתי נגמר ואפשר לשפוך שמן לביוב.<br><br>צריך למדוד בדיוק 4 ליטר.<br>פעולה אחת היא: למלא כד, לרוקן כד, או לשפוך מכד אחד לאחר עד שהאחד מתרוקן או השני מתמלא.</div>');}});
+
+/* ===== בניית עצמים בחדרים ===== */
+function mb(tex,opt){return new THREE.MeshBasicMaterial(Object.assign({map:tex,color:0xe6e6e6},opt||{}));}
+/* תמונה על קיר: nx,nz = כיוון הנורמל של הקיר (אחד מהם 0) */
+function wallArt(x,y,z,nx,nz,w,h,tex,frameCol){
+  var ry=nz>0?0:nz<0?Math.PI:nx>0?Math.PI/2:-Math.PI/2,t=0.05;
+  var fw=w+0.1,fh=h+0.1;
+  if(nz)C.box(fw,fh,t,C.mat(frameCol||0x5b3a22,.7),x,y,z+nz*t/2);else C.box(t,fh,fw,C.mat(frameCol||0x5b3a22,.7),x+nx*t/2,y,z);
+  var m=C.plane(w,h,mb(tex),x+nx*(t+0.004),y,z+nz*(t+0.004),0,ry);return m;
+}
+function T(w,h,fn){return C.canvasTex(w,h,fn);}
+function addGroup(x,y,z,ry){var g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;C.scene.add(g);return g;}
+function labelTex(txt,col,bg,w,h,size){return T(w||128,h||64,function(g,W,H){g.fillStyle=bg||'#14102a';g.fillRect(0,0,W,H);g.strokeStyle='#d8a64a';g.lineWidth=4;g.strokeRect(3,3,W-6,H-6);fit(g,txt,W/2,H/2,W-16,size||Math.round(H*0.6),col||'#ffe9b0');});}
+
+/* --- סלון: מדף הסביבונים (קיר צפון, משמאל לפתח המגדל). בסלון אין מקום פנוי אחר: כדורי הלחיצה של תחנות השלבים (r=0.85) תופסים כמעט את כל הקירות --- */
+(function(){
+  wallArt(1.62,1.5,-3.97,0,1,0.58,0.5,T(512,440,drawShelf),0x3a2412);
+  hit('dreidel','shelf',1.62,1.5,-3.75,0.32);
+})();
+
+/* --- מבוא המגדל: הלוחית ההפוכה + מראה (קיר מערב), גלריית הבנים (קיר מזרח) --- */
+(function(){
+  wallArt(2.0,1.55,-14.39,0,1,0.3,0.42,T(240,336,drawGem),0x3a2412);
+  hit('dreidel','gem',2.0,1.55,-14.15,0.3);
+  wallArt(-2.0,1.7,-14.39,0,1,1.2,0.9,T(640,480,drawPainting),0xb08a3a);
+  hit('painting','art',-2.0,1.7,-14.1,0.65);
+  wallArt(-3.56,1.55,-12.4,1,0,1.3,0.52,T(640,260,function(g,w,h){drawMirrorPlate(g,w,h,{});}),0x4a2e12);
+  hit('mirror','plate',-3.4,1.55,-12.4,0.7);
+  wallArt(-3.56,1.5,-11.0,1,0,0.7,1.0,T(256,360,drawMirrorFrame),0xb08a3a);
+  var order=[0,1,2,3,4];
+  order.forEach(function(bi,k){var z=-12.9+k*1.2;wallArt(3.56,1.65,z,-1,0,0.85,1.1,T(320,420,function(g,w,h){drawBrother(g,w,h,BROS[bi]);}),0x7a5a22);hit('gallery','b'+bi,3.4,1.65,z,0.5);});
+  wallArt(3.56,1.5,-6.8,-1,0,0.5,0.62,T(250,310,function(g,w,h){g.fillStyle='#e7d6a8';g.fillRect(0,0,w,h);g.strokeStyle='#7a5a24';g.lineWidth=6;g.strokeRect(6,6,w-12,h-12);fit(g,'בני מתתיהו',w/2,h*0.14,w-30,34,'#3a2208');for(var i=1;i<=5;i++){g.fillStyle='#8a6a3a';g.fillRect(w*0.18,h*(0.2+i*0.14),w*0.64,3);tx(g,String(i),w*0.9,h*(0.2+i*0.14)-10,26,'#3a2208');}}),0x7a5a22);
+  hit('gallery','plaque',3.4,1.5,-6.8,0.4);
+})();
+
+/* --- חדר ההפקה: מסך סלפי (קיר צפון), קסילופון ודף תווים --- */
+(function(){
+  var g=addGroup(2.3,2.0,4.62,0);
+  C.lm(g,1.3,0.9,0.08,0x14141a,0,0,0.04);
+  C.plane(1.15,0.76,mb(T(520,420,drawClock),{color:0xd0d0d0}),2.3,2.0,4.62+0.09,0,0);
+  hit('clock','screen',2.3,1.9,4.9,0.7);
+  /* קסילופון ומעמד תווים: ליבת החדר, פונים מערבה (הקירות והדלתות תפוסים בכדורי לחיצה של דלתות) */
+  var x=addGroup(1.6,0,8.5,-Math.PI/2);
+  C.lm(x,0.9,0.05,0.05,0x4a2e18,0,0.62,-0.16);C.lm(x,0.9,0.05,0.05,0x4a2e18,0,0.62,0.16);
+  [-0.4,0.4].forEach(function(dx){[-0.16,0.16].forEach(function(dz){C.lm(x,0.04,0.62,0.04,0x4a2e18,dx,0.31,dz);});});
+  var cols=[0xc0392b,0xd35400,0xd4a017,0x27ae60,0x16a085,0x2980b9,0x8e44ad,0xc0392b];
+  for(var i=0;i<8;i++){var bx=-0.4+i*0.1143,len=0.34-i*0.02;C.lm(x,0.095,0.025,len,cols[i],bx,0.67,0);
+    var pl=new THREE.Mesh(new THREE.PlaneGeometry(0.08,0.08),mb(labelTex(XL[i],'#ffffff','rgba(0,0,0,0)',64,64,48),{transparent:true,color:0xffffff}));pl.rotation.x=-Math.PI/2;pl.position.set(bx,0.683,len/2-0.09);x.add(pl);}
+  hit('xylo','bars',1.6,0.75,8.5,0.55);
+  /* מעמד תווים */
+  var s=addGroup(1.6,0,7.5,-Math.PI/2);
+  C.lc(s,0.015,0.02,1.2,0x222222,0,0.6,0);C.lm(s,0.3,0.03,0.3,0x222222,0,0.02,0);
+  var sh=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.3),mb(T(520,300,drawSheet)));sh.position.set(0,1.28,0.04);sh.rotation.x=-0.25;s.add(sh);
+  C.lm(s,0.54,0.34,0.02,0x3a3a3a,0,1.28,0.02).rotation.x=-0.25;
+  hit('xylo','sheet',1.6,1.28,7.5,0.35);
+})();
+
+/* --- ארכיון: דוכן עם המגילה, לוח שבור על כן --- */
+(function(){
+  var g=addGroup(-8.6,0,6.0,Math.PI/2);
+  C.lm(g,0.7,0.9,0.5,0x5b3a22,0,0.45,0);
+  var top=C.lm(g,0.78,0.04,0.58,0x3a2412,0,0.92,0);
+  var sc=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.5),mb(T(520,420,drawScroll)));sc.rotation.x=-Math.PI/2+0.35;sc.position.set(0,0.95,0.0);g.add(sc);
+  hit('atbash','scroll',-8.6,1.0,6.0,0.55);
+  var e=addGroup(-6.4,0,9.8,Math.PI);
+  C.lm(e,0.05,1.9,0.05,0x4a2e18,-0.5,0.95,0);C.lm(e,0.05,1.9,0.05,0x4a2e18,0.5,0.95,0);C.lm(e,1.1,0.05,0.05,0x4a2e18,0,0.15,0);
+  TL.forEach(function(t,i){var xx=-0.4+((i%3)*0.4),yy=1.6-Math.floor(i/3)*0.5;if(i>2)xx=-0.2+((i-3)*0.4);
+    var pl=new THREE.Mesh(new THREE.PlaneGeometry(0.34,0.42),mb(T(170,210,function(c,w,h){c.fillStyle='#c9b88a';c.fillRect(0,0,w,h);c.strokeStyle='#6a4a22';c.lineWidth=6;c.strokeRect(4,4,w-8,h-8);tx(c,t[0],w/2,h*0.3,80,'#4a2e0c');c.fillStyle='#6a4a22';for(var k=0;k<4;k++)c.fillRect(24,h*0.58+k*16,w-48-(k%2)*30,5);})));pl.position.set(xx,yy,0.03);pl.rotation.z=((i*37)%7-3)*0.03;e.add(pl);});
+  hit('timeline','board',-6.4,1.4,9.65,0.8);
+})();
+
+/* --- מוסך: ארגזי נרות ושובר, לוח חידות --- */
+(function(){
+  var g=addGroup(5.9,0,10.25,0);
+  C.lm(g,0.7,0.4,0.5,0x9a7a44,-0.4,0.2,0);C.lm(g,0.7,0.4,0.5,0x8a6a38,0.4,0.2,0);C.lm(g,0.7,0.4,0.5,0xa78850,0,0.6,0);
+  for(var i=0;i<3;i++){var p=C.plane(0.5,0.18,mb(labelTex('נרות','#3a2208','#e9d9a8',128,48,34)),5.9+[-0.4,0.4,0][i],[0.22,0.22,0.62][i],10.0,0,Math.PI);}
+  wallArt(5.9,1.6,10.55,0,-1,0.55,0.72,T(220,290,function(g,w,h){g.fillStyle='#efe3bd';g.fillRect(0,0,w,h);g.strokeStyle='#8a6a3a';g.lineWidth=6;g.strokeRect(5,5,w-10,h-10);fit(g,'שובר אספקה',w/2,h*0.14,w-30,32,'#3a2208');fit(g,'נרות חג',w/2,h*0.3,w-30,30,'#3a2208');for(var k=0;k<5;k++){g.fillStyle='#8a6a3a';g.fillRect(24,h*(0.45+k*0.1),w-48-(k%2)*40,4);}}),0x5b3a22);
+  hit('candles','slip',5.9,1.5,10.2,0.8);
+  wallArt(5.7,1.65,4.57,0,1,0.9,0.7,T(512,400,function(g,w,h){drawBoard(g,w,h,'לוח החידות',['שלוש חידות','האות הראשונה של כל תשובה'],'#2a1606','#d8c690','#5b3a22');}),0x3a2412);
+  hit('riddles','board',5.7,1.6,4.9,0.6);
+})();
+
+/* --- חדרי יציאה: לוח גיר על הקיר החיצוני --- */
+(function(){
+  var tex=function(){return T(560,380,function(g,w,h){drawBoard(g,w,h,'התור לנר',['ארבעה ילדים','שלושה רמזים'],'#f2f2e6','#26352c','#8a6a3a');});};
+  wallArt(-10.64,1.7,0.2,1,0,1.2,0.82,tex(),0x6a4a22);hit('logic','board',-10.4,1.7,0.2,0.7);
+  wallArt(10.64,1.7,0.2,-1,0,1.2,0.82,tex(),0x6a4a22);hit('logic','board',10.4,1.7,0.2,0.7);
+})();
+
+/* --- מרפסות הבריכה: שולחן עם שני כדים --- */
+(function(){
+  [-1,1].forEach(function(sd){
+    var x=sd*10.2,z=-8.0,g=addGroup(x,0,z,0);
+    C.lm(g,0.6,0.05,0.9,0x6a4a22,0,0.78,0);[-0.25,0.25].forEach(function(dx){[-0.4,0.4].forEach(function(dz){C.lm(g,0.05,0.78,0.05,0x4a2e18,dx,0.39,dz);});});
+    C.lc(g,0.1,0.14,0.34,0xb5651d,0,0.98,-0.2);C.lc(g,0.05,0.1,0.1,0x8a4a14,0,1.2,-0.2);
+    C.lc(g,0.08,0.1,0.26,0xb5651d,0,0.94,0.2);C.lc(g,0.04,0.08,0.08,0x8a4a14,0,1.11,0.2);
+    C.plane(0.34,0.16,mb(labelTex('5L ו־3L','#2a1606','#e9d9a8',256,96,46)),x-sd*0.34,1.15,z,0,-sd*Math.PI/2);
+    hit('jugs','jars',x,1.0,z,0.6);
+  });
+})();
+
+/* ===== הפנקס ===== */
+var J=mkModal('pzJournal','pzx');var jt=el('h2'),jb=el('div');J.c.appendChild(jt);J.c.appendChild(jb);
+function slotsBar(big){
+  var row=el('div','pz-slots');
+  CORE.forEach(function(p,i){var s=el('div','pz-slot'+(solved(p.id)?' on':''));s.textContent=solved(p.id)?p.L:'·';var n=el('i');n.textContent=String(i+1);s.appendChild(n);row.appendChild(s);});
+  return row;
+}
+function updBtn(){var b=$('bQuest');if(b)b.textContent='📜 חידות '+coreDone()+'/'+CORE.length;}
+function statusOf(p){return solved(p.id)?'✅':unlocked(p)?'🔎':'🔒';}
+function openJournal(id){
+  CL.m.classList.remove('open');renderJournal(id||null);J.m.classList.add('open');
+}
+function renderJournal(id){
+  clear(jb,0);
+  if(id==='meta')return renderMeta();
+  if(id&&BYID[id])return renderDetail(BYID[id]);
+  jt.textContent='📜 פנקס חידות הטירה';
+  jb.appendChild(el('p','pz-story','שומר הטירה הזקן החביא בבית את ״פך השמן האחרון״. לפני שהלך פיזר בחדרים אחד-עשר פתקים: בכל חדר יש לוחות, תמונות וחפצים, והקשה על חפץ חשוד פותחת את הרמז. כל חידה שתפתרו תגלה אות מוצפנת. כשהאותיות כולן בידיכם, פענחו את המשפט שהשאיר.'));
+  jb.appendChild(slotsBar());
+  jb.appendChild(el('p','hint','פתרתם '+coreDone()+' מתוך '+CORE.length+'. חידות נעולות נפתחות אחרי שפותרים את החידה הקודמת בשרשרת.'));
+  P.forEach(function(p){
+    if(p.bonus)return;
+    var r=el('button','pz-row'+(solved(p.id)?' done':unlocked(p)?'':' lock'));
+    r.innerHTML='<span class="st"></span><span class="nm"></span><span class="rm"></span>';
+    r.firstChild.textContent=statusOf(p);r.children[1].textContent=p.n+'. '+p.t;r.children[2].textContent=(p.room==='exit'?'חדר היציאה':ROOMN[p.room].replace(/^\S+\s/,''));
+    r.addEventListener('click',function(){renderJournal(p.id);});jb.appendChild(r);
+  });
+  var m=el('button','pz-row meta'+(solved('meta')?' done':metaOpen()?'':' lock'));m.innerHTML='<span class="st"></span><span class="nm"></span><span class="rm"></span>';
+  m.firstChild.textContent=solved('meta')?'✅':metaOpen()?'🕯️':'🔒';m.children[1].textContent='חידת-העל: המשפט של השומר';m.children[2].textContent=metaOpen()?'פתוחה':'נעולה';
+  m.addEventListener('click',function(){renderJournal('meta');});jb.appendChild(m);
+  var bp=BYID.jugs,b=el('button','pz-row'+(solved('jugs')?' done':''));b.innerHTML='<span class="st"></span><span class="nm"></span><span class="rm"></span>';
+  b.firstChild.textContent=solved('jugs')?'✅':'🍹';b.children[1].textContent='בונוס: '+bp.t;b.children[2].textContent='מרפסת הבריכה';b.addEventListener('click',function(){renderJournal('jugs');});jb.appendChild(b);
+}
+function back(){var b=el('button','sm','→ חזרה לרשימה');b.addEventListener('click',function(){renderJournal(null);});b.style.marginBottom='8px';return b;}
+function renderDetail(p){
+  jt.textContent=(p.bonus?'⭐ ':p.n+'. ')+p.t;jb.appendChild(back());
+  var rn=p.room==='exit'?ROOMN.exit:ROOMN[p.room];
+  if(!unlocked(p)){
+    var nm=p.need.filter(function(i){return !solved(i);}).map(function(i){return '״'+BYID[i].t+'״';}).join(' ו');
+    jb.appendChild(el('p','pz-story','🔒 חידה נעולה. השומר חתם עליה בשעווה. פתרו קודם: '+nm+'.'));return;
+  }
+  jb.appendChild(el('p','pz-story','📍 '+rn+(p.pts?'  ·  פרס: '+p.pts+' ⭐':'')));
+  jb.appendChild(el('p','pz-story',p.story));
+  var keys=Object.keys(CLUES).filter(function(k){return k.indexOf(p.id+'.')===0&&seen(p.id,k.split('.')[1]);});
+  if(keys.length){var bx=el('div','pz-box');bx.innerHTML='<b>מה מצאתם עד עכשיו</b>';keys.forEach(function(k){var d=el('div');d.textContent='• '+CLUES[k].note;bx.appendChild(d);});jb.appendChild(bx);}
+  else{jb.appendChild(el('div','pz-box','🔎 עוד לא מצאתם את החפצים של החידה הזאת. חפשו ב'+rn.replace(/^\S+\s/,'')+' והקישו על לוחות, תמונות וחפצים.'));}
+  if(solved(p.id)){var ok=el('div','pz-ok');ok.textContent=okText(p);jb.appendChild(ok);return;}
+  if(!keys.length)return;
+  jb.appendChild(el('p',null,p.q));
+  var inp=el('input','in');inp.type='text';inp.setAttribute('autocomplete','off');inp.setAttribute('enterkeyhint','done');inp.placeholder='התשובה שלכם';
+  var go=el('button','go','בדיקה'),msg=el('div','msg');
+  function submit(){
+    var v=inp.value;if(!nz(v))return;
+    if(check(p.id,v)){doSolve(p);renderDetail2(p);}
+    else{C.sfx('bad');msg.className='msg pz-bad';msg.textContent='לא מדויק. קראו שוב את הרמזים ונסו עוד פעם.';inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');}
+  }
+  go.addEventListener('click',submit);inp.addEventListener('keydown',function(e){if(e.key==='Enter')submit();e.stopPropagation();});inp.addEventListener('keyup',function(e){e.stopPropagation();});
+  jb.appendChild(inp);jb.appendChild(go);jb.appendChild(msg);
+  var hb=el('div');hb.style.marginTop='10px';jb.appendChild(hb);renderHints(p,hb);
+}
+function renderDetail2(p){clear(jb,0);renderDetail(p);}
+function renderHints(p,box){
+  clear(box,0);var lv=hintLv(p.id);
+  for(var i=0;i<lv;i++){var d=el('div','pz-box');d.innerHTML='<b>רמז '+(i+1)+'</b>';d.appendChild(doc.createTextNode(p.h[i]));box.appendChild(d);}
+  if(lv<p.h.length){var c=HINT_COST[lv],b=el('button','sm','💡 רמז '+(lv+1)+' (עולה '+c+' ⭐)');b.addEventListener('click',function(){
+    var i=inv();i.pzh=i.pzh||{};i.pzh[p.id]=lv+1;var m=C.me;m.pts=Math.max(0,(m.pts||0)-c);save();C.sfx('pick');renderHints(p,box);});box.appendChild(b);}
+}
+function okText(p){
+  var s='✅ נפתר! '+p.why;
+  if(p.L)s+='\n\n🔠 האות המוצפנת שלכם (מקום '+p.n+'): '+p.L;
+  else s+='\n\n⭐ חידת בונוס, בלי אות. כבוד.';
+  return s;
+}
+function doSolve(p){
+  var i=inv();if(i['pz_'+p.id])return;
+  i['pz_'+p.id]=1;C.me.pts=(C.me.pts||0)+p.pts;save();C.sfx('ok');C.toast('📜 חידה נפתרה: '+p.t+' +'+p.pts+' ⭐');
+}
+function renderMeta(){
+  jt.textContent='🕯️ חידת-העל';jb.appendChild(back());
+  if(!metaOpen()){jb.appendChild(el('p','pz-story','🔒 עדיין לא כל האותיות אצלכם. פתרו את כל אחד-עשר הפתקים, ואז חזרו לכאן.'));jb.appendChild(slotsBar());return;}
+  jb.appendChild(el('p','pz-story','כל האותיות נאספו. השומר הצפין את המשפט האחרון בשיטה שכבר פגשתם במגילה בארכיון: אתב״ש. האותיות מסודרות לפי מספר החידה, מימין לשמאל.'));
+  jb.appendChild(slotsBar());
+  var t=el('table','pz-tbl'),r1=el('tr'),r2=el('tr');
+  ATBASH.forEach(function(pr){var a=el('td',null,pr[0]),b=el('td',null,pr[1]);r1.appendChild(a);r2.appendChild(b);});
+  t.appendChild(r1);t.appendChild(r2);
+  var bx=el('div','pz-box');bx.innerHTML='<b>טבלת אתב״ש (האותיות הסופיות כמו הרגילות)</b>';bx.appendChild(t);jb.appendChild(bx);
+  if(solved('meta')){var ok=el('div','pz-ok');ok.textContent=metaText();jb.appendChild(ok);return;}
+  jb.appendChild(el('p',null,'פענחו את המשפט (שלוש מילים עם רווחים, או בלעדיהם) וכתבו אותו.'));
+  var inp=el('input','in');inp.type='text';inp.setAttribute('autocomplete','off');inp.placeholder='המשפט המפוענח';
+  var go=el('button','go','בדיקה'),msg=el('div','msg');
+  function submit(){var v=inp.value;if(!nz(v))return;
+    if(check('meta',v)){var i=inv();if(!i.pz_meta){i.pz_meta=1;C.me.pts=(C.me.pts||0)+META_PTS;save();C.sfx('ok');C.toast('🕯️ פך השמן נמצא! +'+META_PTS+' ⭐');}clear(jb,0);renderMeta();}
+    else{C.sfx('bad');msg.className='msg pz-bad';msg.textContent='עוד לא. הטבלה לפניכם, אות אחר אות.';inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');}}
+  go.addEventListener('click',submit);inp.addEventListener('keydown',function(e){if(e.key==='Enter')submit();e.stopPropagation();});inp.addEventListener('keyup',function(e){e.stopPropagation();});
+  jb.appendChild(inp);jb.appendChild(go);jb.appendChild(msg);
+}
+function metaText(){
+  var nm=(C.me&&C.me.name)?('־'+C.me.name):'כם';
+  return '🕯️ פך השמן האחרון נמצא!\n\nהשומר הזקן יוצא מהצללים, מסיר את הכובע ואומר: ״שנים חיכיתי למי שיקרא את כל הפתקים. ועוד הספקתם להתווכח על כמה סופגניות יש בציור.״\n\n✨ נס גדול היה שם, ובזכותכם הוא גם כאן.\n\n🏅 תעודת מגלי הפך מוענקת ל'+nm+'. פרס: '+META_PTS+' ⭐ (וסופגנייה וירטואלית עם ריבה).';
+}
+
+/* ===== כפתור HUD ===== */
+(function(){
+  var map=$('bMap');if(!map||$('bQuest'))return;
+  var b=el('button','ib','📜 חידות');b.id='bQuest';b.addEventListener('click',function(){openJournal(null);});
+  map.parentNode.insertBefore(b,map.nextSibling);updBtn();
+})();
+setInterval(updBtn,2000);
+window.__pzOpen=openJournal;
+});

@@ -13,9 +13,9 @@ def build():
     hook=("window.__v=function(x,z,y,p,h){camera.position.x=x;camera.position.z=z;camera.position.y=(h!=null?h:1.55+groundY(x,z));yaw=y;pitch=p||0;};"
           "window.__goto=function(id){var r=roomById(id);curRoom=r;camera.position.x=r.spawn[0];camera.position.z=r.spawn[1];camera.position.y=1.55+(r.y||0);yaw=r.spawn[2];if(id==='archive')drawArchive();};"
           "window.__esc=function(){me.inv=me.inv||{};me.inv.esc=1;updateLocks();};window.__walk=function(x,z){return walkOK(x,z);};"
-          "window.__map=function(l){if(l!=null)mapLevel=l;renderMap();openM(\"map\");};window.__rooms=function(){return ROOMS.map(function(r){return r.id;});};")
+          "window.__map=function(l){if(l!=null)mapLevel=l;renderMap();openM(\"map\");};window.__perf=function(){var n=0,l=0;scene.traverse(function(o){if(o.isMesh)n++;if(o.isLight)l++;});return {meshes:n,lights:l,lightsOn:(function(){var c=0;scene.traverse(function(o){if(o.isLight&&o.visible)c++;});return c;})(),calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures};};window.__rooms=function(){return ROOMS.map(function(r){return r.id;});};")
     s=s.replace("window.addEventListener('resize',resize);resize();","window.addEventListener('resize',resize);resize();"+hook,1)
-    p=os.path.join(REPO,'.vshot_tmp.html');open(p,'w',encoding='utf8').write(s);return p
+    p=os.path.join(REPO,'.vshot_tmp_%d.html'%os.getpid());open(p,'w',encoding='utf8').write(s);return p
 async def main():
     a=sys.argv[1:];out=a[0];os.makedirs(out,exist_ok=True)
     room=None;esc=False;views=[]
@@ -31,7 +31,7 @@ async def main():
         pg.on('pageerror',lambda e:errs.append('PAGEERROR '+str(e)))
         pg.on('console',lambda m:errs.append('CONSOLE '+m.text) if m.type=='error' and 'Fetch API' not in m.text else None)
         await pg.route('**/mqtt.min.js',lambda r:r.fulfill(body=MOCK,content_type='application/javascript'))
-        await pg.goto('file://'+p0);await pg.wait_for_timeout(2500)
+        await pg.goto('file://'+p0,timeout=180000);await pg.wait_for_timeout(4000)
         await pg.evaluate("document.getElementById('intro').style.display='none'")
         if esc:await pg.evaluate('__esc()')
         if room:await pg.evaluate(f"__goto('{room}')")
@@ -41,6 +41,7 @@ async def main():
             await pg.evaluate(f"__v({args})");await pg.wait_for_timeout(900)
             await pg.screenshot(path=os.path.join(out,n+'.png'));print('shot',n)
         await pg.evaluate('__map()');await pg.wait_for_timeout(500);await pg.screenshot(path=os.path.join(out,'map.png'))
+        print('perf-here:',await pg.evaluate('JSON.stringify(__perf())'))
         print('rooms:',await pg.evaluate('__rooms().join(",")'))
         await b.close()
     os.remove(p0)
