@@ -34,6 +34,7 @@ input{font:inherit}
 .pill{font-size:13px;background:rgba(10,8,20,.6);padding:4px 11px;border-radius:12px}
 #left{position:absolute;top:96px;left:8px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
 #right{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.nd{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;box-shadow:0 0 6px #ff3b30;margin-inline-start:5px;vertical-align:middle}
 .ib{pointer-events:auto;background:rgba(10,8,20,.65);border:1px solid rgba(255,179,71,.4);border-radius:12px;padding:6px 10px;font-size:13px}
 #toast{position:absolute;top:150px;left:50%;transform:translateX(-50%);max-width:84%;text-align:center;background:rgba(10,8,20,.88);border:1px solid rgba(255,179,71,.5);padding:9px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .35s}
 #toast.show{opacity:1}
@@ -862,7 +863,7 @@ function travelTo(id){
   var r=roomById(id),st=roomState(r);
   if(!st.ok){toast('🔒 '+r.name+': '+st.why);sfx('bad');return false;}
   var sp=r.spawn;if(r.id==='hall'&&HALL_BACK[curRoom.id])sp=HALL_BACK[curRoom.id];
-  curRoom=r;camera.position.x=sp[0];camera.position.z=sp[1];camera.position.y=1.55+(r.y||0);yaw=sp[2];pitch=0;posDirty=true;
+  curRoom=r;markSeen(r);camera.position.x=sp[0];camera.position.z=sp[1];camera.position.y=1.55+(r.y||0);yaw=sp[2];pitch=0;posDirty=true;
   closeM('map');if(r.id==='archive')drawArchive();toast(r.emoji+' '+r.name);sfx('pick');return true;
 }
 var mapLevel='all';
@@ -892,7 +893,8 @@ function renderMap(){
     var fs=Math.max(0.55,Math.min(1.1,w/6));
     var t1=se('text',{x:r.b[0]+w/2,y:r.b[2]+h/2-fs*0.2,'text-anchor':'middle','font-size':fs*1.5,fill:'#fff'});t1.textContent=st.ok?r.emoji:'🔒';g.appendChild(t1);
     var f2=Math.min(fs*0.82,(w-0.4)/(r.name.length*0.55));var t2=se('text',{x:r.b[0]+w/2,y:r.b[2]+h/2+fs*1.0,'text-anchor':'middle','font-size':f2,fill:'#ffe9b0','font-weight':'700'});t2.textContent=r.name;g.appendChild(t2);
-    var t3=se('text',{x:r.b[0]+w/2,y:r.b[2]+h/2+fs*2.0,'text-anchor':'middle','font-size':Math.min(fs*0.6,(w-0.4)/(String(here?'📍 אתם כאן':st.why).length*0.5)),fill:'#c9c0e0'});t3.textContent=here?'📍 אתם כאן':(counts[r.id]?'👥 '+counts[r.id]:(st.ok?'פתוח':st.why));g.appendChild(t3);
+    var t3=se('text',{x:r.b[0]+w/2,y:r.b[2]+h/2+fs*2.0,'text-anchor':'middle','font-size':Math.min(fs*0.6,(w-0.4)/(String(here?'📍 אתם כאן':st.why).length*0.5)),fill:'#c9c0e0'});t3.textContent=here?'📍 אתם כאן':(counts[r.id]?'👥 '+counts[r.id]:(st.ok?(isNewRoom(r)?'חדש!':'פתוח'):st.why));g.appendChild(t3);
+    if(isNewRoom(r)&&!here)g.appendChild(se('circle',{cx:r.b[1]-0.7,cy:r.b[2]+0.7,r:0.45,fill:'#ff3b30',stroke:'#fff','stroke-width':0.1}));
     g.addEventListener('click',function(){travelTo(r.id);});svg.appendChild(g);
   });
   /* אני */
@@ -1022,6 +1024,10 @@ function doorway(x,z,ry,o){
   var h2=mkHit('goto',x-fx,1.2,z-fz,0.9);h2.userData.room=o.backRoom||'hall';
 }
 var BARS=[],barMat=null;
+function seenSet(){me.inv=me.inv||{};if(!me.inv.seen){me.inv.seen={hall:1};ROOMS.forEach(function(r){if(roomState(r).ok)me.inv.seen[r.id]=1;});}return me.inv.seen;}
+function isNewRoom(r){if(!me.id||!started)return false;return roomState(r).ok&&!seenSet()[r.id];}
+function markSeen(r){if(!me.id||!started||!r)return;var sn=seenSet();if(!sn[r.id]){sn[r.id]=1;saveMe();dirty=true;}}
+function updateDots(){var n=0;ROOMS.forEach(function(r){if(isNewRoom(r))n++;});var b=$('bMap'),d=b.querySelector('.nd');if(n&&!d){d=el('span','nd');b.appendChild(d);}else if(!n&&d)d.remove();}
 function updateLocks(){
   CONNS.forEach(function(c){var ok=roomState(ridx(c.room)).ok;connOpen[c.room]=ok;if(LEAVES[c.room])LEAVES[c.room].visible=!ok;});
   if(!barMat){var bt=canvasTex(128,256,function(g,w,h){var gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,170,60,.10)');gr.addColorStop(.5,'rgba(255,190,80,.35)');gr.addColorStop(1,'rgba(255,170,60,.10)');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,200,100,.7)';g.lineWidth=4;g.strokeRect(2,2,w-4,h-4);g.font='64px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🔒',w/2,h/2);});barMat=new THREE.MeshBasicMaterial({map:bt,transparent:true,side:THREE.DoubleSide,depthWrite:false});}
@@ -1559,7 +1565,7 @@ function refreshAll(){
   if(started&&!STAGE_MODE){tp.style.display='';tp.textContent=TE[tm]+' '+TN[tm]+' · '+teamScore(tm)+' נק׳';tp.style.borderColor=TC[tm];}else tp.style.display='none';
   $('bHost').style.display=(me.id&&cfg.admin===me.id&&!STAGE_MODE)?'':'none';
   $('cbadge').textContent=unread?('('+unread+')'):'';
-  $('tkb').style.display=(!STAGE_MODE&&started&&iAmTraitor())?'block':'none';var sb=$('sab');sb.style.display=(!STAGE_MODE&&started&&iAmTraitor()&&(me.sab||0)>0)?'block':'none';sb.textContent='⚡ הפסקת חשמל ('+(me.sab||0)+')';
+  updateDots();$('tkb').style.display=(!STAGE_MODE&&started&&iAmTraitor())?'block':'none';var sb=$('sab');sb.style.display=(!STAGE_MODE&&started&&iAmTraitor()&&(me.sab||0)>0)?'block':'none';sb.textContent='⚡ הפסקת חשמל ('+(me.sab||0)+')';
   $('bVisit').style.display=(started&&!STAGE_MODE)?'':'none';$('bLog').style.display=(started&&!STAGE_MODE)?'':'none';
   $('vbar').style.display=(visiting&&!STAGE_MODE)?'flex':'none';
   if(visiting){var vp=players[visiting];$('vname').textContent='🚪 אתם בחדר של '+(vp?vp.name:'?');var rc=(vlogs[visiting]||{})[me.id]||{};$('vHelp').disabled=!!rc.a;$('vHelp').textContent=rc.a?'🎁 כבר עזרת':'🎁 עזרה (+10)';$('vSteal').style.display=iAmTraitor()?'':'none';$('vSteal').disabled=!!rc.s;}
@@ -2194,7 +2200,7 @@ function frame(now){
     var spd=2.0,x0=camera.position.x,z0=camera.position.z;
     var nx=x0+(-Math.sin(yaw)*f+Math.cos(yaw)*s)*spd*dt,nz=z0+(-Math.cos(yaw)*f-Math.sin(yaw)*s)*spd*dt;
     if(!walkOK(nx,nz)){if(walkOK(nx,z0)){nz=z0;}else if(walkOK(x0,nz)){nx=x0;}else{nx=x0;nz=z0;}}
-    var ra=roomAtPos(nx,nz);if(ra&&ra!==curRoom){curRoom=ra;if(ra.id==='archive')drawArchive();}
+    var ra=roomAtPos(nx,nz);if(ra&&ra!==curRoom){curRoom=ra;markSeen(ra);if(ra.id==='archive')drawArchive();}
     camera.position.x=nx;camera.position.z=nz;var gy0=1.55+groundY(nx,nz);camera.position.y+=(gy0-camera.position.y)*Math.min(1,dt*10);camera.rotation.set(pitch,yaw,0);
     var moved=Math.abs(nx-lastX)+Math.abs(nz-lastZ)+Math.abs(yaw-lastYaw)>0.004;
     if(netOK&&(moved||posDirty||now-lastPres>1500)&&now-lastPres>120){

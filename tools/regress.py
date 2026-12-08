@@ -15,7 +15,7 @@ HOOK=("window.__dbg={me:function(){return me;},players:function(){return Object.
  "setup:function(){setupChallenges();},rooms:function(){return ROOMS.filter(function(r){return roomState(r).ok;}).map(function(r){return r.id;});},"
  "setPhase:function(p){setPhase(p);},chat:function(){return chatLog.map(function(c){return c.m;});},traitor:function(t){return traitorId(t);},"
  "score:function(t){return teamScore(t,true);},move:function(x,z){camera.position.x=x;camera.position.z=z;posDirty=true;},roster:function(){return roster();},"
- "votes:function(){return votes;},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;}};")
+ "votes:function(){return votes;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;}};")
 def build():
     s=open(os.path.join(REPO,'index.html'),encoding='utf8').read()
     k=s.index('</script>',s.index('function frame(now)'));e=s.rindex('})();',0,k)
@@ -109,10 +109,14 @@ async def main():
         cA=await E(A,"JSON.stringify(__dbg.candles())");check('אצל אמא הנר של התחנה 1 נצבע בצבע קבוצה',('"1":"r"' in cA) or ('"1":"b"' in cA),cA)
         await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         # ---- אתגרי חדרים ופתיחה בהדרגה
-        await E(B,"__dbg.setup()");r0=await E(B,"__dbg.rooms()")
+        await E(B,"__dbg.setup()");await E(B,"__dbg.refresh()");r0=await E(B,"__dbg.rooms()")
         check('בהתחלה המגדל נעול',('tower' not in r0),r0)
         await E(B,"__dbg.rc('archive')");r1=await E(B,"__dbg.rooms()")
         check('אחרי אתגר ראשון המגדל נפתח',('tower' in r1),r1)
+        nr=await E(B,"__dbg.refresh(),__dbg.newRooms()");check('נקודה אדומה: המגדל החדש מסומן כחדש','tower' in nr,nr)
+        check('נקודה אדומה מוצגת על כפתור המפה',await E(B,"!!document.querySelector('#bMap .nd')"))
+        await E(B,"__dbg.enter('tower')");nr2=await E(B,"__dbg.newRooms()")
+        check('אחרי הכניסה למגדל הוא כבר לא חדש',('tower' not in nr2),nr2)
         check('ועדיין לא נפתח הכול',len(r1)<=len(r0)+3,(len(r0),len(r1)))
         await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         # ---- כניסה חוזרת
