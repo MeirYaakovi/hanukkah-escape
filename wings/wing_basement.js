@@ -504,7 +504,7 @@ function wineRack(B,x,z,ry,w,h,cols,rows){
   for(var g=0;g<14;g++)B.sph(0x5a2a6a,.025,.025,.025,tx+.15+Math.cos(g*2.4)*.08,1.01+(g%4)*.02,tz-.15+Math.sin(g*2.4)*.07,{seg:5});
   B.cyl(0x8a7a30,.06,.07,.02,tx+.1,.985,tz-.2,{seg:8,bk:'x'});candleStub(B,tx+.1,.995,tz-.2,.14,1);halo(tx+.1,1.2,tz-.2,.9,0xffa040,.7);
   /* שום, נקניקים ועשבים תלויים */
-  for(var s2=0;s2<7;s2++){var sx=-12.2+s2*1.0,sz=23+(s2%3)*2.6;B.cyl(0x6a4a2a,.005,.005,.5,sx,2.8,sz,{seg:3});B.sph(s2%2?0x8a3a2a:0x6a3a1a,.05,.18,.05,sx,2.5,sz,{seg:7});}
+  for(var s2=0;s2<7;s2++){var sx=-12.2+s2*1.0,sz=23+(s2%3)*2.6;if(s2===3)sx=-8.5;if(s2===4)sz=24.3;B.cyl(0x6a4a2a,.005,.005,.5,sx,2.8,sz,{seg:3});B.sph(s2%2?0x8a3a2a:0x6a3a1a,.05,.18,.05,sx,2.5,sz,{seg:7});}
   for(var g2=0;g2<4;g2++){var gx=-6.6-g2*1.2,gz=28.2;B.cyl(0x6a4a2a,.005,.005,.3,gx,2.95,gz,{seg:3});for(var q=0;q<5;q++)B.sph(0xe8e0d0,.05,.05,.05,gx+(q%2?.03:-.03),2.8-q*.08,gz,{seg:6});B.sph(0x6a8a3a,.06,.04,.04,gx,3.0,gz,{seg:5});}
   /* מדף אחסון ליד החלון */
   [.9,1.5].forEach(function(sy){B.box(0x5a3a22,1.9,.05,.32,-11.95,sy,21.78,0);for(var q2=0;q2<7;q2++)jar(B,-12.8+q2*.28,sy+.025,21.78,.06,.14+.05*(q2%2),pk([0x5a7a3a,0x8a5a2a,0xa07030,0x7a3a3a]),0x333333);});
