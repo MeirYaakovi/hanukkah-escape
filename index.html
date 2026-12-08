@@ -189,7 +189,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
   <div id="chips2" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div>
   <div style="display:flex;gap:6px"><input class="in" id="chatIn" maxlength="140" placeholder="כתבו הודעה…" style="font-size:16px;text-align:right"><button class="go" id="chatSend" style="width:auto;margin:0;padding:0 16px">שלח</button></div>
   <p class="hint">"לכולם" נראה לשתי הקבוצות. "🔒 לצוות" נראה רק לקבוצה שלכם, אבל גם המתייוון שלכם קורא אותו… 😉</p></div></div>
-<div class="modal" id="tkm"><div class="card"><h2>😈 כלי המתייוון</h2><p>רק אתה רואה את זה. כל כלי מוגבל במספר פעמים ובהמתנה של 30 שניות.</p><div id="tkList"></div><div class="msg" id="tkMsg"></div></div></div>
+<div class="modal" id="tkm"><div class="card"><button class="x" data-close="tkm">✕</button><h2>😈 כלי המתייוון</h2><p>רק אתה רואה את זה. כל כלי מוגבל במספר פעמים ובהמתנה של 30 שניות.</p><div id="tkList"></div><div class="msg" id="tkMsg"></div></div></div>
 <div class="modal" id="adm"><div class="card" style="max-width:96vw;width:640px"><button class="x" data-close="adm">✕</button><h2>📊 מחוברים והיסטוריית כניסות</h2><div id="admSum" class="hint"></div><div style="overflow:auto;max-height:62vh"><table id="admT" style="width:100%;border-collapse:collapse;font-size:12px;table-layout:auto"></table></div></div></div>
 <div class="modal" id="vote"><div class="card"><h2>🗳️ הצבעה: מי המתייוון שלנו?</h2><p>בחרו מחבר קבוצה אחד את מי שלדעתכם עובד בשביל הקבוצה השנייה. אי אפשר להצביע על עצמכם. צדקתם: +150.</p><div id="voteList"></div><div class="msg" id="voteMsg"></div></div></div>
 <div class="modal" id="reveal"><div class="card" style="text-align:center"><h2 style="padding:0">הפרשה נחשפת…</h2><div id="revBody"></div><button class="go" id="revOk">סגור</button></div></div>
@@ -950,6 +950,17 @@ function renderMap(force){
   b.innerHTML='';while(tmp.firstChild)b.appendChild(tmp.firstChild);
   var mw=$('mapWrap');if(mw){mw.scrollLeft=(keep!==null)?keep:(mw.scrollWidth-mw.clientWidth)/2;mw.scrollTop=keepT;}
 }
+function mapFit(txt,w,fMax,fMin,maxL){
+  txt=String(txt);var avail=w-0.4,out=null,f;
+  function wrap(f){var cap=Math.max(1,Math.floor(avail/(f*0.55))),ws=txt.split(' '),ls=[],cur='';
+    ws.forEach(function(x){while(x.length>cap){if(cur){ls.push(cur);cur='';}ls.push(x.slice(0,cap));x=x.slice(cap);}
+      if(!cur)cur=x;else if((cur+' '+x).length<=cap)cur+=' '+x;else{ls.push(cur);cur=x;}});
+    if(cur)ls.push(cur);return ls;}
+  for(f=fMax;f>=fMin-1e-6;f-=0.04){var ls=wrap(f);if(ls.length<=maxL){return {lines:ls,fs:Math.max(f,fMin)};}}
+  var cap=Math.max(1,Math.floor(avail/(fMin*0.55))),ls2=wrap(fMin).slice(0,maxL);
+  var last=ls2[ls2.length-1];if(last.length>=cap)last=last.slice(0,Math.max(1,cap-1));ls2[ls2.length-1]=last+'…';
+  return {lines:ls2,fs:fMin};
+}
 function mapBuild(b){
   var LV=[['all','🗺️ הכול'],[3,'🏚️ גג'],[2,'⬆️ קומה 2'],[0,'🏠 קרקע'],[1,'🚪 חוץ ויציאות'],[-1,'⬇️ מרתף']];
   var bar=el('div','hostrow');
@@ -973,9 +984,16 @@ function mapBuild(b){
     var team=r.team==='r'?'#5a1a20':r.team==='b'?'#1a2a5a':'#241d44';
     g.appendChild(se('rect',{x:r.b[0],y:r.b[2],width:w,height:h,rx:0.35,fill:st.ok?team:'#15121f',stroke:here?'#ffb347':(st.ok?'#4cd07a':'#6a5a7a'),'stroke-width':here?0.25:0.14}));
     var fs=Math.max(0.55,Math.min(1.1,w/6));
-    var t1=se('text',{x:r.b[0]+w/2,y:r.b[2]+h/2-fs*0.2,'text-anchor':'middle','font-size':fs*1.5,fill:'#fff'});t1.textContent=st.ok?r.emoji:'🔒';g.appendChild(t1);
-    var f2=Math.min(fs*0.82,(w-0.4)/(r.name.length*0.55));var t2=se('text',{x:r.b[0]+w/2,y:r.b[2]+h/2+fs*1.0,'text-anchor':'middle','font-size':f2,fill:'#ffe9b0','font-weight':'700'});t2.textContent=r.name;g.appendChild(t2);
-    var t3=se('text',{x:r.b[0]+w/2,y:r.b[2]+h/2+fs*2.0,'text-anchor':'middle','font-size':Math.min(fs*0.6,(w-0.4)/(String(here?'📍 אתם כאן':st.why).length*0.5)),fill:'#c9c0e0'});t3.textContent=here?'📍 אתם כאן':(counts[r.id]?'👥 '+counts[r.id]:(st.ok?(isNewRoom(r)?'חדש!':'פתוח'):st.why));g.appendChild(t3);
+    /* תוויות: גודל מינימלי קריא (0.6 יח׳ ≈ 8px), עטיפה לשורות במקום כיווץ, חיתוך בתוך החדר */
+    var subT=here?'📍 אתם כאן':(counts[r.id]?'👥 '+counts[r.id]:(st.ok?(isNewRoom(r)?'חדש!':'פתוח'):String(st.why).replace(/^🔒\s*/,'').replace(/פתרו עוד (\d+) אתגרי חדרים/,'עוד $1')));
+    var nL=mapFit(r.name,w,fs*0.82,0.62,2),sL=mapFit(subT,w,fs*0.6,0.58,2);
+    var eH=fs*1.5,lh1=nL.fs*1.2,lh2=sL.fs*1.2;if(eH*0.9+nL.lines.length*lh1+sL.lines.length*lh2>h-0.3)sL.lines=[];var blk=eH*0.9+nL.lines.length*lh1+sL.lines.length*lh2,top=r.b[2]+h/2-blk/2,yy=top;
+    var cp=se('clipPath',{id:'mc_'+r.id.replace(/[^a-z0-9_]/gi,'_')});cp.appendChild(se('rect',{x:r.b[0],y:r.b[2],width:w,height:h}));g.appendChild(cp);
+    var gg=se('g',{'clip-path':'url(#'+cp.getAttribute('id')+')'});g.appendChild(gg);
+    var tt=se('title',{});tt.textContent=r.name+' · '+(here?'אתם כאן':st.ok?'פתוח':st.why);g.appendChild(tt);
+    var t1=se('text',{x:r.b[0]+w/2,y:yy+eH*0.75,'text-anchor':'middle','font-size':eH,fill:'#fff'});t1.textContent=st.ok?r.emoji:'🔒';gg.appendChild(t1);yy+=eH*0.9;
+    nL.lines.forEach(function(ln){yy+=lh1;var t2=se('text',{x:r.b[0]+w/2,y:yy-lh1*0.2,'text-anchor':'middle','font-size':nL.fs,fill:'#ffe9b0','font-weight':'700'});t2.textContent=ln;gg.appendChild(t2);});
+    sL.lines.forEach(function(ln){yy+=lh2;var t3=se('text',{x:r.b[0]+w/2,y:yy-lh2*0.2,'text-anchor':'middle','font-size':sL.fs,fill:'#c9c0e0'});t3.textContent=ln;gg.appendChild(t3);});
     if(isNewRoom(r)&&!here)g.appendChild(se('circle',{cx:r.b[1]-0.7,cy:r.b[2]+0.7,r:0.45,fill:'#ff3b30',stroke:'#fff','stroke-width':0.1}));
     g.addEventListener('click',function(){travelTo(r.id);});svg.appendChild(g);
   });
