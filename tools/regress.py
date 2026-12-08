@@ -285,6 +285,10 @@ async def main():
         mp=await E(A,"[window.__mn,document.getElementById('mapWrap').scrollLeft,window.__sl]")
         check('UI: רענון המפה לא מאפס גלילה ולא בונה DOM מחדש',mp[1]==mp[2] and mp[0]<=1,mp)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        # ---- רשת ומרובי שחקנים, חלק ב (tools/regress_multi.py): שרת מושבת, ניתוקים, 6 שחקנים, שני מכשירים, רענון באמצע פינאלה
+        nt=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_multi.py')],capture_output=True,text=True,timeout=1800)
+        nfl=[l for l in nt.stdout.splitlines() if l.startswith('FAIL ')]
+        check('רשת: כל בדיקות regress_multi עברו',nt.returncode==0 and not nfl,nfl[:6] or (nt.stdout[-300:]+nt.stderr[-300:]))
         check('אין שגיאות JS',len(errs)==0,errs)
         await b.close()
     os.remove(p0)

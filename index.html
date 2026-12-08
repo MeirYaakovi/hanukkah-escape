@@ -379,15 +379,19 @@ updSnd();
 /* ================= NETWORK (MQTT over WebSocket) ================= */
 var P='',gkey='',gname='',gpass='',gmode='join',onReady=null;
 var BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
-var cfgRecv=0,finRecv=0,mq=null,bi=0,netOK=false,connectedAt=0,tOff=0,chatLog=[],unread=0,darkUntil=0;
+var cfgRecv=0,finRecv=0,mq=null,bi=0,homeBi=null,netFails=0,outbox={},netOK=false,connectedAt=0,tOff=0,chatLog=[],unread=0,darkUntil=0;
 function nowT(){return Date.now()+tOff;}
 try{fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}).then(function(r){var d=r.headers.get('date');if(d){var t=new Date(d).getTime();if(t)tOff=t-Date.now();}}).catch(function(){});}catch(e){}
 function netStatus(t){var e=$('cstat');if(e)e.textContent=t;}
 function pub(rel,obj,retain){
   if(rel==='s/cfg'&&retain&&obj&&gkey)lsSet('cfgbak_'+gkey,obj);
-  if(!mq||!netOK||!P)return;
-  try{mq.publish(P+'/'+rel,obj==null?'':JSON.stringify(obj),{qos:retain?1:0,retain:!!retain});}catch(e){}
+  if(!P)return;
+  /* ניתוק רשת: פרסומים שנשמרים בשרת (הצבעה, שלב פינאלה, ביקורי עזרה/גניבה, איפוס) ממתינים בתור ונשלחים כשהחיבור חוזר, האחרון לכל נושא */
+  if(!mq||!netOK){if(retain)outbox[rel]=obj==null?null:obj;return;}
+  rawPub(rel,obj,retain);
 }
+function rawPub(rel,obj,retain){try{mq.publish(P+'/'+rel,obj==null?'':JSON.stringify(obj),{qos:retain?1:0,retain:!!retain});}catch(e){}}
+function flushOutbox(){var o=outbox;outbox={};Object.keys(o).forEach(function(rel){rawPub(rel,o[rel],true);});}
 function setGroup(g,p){gname=g.trim();gpass=p;gkey=h32(norm(gname)+'|'+p)+h32(p+'#'+norm(gname));P='hnk26/g'+gkey;}
 function resetNet(){if(mq){mq.__lost=true;try{mq.end(true);}catch(e){}}mq=null;netOK=false;}
 function netConnect(){
@@ -396,7 +400,7 @@ function netConnect(){
   try{cl=mqtt.connect(url,{clientId:'hn'+Math.random().toString(16).slice(2,10),reconnectPeriod:0,connectTimeout:7000,keepalive:30,clean:true});}catch(e){bi++;setTimeout(netConnect,1000);return;}
   mq=cl;
   cl.on('connect',function(){
-    done=true;netOK=true;connectedAt=Date.now();netStatus('מחובר ✓');
+    done=true;netOK=true;netFails=0;connectedAt=Date.now();netStatus('מחובר ✓');flushOutbox();
     cl.subscribe([P+'/s/#',P+'/pos/#',P+'/ev/#'],{qos:0});
     /* אם השרת הציבורי איבד הודעות שמורות (הפעלה מחדש), מחזירים את ההגדרות והשלב מהעותק המקומי */
     var c0=cfgRecv,f0=finRecv;
@@ -410,8 +414,11 @@ function netConnect(){
   function lost(){
     if(cl.__lost)return;cl.__lost=true;netOK=false;netStatus('מתחבר מחדש…');
     try{cl.end(true);}catch(e){}
-    if(!done||Date.now()-connectedAt<4000)bi++;
-    setTimeout(function(){if(mq===cl||!mq)netConnect();},done?1500:600);
+    /* אחרי ניתוק חוזרים לשרת של הקבוצה ולא קופצים בין שרתים בכל ניסיון כושל (אחרת, אחרי הפסקת רשת, נוחתים בשרת אקראי ומתפצלים מהחברים). רק אחרי ניסיונות רבים מנסים את השרת הבא, באותו סדר אצל כולם */
+    var wait;
+    if(done&&Date.now()-connectedAt>=4000){netFails=0;wait=1500;}
+    else{netFails++;wait=done?1500:Math.min(600*netFails,4000);if(homeBi==null)bi++;else bi=(netFails>=8&&netFails%4===0)?homeBi+1:homeBi;}
+    setTimeout(function(){if(mq===cl||!mq)netConnect();},wait);
   }
   cl.on('close',lost);cl.on('error',lost);cl.on('offline',lost);
 }
@@ -462,7 +469,7 @@ function onMsg(t,s){
   }
   if(a[0]!=='s')return;
   if(a[1]==='p'){
-    if(!s)delete players[a[2]];else players[a[2]]=JSON.parse(s);
+    if(!s)delete players[a[2]];else{var pd=JSON.parse(s);players[a[2]]=pd;if(a[2]===me.id&&started&&!STAGE_MODE)mergeOwn(pd);}
   }else if(a[1]==='v'){
     if(!s)delete votes[a[2]];else votes[a[2]]=JSON.parse(s);
     if($('vote').classList.contains('open'))renderVote();
@@ -476,11 +483,30 @@ function onMsg(t,s){
   }
   dirty=true;
 }
+/* אותו שחקן בשני מכשירים: מאחדים התקדמות כך שאף מכשיר לא דורס את השני (רק בתוך אותו epoch, כדי לא להחיות התקדמות אחרי איפוס) */
+function mergeOwn(d){
+  if(d.ep!==cfg.epoch)return;
+  var ch=false,gain=0,ds=d.solved||{};
+  Object.keys(ds).forEach(function(n){if(!me.solved[n]){me.solved[n]=ds[n];gain+=ds[n]||0;ch=true;}});
+  var sc=d.sec?dec(d.sec,me.pw||''):null;me.inv=me.inv||{};me.dig=me.dig||{};
+  if(sc){
+    Object.keys(sc.i||{}).forEach(function(k){var v=sc.i[k];
+      if(v&&typeof v==='object'){var mine=me.inv[k]=me.inv[k]||{};Object.keys(v).forEach(function(q){if(mine[q]==null){mine[q]=v[q];if(k==='rc'&&typeof v[q]==='number')gain+=v[q];if(k==='rep')gain+=20;ch=true;}});}
+      else if(me.inv[k]==null){me.inv[k]=v;ch=true;}});
+    Object.keys(sc.d||{}).forEach(function(k){if(me.dig[k]==null){me.dig[k]=sc.d[k];ch=true;}});
+    if(sc.s!=null&&sc.s<me.sab){me.sab=sc.s;ch=true;}
+  }
+  if((d.w||0)>me.w){me.w=d.w;ch=true;}if((d.h||0)>me.h){me.h=d.h;ch=true;}
+  if(me.fd==null&&d.fd!=null){me.fd=d.fd;ch=true;}if(me.fr==null&&d.fr!=null){me.fr=d.fr;ch=true;}
+  if(d.bonus&&!me.bonus){me.bonus=true;ch=true;}
+  var np=Math.max(me.pts+gain,d.pts||0);if(np!==me.pts){me.pts=np;ch=true;}
+  if(ch){saveMe();dirty=true;}
+}
 function saveMe(){
   if(!me.id)return;
   lsSet('me_'+me.id,me);
   if(!me.name||!netOK)return;
-  pub('s/p/'+me.id,{name:me.name,emoji:me.emoji,tier:me.tier,look:me.look,pts:me.pts,solved:me.solved,w:me.w,h:me.h,bonus:me.bonus,ph:me.ph,jt:me.jt,fd:me.fd,fr:me.fr,sec:enc({i:me.inv,d:me.dig,s:me.sab},me.pw||''),seen:Date.now(),lg:me.lg},true);
+  pub('s/p/'+me.id,{name:me.name,emoji:me.emoji,tier:me.tier,look:me.look,pts:me.pts,solved:me.solved,w:me.w,h:me.h,bonus:me.bonus,ph:me.ph,jt:me.jt,fd:me.fd,fr:me.fr,sec:enc({i:me.inv,d:me.dig,s:me.sab},me.pw||''),seen:Date.now(),lg:me.lg,ep:cfg.epoch},true);
 }
 
 /* ================= SCENE ================= */
@@ -2335,7 +2361,7 @@ function buildChips(){
 function groupStep(mode){
   var g=$('gn').value.trim(),pw=$('gp').value,gm=$('gmsg');
   if(!g||pw.length<4){gm.textContent='הזינו שם קבוצה וסיסמה (לפחות 4 תווים).';return;}
-  resetNet();setGroup(g,pw);cfg={};players={};votes={};fin={phase:'idle'};chatLog=[];
+  resetNet();setGroup(g,pw);outbox={};homeBi=null;netFails=0;cfg={};players={};votes={};fin={phase:'idle'};chatLog=[];
   gm.textContent='מתחבר…';
   var tm=setTimeout(function(){if(onReady)gm.textContent='החיבור איטי, ממשיכים לנסות…';},9000);
   var tries=0,sbi=lsGet('bi_'+gkey);if(typeof sbi==='number')bi=sbi;
@@ -2348,7 +2374,7 @@ function groupStep(mode){
       if(bak&&bak.gname){cfg=bak;pub('s/cfg',cfg,true);gm.textContent='';}
       else{gm.textContent='הקבוצה לא נמצאה או שהסיסמה שגויה. אם יצרתם אותה במכשיר אחר, כנסו ממנו קודם.';resetNet();return;}
     }
-    lsSet('bi_'+gkey,bi%BROKERS.length);
+    lsSet('bi_'+gkey,bi%BROKERS.length);homeBi=bi%BROKERS.length;
     if(mode==='new'){
       if(cfg.gname){gm.textContent='כבר קיימת קבוצה כזו. עברו ל"הצטרפות לקבוצה".';resetNet();return;}
       cfg={gname:gname,epoch:nowT()};pub('s/cfg',cfg,true);
@@ -2378,7 +2404,7 @@ function userStep(){
   }
   lsSet('sess',Object.assign(lsGet('sess')||{},{u:n,w:pw}));
   if(!cfg.admin){cfg=Object.assign({},cfg,{admin:id});pub('s/cfg',cfg,true);}
-  me.lg=((players[id]&&players[id].lg)||[]).concat(Date.now()).slice(-40);$('intro').style.display='none';started=true;dirty=true;saveMe();playBgm();ac();
+  var lgA=(players[id]&&players[id].lg)||[],lgB=(loc&&loc.ph===ph&&loc.lg)||[];me.lg=(lgA.length>=lgB.length?lgA:lgB).concat(Date.now()).slice(-40);$('intro').style.display='none';started=true;dirty=true;saveMe();playBgm();ac();
   if(fin.phase&&fin.phase!=='idle'){lastPhase='idle';onFin();}
   if(!lsGet('howto_'+id)){lsSet('howto_'+id,1);setTimeout(function(){openM('howto');},900);}
   toast(d?('ברוך שובך, '+n+'! ההתקדמות שלך נטענה.'):'ברוכים הבאים! מצאו את 8 הסימנים הזוהרים בחדר ופתרו אותם. מפתח נחושת מוסתר איפשהו בחדר 🔍');
