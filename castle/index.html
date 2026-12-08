@@ -88,6 +88,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
     <div class="pill" id="pts">⭐ 0</div>
     <button class="ib" id="bLead">🏆 דירוג</button>
     <button class="ib" id="bMap">🗺️ מפה</button>
+    <button class="ib" id="bFin" style="display:none;border-color:#ffb347;color:#ffb347">🍩 לפינאלה</button>
     <button class="ib" id="bSus">🕵️ חשודים</button>
     <button class="ib" id="bVisit" style="display:none">🚪 ביקור בחדר</button>
     <button class="ib" id="bLog" style="display:none">📋 יומן ביקורים</button>
@@ -1670,6 +1671,9 @@ function refreshAll(){
   $('cbadge').textContent=unread?('('+unread+')'):'';
   updateDots();$('tkb').style.display=(!STAGE_MODE&&started&&iAmTraitor())?'block':'none';var sb=$('sab');sb.style.display=(!STAGE_MODE&&started&&iAmTraitor()&&(me.sab||0)>0)?'block':'none';sb.textContent='⚡ הפסקת חשמל ('+(me.sab||0)+')';
   $('bVisit').style.display=(started&&!STAGE_MODE)?'':'none';$('bLog').style.display=(started&&!STAGE_MODE)?'':'none';
+  /* פינאלה: מי שסגר בטעות (✕ או ESC) את חלון המשחק/ההצבעה/החשיפה יכול לפתוח אותו שוב, אחרת אין דרך חזרה עד רענון */
+  var fbt=$('bFin'),fLab={donut:'🍩 לסופגניות',run:'🏃 לריצה',vote:'🗳️ להצבעה',reveal:'🏁 לחשיפה'}[fin.phase||'idle'];
+  fbt.style.display=(started&&!STAGE_MODE&&fLab&&!$('fgame').classList.contains('open')&&!$('vote').classList.contains('open')&&!$('reveal').classList.contains('open'))?'':'none';if(fLab)fbt.textContent=fLab;
   $('vbar').style.display=(visiting&&!STAGE_MODE)?'flex':'none';
   if(visiting){var vp=players[visiting];$('vname').textContent='🚪 אתם בחדר של '+(vp?vp.name:'?');var rc=(vlogs[visiting]||{})[me.id]||{};$('vHelp').disabled=!!rc.a;$('vHelp').textContent=rc.a?'🎁 כבר עזרת':'🎁 עזרה (+10)';$('vSteal').style.display=iAmTraitor()?'':'none';$('vSteal').disabled=!!rc.s;}
   if(litAll===8&&!STAGE_MODE&&!window.__allLit){window.__allLit=1;burst();}
@@ -1731,6 +1735,7 @@ function renderNotes(){
 }
 $('bLead').addEventListener('click',function(){renderLeader();openM('lead');});
 $('bSus').addEventListener('click',function(){renderSus();openM('sus');});
+$('bFin').addEventListener('click',function(){lastPhase='idle';onFin();$('bFin').style.display='none';});
 $('bHow').addEventListener('click',function(){openM('howto');});
 $('bNotes').addEventListener('click',function(){renderNotes();openM('notes');});
 (function(){var e=$('emotes');EMOTES.forEach(function(m){var b=el('button','',m);b.addEventListener('click',function(){myEmote={r:m,rt:Date.now()};e.classList.remove('open');$('bEmo').classList.remove('on');posDirty=true;sfx('chat');var f=el('div','emoF',m);document.body.appendChild(f);setTimeout(function(){f.remove();},1700);toast('שלחתם '+m+' לכל מי שבחדר');});e.appendChild(b);});
