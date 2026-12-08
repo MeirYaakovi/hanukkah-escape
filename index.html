@@ -446,9 +446,6 @@ function onMsg(t,s){
       if(!STAGE_MODE&&started&&me.id&&teamOf(me.id)!==o2.t){darkUntil=Math.max(darkUntil,Date.now()+1800);sfx('zap');toast('🕯️ הנרות הבהבו… מישהו כיבה נר?');}
     }else if(a[1]==='fmap'){
       if(!STAGE_MODE&&started&&me.id&&teamOf(me.id)!==o2.t){toast('🧭 הודעת מפה: '+String(o2.m||'').slice(0,80));sfx('chat');}
-    }else if(a[1]==='ann'){
-      if(!STAGE_MODE&&!started)return;
-      var am=String(o2.m||'').slice(0,140);if(!am)return;window.__lastAnn=am;showAnn(am);sfx('ok');
     }else if(a[1]==='fake'){
       if(!STAGE_MODE&&started&&me.id&&teamOf(me.id)!==o2.t){
         if(o2.k==='room'){var rr=ROOMS[o2.r|0];if(rr){toast('👣 זוהתה כניסה ל'+rr.name+' '+rr.emoji);feedLine({e:'👣',n:'יומן הטירה',m:'מישהו נכנס ל'+rr.name,t:''});sfx('ok');}}
@@ -462,7 +459,7 @@ function onMsg(t,s){
       if(o2.k==='fanfare'){toast('🎉 המארח מברך את כולם: כל הכבוד על ההתקדמות!');sfx('fan');return;}
       if(o2.k==='hint'&&o2.m){showAnn(String(o2.m).slice(0,140));var ab=$('annBanner');if(ab)ab.textContent='💡 רמז מהמארח: '+String(o2.m).slice(0,140);feedLine({e:'💡',n:'המארח',m:String(o2.m).slice(0,140),t:''});sfx('ok');return;}
       if(o2.k==='lights'){darkUntil=0;dirty=true;toast('💡 המארח החזיר את החשמל');sfx('ok');}
-      else if(o2.m){showAnn(String(o2.m).slice(0,140));sfx('chat');}
+      else if(o2.m){window.__lastAnn=String(o2.m).slice(0,140);showAnn(window.__lastAnn);sfx('chat');}
     }
     return;
   }
