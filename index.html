@@ -266,6 +266,8 @@ function $(id){return document.getElementById(id);}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function h32(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
 function norm(s){return String(s||'').replace(/[֑-ׇ]/g,'').replace(/[\s"'׳״.,!?-]/g,'').replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ');}
+/* נרמול תשובות לחידות בלבד (לא משמש למפתחות קבוצה/שחקן): ללא ניקוד, רווחים וסימני פיסוק, אותיות סופיות ואותיות לועזיות קטנות */
+function normAns(s){return String(s||'').toLowerCase().replace(/[֑-ׇ]/g,'').replace(/[\s"'`´’‘”“׳״.,;:!?()\[\]\-–—_]/g,'').replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ');}
 var LS='hnk9_';
 function lsGet(k){try{return JSON.parse(localStorage.getItem(LS+k));}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}}
@@ -1573,6 +1575,15 @@ function bubbleSprite(emoji){
   var t=canvasTex(128,128,function(g,w,h){g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.arc(64,58,52,0,6.3);g.fill();g.font='64px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(emoji,64,64);});
   var s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(0.6,0.6,1);s.renderOrder=7;return s;
 }
+/* שחרור זיכרון GPU של אובייקט שמוסר מהסצנה (גיאומטריה, חומרים ומרקמים) */
+function disposeObj(o){
+  if(!o)return;
+  o.traverse(function(m){
+    if(m.geometry&&m.geometry.dispose)m.geometry.dispose();
+    var ms=m.material?(Array.isArray(m.material)?m.material:[m.material]):[];
+    ms.forEach(function(x){if(x.map&&x.map.dispose)x.map.dispose();if(x.dispose)x.dispose();});
+  });
+}
 var avatars={};
 function updateAvatars(dt,t){
   var now=Date.now();
@@ -1582,7 +1593,7 @@ function updateAvatars(dt,t){
     var o=posMap[id];if(typeof o.n!=='string'||typeof o.x!=='number'||typeof o.z!=='number')return;
     var lk=o.l&&o.l.length===3?{sk:o.l[0],co:o.l[1],h:o.l[2]}:{sk:0,co:0,h:0};
     var key=o.n+'|'+(o.e||'')+'|'+lk.sk+lk.co+lk.h,a=avatars[id];
-    if(a&&a.key!==key){scene.remove(a.g);a=null;}
+    if(a&&a.key!==key){scene.remove(a.g);disposeObj(a.g);a=null;}
     if(!a){var g=buildFigure(lk);var lab=labelSprite(String(o.e||'').slice(0,4)+' '+o.n.slice(0,14));lab.position.y=1.75;g.add(lab);g.position.set(o.x,0,o.z);scene.add(g);a=avatars[id]={g:g,key:key,px:o.x,pz:o.z,bub:null,bkey:''};}
     var g2=a.g,dx=o.x-g2.position.x,dz=o.z-g2.position.z;
     if(Math.abs(dx)+Math.abs(dz)>8){g2.position.x=o.x;g2.position.z=o.z;dx=0;dz=0;}else{g2.position.x+=dx*Math.min(1,dt*8);g2.position.z+=dz*Math.min(1,dt*8);}
@@ -1591,10 +1602,10 @@ function updateAvatars(dt,t){
     var sp=Math.hypot(dx,dz)/Math.max(dt,0.001),amp=Math.min(1,sp/1.2)*0.7*Math.sin(t*9);
     g2.userData.legs[0].rotation.x=amp;g2.userData.legs[1].rotation.x=-amp;g2.userData.arms[0].rotation.x=-amp;g2.userData.arms[1].rotation.x=amp;
     var show=o.r&&o.rl&&now-o.rl<3800;
-    if(show&&a.bkey!==o.r){if(a.bub)g2.remove(a.bub);a.bub=bubbleSprite(o.r);a.bub.position.y=2.25;g2.add(a.bub);a.bkey=o.r;}
-    if(!show&&a.bub){g2.remove(a.bub);a.bub=null;a.bkey='';}
+    if(show&&a.bkey!==o.r){if(a.bub){g2.remove(a.bub);disposeObj(a.bub);}a.bub=bubbleSprite(o.r);a.bub.position.y=2.25;g2.add(a.bub);a.bkey=o.r;}
+    if(!show&&a.bub){g2.remove(a.bub);disposeObj(a.bub);a.bub=null;a.bkey='';}
   });
-  Object.keys(avatars).forEach(function(id){if(!posMap[id]){scene.remove(avatars[id].g);delete avatars[id];}});
+  Object.keys(avatars).forEach(function(id){if(!posMap[id]){scene.remove(avatars[id].g);disposeObj(avatars[id].g);delete avatars[id];}});
 }
 
 /* ================= UI HELPERS ================= */
@@ -1787,6 +1798,11 @@ function renderAnswer(){
   var q=el('p','',st.q);q.style.cssText='font-size:16px;font-weight:600;opacity:1';box.appendChild(q);
   var R=R_TYPES[st.type];if(R)R(box,st);else box.appendChild(el('p','','שלב לא נתמך'));
 }
+/* התאמת תשובה טקסטואלית: אחרי נרמול, ומתעלמים גם מ״ה״ הידיעה בתחילת התשובה (פיל = הפיל) */
+function stripHe(x){return x.length>=4&&x.charAt(0)==='ה'?x.slice(1):x;}
+function ansMatch(list,v){var n=normAns(v);if(!n)return false;var n2=stripHe(n);return list.some(function(a){var k=normAns(a);return k===n||stripHe(k)===n2;});}
+/* מספר: רק ספרות (עם רווחים/פסיקים בין אלפים); ״0.5״ או ״1/2״ אינם מתקבלים כ-5 או 12 */
+function parseNum(v){var t=String(v).replace(/[\s,\u200e\u200f]/g,'');return /^-?\d+$/.test(t)?parseInt(t,10):NaN;}
 function inputRow(box,ph,tel,check){
   var inp=el('input','in');inp.type=tel?'tel':'text';inp.setAttribute('dir','rtl');inp.autocomplete='off';inp.placeholder=ph;box.appendChild(inp);
   var g=el('button','go','בדיקה');box.appendChild(g);
@@ -1794,8 +1810,8 @@ function inputRow(box,ph,tel,check){
   g.addEventListener('click',go);inp.addEventListener('keydown',function(e){if(e.key==='Enter')go();});
 }
 var R_TYPES={
- text:function(box,st){inputRow(box,'התשובה',false,function(v){var ok=st.ans.some(function(a){return norm(a)===norm(v);});if(ok)solve();else{wrong();}});},
- num:function(box,st){inputRow(box,'מספר',true,function(v){var x=parseInt(String(v).replace(/[^\d-]/g,''),10);if(x===st.ans)solve();else wrong();});},
+ text:function(box,st){inputRow(box,'התשובה',false,function(v){var ok=ansMatch(st.ans,v);if(ok)solve();else{wrong();}});},
+ num:function(box,st){inputRow(box,'מספר',true,function(v){var x=parseNum(v);if(x===st.ans)solve();else wrong();});},
  choice:function(box,st){var o=el('div','opts');st.opts.forEach(function(t,i){var b=el('button','opt',t);b.addEventListener('click',function(){if(i===st.ans)solve();else wrong();});o.appendChild(b);});box.appendChild(o);},
  order:function(box,st){
   if(!cur.sh)cur.sh=shuf(st.items,Math.random);var seq=[];
@@ -1869,7 +1885,7 @@ var R_TYPES={
   var inp=el('input','in');inp.type='tel';inp.autocomplete='off';inp.placeholder='התשובה';var go=el('button','go','התחל');
   function show(){disp.textContent=qs[i].t+' = ?';inp.value='';inp.focus();}
   function startRound(){gen();i=0;t0=Date.now();clearInterval(tm);tm=addT(setInterval(function(){var left=st.secs-(Date.now()-t0)/1000;tl.textContent='שאלה '+(i+1)+' מתוך '+st.count+' · נשארו '+Math.max(0,Math.ceil(left))+' שניות';if(left<=0){clearInterval(tm);disp.textContent='הזמן נגמר ⏱';go.textContent='שוב';go.style.display='';inp.style.display='none';wrong();}},200));go.style.display='none';inp.style.display='';show();}
-  function submit(){var v=parseInt(inp.value,10);if(v===qs[i].a){i++;sfx('pick');if(i>=qs.length){clearInterval(tm);solve();return;}show();}else{inp.value='';wrong();}}
+  function submit(){if(!qs.length||i>=qs.length||inp.style.display==='none')return;var v=parseNum(inp.value);if(v===qs[i].a){i++;sfx('pick');if(i>=qs.length){clearInterval(tm);solve();return;}show();}else{inp.value='';wrong();}}
   inp.style.display='none';box.appendChild(inp);box.appendChild(go);go.addEventListener('click',startRound);inp.addEventListener('keydown',function(e){if(e.key==='Enter')submit();});
   var ok=el('button','sm','אישור');ok.style.marginTop='6px';ok.addEventListener('click',submit);box.appendChild(ok);
  }
@@ -2115,9 +2131,12 @@ function openCat(filter){
     var x=el('button','sm',String(i+1));x.style.padding='6px 0';x.title=p.title;
     x.addEventListener('click',function(){
       det.innerHTML='';det.appendChild(el('h3','','#'+(i+1)+' · '+p.title));
-      det.appendChild(el('p','','קטגוריה: '+p.cat+' · רמה '+p.lvl+' · סוג: '+p.type+' · '+p.id));
+      det.appendChild(el('p','','קטגוריה: '+(CATH[p.cat]||p.cat)+' · רמה '+p.lvl+' · סוג: '+p.type+' · '+p.id));
       if(p.q)det.appendChild(el('p','','❓ '+p.q));
-      Object.keys(p).forEach(function(k){if(['id','cat','lvl','title','type','q','hint','why'].indexOf(k)>=0)return;var v=fmtAns(p[k]);if(v)det.appendChild(el('p','',(k==='ans'?'✅ תשובה: ':k+': ')+v));});
+      var KH={opts:'אפשרויות',items:'הסדר הנכון',pairs:'זוגות',pool:'סמלים',len:'אורך הרצף',show_ms:'זמן הצגה (מילישניות)',count:'מספר שאלות',max:'מספר מרבי',ops:'פעולות',secs:'שניות',target:'מספר הקשות',icon:'סמל',zone:'רוחב אזור',rounds:'סיבובים',speed:'מהירות',icon_wait:'סמל המתנה',icon_go:'סמל התחלה',max_ms:'זמן תגובה מרבי (מילישניות)',size:'גודל',shuffle:'ערבוב',icon_on:'סמל דולק',icon_off:'סמל כבוי',base:'סמל רגיל',odd:'סמל החריג'};
+      Object.keys(p).forEach(function(k){if(['id','cat','lvl','title','type','q','hint','why'].indexOf(k)>=0)return;
+        if(k==='ans'&&p.type==='choice'&&p.opts&&p.opts[p.ans]!=null){det.appendChild(el('p','','✅ תשובה: '+p.opts[p.ans]));return;}
+        var v=fmtAns(p[k]);if(v)det.appendChild(el('p','',(k==='ans'?'✅ תשובה: ':(KH[k]||k)+': ')+v));});
       if(p.hint)det.appendChild(el('p','','💡 רמז: '+p.hint));
       if(p.why)det.appendChild(el('p','','📖 הסבר: '+p.why));
     });grid.appendChild(x);

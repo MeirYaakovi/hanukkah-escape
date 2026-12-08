@@ -321,7 +321,7 @@ var DEF={
  secret:{id:'b_secret',b:[5.25,13.75,30.25,37.75],spawn:[6.6,34,-PI/2]}
 };
 var RM={};
-Object.keys(DEF).forEach(function(k){RM[k]={A:new Atlas(1024,512),B:null};RM[k].B=new Builder(RM[k].A);});
+Object.keys(DEF).forEach(function(k){RM[k]={A:new Atlas(1024,(k==='hall'||k==='storage')?1024:512),B:null};RM[k].B=new Builder(RM[k].A);});
 function secretOpen(){var m=C.me;return !!(m&&m.inv&&m.inv.bsafe);}
 Object.keys(DEF).forEach(function(k){var d=DEF[k];d.cx=(d.b[0]+d.b[1])/2;d.cz=(d.b[2]+d.b[3])/2;
   var def={id:d.id,name:NAMES[k],emoji:EMO[k],floor:-1,y:FY,b:d.b,spawn:d.spawn,cx:d.cx,cz:d.cz};
