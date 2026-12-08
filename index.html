@@ -26,7 +26,7 @@ input{font:inherit}
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;z-index:2}
-#top{position:absolute;top:8px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:5px}
+#top{position:absolute;top:8px;left:0;right:124px;display:flex;flex-direction:column;align-items:center;gap:5px}
 #candles{display:flex;gap:7px;direction:ltr;align-items:flex-end;background:rgba(10,8,20,.6);padding:7px 13px;border-radius:14px}
 .cd{width:10px;height:24px;border-radius:3px;background:#3a3550;transition:background .4s}
 .cd.sh{height:32px}
@@ -35,9 +35,11 @@ input{font:inherit}
 #left{position:absolute;top:96px;left:8px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
 #right{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .nd{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;box-shadow:0 0 6px #ff3b30;margin-inline-start:5px;vertical-align:middle}
-.ib{pointer-events:auto;background:rgba(10,8,20,.65);border:1px solid rgba(255,179,71,.4);border-radius:12px;padding:6px 10px;font-size:13px}
-#toast{position:absolute;top:150px;left:50%;transform:translateX(-50%);max-width:84%;text-align:center;background:rgba(10,8,20,.88);border:1px solid rgba(255,179,71,.5);padding:9px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .35s}
+.ib{pointer-events:auto;background:rgba(10,8,20,.65);border:1px solid rgba(255,179,71,.4);border-radius:12px;padding:6px 10px;font-size:13px;min-height:32px}
+#bSnd{min-width:44px}
+#toast{position:absolute;top:196px;left:8px;width:max-content;max-width:calc(100% - 140px);box-sizing:border-box;pointer-events:none;text-align:center;background:rgba(10,8,20,.88);border:1px solid rgba(255,179,71,.5);padding:9px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .35s}
 #toast.show{opacity:1}
+body.stage #toast{left:50%;transform:translateX(-50%);max-width:84%}
 #cross{position:absolute;top:50%;left:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.65)}
 #traitor{position:absolute;bottom:160px;left:0;right:0;text-align:center;font-size:13px;color:#ff8a7a;display:none}
 .joy{position:absolute;bottom:28px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);pointer-events:auto!important;touch-action:none}
@@ -46,7 +48,7 @@ input{font:inherit}
 .jl{position:absolute;bottom:140px;font-size:11px;opacity:.5}
 #mid{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center}
 #mid .ib{font-size:20px;padding:8px 14px}
-#emotes{display:none;gap:6px;background:rgba(10,8,20,.8);border-radius:14px;padding:6px;pointer-events:auto;flex-wrap:wrap;justify-content:center;max-width:120px}
+#emotes{display:none;gap:6px;background:rgba(10,8,20,.8);border-radius:14px;padding:6px;pointer-events:auto;flex-wrap:wrap;justify-content:center;max-width:104px}
 .tcols{display:flex;gap:8px;direction:rtl}.tcol{flex:1;min-width:0;border:2px solid;border-radius:10px;overflow:hidden}.tch{padding:6px;text-align:center;font-weight:700;font-size:14px}.tcol .lrow{padding:4px 6px;font-size:13px}
 #emotes.open{display:flex}
 #bEmo.on{background:rgba(255,179,71,.35);border-color:#ffb347}
@@ -60,7 +62,7 @@ input{font:inherit}
 .tabs button{flex:1;background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:12px;padding:8px;font-size:14px}
 .tabs button.sel{border-color:var(--gold);background:rgba(255,179,71,.22)}
 #chatList{height:40vh;overflow:auto;font-size:14px;line-height:1.55;padding:4px 2px;background:rgba(255,255,255,.04);border-radius:10px;margin-bottom:8px}
-.cm{margin:3px 6px}.cm b{color:var(--gold);font-weight:600}.cm.me b{color:#7fe0a0}.cm.tm{border-right:3px solid #ffb347;padding-right:6px}
+.cm{margin:3px 6px;overflow-wrap:anywhere}.cm b{color:var(--gold);font-weight:600}.cm.me b{color:#7fe0a0}.cm.tm{border-right:3px solid #ffb347;padding-right:6px}
 #chatFeed{position:fixed;left:50%;transform:translateX(-50%);bottom:190px;width:min(88vw,540px);height:150px;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none;z-index:6;overflow:hidden}
 .fl{color:#6dff8a;text-shadow:0 0 6px #000,0 1px 3px #000,0 0 2px #000;font-size:15px;font-weight:600;text-align:center;padding:1px 0;animation:flup 9s linear forwards}
 .fl.tm{color:#ffd36d}
@@ -68,6 +70,7 @@ body.stage .fl{font-size:22px}
 @keyframes flup{0%{opacity:0;transform:translateY(8px)}4%{opacity:1;transform:none}65%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
 #sab{display:none;font-size:13px!important;border-color:rgba(255,100,80,.6)}
 .errm{color:#ff9a8a;font-size:13px;min-height:18px;margin-top:6px}
+body.stage #top{right:0}
 body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage .jl{display:none}
 </style>
 <div id="hud">
@@ -113,9 +116,9 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 .modal{position:fixed;inset:0;z-index:20;background:rgba(5,4,12,.74);display:none;align-items:center;justify-content:center;padding:14px}
 .modal.open{display:flex}
 .card{position:relative;width:100%;max-width:380px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid rgba(255,179,71,.45);border-radius:18px;padding:16px 16px 14px;box-sizing:border-box;-webkit-user-select:text;user-select:text}
-.card h2{margin:0 0 6px;font-size:20px;color:var(--gold);padding-left:30px}
+.card h2{margin:0 0 6px;font-size:20px;color:var(--gold);padding-left:44px;min-height:30px}
 .card p{margin:0 0 10px;font-size:14px;line-height:1.5;opacity:.92}
-.x{position:absolute;top:8px;left:8px;background:none;border:0;font-size:20px;opacity:.7}
+.x{position:absolute;top:2px;left:2px;width:44px;height:44px;padding:0;background:none;border:0;font-size:20px;opacity:.7}
 .frag{background:rgba(255,179,71,.1);border:1px dashed rgba(255,179,71,.5);border-radius:12px;padding:9px 11px;margin:0 0 10px;font-size:14px;line-height:1.5}
 .frag b{display:block;font-size:11px;opacity:.7;font-weight:400;margin-bottom:3px}
 .frag div{margin-top:3px}
@@ -126,7 +129,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 .seq{min-height:34px;font-size:24px;text-align:center;letter-spacing:6px;margin:6px 0}
 .in{width:100%;box-sizing:border-box;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:11px;font-size:20px;text-align:center;color:var(--ink);-webkit-user-select:text;user-select:text}
 .go{width:100%;margin-top:8px;background:var(--gold);color:#2a1606;border:0;border-radius:12px;padding:11px;font-size:16px;font-weight:700}
-.sm{background:none;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 10px;font-size:12px}
+.sm{background:none;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 10px;font-size:12px;min-height:34px}
 .msg{min-height:20px;font-size:13px;margin-top:6px;text-align:center}
 .shake{animation:sh .35s}
 @keyframes sh{20%{transform:translateX(-8px)}50%{transform:translateX(8px)}80%{transform:translateX(-4px)}}
@@ -186,7 +189,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
   <div style="display:flex;gap:6px"><input class="in" id="chatIn" maxlength="140" placeholder="כתבו הודעה…" style="font-size:16px;text-align:right"><button class="go" id="chatSend" style="width:auto;margin:0;padding:0 16px">שלח</button></div>
   <p class="hint">"לכולם" נראה לשתי הקבוצות. "🔒 לצוות" נראה רק לקבוצה שלכם, אבל גם המתייוון שלכם קורא אותו… 😉</p></div></div>
 <div class="modal" id="tkm"><div class="card"><h2>😈 כלי המתייוון</h2><p>רק אתה רואה את זה. כל כלי מוגבל במספר פעמים ובהמתנה של 30 שניות.</p><div id="tkList"></div><div class="msg" id="tkMsg"></div></div></div>
-<div class="modal" id="adm"><div class="card" style="max-width:96vw;width:640px"><button class="x" data-close="adm">✕</button><h2>📊 מחוברים והיסטוריית כניסות</h2><div id="admSum" class="hint"></div><div style="overflow:auto;max-height:62vh"><table id="admT" style="width:100%;border-collapse:collapse;font-size:13px"></table></div></div></div>
+<div class="modal" id="adm"><div class="card" style="max-width:96vw;width:640px"><button class="x" data-close="adm">✕</button><h2>📊 מחוברים והיסטוריית כניסות</h2><div id="admSum" class="hint"></div><div style="overflow:auto;max-height:62vh"><table id="admT" style="width:100%;border-collapse:collapse;font-size:12px;table-layout:auto"></table></div></div></div>
 <div class="modal" id="vote"><div class="card"><h2>🗳️ הצבעה: מי המתייוון שלנו?</h2><p>בחרו מחבר קבוצה אחד את מי שלדעתכם עובד בשביל הקבוצה השנייה. אי אפשר להצביע על עצמכם. צדקתם: +150.</p><div id="voteList"></div><div class="msg" id="voteMsg"></div></div></div>
 <div class="modal" id="reveal"><div class="card" style="text-align:center"><h2 style="padding:0">הפרשה נחשפת…</h2><div id="revBody"></div><button class="go" id="revOk">סגור</button></div></div>
 <div class="modal" id="cat"><div class="card" style="max-width:640px"><button class="x" data-close="cat">✕</button><h2>📋 כל החידות</h2><div id="catBody"></div></div></div>
@@ -201,7 +204,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
   <div class="hostrow"><button class="sm" id="hostAdm">📊 טבלת מחוברים והיסטוריית כניסות</button></div>
   <div class="hostrow"><button class="sm" id="hostCat">📋 כל 160 החידות (תצוגת מארח)</button></div>
   <div class="hostrow"><button class="sm" id="hostWipe" style="border-color:#ff8a7a;color:#ff8a7a">🧹 אפס את כל המשחק</button></div>
-  <p class="hint">מסך משותף לטלוויזיה: פתחו את הכתובת עם <b>#stage</b> בסוף, והזינו שם קבוצה וסיסמה. מועד הפינאלה, ההגרלה והשלבים נקבעים כאן בלבד, לפי שעון אמין ולא לפי שעון הטלפון של השחקנים.</p>
+  <p class="hint">מסך משותף לטלוויזיה: פתחו את הכתובת עם <b><bdi dir="ltr">#stage</bdi></b> בסוף, והזינו שם קבוצה וסיסמה. מועד הפינאלה, ההגרלה והשלבים נקבעים כאן בלבד, לפי שעון אמין ולא לפי שעון הטלפון של השחקנים.</p>
 </div></div>
 
 <style>
@@ -873,12 +876,12 @@ function travelTo(id){
   curRoom=r;markSeen(r);camera.position.x=sp[0];camera.position.z=sp[1];camera.position.y=1.55+(r.y||0);yaw=sp[2];pitch=0;posDirty=true;
   closeM('map');if(r.id==='archive')drawArchive();toast(r.emoji+' '+r.name);sfx('pick');return true;
 }
-var mapLevel='all';
+var mapLevel='all',mapTouched=false;
 function renderMap(){
   var b=$('mapBody');updateLocks();b.innerHTML='';
   var LV=[['all','🗺️ הכול'],[3,'🏚️ גג'],[2,'⬆️ קומה 2'],[0,'🏠 קרקע'],[1,'🚪 חוץ ויציאות'],[-1,'⬇️ מרתף']];
   var bar=el('div','hostrow');
-  LV.forEach(function(l){if(l[0]!=='all'&&!ROOMS.some(function(r){return r.floor===l[0];}))return;var x=el('button','sm',l[1]);if(mapLevel===l[0])x.style.borderColor='#ffb347';x.addEventListener('click',function(){mapLevel=l[0];renderMap();});bar.appendChild(x);});
+  LV.forEach(function(l){if(l[0]!=='all'&&!ROOMS.some(function(r){return r.floor===l[0];}))return;var x=el('button','sm',l[1]);if(mapLevel===l[0])x.style.borderColor='#ffb347';x.addEventListener('click',function(){mapLevel=l[0];mapTouched=true;renderMap();});bar.appendChild(x);});
   b.appendChild(bar);
   var rs=ROOMS.filter(function(r){return mapLevel==='all'||r.floor===mapLevel;});
   if(!rs.length){b.appendChild(el('p','','אין חדרים בקומה הזו עדיין.'));return;}
@@ -887,7 +890,7 @@ function renderMap(){
   var pad=1.5;x0-=pad;x1+=pad;z0-=pad;z1+=pad;
   var W=x1-x0,H=z1-z0,NS='http://www.w3.org/2000/svg';
   function se(t,a){var e=document.createElementNS(NS,t);Object.keys(a).forEach(function(k){e.setAttribute(k,a[k]);});return e;}
-  var svg=se('svg',{viewBox:x0+' '+z0+' '+W+' '+H,width:'100%'});svg.style.cssText='background:#0d0a1c;border-radius:12px;max-height:62vh;touch-action:manipulation';
+  var svg=se('svg',{viewBox:x0+' '+z0+' '+W+' '+H,width:'100%'});svg.style.cssText='background:#0d0a1c;border-radius:12px;touch-action:manipulation'+(mapLevel==='all'?';min-width:820px':';max-height:62vh');
   /* x הפוך לתצוגה: מזרח (+x) בצד ימין, צפון למעלה */
   var counts={};Object.keys(posMap).forEach(function(i2){var o=posMap[i2];if(typeof o.x==='number'&&typeof o.z==='number'){var k=roomOfPos(o.x,o.z);counts[k]=(counts[k]||0)+1;}});
   /* פתחים */
@@ -910,10 +913,10 @@ function renderMap(){
   if(mapLevel==='all'||(ridx(roomOfPos(camera.position.x,camera.position.z)).floor===mapLevel))svg.appendChild(me2);
   /* שחקנים אחרים */
   Object.keys(posMap).forEach(function(i3){var o=posMap[i3];if(i3===me.id||typeof o.x!=='number')return;var tm=teamOf(i3);svg.appendChild(se('circle',{cx:o.x,cy:o.z,r:0.32,fill:tm==='r'?'#ff5a5a':'#5a9aff',stroke:'#fff','stroke-width':0.08}));});
-  b.appendChild(svg);
+  var mw=el('div','');mw.id='mapWrap';mw.style.cssText='overflow-x:auto;overflow-y:hidden;border-radius:12px;direction:ltr';mw.appendChild(svg);b.appendChild(mw);if(mapLevel==='all'){mw.scrollLeft=(mw.scrollWidth-mw.clientWidth)/2;}
   b.appendChild(el('p','hint','לחיצה על חדר מעבירה אליו אם הוא פתוח. 🟡 פתח פתוח · 🔴 נעול · 🟠 אתם · 🔴🔵 שחקנים'));
 }
-$('bMap').addEventListener('click',function(){renderMap();openM('map');});
+$('bMap').addEventListener('click',function(){if(!mapTouched&&curRoom&&typeof curRoom.floor==='number'&&ROOMS.some(function(r){return r.floor===curRoom.floor;}))mapLevel=curRoom.floor;renderMap();openM('map');});
 var codeCfg=null;
 function openCode(c){
   if(me.inv&&me.inv[c.k]){toast(c.done);return;}
@@ -1533,12 +1536,12 @@ function updateAvatars(dt,t){
 
 /* ================= UI HELPERS ================= */
 var toastEl=$('toast'),toastT=0;
-function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('show');},3200);}
+function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('show');},Math.min(9000,Math.max(3200,1800+String(t).length*70)));}
 function openM(id){$(id).classList.add('open');}
-function closeM(id){$(id).classList.remove('open');}
+function closeM(id){$(id).classList.remove('open');if(id==='pz')clearT();else if(id==='fgame')fgClear();}
 /* סגירה יזומה בלבד: ESC או לחיצה מחוץ לחלון */
-document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=document.querySelectorAll('.modal.open');if(!o.length)return;o[o.length-1].classList.remove('open');e.preventDefault();});
-document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('pointerdown',function(e){m._bd=(e.target===m);});m.addEventListener('click',function(e){if(e.target===m&&m._bd){m.classList.remove('open');}m._bd=false;});});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=document.querySelectorAll('.modal.open');if(!o.length)return;closeM(o[o.length-1].id);e.preventDefault();});
+document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('pointerdown',function(e){m._bd=(e.target===m);});m.addEventListener('click',function(e){if(e.target===m&&m._bd){closeM(m.id);}m._bd=false;});});
 document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',function(){closeM(b.getAttribute('data-close'));});});
 function fmtCount(ms){
   if(ms<=0)return 'הפינאלה התחיל!';
@@ -1790,7 +1793,7 @@ var R_TYPES={
   if(!b.some(function(v){return v;}))press(0,b);
   var g=el('div');g.style.cssText='display:grid;grid-template-columns:repeat('+n+',1fr);gap:6px;direction:ltr;margin:8px 0';box.appendChild(g);
   box.appendChild(el('p','hint','לחיצה הופכת את המשבצת ואת שכנותיה. המטרה: לכבות את כל האורות.'));
-  function draw(){g.textContent='';b.forEach(function(v,i){var c=el('button','opt',v?st.icon_on:st.icon_off);c.style.cssText+=';flex:none;font-size:26px;padding:10px 0;'+(v?'background:rgba(255,179,71,.3)':'opacity:.7');c.addEventListener('click',function(){press(i,b);sfx('pick');draw();if(!b.some(function(x){return x;}))solve();});g.appendChild(c);});}
+  function draw(){g.textContent='';b.forEach(function(v,i){var c=el('button','opt',v?st.icon_on:st.icon_off);c.style.cssText+=';flex:none;min-width:0;font-size:26px;padding:10px 0;'+(v?'background:rgba(255,179,71,.3)':'opacity:.7');c.addEventListener('click',function(){press(i,b);sfx('pick');draw();if(!b.some(function(x){return x;}))solve();});g.appendChild(c);});}
   draw();},
  odd:function(box,st){
   var round=0,info=el('div','msg',''),g=el('div');g.style.cssText='display:grid;grid-template-columns:repeat('+st.size+',1fr);gap:4px;margin:8px 0;direction:ltr';box.appendChild(info);box.appendChild(g);
@@ -2033,7 +2036,8 @@ function openCat(filter){
   var cats={};POOL.forEach(function(p){cats[p.cat]=1;});
   var bar=el('div','hostrow');
   var all=el('button','sm','הכול');all.addEventListener('click',function(){openCat(null);});bar.appendChild(all);
-  Object.keys(cats).forEach(function(c){var x=el('button','sm',c);x.addEventListener('click',function(){openCat(c);});bar.appendChild(x);});
+  var CATH={hanukkah:'חנוכה',math:'חשבון',logic:'היגיון',words:'מילים',general:'ידע כללי',minigame:'מיני-משחק',observe:'תצפית'};
+  Object.keys(cats).forEach(function(c){var x=el('button','sm',CATH[c]||c);x.addEventListener('click',function(){openCat(c);});bar.appendChild(x);});
   b.appendChild(bar);
   var grid=el('div','');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin:8px 0';
   var det=el('div','');det.style.cssText='border:1px solid #d8a64a;border-radius:10px;padding:10px;min-height:60px;text-align:right;direction:rtl';det.textContent='לחצו על מספר כדי לראות את החידה.';
@@ -2060,11 +2064,11 @@ function renderAdm(){
   var tb=$('admT');tb.textContent='';var R=roster(),ids=Object.keys(R);
   var on=ids.filter(isOnline).length;
   $('admSum').textContent='מחוברים עכשיו: '+on+' מתוך '+ids.length+' · 🔵 '+ids.filter(function(i){return teamOf(i)==='b';}).length+' · 🔴 '+ids.filter(function(i){return teamOf(i)==='r';}).length+' · מתעדכן כל 5 שניות';
-  var hr=el('tr');['','שחקן','קבוצה','נק׳','כניסה אחרונה','פעילות אחרונה','כניסות'].forEach(function(h){var th=el('th','',h);th.style.cssText='padding:5px;text-align:right;border-bottom:1px solid #6a5a7a;position:sticky;top:0;background:#1d1733';hr.appendChild(th);});tb.appendChild(hr);
+  var hr=el('tr');['','שחקן','קבוצה','נק׳','כניסה אחרונה','פעילות אחרונה','כניסות'].forEach(function(h){var th=el('th','',h);th.style.cssText='padding:4px 3px;text-align:right;border-bottom:1px solid #6a5a7a;position:sticky;top:0;background:#1d1733';hr.appendChild(th);});tb.appendChild(hr);
   ids.sort(function(a,b){return (isOnline(b)?1:0)-(isOnline(a)?1:0)||((((players[b]||{}).seen)||0)-(((players[a]||{}).seen)||0));}).forEach(function(id){
     var pl=players[id]||{},lg=(id===me.id?me.lg:pl.lg)||[],tr=el('tr');tr.style.cursor='pointer';
     var cells=[isOnline(id)?'🟢':'⚪',(R[id].emoji||'')+' '+R[id].name,TE[teamOf(id)]||'',String(effPts(id)),fmtT(lg[lg.length-1]),isOnline(id)?'עכשיו':fmtT(id===me.id?Date.now():pl.seen),String(lg.length)];
-    cells.forEach(function(c){var td=el('td','',c);td.style.cssText='padding:5px;border-bottom:1px solid #2a2340';tr.appendChild(td);});
+    cells.forEach(function(c){var td=el('td','',c);td.style.cssText='padding:4px 3px;border-bottom:1px solid #2a2340';tr.appendChild(td);});
     tb.appendChild(tr);
     tr.addEventListener('click',function(){var nx=tr.nextSibling;if(nx&&nx.className==='admH'){nx.remove();return;}var h=el('tr','admH'),td=el('td','','היסטוריית כניסות: '+(lg.length?lg.slice().reverse().map(fmtT).join(' · '):'אין נתונים'));td.colSpan=7;td.style.cssText='padding:6px;background:#241d44;font-size:12px';h.appendChild(td);tr.after(h);});
   });

@@ -13,6 +13,7 @@ HOOK=("window.__dbg={me:function(){return me;},players:function(){return Object.
  "team:function(id){return teamOf(id);},candles:function(){return candleOwners();},"
  "solveN:function(n){openPuzzle(n);solve();},rc:function(id){openRoomChallenge(id);solveRoom();},rcCount:function(){return rcCount();},"
  "setup:function(){setupChallenges();},rcOpen:function(id){openRoomChallenge(id);},rcDone:function(){return Object.keys(me.inv.rc||{});},rooms:function(){return ROOMS.filter(function(r){return roomState(r).ok;}).map(function(r){return r.id;});},"
+ "toast:function(t){toast(t);},fgs:function(){return fgT.length;},donut:function(){donutGame();},pzIdx:function(i){cur={n:1,st:POOL[i],t0:Date.now(),w:0,h:false,sh:null,i:0};$('pzt').textContent='x';$('pzi').textContent='';$('pzm').textContent='';renderFrag();renderAnswer();openM('pz');return 1;},"
  "setPhase:function(p){setPhase(p);},chat:function(){return chatLog.map(function(c){return c.m;});},traitor:function(t){return traitorId(t);},"
  "score:function(t){return teamScore(t,true);},move:function(x,z){camera.position.x=x;camera.position.z=z;posDirty=true;},roster:function(){return roster();},"
  "votes:function(){return votes;},cfgTh:function(){return !!(cfg.thr||cfg.thb);},isTr:function(){return iAmTraitor();},fig:function(h){return buildFigure({sk:0,co:1,h:h}).children.length;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;}};")
@@ -222,6 +223,32 @@ async def main():
         nv=subprocess.run([sys.executable,os.path.join(REPO,'tools','navcheck.py')],capture_output=True,text=True,timeout=600)
         nf=[l for l in nv.stdout.splitlines() if l.startswith('FAIL ')]
         check('ניווט: כל החדרים נגישים, בלי עקיפות מנעולים ובלי קפיצות רצפה',nv.returncode==0 and not nf,nf[:6] or (nv.stdout[-300:]+nv.stderr[-300:]))
+
+        # ---- ממשק מובייל (390x780)
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        await E(A,"document.getElementById('bLead').click()");await A.wait_for_timeout(300)
+        xr=await E(A,"(()=>{var r=document.querySelector('#lead .x').getBoundingClientRect();return [r.width,r.height]})()")
+        check('UI: כפתור ✕ במודאל גדול מספיק ללחיצה (40px)',xr[0]>=40 and xr[1]>=40,xr)
+        await A.keyboard.press('Escape');await A.wait_for_timeout(200)
+        check('UI: ESC סוגר מודאל',await E(A,"document.querySelectorAll('.modal.open').length")==0)
+        await E(A,"__dbg.toast('הודעה ארוכה מאוד '+'מילה '.repeat(20))");await A.wait_for_timeout(4200)
+        check('UI: טוסט ארוך נשאר מעל 4 שניות',await E(A,"document.getElementById('toast').classList.contains('show')"))
+        tr=await E(A,"(()=>{var t=document.getElementById('top').getBoundingClientRect(),p=document.getElementById('pts').getBoundingClientRect();return [t.right,p.left]})()")
+        check('UI: פס הנרות לא חופף לניקוד',tr[0]<=tr[1],tr)
+        await E(A,"__dbg.donut()");await A.wait_for_timeout(300)
+        await A.keyboard.press('Escape');await A.wait_for_timeout(200)
+        check('UI: ESC על מיני-משחק עוצר את הטיימרים',await E(A,"__dbg.fgs()")==0,await E(A,"__dbg.fgs()"))
+        li=[i for i in range(160) if await E(A,f"POOL[{i}].type")=='lights'][:1]
+        if li:
+            await E(A,f"__dbg.pzIdx({li[0]})");await A.wait_for_timeout(300)
+            ov=await E(A,"(()=>{var c=document.getElementById('pzc').getBoundingClientRect(),m=0;document.querySelectorAll('#pzc .opt').forEach(e=>{m=Math.max(m,e.getBoundingClientRect().right-c.right)});return m})()")
+            check('UI: לוח האורות נכנס בתוך הכרטיס',ov<=1,ov)
+            await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        await E(A,"document.getElementById('hostCat').click()");await A.wait_for_timeout(300)
+        lat=await E(A,"[].filter.call(document.querySelectorAll('#catBody .hostrow button'),b=>/[a-z]/i.test(b.textContent)).length")
+        check('UI: מסנני קטגוריה בעברית בלבד',lat==0,lat)
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        check('UI: כתובת #stage עטופה ב-bdi (סדר RTL)',await E(A,"document.querySelectorAll('#host bdi').length")>=1)
         check('אין שגיאות JS',len(errs)==0,errs)
         await b.close()
     os.remove(p0)
