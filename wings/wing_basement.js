@@ -1200,6 +1200,35 @@ C.items.bsocks=function(){
     anims.push(function(t){var a=t*1.1,x=9.5+Math.cos(a)*2.1,z=34+Math.sin(a)*1.7,y=2.4+Math.sin(t*2)*.2;g.position.set(x,FY+y,z);g.rotation.y=-a;var f=Math.sin(t*16)*.7;wl.rotation.z=f;wr.rotation.z=-f;wl.position.y=Math.sin(f)*.08;wr.position.y=Math.sin(f)*.08;h.position.set(x,FY+y,z);});
     F('secret-bat');
   })();
+/* ================= תוספות ריצה 8: עכביש, טיפות ונצנוצים ================= */
+(function(){
+  var gDrop=new T.SphereGeometry(1,6,5),mDrop=new T.MeshBasicMaterial({color:0xa8d4f0,transparent:true,opacity:.85}),gRing=new T.RingGeometry(.8,1,16);
+  /* טיפה נופלת + אדווה: x,z מיקום; yTop,yBot גובה (מקומי); per=מחזור בשניות */
+  function drip(x,z,yTop,yBot,per,ph,rad){
+    var d=new T.Mesh(gDrop,mDrop);d.scale.set(.011,.018,.011);d.position.set(x,yTop+FY,z);scene.add(d);
+    var rm=new T.MeshBasicMaterial({color:0xcfe8f8,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});
+    var rg=new T.Mesh(gRing,rm);rg.rotation.x=-PI/2;rg.position.set(x,yBot+FY+.004,z);rg.visible=false;scene.add(rg);
+    anims.push(function(t){var k=((t+ph)%per)/per;
+      if(k<.55){var u=k/.55;d.visible=true;d.position.y=yTop+FY-(yTop-yBot)*u*u;rg.visible=false;}
+      else{d.visible=false;var v=(k-.55)/.45;rg.visible=true;var sc=.01+v*rad;rg.scale.set(sc,sc,1);rm.opacity=.6*(1-v);}});
+  }
+  drip(-13.44,33.0,1.24,.99,2.6,0,.1);
+  /* תיקון: אגן הכיור היה קבור בתוך הלוח. מוסיפים אגן מים כהה וחישוק על פני הלוח */
+  var bm=new T.MeshStandardMaterial({color:0x1a2c38,roughness:.15,metalness:.4}),bs=new T.Mesh(new T.BoxGeometry(.5,.012,1.4),bm);bs.position.set(-13.5,FY+.986,33.0);scene.add(bs);
+  var rimm=new T.MeshStandardMaterial({color:0x9a9488,roughness:.8});[[.56,.03,.05,0,-.72],[.56,.03,.05,0,.72],[.05,.03,1.5,-.27,0],[.05,.03,1.5,.27,0]].forEach(function(q){var m=new T.Mesh(new T.BoxGeometry(q[0],q[1],q[2]),rimm);m.position.set(-13.5+q[3],FY+.995,33.0+q[4]);scene.add(m);});          /* ברז הכיור בחדר הכביסה */
+  drip(7.8,35.5,3.1,.012,3.3,1.1,.16);          /* טיפה מהתקרה לשלולית במעבר הסודי */
+  /* עכביש יורד על חוט בתא היין */
+  var sp=new T.Group(),mb=new T.MeshBasicMaterial({color:0x151215}),sx=-6.4,sz=28.6;
+  var bd=new T.Mesh(gDrop,mb);bd.scale.set(.03,.026,.034);sp.add(bd);var ab=new T.Mesh(gDrop,mb);ab.scale.set(.026,.024,.04);ab.position.z=-.045;sp.add(ab);
+  var lg=new T.BoxGeometry(.07,.004,.004);[-1,1].forEach(function(sd){[-.02,0,.02,.04].forEach(function(zz,i){var l=new T.Mesh(lg,mb);l.position.set(sd*.05,-.008,zz-.01);l.rotation.z=sd*(.5+i*.08);l.rotation.y=sd*(i-1.5)*.35;sp.add(l);});});
+  var th=new T.Mesh(new T.CylinderGeometry(.0015,.0015,1,3),new T.MeshBasicMaterial({color:0xdadada,transparent:true,opacity:.6}));scene.add(th);scene.add(sp);
+  var sh=hit(sx,2.45,sz,.5,['עכביש 🕷️ קטן יורד על חוט משי. הוא טווה קורים בפינה וכולם פוחדים ממנו, חוץ מהחתול.','אל תיבהלו, הוא ביישן. אפילו הוא יודע שהיין לא אצלו.','"עכביש וקורים", כך אומרת הסבתא על כל מרתף שלא נוקה מאז החג הקודם.']);
+  anims.push(function(t){var y=2.55+Math.sin(t*.45)*.32+Math.sin(t*1.7)*.015;sp.position.set(sx+Math.sin(t*.9)*.01,y+FY,sz);sp.rotation.y=t*.6;
+    var top=3.2,len=top-y-.03;th.scale.y=len;th.position.set(sx,FY+y+.03+len/2,sz);sh.position.set(sx,FY+y,sz);});
+  /* נצנוצים מעל ארון התצוגה בכספת */
+  var tw=[[4.32,1.26,35.9,.16],[4.34,1.36,36.4,.12],[4.3,1.2,36.7,.14]].map(function(q,i){return {s:halo(q[0],q[1],q[2],q[3],0xfff0b0,.0),b:q[3],ph:i*2.1};});
+  anims.push(function(t){tw.forEach(function(w){var v=Math.max(0,Math.sin(t*1.3+w.ph));v=v*v*v;w.s.material.opacity=.85*v;var sc=w.b*(.6+.7*v);w.s.scale.set(sc,sc,1);});});
+})();
 })();
 
 /* ================= ריצה שעתית: 7 תוספות למרתף ================= */

@@ -968,6 +968,58 @@ var dreidelSeq=[],dreidelObjs=[];
       if(a+c===7){if(reward(20,'f2_dice','🎲 שבע! הקוביות מתגלגלות לטובתכם. +20 נק׳'))u.close();else{msg.textContent='שבע!';left=5;}}
       else if(left===0){msg.textContent='סכום '+(a+c)+'. נגמרו ההטלות. נסו שוב מחדש.';C.sfx('bad');left=5;}else msg.textContent='סכום '+(a+c)+'. נותרו '+left+' הטלות';});
     u.bx.appendChild(b);u.addClose();};
+/* ===================== תוספות (ריצת בנייה: קירות ריקים) ===================== */
+(function(){
+  function fitFont(c,txt,maxW,fs,fam){do{c.font='bold '+fs+'px '+(fam||'Arial, sans-serif');fs-=2;}while(c.measureText(txt).width>maxW&&fs>12);}
+  /* 1. אמבטיה: מראה סגלגלה ומתלה מגבות על הקיר הדרומי */
+  (function(){
+    var mMir=col(0xa8c4d0,.25,.1,0x2a4452,.7),mTw1=col(0xe8eef2,.95),mTw2=col(0x4a86b0,.95),mTw3=col(0xf3e2c4,.95);
+    F(-9.8,0,-22.05,PI,function(){
+      Sp(mBrass,.33,.43,.014,0,1.72,.02);Sp(mMir,.29,.39,.016,0,1.72,.03);
+      CyX(mBrass,.014,1.1,0,1.0,.09,10);[-.52,.52].forEach(function(x){B(mBrass,.03,.03,.09,x,.985,.045);Sp(mBrass,.025,.025,.025,x,1.0,.095);});
+      [[-.3,mTw2,.46],[.05,mTw1,.4],[.36,mTw3,.44]].forEach(function(t){B(t[1],.3,t[2],.014,t[0],1.0-t[2]+.03,.115);B(t[1],.3,.14,.04,t[0],.99,.095);B(col(0x20404f,.9),.3,.025,.016,t[0],1.0-t[2]+.03,.118);});
+    });
+    decoy(-9.8,1.2,-22.3,.55,['מגבות מקופלות בקפידה: כחולה, לבנה וקרם 🛁 ובכל זאת אחת מהן עדיין רטובה מהשבוע שעבר.','במראה: אתם. נראים כמו מי שחיפש רמז באמבטיה.']);
+  })();
+  /* 2. סדנה: לוח כלים עם ווים על הקיר הצפוני */
+  (function(){
+    var m=hang(-7.0,1.62,-29.76,0,1.5,.85,function(c,W,H){
+      c.fillStyle='#b99a6c';c.fillRect(0,0,W,H);for(var y=14;y<H;y+=24)for(var x=14;x<W;x+=24){c.fillStyle='rgba(60,40,20,.55)';c.beginPath();c.arc(x,y,2.4,0,6.3);c.fill();}
+      c.strokeStyle='#2a2018';c.lineWidth=5;c.lineCap='round';
+      /* מספריים */ c.beginPath();c.moveTo(60,40);c.lineTo(100,140);c.moveTo(100,40);c.lineTo(60,140);c.stroke();c.fillStyle='#7a1a1a';c.beginPath();c.arc(58,36,13,0,6.3);c.arc(102,36,13,0,6.3);c.fill();
+      /* סרט מדידה */ c.fillStyle='#e8d878';c.fillRect(150,30,70,28);c.fillStyle='#222';for(var i=0;i<14;i++)c.fillRect(154+i*5,30,1.5,i%5?8:16);c.lineWidth=3;c.beginPath();c.moveTo(220,44);c.quadraticCurveTo(250,100,200,150);c.stroke();
+      /* סליל חוט */ var cl=['#c0392b','#2a6ab8','#e0b030','#2a8a4a','#7a3a9a'];for(var k=0;k<5;k++){c.fillStyle='#4a3018';c.fillRect(270+k*34,34,26,44);c.fillStyle=cl[k];c.fillRect(272+k*34,40,22,32);}
+      /* כפפת תפירה ומחטים */ c.strokeStyle='#d8d8de';c.lineWidth=3;for(var j=0;j<4;j++){c.beginPath();c.moveTo(150+j*14,100);c.lineTo(150+j*14,170);c.stroke();}c.fillStyle='#d8a64a';c.beginPath();c.ellipse(330,120,20,28,0,0,6.3);c.fill();c.fillStyle='#8a6a2a';c.fillRect(312,92,36,8);
+      c.fillStyle='rgba(30,20,10,.75)';c.font='bold 22px Arial';c.textAlign='center';fitFont(c,'כל כלי במקומו',300,24);c.fillText('כל כלי במקומו',W/2,H-14);
+    },380,215,mWalnut);
+    F(-7.0,0,-29.72,0,function(){B(mWalnut,1.2,.035,.14,0,.95,.07);[-.5,.5].forEach(function(x){B(mWalnut,.03,.14,.12,x,.84,.06);});
+      var cl=[0xc0392b,0x2a6ab8,0xe0b030,0x2a8a4a,0x7a3a9a,0xf0f0f0,0x2a2a2a];cl.forEach(function(c,i){Cy(mWalnut,.03,.07,-.45+i*.15,.985,.07,8);Cy(col(c,.8),.026,.05,-.45+i*.15,.995,.07,8);});});
+    decoy(-7.0,1.2,-29.9,.7,['לוח כלים של החייט: מספריים, סרט מדידה, חוטים ומחטים 🧵 כל כלי עם צלליתו, כמו חדר בריחה לחיטים.','"מדוד פעמיים וחתוך פעם אחת." מי שהמציא את זה לא ראה את המספריים הכחולות-לבנות.']);
+  })();
+  /* 3. השינה: מדף תמונות משפחה על הקיר הדרומי */
+  (function(){
+    var seeds=[['#3a2a1c','#d8c8a8'],['#5a4630','#e8d8b8'],['#2a1e12','#c8b898']];
+    [-8.75,-8.2,-7.65].forEach(function(x,i){hang(x,1.72,-16.28,PI,.3,.4,function(c,W,H){
+      var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d7c39a');g.addColorStop(1,'#a8926a');c.fillStyle=g;c.fillRect(0,0,W,H);
+      c.fillStyle=seeds[i][0];c.beginPath();c.ellipse(W/2,H*.74,W*.34,H*.3,0,Math.PI,0);c.fill();c.fillStyle='#e0c8a0';c.beginPath();c.ellipse(W/2,H*.4,W*.15,H*.17,0,0,6.3);c.fill();
+      c.fillStyle=seeds[i][0];if(i===0){c.beginPath();c.ellipse(W/2,H*.3,W*.17,H*.1,0,Math.PI,0);c.fill();}else if(i===1){c.fillRect(W*.3,H*.2,W*.4,H*.06);c.fillRect(W*.36,H*.12,W*.28,H*.1);}else{c.beginPath();c.ellipse(W/2,H*.5,W*.17,H*.2,0,0,Math.PI);c.fill();}
+      var v=c.createRadialGradient(W/2,H/2,W*.2,W/2,H/2,W*.8);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(40,20,0,.55)');c.fillStyle=v;c.fillRect(0,0,W,H);},120,160,mBrass);});
+    F(-8.2,0,-16.25,PI,function(){B(mWalnut,1.3,.04,.2,0,1.3,.1);[-.5,.5].forEach(function(x){B(mWalnut,.04,.16,.14,x,1.14,.08);});});
+    cstick(-8.85,1.34,-16.4,.28,true);vase(-7.6,1.34,-16.4,.9,col(0x3a6a8a,.4),true);
+    decoy(-8.2,1.6,-16.45,.55,['תמונות המשפחה: סבא עם כובע, סבתא עם מבט, ודוד עם שפם 🖼️ כולם נראים כאילו הם יודעים משהו.','המסגרות עומדות ישר. הילדים של המשפחה פחות.']);
+  })();
+  /* 4. משחקים: לוח ניקוד ממוסגר על הקיר הצפוני */
+  (function(){
+    hang(8.9,1.75,-33.76,0,1.5,.95,function(c,W,H){
+      c.fillStyle='#17352a';c.fillRect(0,0,W,H);c.strokeStyle='rgba(240,240,230,.5)';c.lineWidth=3;c.strokeRect(10,10,W-20,H-20);
+      c.textAlign='center';c.fillStyle='#f4ecd0';fitFont(c,'לוח השיאים 🏆',W-80,40);c.fillText('לוח השיאים 🏆',W/2,52);
+      var rows=[['סבתא','340'],['דוד משה','275'],['אבא','120'],['החתול','999*']];rows.forEach(function(r,i){var y=100+i*40;c.strokeStyle='rgba(240,240,230,.25)';c.lineWidth=1;c.beginPath();c.moveTo(34,y+12);c.lineTo(W-34,y+12);c.stroke();
+        c.fillStyle='#e8e0c0';c.font='bold 26px Arial';c.textAlign='right';c.fillText(r[0],W-40,y);c.textAlign='left';c.fillText(r[1],40,y);});
+      c.textAlign='center';c.fillStyle='rgba(240,230,190,.7)';c.font='16px Arial';c.fillText('* הכדור נעלם מתחת לשידה',W/2,H-22);
+    },380,240,mWalnut);
+    decoy(8.9,1.75,-33.6,.7,['לוח השיאים: סבתא מובילה בפער, והחתול רשום עם 999 בלי שאף אחד ראה אותו משחק 🏆','"הכוכבית" אומרת הכול: ככה זה כשהשיא נקבע בלילה כשכולם ישנים.']);
+  })();
+})();
 })();
 /* ===================== חידות, פריטים אינטראקטיביים ===================== */
 function inv(){var m=C.me;m.inv=m.inv||{};return m.inv;}

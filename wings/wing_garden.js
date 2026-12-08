@@ -345,7 +345,7 @@ var gondola;
   /* צמחייה סביב */
   [[14.8,3.8],[22.4,3.8],[14.8,11.4],[22.4,11.4]].forEach(function(q){lamp(r,q[0],q[1]);});
   bench(r,16.2,2.4,0);bench(r,21.2,13.2,PI);bench(r,14.8,12.6,PI);
-  bed(r,13.8,1.9,16.2,3.0,{fl:[0xff5a7a,0xffd23a,0xff9a3a],h:.45,dens:5});bed(r,20.8,1.9,23.2,3.0,{fl:[0xc860ff,0xffffff,0xff7aa0],h:.45,dens:5});
+  bed(r,13.3,1.9,15.2,3.0,{fl:[0xff5a7a,0xffd23a,0xff9a3a],h:.45,dens:5});bed(r,20.8,1.9,23.2,3.0,{fl:[0xc860ff,0xffffff,0xff7aa0],h:.45,dens:5});
   bed(r,13.8,12.6,16.0,13.8,{fl:[0xffd23a,0xff8a3a],h:.4,dens:5});bed(r,20.4,12.4,23.4,13.8,{fl:[0xffffff,0xff7aa0],h:.4,dens:5});
   tree(r,23.2,10.3,'cypress',.9);tree(r,23.2,5.0,'cypress',.9);
   [[16.9,5.5],[20.4,9.7],[16.9,9.7],[20.4,5.5]].forEach(function(q,i){pot(r,q[0],q[1],1.25,0xb86a3a,false);E(r.g,.3,.3,.3,M(0x2f6a28,.9),q[0],.8,q[1]);P(r,'hedge',q[0],.85,q[1],.3,.3,.3,0,0x2f6a28);});
@@ -491,7 +491,7 @@ var ducks=[];
   var dd=[{r:.75,s:.35,p:0,dr:true},{r:.6,s:-.28,p:2.1,dr:false},{r:.85,s:.3,p:4.0,dr:false}];
   dd.forEach(function(q,i){var d=duckMk(r.g,q.dr);d.userData.q=q;ducks.push(d);if(i===1)for(var k=0;k<3;k++){var dl=duckMk(r.g,false);dl.scale.set(.45,.45,.45);dl.userData.q={r:q.r*.7-k*.05,s:q.s,p:q.p-.5-k*.28,small:1};ducks.push(dl);}});
   var dh=ducks.slice(0,1).concat([ducks[1],ducks[5]]).map(function(d,i){return decoy(r,40,.4,-4.4,.6,i===0?['ברווז! 🦆 קוואק. הוא מביט בכם כאילו שכחתם לשלם על הכניסה לאגם.','הברווז מרים ראש: "קוואק" פירושו בשפת הברווזים "מי הדליק את הנרות בלי להזמין אותי?"']:i===1?['ברווזה עם שלושה ברווזונים 🐥🐥🐥. כולם ביחד, בשורה, כמו חנוכייה קטנה.','הברווזונים סופרים: אחד, שניים, שלושה… אמא ברווזה אומרת: "די כבר, זה לא סביבון".']:['ברווז שלישי שוחה לבד. הוא החשוד המרכזי בתיק "מי אכל את הלחם". הוא מכחיש הכול.','הידעת? ברווזים מצמידים רגל אחת לגוף כדי לשמור על חום. ככה גם אנשים בחורף במוסך.']);});
-  anim(function(t){ducks.forEach(function(d,i){var q=d.userData.q,a=t*q.s+q.p;var x=PX+Math.cos(a)*RX*q.r,z=PZ+Math.sin(a)*RZ*q.r;d.position.set(x,.075+Math.sin(t*2+i)*.008,z);var vx=-Math.sin(a)*RX*q.r*q.s,vz=Math.cos(a)*RZ*q.r*q.s;d.rotation.y=Math.atan2(vx,vz);});
+  anim(function(t){ducks.forEach(function(d,i){var q=d.userData.q,a=t*q.s+q.p;var x=PX+.7+Math.cos(a)*RX*q.r*.62,z=PZ+Math.sin(a)*RZ*q.r;d.position.set(x,.075+Math.sin(t*2+i)*.008,z);var vx=-Math.sin(a)*RX*q.r*.62*q.s,vz=Math.cos(a)*RZ*q.r*q.s;d.rotation.y=Math.atan2(vx,vz);});
     dh[0].position.set(ducks[0].position.x,.4,ducks[0].position.z);dh[1].position.set(ducks[1].position.x,.4,ducks[1].position.z);dh[2].position.set(ducks[5].position.x,.4,ducks[5].position.z);});
   decoy(r,38.5,.8,-4.9,1.1,['מזח עץ קטן. מישהו שכח עליו כובע וחכה. הדג עדיין לא התלונן.','סירה קטנה קשורה למזח. כתוב עליה "יוליוס". אין לה שום קשר ליהודים או לרומאים.']);
   decoy(r,43.0,.4,-1.7,.5,['צפרדע 🐸 על האבן. היא מאמינה שהיא נסיך. אל תנשקו. ראינו מה קרה בפעם הקודמת.']);
@@ -1013,6 +1013,43 @@ function hasB(f,k){var iv=C.me&&C.me.inv||{};return !!((iv[f]||0)&(1<<k));}
   C.feat['garden_horseshoe']='g_stable';feat('stable-horseshoe');})();
 })();
 ['g_court','g_rose','g_veg','g_pond','g_orchard','g_green','g_stable'].forEach(function(id){mergeLocal(rooms[id].g);});
+/* ===== תוספות ריצה 8: שפירית, שלטי ערוגות, פרפרים וחתול האסם ===== */
+(function(){
+  var gp=new T.Group();root.add(gp);
+  /* שלטי ערוגות בגינת הירק: אטלס אחד, מעבר אחד */
+  var names=['כרוב וגזר','עגבניות','דלעות','חמניות'];
+  var lt=C.canvasTex(1024,128,function(c,w,h){c.fillStyle='#d9c08a';c.fillRect(0,0,w,h);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#3a2410';c.font='bold 52px Arial';
+    names.forEach(function(n,i){c.fillText(n,i*256+128,66);c.strokeStyle='rgba(60,36,16,.5)';c.lineWidth=4;c.strokeRect(i*256+4,6,248,116);});});
+  var lm=new T.MeshBasicMaterial({map:lt,side:T.DoubleSide});
+  [[27.4,-5.86,0],[32.6,-5.86,1],[27.4,-3.74,2],[32.6,-3.74,3]].forEach(function(q){
+    var ge=new T.PlaneGeometry(.62,.14),u=ge.attributes.uv;for(var i=0;i<u.count;i++)u.setX(i,q[2]*.25+u.getX(i)*.25);
+    var m=new T.Mesh(ge,lm);m.position.set(q[0],.36,q[1]);m.rotation.y=q[1]<-5?0:PI;m.rotation.x=-.18;gp.add(m);
+    Bx(gp,.04,.36,.03,mWoodL,q[0]-.22,.18,q[1]);Bx(gp,.04,.36,.03,mWoodL,q[0]+.22,.18,q[1]);});
+  mergeLocal(gp);
+  /* שפירית: שתיים מעל האגם */
+  function dragon(col,ph,rx,rz,y0){
+    var g=Gp(root,0,0,0),mb=M(col,.5);E(g,.012,.012,.07,mb,0,0,0);E(g,.016,.016,.016,M(0x1a3a2a,.5),0,0,.075);
+    var wm=new T.MeshBasicMaterial({color:0xcfe8f4,transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false}),wg=new T.PlaneGeometry(.1,.025),ws=[];
+    [-1,1].forEach(function(sd){[.02,-.01].forEach(function(zz){var pv=new T.Group();pv.position.set(0,.01,zz);g.add(pv);var w=new T.Mesh(wg,wm);w.position.x=sd*.05;w.rotation.x=-PI/2;pv.add(w);ws.push([pv,sd]);});});
+    anim(function(t){var a=t*.7+ph,x=40.8+Math.cos(a)*rx,z=-4.4+Math.sin(a*1.3)*rz,y=y0+Math.sin(t*2.1+ph)*.12;g.position.set(x,y,z);g.rotation.y=Math.atan2(-Math.sin(a)*rx*.7,Math.cos(a*1.3)*rz*1.3*1.3)+PI;
+      var f=Math.sin(t*60)*.55;for(var i=0;i<ws.length;i++)ws[i][0].rotation.z=ws[i][1]*f;});
+    return g;}
+  var d1=dragon(0x2a7ad8,0,1.9,1.5,.62),d2=dragon(0xd83a2a,2.6,1.2,1.0,.85);
+  var dh=decoy(null,40.8,.7,-4.4,.5,['שפירית 🪰 כחולה מרחפת מעל המים. היא טסה מהר יותר ממי שמחפש את הסופגנייה האחרונה.','השפירית עפה לאחור, לצדדים ולמעלה. אף חנוכייה לא יודעת לעשות את זה.','"כנפיים שקופות כמו חלון, ועדיין היא מתנגשת בו." זה כנראה בדיחה על שפיריות.']);
+  anim(function(t){dh.position.set(d1.position.x,d1.position.y,d1.position.z);});
+  /* פרפרים בחממה */
+  function bfly(col,ph){var g=Gp(root,0,0,0),mb=new T.MeshBasicMaterial({color:col,side:T.DoubleSide}),wg=new T.PlaneGeometry(.1,.07),ws=[];
+    E(g,.006,.006,.03,mBlack,0,0,0);[-1,1].forEach(function(sd){var pv=new T.Group();g.add(pv);var w=new T.Mesh(wg,mb);w.position.x=sd*.05;w.rotation.x=-PI/2;pv.add(w);ws.push([pv,sd]);});
+    anim(function(t){var a=t*.45+ph;g.position.set(17.0+Math.cos(a)*.9+Math.sin(a*2.3)*.2,1.25+Math.sin(t*.9+ph)*.3,19.6+Math.sin(a*1.3)*1.0);g.rotation.y=a*1.2;
+      var f=Math.sin(t*14+ph)*.9;for(var i=0;i<2;i++)ws[i][0].rotation.z=ws[i][1]*f;});return g;}
+  bfly(0xff9a2a,0);bfly(0xf4e050,2.2);
+  decoy(null,17.0,1.3,19.6,1.4,['פרפר 🦋 כתום בתוך החממה. הוא התבלבל וחושב שעכשיו אביב.','פרפרים לא אוהבים לעמוד במקום. אל תנסו לתפוס, הם מהירים יותר מהלביבות.']);
+  /* חתול האסם ישן על חבילת חציר */
+  var cat=C.animal('cat');cat.g.position.set(27.8,1.1,18.2);cat.g.rotation.y=-.6;cat.g.scale.set(.9,.66,.9);root.add(cat.g);
+  var zz=new T.Sprite(new T.SpriteMaterial({map:C.canvasTex(64,64,function(c,w,h){c.fillStyle='#fff';c.font='bold 44px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('Z',32,34);}),transparent:true,depthWrite:false,opacity:0}));zz.scale.set(.2,.2,1);root.add(zz);
+  anim(function(t){if(cat.tail)cat.tail.rotation.y=Math.sin(t*.9)*.25;cat.g.scale.y=.66*(1+Math.sin(t*1.6)*.03);var k=(t*.35)%1;zz.position.set(27.7-k*.1,1.55+k*.55,18.0);zz.material.opacity=.7*Math.sin(k*PI);zz.scale.setScalar(.12+k*.18);});
+  decoy(null,27.8,1.3,18.2,.7,['חתול האסם 🐈 ישן על החציר. אם יש עכברים, הם יודעים שזו שעת הפסקה.','הוא פותח עין אחת: "אל תעירו אותי לפני הדלקת הנר השמיני".']);
+})();
 })();
 finalizeRoom(wo);
 root.traverse(function(o){if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
