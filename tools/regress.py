@@ -122,6 +122,13 @@ async def main():
                 check('floor2 feat '+_k, await E(A, "CASTLE.feat&&CASTLE.feat['"+_k+"']==='"+_r+"'"))
             for _i in ['f2cups','f2spools','f2alarm','f2scope','f2mbox','f2anemo']:
                 check('floor2 item '+_i, await E(A, "typeof CASTLE.items['"+_i+"']==='function'"))
+            for _g in ['f2_nurs','f2_master','f2_balc']:
+                check('קומה 2: משחק חדר '+_g+' רשום',await E(A,f"typeof CASTLE.roomGames['{_g}']==='function'&&typeof CASTLE.roomGames['{_g}'].solveForTest==='function'"),_g)
+                check('קומה 2: feat mgf2:'+_g,await E(A,f"CASTLE.feats.indexOf('mgf2:{_g}')>=0"),_g)
+            for _i in ['f2candel','f2dollhouse','f2feeder','f2globe','f2sewbasket','f2jenga','f2musicstand']:
+                check('קומה 2 (מיני-משחקים): פריט '+_i,await E(A,f"typeof CASTLE.items['{_i}']==='function'"),_i)
+            for _f in ['hall_candelabra','nurs_dollhouse','balc_birdfeeder','lib_globe','work_basket','games_jenga','music_stand']:
+                check('קומה 2 (מיני-משחקים): feat mgf2obj:'+_f,await E(A,f"CASTLE.feats.indexOf('mgf2obj:{_f}')>=0"),_f)
             for k in ['attic_hall_candles','attic_main_simon','attic_store_lockbox','attic_obs_telescope','attic_loft_mobile','attic_roof_vane']:
                 check('עליית גג: feat '+k,await E(A,f"CASTLE.feat.indexOf('{k}')>=0"),k)
             for it in ['at_hcandle','at_sstart','at_sbtn','at_ldial','at_tele','at_mobile','at_vane']:
@@ -256,6 +263,67 @@ async def main():
                 check('אגפים: feat '+f,f in fe2,len(fe2))
             check('פריט הנתזים בבריכה קיים',await E(B,"typeof CASTLE.items.splashy")=='function')
             check('דקויים חדשים נוספו',await E(B,"CASTLE.DECOYS.length")>40,await E(B,"CASTLE.DECOYS.length"))
+            check('נטענו משחקי מרתף חדשים (ריצה 4)',all(i in ids for i in ['b_secret','basement_hall']),ids)
+            for it in ['bfusebox','bpuddle','bclothes','bglasses','bledger','bskeleton','bclock','bwheel']:
+                check('אגפים (מרתף ריצה 4): פריט '+it+' קיים',await E(B,f"typeof CASTLE.items['{it}']")=='function')
+            fe4=await E(B,"CASTLE.feats")
+            for f in ['basement:game_b_secret','basement:game_basement_hall','basement:hall_fusebox','basement:hall_puddle','basement:laundry_clothesline','basement:cellar_glasses','basement:vault_ledger','basement:secret_skeleton','basement:boiler_clock','basement:storage_wheel']:
+                check('אגפים (מרתף ריצה 4): feat '+f,f in fe4,len(fe4))
+            idsO=['attic_hall','attic_main','attic_loft','attic_roof']
+            check('נטענו 4 משחקי חדר חדשים בעליית הגג (חוץ)',all(i in ids for i in idsO),[i for i in idsO if i not in ids])
+            for it in ['at_lantern','at_cateyes','at_feather','at_bat','g_firefly','g_sparrow','g_swallows']:
+                check('אגפים (חוץ): פריט '+it+' קיים',await E(B,f"typeof CASTLE.items['{it}']")=='function')
+            feO=await E(B,"CASTLE.feats")
+            for f in ['attic:mgo:attic_hall','attic:mgo:attic_main','attic:mgo:attic_loft','attic:mgo:attic_roof','attic:main-oil-lantern','attic:hall-cat-eyes','attic:loft-feathers','attic:roof-bat','garden:court-fireflies','garden:veg-sparrow','garden:stable-swallows']:
+                check('אגפים (חוץ): feat '+f,f in feO,len(feO))
+            # ---- ריצה 2026-12-08 ד: קומת הקרקע, תפקידים
+            ft4=await E(B,"CASTLE.feat")
+            for k in ['ground_aquarium','ground_coinbox','roles_tk_sight','roles_tk_fog','roles_host_countdown','roles_host_gather']:
+                check('קרקע (ריצה ד): feat '+k,await E(B,f"!!CASTLE.feat['{k}']"),ft4)
+            fe4=await E(B,"CASTLE.feats")
+            for f in ['furnish:archive-booksort','furnish:tower-hanoi']:
+                check('קרקע (ריצה ד): feat '+f,f in fe4,len(fe4))
+            for it in ['fxAquarium','fxCoinBox']:
+                check('קרקע (ריצה ד): פריט '+it+' קיים',await E(B,f"typeof CASTLE.items['{it}']")=='function')
+            # משחקי חדר חדשים: ארכיון (מיון ספרים) ומבוא המגדל (מגדל טבעות): ממשק נבנה ופתרון מעניק התקדמות
+            for gid,nb in [('archive',7),('tower',3)]:
+                check(f'משחק {gid} חדש נרשם',await E(B,f"typeof CASTLE.roomGames['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t_{gid}';document.body.appendChild(b);window.__w_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w_{gid}=w||'ok';}});return 1;}})()")
+                check(f'משחק {gid}: מספר כפתורי ממשק',await E(B,f"document.querySelectorAll('#t_{gid} button').length")==nb)
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest()")
+                try:await B.wait_for_function(f"window.__w_{gid}!==null",timeout=5000)
+                except Exception:pass
+                check(f'משחק {gid}: פתרון קורא ל-done',await E(B,f"window.__w_{gid}")!=None)
+                await E(B,f"document.getElementById('t_{gid}').remove()")
+            # פריטי אווירה: הקשה לא זורקת
+            check('אקווריום וקופת צדקה: לחיצה לא זורקת שגיאה',await E(B,"(function(){try{CASTLE.items.fxAquarium();CASTLE.items.fxCoinBox();return true;}catch(e){return false;}})()"))
+            # הוק אירועים בתשתית
+            check('הוק CASTLE.evh קיים עם 4 אירועים חדשים',await E(B,"['sight','fog','hcd','hgather'].every(k=>typeof CASTLE.evh[k]==='function')"),await E(B,"Object.keys(CASTLE.evh)"))
+            check('CASTLE.pub ו-nRooms קיימים',await E(B,"typeof CASTLE.pub==='function'&&CASTLE.nRooms()>=40"))
+            # כלי מתייוון: ממשק מופיע רק למתייוון, שני כפתורים
+            await E(B,"__dbg.forceTr()");await E(B,"window.__dbg.tkReset();document.getElementById('tkb').click()")
+            check('כלי מתייוון נוספים: 2 כפתורים חדשים בחלון הכלים',await E(B,"document.querySelectorAll('#tkRoles button').length")==2,await E(B,"document.querySelectorAll('#tkRoles button').length"))
+            await E(B,"document.querySelectorAll('#tkRoles button')[0].click()")
+            check('דיווח ראייה מזויף: נצרך שימוש אחד (נשארו 1)',await E(B,"CASTLE.me.tk.sight")==1,await E(B,"CASTLE.me.tk&&CASTLE.me.tk.sight"))
+            check('דיווח ראייה: הלחצן מציג שימוש אחד',await E(B,"document.querySelectorAll('#tkRoles button')[0].textContent.indexOf('(1)')>=0"))
+            await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            # קבלת אירועי תפקידים מקבוצה יריבה
+            myt=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot='b' if myt=='r' else 'r'
+            await E(B,f"CASTLE.evh.sight({{t:'{ot}',r:3,k:0}})")
+            check('דיווח ראייה מקבוצה יריבה מופיע ביומן',await E(B,"document.getElementById('toast')?document.getElementById('toast').textContent.indexOf('חשוד')>=0:true"))
+            await E(B,f"CASTLE.evh.sight({{t:'{myt}',r:3,k:0}})")  # קבוצה שלי: מתעלם, לא זורק
+            await E(B,f"CASTLE.evh.fog({{t:'{ot}'}})")
+            check('ערפל: שכבת טשטוש נוצרה בקבוצה היריבה',await E(B,"[].some.call(document.body.children,d=>d.style&&d.style.backdropFilter&&d.style.opacity==='1')")or await E(B,"[].some.call(document.body.children,d=>(d.style.cssText||'').indexOf('blur')>=0)"))
+            await E(B,f"CASTLE.evh.fog({{t:'{myt}'}})")  # לא משפיע על הקבוצה שלי: לא זורק
+            # כלי מארח: ספירה לאחור וכינוס
+            await E(A,"document.getElementById('bHost').click()")
+            check('כלי מארח נוספים: חלון הכלים נבנה',await E(A,"!!document.getElementById('hostRoles')&&document.querySelectorAll('#hostRoles select').length==2"))
+            await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            await E(B,"CASTLE.evh.hcd({s:20,l:'בדיקה'})")
+            check('ספירה לאחור של המארח מוצגת',await E(B,"[].some.call(document.body.children,d=>d.textContent.indexOf('⏱️')===0&&d.style.display==='block')"))
+            await E(B,"CASTLE.roles.stopCD()")
+            await E(B,"CASTLE.evh.hgather({r:3})")
+            check('כינוס בחדר: הבאנר מציג את שם החדר',await E(B,"(document.getElementById('annBanner')||{textContent:''}).textContent.indexOf('ארכיון')>=0"),await E(B,"(document.getElementById('annBanner')||{}).textContent"))
         # ---- כניסה חוזרת
         ptsBefore=await E(B,"__dbg.me().pts");await B.wait_for_timeout(2500)
         B2=await mk('B2');await B2.wait_for_timeout(2500)

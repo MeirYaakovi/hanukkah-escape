@@ -919,4 +919,89 @@ try{(function(){
     flush(R2);FT('ground_barrels','garage');}catch(e){ERR('g3-4',e);}
   flush(R);
 })();}catch(e){ERR('round-ground3',e);}
+
+/* ================= סבב קרקע 4 (ריצה 2026-12-08 ד): אקווריום, פעמון, ושני משחקי חדר ================= */
+try{(function(){
+  var R=new T.Group();
+  /* 1. סלון: אקווריום על ארונית בפינה הצפון-מערבית (ליד האח), עם דגים שוחים ובועות עולות */
+  try{var ax=-3.3,az=-3.3,ag=grp(R,ax,0,az,PI/4),wd=WOOD(0x3a2212,.5);
+    bx(ag,.95,.7,.5,wd,0,.35,0);bx(ag,.99,.04,.54,BRASS,0,.72,0);
+    bx(ag,.86,.46,.42,GLASS,0,.97,0);bx(ag,.86,.05,.42,M(0xd9c8a0,1),0,.77,0);
+    bx(ag,.9,.04,.46,wd,0,1.22,0);bx(ag,.5,.05,.14,ME(0xfff2c0,0xffe9b0,.9),0,1.18,0);
+    sp(ag,.1,.07,.08,M(0x6a6a70,.9),-.25,.82,.1);sp(ag,.07,.05,.06,M(0x5a5a62,.9),.2,.81,-.08);
+    var ag2=grp(scene,ax,0,az,PI/4),fish=[];[[0xff8a30,.07],[0xffd23a,.06],[0x3b82f6,.055]].forEach(function(q,i){var f=grp(ag2,0,.95+i*.1,0,0);
+      sp(f,q[1],q[1]*.55,q[1]*.5,ME(q[0],q[0],.35),0,0,0);con(f,q[1]*.6,q[1]*1.1,ME(q[0],q[0],.35),-q[1]*1.3,0,0,[0,0,PI/2],6);fish.push(f);});
+    var bub=[];for(var bi=0;bi<3;bi++)bub.push(sp(ag2,.012,.012,.012,ME(0xdff6ff,0xaadfff,.6),.3,.8,.1));
+    ANIM.push(function(t){fish.forEach(function(f,i){var u=t*(.5+i*.17)+i*2;f.position.x=Math.sin(u)*.32;f.position.z=Math.sin(u*.7+i)*.1;f.rotation.y=Math.cos(u)>0?0:PI;f.position.y=.93+i*.1+Math.sin(u*1.6)*.03;});
+      bub.forEach(function(b,i){var u=(t*.35+i*.33)%1;b.position.y=.8+u*.35;b.position.x=.3+Math.sin(u*9+i)*.015;});});
+    C.mkHit('fxAquarium',ax+.3,1.0,az+.3,.65);
+    C.items.fxAquarium=function(){C.sfx('pick');tone(1200,0,.08,.08);tone(1500,.1,.06,.06);tone(900,.2,.1,.07);C.toast(['🐠 הדג הכתום מביט בכם בביטול. הוא רוצה סופגנייה, אבל לא יקבל.','🐟 שלושה דגים, אפס תלונות. בניגוד לשחקנים בצוות.','🫧 בועות! אחת מהן עלתה לאורך כל התקרה ונעלמה.'][Math.floor(Math.random()*3)]);};
+    FT('ground_aquarium','hall');}catch(e){ERR('g4-1',e);}
+  /* 2. מבוא המגדל: קופת צדקה לחנוכה מפליז על מעמד, קול מטבעות בלחיצה */
+  try{var kx=3.2,kz=-8.9,kg=grp(R,kx,0,kz,-PI/2);
+    cy(kg,.2,.24,.9,WOOD(0x4a2a14,.5),0,.45,0,null,10);bx(kg,.5,.05,.4,BRASS,0,.92,0);
+    bx(kg,.36,.3,.26,BRASS,0,1.1,0);bx(kg,.4,.04,.3,M(0x8a6a2a,.4,.8),0,1.27,0);bx(kg,.14,.015,.02,M(0x111,.9),0,1.28,.09);
+    pln(kg,.3,.14,MB(label('צדקה תציל',160,70,'#2a1a08','#ffe9b0','#c9a24a',30)),0,1.1,.135);
+    var cn=0;
+    C.mkHit('fxCoinBox',kx-.2,1.1,kz,.6);
+    C.items.fxCoinBox=function(){cn++;C.sfx('pick');tone(1760,0,.12,.1,'triangle');tone(2349,.07,.2,.08,'triangle');tone(1318,.2,.16,.06,'sine');C.toast(cn<4?'🪙 קליק! מטבע נפל לקופה. "צדקה תציל ממוות", וגם מנקה את הכיס.':'🪙 הקופה כבר כבדה. מישהו כאן תורם יותר מדי סופגניות.');};
+    FT('ground_coinbox','tower');}catch(e){ERR('g4-2',e);}
+  flush(R);
+})();}catch(e){ERR('round-ground4',e);}
+
+/* ===== משחק חדר חדש: ארכיון, מיון הספרים לפי סדר האלף-בית ===== */
+try{(function(){
+  function E(tag,css,txt,par){var e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
+  var cur=null;
+  var f=function(box,done){
+    var g={dead:false,won:false};if(cur)cur.dead=true;cur=g;
+    g.win=function(w){if(g.won)return;g.won=true;g.dead=true;done(w);};
+    box.textContent='';box.style.direction='rtl';
+    E('div','font-size:18px;font-weight:bold;color:#ffe9b0;margin:4px 0 2px;text-align:center','📚 מיון הספרים',box);
+    E('div','font-size:14px;opacity:.85;margin-bottom:8px;text-align:center;line-height:1.4','הספרנית ביקשה להחזיר את הספרים למדף בסדר האלף-בית (מימין לשמאל: א, ב, ג...). לחצו על ספר ואז על ספר אחר כדי להחליף ביניהם.',box);
+    var L=['א','ב','ג','ד','ה','ו','ז'],col=['#a33a3a','#3a6aa3','#4a8a4a','#b8862a','#7a4a9a','#2a8a8a','#8a5a3a'],v=L.map(function(_,i){return i;}),sel=-1,moves=0,bs=[];
+    do{for(var i=v.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=v[i];v[i]=v[j];v[j]=t;}}while(v.some(function(x,i){return x===i;})&&0||v.every(function(x,i){return x===i;}));
+    var shelf=E('div','display:flex;gap:6px;justify-content:center;direction:rtl;padding:12px 8px 6px;background:#3a2412;border-bottom:8px solid #6a4423;border-radius:8px',null,box);
+    var msg=E('div','margin-top:8px;font-size:14px;text-align:center;min-height:20px','מהלכים: 0',box);
+    function sorted(){return v.every(function(x,i){return x===i;});}
+    function draw(){bs.forEach(function(b,i){b.textContent=L[v[i]];b.style.background=col[v[i]];b.style.outline=sel===i?'3px solid #ffe9b0':'none';b.style.transform=sel===i?'translateY(-8px)':'';});}
+    function clk(i){if(g.won)return;if(sel<0){sel=i;}else if(sel===i){sel=-1;}else{var t=v[sel];v[sel]=v[i];v[i]=t;sel=-1;moves++;msg.textContent='מהלכים: '+moves;C.sfx('pick');if(sorted()){draw();msg.textContent='✔ הספרים מסודרים ב-'+moves+' מהלכים!';setTimeout(function(){g.win('מיינתם את הספרים לפי האלף-בית ב-'+moves+' מהלכים.');},250);return;}}draw();}
+    for(var k=0;k<L.length;k++)(function(k){var b=E('button','width:36px;height:96px;border:2px solid rgba(255,255,255,.35);border-radius:4px 4px 2px 2px;color:#fff;font-size:22px;font-weight:bold;cursor:pointer;touch-action:manipulation;padding:0;transition:transform .12s',null,shelf);bs.push(b);b.addEventListener('click',function(){clk(k);});})(k);
+    g.solve=function(){for(var i=0;i<L.length;i++){if(v[i]!==i){var j=v.indexOf(i);clk(i);clk(j);}}};
+    draw();
+  };
+  f.roomId='archive';f.solveForTest=function(){if(cur&&cur.solve)cur.solve();};
+  if(!C.roomGames.archive){C.roomGames.archive=f;FEAT('archive-booksort');}
+})();}catch(e){ERR('archive-game',e);}
+
+/* ===== משחק חדר חדש: מבוא המגדל, מגדלי האנוי עם נרות (3 טבעות) ===== */
+try{(function(){
+  function E(tag,css,txt,par){var e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
+  var cur=null;
+  var f=function(box,done){
+    var g={dead:false,won:false};if(cur)cur.dead=true;cur=g;
+    g.win=function(w){if(g.won)return;g.won=true;g.dead=true;done(w);};
+    box.textContent='';box.style.direction='rtl';
+    E('div','font-size:18px;font-weight:bold;color:#ffe9b0;margin:4px 0 2px;text-align:center','🗼 מגדל הטבעות',box);
+    E('div','font-size:14px;opacity:.85;margin-bottom:8px;text-align:center;line-height:1.4','העבירו את שלוש הטבעות מהעמוד הימני לעמוד השמאלי. מזיזים טבעת אחת בכל פעם, ואסור לשים טבעת גדולה על קטנה. לחצו על עמוד כדי להרים טבעת, ושוב על עמוד היעד.',box);
+    var pegs=[[3,2,1],[],[]],sel=-1,moves=0,cols=['#ffd23a','#e5484d','#3b82f6'],ps=[];
+    var row=E('div','display:flex;gap:8px;justify-content:center;direction:ltr',null,box);
+    var msg=E('div','margin-top:8px;font-size:14px;text-align:center;min-height:20px','מהלכים: 0',box);
+    /* ltr: אינדקס 0 מימין? משתמשים ב-direction:rtl על השורה כדי שהעמוד 0 יהיה בצד ימין */
+    row.style.direction='rtl';
+    function draw(){ps.forEach(function(p,i){p.textContent='';p.style.outline=sel===i?'3px solid #ffe9b0':'none';
+      var st=pegs[i];E('div','position:absolute;left:50%;bottom:0;width:6px;height:100%;margin-left:-3px;background:#8a6a3a;border-radius:3px',null,p);
+      st.forEach(function(d,k){var e=E('div','position:absolute;left:50%;height:22px;border-radius:8px;box-shadow:inset 0 -3px rgba(0,0,0,.25)',null,p);e.style.width=(26+d*24)+'px';e.style.marginLeft=(-(26+d*24)/2)+'px';e.style.bottom=(k*24+2)+'px';e.style.background=cols[d-1];});});}
+    function go(i){if(g.won)return;if(sel<0){if(!pegs[i].length)return;sel=i;}else if(sel===i){sel=-1;}else{
+      var a=pegs[sel],b=pegs[i];if(b.length&&b[b.length-1]<a[a.length-1]){C.sfx('bad');msg.textContent='אי אפשר לשים גדולה על קטנה.';sel=-1;draw();return;}
+      b.push(a.pop());sel=-1;moves++;msg.textContent='מהלכים: '+moves;C.sfx('pick');
+      if(pegs[1].length===3||pegs[2].length===3){/* גם עמוד האמצע לא נחשב: חייבים עמוד יעד */}
+      if(pegs[2].length===3){draw();msg.textContent='✔ המגדל הועבר ב-'+moves+' מהלכים!';setTimeout(function(){g.win('העברתם את המגדל לעמוד היעד ב-'+moves+' מהלכים.');},250);return;}}draw();}
+    for(var i=0;i<3;i++)(function(i){var p=E('button','position:relative;width:100px;height:100px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.25);border-radius:10px;cursor:pointer;touch-action:manipulation;padding:0',null,row);ps.push(p);p.addEventListener('click',function(){go(i);});})(i);
+    g.solve=function(){[[0,2],[0,1],[2,1],[0,2],[1,0],[1,2],[0,2]].forEach(function(m){go(m[0]);go(m[1]);});};
+    draw();
+  };
+  f.roomId='tower';f.solveForTest=function(){if(cur&&cur.solve)cur.solve();};
+  if(!C.roomGames.tower){C.roomGames.tower=f;FEAT('tower-hanoi');}
+})();}catch(e){ERR('tower-game',e);}
 });
