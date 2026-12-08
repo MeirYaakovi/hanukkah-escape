@@ -49,6 +49,20 @@ _body='''
         check('הצבעה ישנה (סימן איפוס קודם, שעון מקדים) לא נקלטת אחרי האיפוס',idC not in await E(B,"Object.keys(__dbg.votes())"),await E(B,"Object.keys(__dbg.votes())"))
         await E(C,"__dbg.vote('%s')"%idA);await A.wait_for_timeout(800)
         check('הצבעה חדשה אחרי האיפוס נקלטת',idC in await E(A,"Object.keys(__dbg.votes())"))
+        # ---- 4) סגירת חלון הפינאלה בטעות (✕ / ESC): אפשר לפתוח אותו שוב בלי רענון
+        await E(A,"__dbg.setPhase('donut')");await B.wait_for_timeout(1000)
+        op=lambda pg:E(pg,"document.getElementById('fgame').classList.contains('open')")
+        check('סופגניות: החלון נפתח אצל השחקן',await op(B))
+        await E(B,"document.getElementById('fgx').click()")
+        check('אחרי סגירה: כפתור חזרה לפינאלה מוצג',await until(B,"document.getElementById('bFin').style.display!=='none'",4000),await E(B,"document.getElementById('bFin').style.display"))
+        await E(B,"document.getElementById('bFin').click()");await B.wait_for_timeout(300)
+        check('לחיצה על הכפתור פותחת שוב את המשחק',await op(B))
+        check('כשהחלון פתוח הכפתור מוסתר',await E(B,"document.getElementById('bFin').style.display")=='none')
+        await E(A,"__dbg.setPhase('vote')");await B.wait_for_timeout(800)
+        await E(B,"document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))")
+        check('הצבעה: אחרי ESC אפשר לחזור לחלון ההצבעה',await until(B,"document.getElementById('bFin').style.display!=='none'",4000) and (await E(B,"document.getElementById('bFin').click(),document.getElementById('vote').classList.contains('open')")))
+        await E(A,"__dbg.setPhase('idle')");await B.wait_for_timeout(800)
+        check('בלי שלב פינאלה הכפתור מוסתר',await until(B,"document.getElementById('bFin').style.display==='none'",4000))
 '''
 _src=_head+_body+_tail
 _g={'__file__':os.path.join(REPO,'tools','regress_net2.py'),'__name__':'__main__'}
