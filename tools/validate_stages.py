@@ -27,6 +27,11 @@ def check_playable(s,errs):
     """חידות מיני-משחק חייבות להיות אנושיות: קצב הקשות, אזור תזמון וזמן תגובה"""
     t=s.get("type");i=s.get("id")
     if t=="text" and "האות החסרה" in s.get("q","") and not any(len(a.replace(" ",""))==1 for a in s["ans"]): errs.append(f"{i}: missing-letter puzzle must accept the single letter")
+    def _n(x): return re.sub(r'[\s"\'׳״.,!?\-]','',re.sub('[\u0591-\u05c7]','',str(x))).translate(str.maketrans('ךםןףץ','כמנפצ'))
+    ans=[]
+    if t=="text": ans=s.get("ans",[])
+    for a in ans:
+        if len(_n(a))>2 and _n(a) in _n(s.get("hint","")): errs.append(f"{i}: hint gives the answer away")
     if t=="tap" and s["target"]/s["secs"]>6.5: errs.append(f"{i}: tap needs {s['target']/s['secs']:.1f} taps/s (max 6.5)")
     if t=="timing" and s["zone"]<0.1: errs.append(f"{i}: timing zone too small")
     if t=="reaction" and s["max_ms"]<400: errs.append(f"{i}: reaction max_ms too tight")
