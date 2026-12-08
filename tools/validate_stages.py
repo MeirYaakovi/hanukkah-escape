@@ -23,6 +23,15 @@ def check(s,seen,errs):
     if t=="memory" and not(4<=s.get("len",0)<=8 and 4<=len(s.get("pool",[]))<=6): errs.append(f"{i}: memory params")
     if t=="rush":
         if not set(s.get("ops","")) <= set("+-*") or not s.get("ops"): errs.append(f"{i}: rush ops")
+def check_playable(s,errs):
+    """חידות מיני-משחק חייבות להיות אנושיות: קצב הקשות, אזור תזמון וזמן תגובה"""
+    t=s.get("type");i=s.get("id")
+    if t=="text" and "האות החסרה" in s.get("q","") and not any(len(a.replace(" ",""))==1 for a in s["ans"]): errs.append(f"{i}: missing-letter puzzle must accept the single letter")
+    if t=="tap" and s["target"]/s["secs"]>6.5: errs.append(f"{i}: tap needs {s['target']/s['secs']:.1f} taps/s (max 6.5)")
+    if t=="timing" and s["zone"]<0.1: errs.append(f"{i}: timing zone too small")
+    if t=="reaction" and s["max_ms"]<400: errs.append(f"{i}: reaction max_ms too tight")
+    if t=="rush" and s["secs"]/s["count"]<5: errs.append(f"{i}: rush under 5s per question")
+    if t=="memory" and s["show_ms"]<400: errs.append(f"{i}: memory show_ms too short")
 def main():
     errs=[];seen=set();total=0
     files=sorted(glob.glob("stages/pack_*.json"))
@@ -30,7 +39,7 @@ def main():
         try: d=json.load(open(f,encoding="utf8"))
         except Exception as e: errs.append(f"{f}: invalid json {e}"); continue
         if len(d)!=20: errs.append(f"{f}: has {len(d)} stages, need 20")
-        for s in d: check(s,seen,errs); total+=1
+        for s in d: check(s,seen,errs); check_playable(s,errs); total+=1
     print("files",len(files),"stages",total)
     print("\n".join(errs) if errs else "ALL OK")
     sys.exit(1 if errs else 0)

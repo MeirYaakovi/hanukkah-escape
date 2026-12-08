@@ -14,11 +14,13 @@ HOOK=("window.__dbg={me:function(){return me;},players:function(){return Object.
  "solveN:function(n){openPuzzle(n);solve();},rc:function(id){openRoomChallenge(id);solveRoom();},rcCount:function(){return rcCount();},"
  "setup:function(){setupChallenges();},rcOpen:function(id){openRoomChallenge(id);},rcDone:function(){return Object.keys(me.inv.rc||{});},rooms:function(){return ROOMS.filter(function(r){return roomState(r).ok;}).map(function(r){return r.id;});},"
  "toast:function(t){toast(t);},fgs:function(){return fgT.length;},donut:function(){donutGame();},pzIdx:function(i){cur={n:1,st:POOL[i],t0:Date.now(),w:0,h:false,sh:null,i:0};$('pzt').textContent='x';$('pzi').textContent='';$('pzm').textContent='';renderFrag();renderAnswer();openM('pz');return 1;},"
+ "setP:function(id,o){players[id]=o;dirty=true;},mapLv:function(l){mapLevel=l;mapTouched=true;renderMap(true);},"
  "setPhase:function(p){setPhase(p);},chat:function(){return chatLog.map(function(c){return c.m;});},traitor:function(t){return traitorId(t);},"
  "score:function(t){return teamScore(t,true);},move:function(x,z){camera.position.x=x;camera.position.z=z;posDirty=true;},roster:function(){return roster();},"
  "votes:function(){return votes;},cfgTh:function(){return !!(cfg.thr||cfg.thb);},isTr:function(){return iAmTraitor();},fig:function(h){return buildFigure({sk:0,co:1,h:h}).children.length;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;},tkReset:function(){lastTk=0;},dark:function(){return Date.now()<darkUntil;},"
  "ansOK:function(list,v){return ansMatch(list,v);},numP:function(v){return parseNum(v);},poolAns:function(id,v){var p=POOL.filter(function(x){return x.id===id;})[0];return ansMatch(p.ans,v);},"
- "disp:function(){var g=new THREE.Group(),n=0,geo=new THREE.BoxGeometry(1,1,1),tex=new THREE.Texture(),mt=new THREE.MeshBasicMaterial({map:tex});geo.dispose=function(){n++;};tex.dispose=function(){n++;};mt.dispose=function(){n++;};g.add(new THREE.Mesh(geo,mt));disposeObj(g);return n;}};")
+ "disp:function(){var g=new THREE.Group(),n=0,geo=new THREE.BoxGeometry(1,1,1),tex=new THREE.Texture(),mt=new THREE.MeshBasicMaterial({map:tex});geo.dispose=function(){n++;};tex.dispose=function(){n++;};mt.dispose=function(){n++;};g.add(new THREE.Mesh(geo,mt));disposeObj(g);return n;},"
+ "ghostMoving:function(){ghostRebuild();var n=0;ghost.list.forEach(function(e){var p=e.m;while(p){if(p.userData&&p.userData.moving){n++;break;}p=p.parent;}});return n;}};")
 def build():
     s=open(os.path.join(REPO,'index.html'),encoding='utf8').read()
     k=s.index('</script>',s.index('function frame(now)'));e=s.rindex('})();',0,k)
@@ -44,7 +46,7 @@ async def main():
             ctx=await b.new_context(viewport={'width':390,'height':780},has_touch=True)
             pg=await ctx.new_page()
             pg.on('pageerror',lambda e,n=name:errs.append(n+' PAGEERR '+str(e)))
-            pg.on('console',lambda m,n=name:warns.append(n+' '+m.text) if m.type=='warning' and 'atlas full' in m.text else None)
+            pg.on('console',lambda m,n=name:warns.append(n+' '+m.type+' '+m.text[:200]) if m.type in('warning','error') and not any(k in m.text for k in('Fetch API','GL Driver','GPU stall','WebGL')) else None)
             await pg.add_init_script(throttle)
             await pg.route('**/mqtt.min.js',lambda r:r.fulfill(body=MOCK,content_type='application/javascript'))
             async def brokerPub(src,t,m,retain):
@@ -93,6 +95,7 @@ async def main():
         await E(B,"__dbg.move(1.0,1.0)");await A.wait_for_timeout(2500)
         check('אמא רואה את מיקום נועה',idB in await E(A,"__dbg.pos()"),await E(A,"__dbg.pos()"))
         check('אמא רואה אווטאר של נועה בחדר',idB in await E(A,"__dbg.av()"),await E(A,"__dbg.av()"))
+        check('רשימת השקיפות לא כוללת אווטארים ו-NPC שזזים',await E(A,"__dbg.ghostMoving()")==0,await E(A,"__dbg.ghostMoving()"))
         # שחקן בחדר אחר לא נראה
         await E(B,"travelTo&&0") if False else None
         # ---- שיפורי אגפים (רץ רק עם --wings)
@@ -238,6 +241,13 @@ async def main():
             need=['game_b_vault','game_f2_lib','game_g_court','game_f2_bath','game_g_orchard','tk_enter','tk_flicker','tk_decoy','host_announce','host_lights','master_pendant','nurs_height_chart','lib_barometer','music_score_frame','games_bunting','attic_coat_rack','attic_dress_form','attic_rocking_horse','attic_wind_chimes','attic_nest','studio_extinguisher','garage_pegboard','archive_cobweb','tower_torch','hall_umbrellas','laundry_basket_washboard','boiler_coal_bucket','vault_brass_plaque','storage_crates_fragile','cellar_running_rat']
             check('פיצ׳רים חדשים רשומים',all(x in ft for x in need),[x for x in need if x not in ft])
             ids2=['b_cellar','g_green','g_stable']
+            ids3=['b_storage','f2_work','attic_store','g_rose','studio']
+            check('נטענו 5 משחקי חדר חדשים (ריצה 3)',all(i in ids for i in ids3),ids)
+            for it in ['bladder','bmap','bowl','bgarlic','bgauge','bhallsign','f2robe','f2mannequin','f2aquarium','f2lantern','f2planter','at_spider','at_jack','at_globe','at_tea','g_mailbox','g_sunfl','g_heron','g_aplcart','g_chimes','g_trough','fxHourglass','fxBoom']:
+                check('אגפים (ריצה 3): פריט '+it+' קיים',await E(B,f"typeof CASTLE.items['{it}']")=='function')
+            fe3=await E(B,"CASTLE.feats")
+            for f in ['basement:game_b_storage','basement:storage_ladder','basement:vault_brass_owl','floor2:spool_game','floor2:nurseryaquarium','attic:store-spools-game','attic:run3-spider','garden:rose-bloom-game','garden:pond-heron','furnish:studio-lightmix','furnish:tower-hourglass']:
+                check('אגפים (ריצה 3): feat '+f,f in fe3,len(fe3))
             check('נטענו 5 משחקי חדר נוספים (mg2)',all(i in ids for i in ids2),ids)
             for it in ['bbell','bmouse','bbeacon','bsufg','bwasher','bcam','bjar','f2basket','f2scale','f2garland','f2chime','f2record','f2bust','f2kidart','gramo','dogz','towerBell','poolTemp','at_mirror','at_pushke','at_vane','g_sufg','g_crow','g_lant','g_owl']:
                 check('אגפים: פריט חדש '+it+' קיים',await E(B,f"typeof CASTLE.items['{it}']")=='function')
@@ -309,6 +319,9 @@ async def main():
         nf=[l for l in nv.stdout.splitlines() if l.startswith('FAIL ')]
         check('ניווט: כל החדרים נגישים, בלי עקיפות מנעולים ובלי קפיצות רצפה',nv.returncode==0 and not nf,nf[:6] or (nv.stdout[-300:]+nv.stderr[-300:]))
 
+        vs=subprocess.run([sys.executable,os.path.join(REPO,'tools','validate_stages.py')],capture_output=True,text=True,cwd=REPO,timeout=60)
+        check('מאגר 160 החידות: מבנה תקין וחידות מיני-משחק אנושיות (קצב הקשות, אזור תזמון)',vs.returncode==0,vs.stdout[-300:])
+
         # ---- ממשק מובייל (390x780)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         await E(A,"document.getElementById('bLead').click()");await A.wait_for_timeout(300)
@@ -344,6 +357,18 @@ async def main():
         hw=await E(A,"Array.from(document.querySelectorAll('#howto p')).map(function(p){return p.textContent.trim().slice(0,3);})")
         nums=[x for x in hw if x[:1].isdigit()]
         check('UI: מספור "איך משחקים" רציף וללא אותיות עברית ליד ספרות (RTL)',len(nums)>=8 and all(x[1:2]=='.' for x in nums) and [x[0] for x in nums]==[str(k) for k in range(1,len(nums)+1)],hw)
+        # מפה: בקומה בודדת הטקסט קריא (>=8px) והמפה גוללת, לא מכווצת
+        await E(A,"__dbg.mapLv(1)");await A.wait_for_timeout(400)
+        mt=await E(A,"(()=>{var sv=document.querySelector('#mapWrap svg'),k=sv.getScreenCTM().a,m=99;sv.querySelectorAll('text[font-weight=\"700\"]').forEach(t=>{m=Math.min(m,parseFloat(t.getAttribute('font-size'))*k)});return [m,document.getElementById('mapWrap').scrollWidth>document.getElementById('mapWrap').clientWidth]})()")
+        check('UI: במפת קומה שמות החדרים קריאים (>=8px) והמפה גוללת',mt[0]>=8 and mt[1],mt)
+        await E(A,"__dbg.mapLv('all')")
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        # דירוג: שמות ארוכים בלי רווחים לא דוחפים את הניקוד אל מחוץ לעמודה
+        await E(A,"__dbg.setP('zz1',{name:'ChristopherAlex',emoji:'🦊',pts:70000,solved:{},look:{sk:0,co:1,h:1},jt:5,seen:Date.now()});__dbg.setP('zz2',{name:'דניאל_הגדול_מא',emoji:'🐼',pts:99999,solved:{},look:{sk:0,co:1,h:1},jt:6,seen:Date.now()})")
+        await E(A,"document.getElementById('bLead').click()");await A.wait_for_timeout(300)
+        lo=await E(A,"(()=>{var o=[];document.querySelectorAll('#leadList .tcol').forEach(c=>{var cr=c.getBoundingClientRect();c.querySelectorAll('.lrow').forEach(r=>{r.querySelectorAll('.nm,b').forEach(e=>{var q=e.getBoundingClientRect();if(q.right>cr.right+1||q.left<cr.left-1||e.scrollWidth>e.clientWidth+1)o.push(e.textContent)})})});return o})()")
+        check('UI: דירוג, שמות ארוכים וניקוד נשארים בתוך עמודת הקבוצה',len(lo)==0,lo)
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         lg=await E(A,"document.documentElement.innerHTML.indexOf('פתח פתוח')")
         check('UI: מקרא המפה ללא שגיאת הקלדה "פתח פתוח"',lg==-1,lg)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
@@ -351,10 +376,14 @@ async def main():
         nt=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_multi.py')],capture_output=True,text=True,timeout=1800)
         nfl=[l for l in nt.stdout.splitlines() if l.startswith('FAIL ')]
         check('רשת: כל בדיקות regress_multi עברו',nt.returncode==0 and not nfl,nfl[:6] or (nt.stdout[-300:]+nt.stderr[-300:]))
+        n2=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net2.py')],capture_output=True,text=True,timeout=1800)
+        n2f=[l for l in n2.stdout.splitlines() if l.startswith('FAIL ')]
+        check('רשת: כל בדיקות regress_net2 עברו (רשומה ישנה אחרי איפוס פינאלה, הצבעה עם שעון מאחר)',n2.returncode==0 and not n2f,n2f[:6] or (n2.stdout[-300:]+n2.stderr[-300:]))
         # ---- חידות: נרמול תשובות, מספרים, תרגילי חישוב, קטלוג מארח, שחרור זיכרון (ציד #5)
         check('חידות: ״הפיל״ מתקבל כ״פיל״ וסימני פיסוק מתעלמים',await E(A,"__dbg.ansOK(['פיל'],'הפיל')&&__dbg.ansOK(['פיל'],'פִּיל!')&&__dbg.ansOK(['פיל'],' (פיל) ')"))
         check('חידות: מילה שונה או קצרה לא מתקבלת',not await E(A,"__dbg.ansOK(['פיל'],'פילים')||__dbg.ansOK(['פיל'],'ה')||__dbg.ansOK(['פיל'],'')"))
         check('חידות: ״מודעין״ מתקבל (איות חסר)',await E(A,"__dbg.poolAns('p1_08','מודעין')&&__dbg.poolAns('p1_08','מודיעין')"))
+        check('חידות: האות ר׳ לבדה מתקבלת בחידת מנו_ה',await E(A,"__dbg.poolAns('p6_05','ר')&&__dbg.poolAns('p6_05','מנורה')&&!__dbg.poolAns('p6_05','ל')"))
         check('חידות מספר: 0.5 / 1/2 לא נקראים כ-5 / 12',await E(A,"isNaN(__dbg.numP('0.5'))&&isNaN(__dbg.numP('1/2'))&&isNaN(__dbg.numP('8.0'))&&isNaN(__dbg.numP('abc'))"))
         check('חידות מספר: 12 / 1,000 / רווחים נקראים נכון',await E(A,"__dbg.numP(' 12 ')===12&&__dbg.numP('1,000')===1000&&__dbg.numP('-3')===-3"))
         ni=await E(A,"POOL.findIndex(function(p){return p.id==='p1_02';})")
@@ -378,7 +407,15 @@ async def main():
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         check('שחרור זיכרון: disposeObj משחרר גיאומטריה, חומר ומרקם',await E(A,"__dbg.disp()")==3)
         if WINGS:check('אגף המרתף: אין אזהרת atlas full (שלט שנחתך)',len(warns)==0,warns)
+        # דיווחי הפקה: אי אפשר לצבור נקודות בלי סוף
+        r0=await E(A,"__dbg.me().pts");await E(A,"(function(){var i=document.getElementById('stuSee'),g=document.getElementById('stuGo');for(var k=0;k<8;k++){i.value='אני רואה חנוכייה';g.click();}})()")
+        r1=await E(A,"__dbg.me().pts");rn=await E(A,"Object.keys(__dbg.me().inv.rep||{}).length")
+        check('דיווחי הפקה: מקסימום 4 דיווחים מזכים בנקודות',(r1-r0)<=80 and rn>=8,(r0,r1,rn))
+        # ---- ציד #5 סבב 2: כל לחיצה על חפץ בטירה (238 אזורי לחיצה) לא זורקת חריגה (למשל משתנה gt שלא הוגדר בגן)
+        bad_it=await E(A,"(function(){var bad=[],hs=[];CASTLE.scene.traverse(function(o){if(o.userData&&o.userData.item&&CASTLE.items[o.userData.item])hs.push(o);});hs.forEach(function(h){try{CASTLE.items[h.userData.item](h);}catch(e){bad.push(h.userData.item+': '+e);}});[].slice.call(document.body.children).forEach(function(d){if(d.style&&d.style.zIndex==='99999'&&d.parentNode)d.parentNode.removeChild(d);});return bad;})()")
+        check('חפצים: אף לחיצה על חפץ בטירה לא זורקת חריגה',bad_it==[],bad_it[:5])
         check('אין שגיאות JS',len(errs)==0,errs)
+        check('אין אזהרות קונסול (למשל אטלס מלא: שלט שנעלם)',len(warns)==0,sorted(set(warns))[:6])
         await b.close()
     os.remove(p0)
     bad=[n for n,o in RES if not o];print(f'\n{len(RES)-len(bad)}/{len(RES)} עברו');sys.exit(1 if bad else 0)
