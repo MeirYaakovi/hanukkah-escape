@@ -1274,4 +1274,109 @@ try{(function(){
   });
 })();}catch(e){}
 
+
+/* ===== ריצת בנייה: 7 שדרוגים נוספים בקומה השנייה (משחק סלילים, חלוק, נעלי בית, בובת תפירה, אקווריום, פנס, עציץ) ===== */
+try{(function(){
+  C.feats=C.feats||[];C.feat=C.feat||[];
+  function FZ(id){C.feats.push('floor2:'+id);}
+  /* א. משחק חדר מותאם לסדנת התפירה: משחק הסלילים */
+  (function(){
+    function el(tag,css,txt,par){var e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
+    var cur=null;
+    var rg=function(box,done){
+      var g={dead:false,won:false};if(cur)cur.dead=true;cur=g;
+      box.textContent='';box.style.direction='rtl';
+      el('div','font-size:18px;font-weight:bold;color:#ffe9b0;margin:4px 0 2px;text-align:center','🧵 משחק הסלילים',box);
+      el('div','font-size:14px;opacity:.85;margin-bottom:8px;text-align:center;line-height:1.4','הקישו על סליל כדי לקחת אותו ואת כל הסלילים שמימינו באותה שורה. אחר כך התופרת לוקחת בתורה. מי שלוקח את הסליל האחרון מנצח.',box);
+      var st=el('div','text-align:center;font-size:14px;min-height:20px;margin-bottom:6px;color:#bfe3ff',null,box);
+      var area=el('div','display:flex;flex-direction:column;gap:8px;align-items:center;direction:ltr',null,box);
+      var piles,btns=[];
+      function xr(a){return a[0]^a[1]^a[2];}
+      function fresh(){do{piles=[2+Math.floor(Math.random()*5),2+Math.floor(Math.random()*5),2+Math.floor(Math.random()*5)];}while(xr(piles)===0);}
+      function best(a){var x=xr(a),i,t;if(x){for(i=0;i<3;i++){t=a[i]^x;if(t<a[i])return [i,t];}}
+        var m=0;for(i=1;i<3;i++)if(a[i]>a[m])m=i;return [m,a[m]-1];}
+      function draw(){area.textContent='';btns=[];
+        for(var i=0;i<3;i++){(function(i){var row=el('div','display:flex;gap:6px;min-height:50px;align-items:center',null,area);btns[i]=[];
+          for(var k=0;k<piles[i];k++){(function(k){var b=el('button','min-width:44px;min-height:44px;font-size:24px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;touch-action:manipulation;padding:0','🧵',row);btns[i][k]=b;b.onclick=function(){take(i,k);};})(k);}
+          if(!piles[i])el('div','opacity:.4;font-size:13px','ריק',row);})(i);}}
+      function left(){return piles[0]+piles[1]+piles[2];}
+      function lose(){st.textContent='התופרת לקחה את הסליל האחרון. מערבבים סלילים מחדש...';try{C.sfx('bad');}catch(e){}fresh();setTimeout(function(){if(!g.dead){st.textContent='';draw();}},900);}
+      function take(i,k){if(g.won||g.dead)return;if(k>=piles[i])return;piles[i]=k;try{C.sfx('pick');}catch(e){}
+        if(left()===0){g.won=true;g.dead=true;draw();setTimeout(function(){done('לקחתם את הסליל האחרון: מי שמתכנן את המהלכים קדימה מנצח.');},250);return;}
+        var m=best(piles);piles[m[0]]=m[1];st.textContent='התופרת לקחה מהשורה '+(m[0]+1);
+        if(left()===0){draw();lose();return;}
+        draw();}
+      g.solve=function(){var guard=40;while(!g.won&&!g.dead&&guard-->0){var m=best(piles);take(m[0],m[1]);}};
+      fresh();draw();
+    };
+    rg.roomId='f2_work';rg.solveForTest=function(box){if(cur&&cur.solve)cur.solve(box);};
+    C.roomGames=C.roomGames||{};C.roomGames.f2_work=rg;
+    C.feat.push('game_f2_work');FZ('spool_game');
+  })();
+  C.atY(Y0,function(){
+    L=layers.up={};
+    var anim=[];
+    /* ב. חדר השינה הראשי: קולב קיר עם חלוק רחצה */
+    try{var rb=col(0xe9e1d2,.95),rbk=col(0x8a2a36,.8);
+      F(-3.52,0,-17.4,-PI/2,function(){
+        B(mWalnut,.62,.1,.03,0,1.6,0);B(mWalnut,.66,.025,.05,0,1.7,0);
+        [-.2,0,.2].forEach(function(x){CyZ(mBrass,.014,.07,x,1.6,.06,6);Sp(mBrass,.022,.022,.022,x,1.6,.1);});
+        B(rb,.34,.8,.07,0,.78,.07);B(rb,.3,.1,.08,0,1.6,.08);
+        [-1,1].forEach(function(s){B(rb,.09,.55,.07,s*.2,.9,.075,0,s*.08);});
+        B(rbk,.37,.04,.085,0,1.1,.075);B(col(0xcfc6b4,.95),.1,.3,.075,0,1.2,.078);
+      });
+      C.mkHit('f2robe',-3.7,1.1,-17.4,.55);var rn=0,rm=['🧖 חלוק רחצה לבן ורך, תלוי על הקולב. בכיס יש עוד כפפת סגירה וסוכריית מנטה ישנה.','על התווית רקום "תמיד חם". כתוב גם "בלי סבון בכיסים", ובכל זאת.','החלוק עדיין חם. מישהו היה כאן ממש לפני רגע... או שזה סתם הרדיאטור 🤔'];
+      C.items.f2robe=function(){C.sfx('pick');C.toast(rm[rn++%rm.length]);};
+      FZ('masterrobe');}catch(e){}
+    /* ג. חדר השינה הראשי: נעלי בית ליד המיטה */
+    try{var sl=col(0xb05a6a,.95),sl2=col(0xe8d8c8,.95);
+      [[-7.1,-20.2,.2],[-6.8,-20.1,.08]].forEach(function(p){F(p[0],0,p[1],p[2],function(){B(sl2,.12,.02,.28,0,.012,0);Sp(sl,.06,.035,.11,0,.04,.05);Sp(sl,.058,.03,.09,0,.035,-.07);});});
+      FZ('masterslippers');}catch(e){}
+    /* ד. סדנת התפירה: בובת תפירה עם סרט מדידה */
+    try{var lin=col(0xd8cdb0,.95),tp=col(0xe8c23a,.7);
+      F(-4.0,0,-29.3,.6,function(){
+        Cy(mWalnut,.17,.03,0,0,0,12);[0,PI/2].forEach(function(r){B(mWalnut,.46,.03,.05,0,.03,0,r);});
+        Cy(mBrass,.015,.62,0,.06,0,6);Cn(lin,.17,.14,.22,0,.66,0,14);Cn(lin,.2,.17,.3,0,.84,0,14);Sp(lin,.2,.09,.13,0,1.12,0);
+        Cy(lin,.05,.07,0,1.2,0,8);Sp(lin,.04,.03,.04,0,1.28,0);Cy(mBrass,.008,.07,0,1.28,0,4);
+        Tor(tp,.19,.012,0,1.06,0,PI/2,0,0);B(tp,.025,.4,.006,.19,.8,.02,0,.1);
+        [[.1,1.05],[-.08,.95],[.05,.8]].forEach(function(p){Sp(col(0xcc2a2a,.5),.012,.012,.012,p[0],p[1],.17);});
+      });
+      C.mkHit('f2mannequin',-4.0,.9,-29.3,.45);var mn=0,mq=['🪆 בובת תפירה בגזרת חליפה. עליה מסומן בגיר ובסיכות: "לקצר שלושה סנטימטרים, וגם להוסיף כיס".','הסרט הצהוב תלוי עליה. נראה שמישהו כבר מדד אותה ואמר "בדיוק" 📏','הבובה לא זזה, לא מתלוננת, וגם לא מסבירה למה החליפה עדיין רטובה.'];
+      C.items.f2mannequin=function(){C.sfx('pick');C.toast(mq[mn++%mq.length]);};
+      FZ('workmannequin');}catch(e){}
+    /* ה. חדר הילדים: אקווריום עם דגים שוחים */
+    try{F(10.4,0,-16.6,PI,function(){B(mPine,.9,.5,.36,0,0,0);B(mWalnut,.94,.03,.4,0,.5,0);B(col(0xe0c890,.95),.7,.03,.28,0,.53,0);
+        B(col(0x2a6a3a,.9),.04,.2,.03,-.2,.56,-.06);B(col(0x2a8a4a,.9),.04,.14,.03,-.14,.56,-.08);B(col(0xc0553a,.8),.1,.07,.08,.2,.56,.03);
+        B(mBlack,.74,.02,.32,0,.97,0);});
+      var gl=new T.MeshBasicMaterial({color:0x9adbea,transparent:true,opacity:.2,depthWrite:false}),tank=new T.Mesh(gB1(),gl);tank.position.set(10.4,.74,-16.6);tank.scale.set(.72,.42,.3);S.add(tank);
+      var fm=[0xf08a2a,0xe8d83a,0x4aa8e8].map(function(c){return new T.MeshBasicMaterial({color:c});}),fg=new T.SphereGeometry(1,8,6),fish=[];
+      for(var i=0;i<3;i++){var f=new T.Group(),bd=new T.Mesh(fg,fm[i]);bd.scale.set(.045,.025,.018);var tl=new T.Mesh(gB1(),fm[i]);tl.scale.set(.002,.03,.03);tl.position.x=-.05;f.add(bd);f.add(tl);S.add(f);fish.push({g:f,p:i*2.1,a:.2+i*.04,y:.66+i*.08,z:-16.6+(i-1)*.06});}
+      var boost=0;anim.push(function(t){boost*=.97;for(var i=0;i<3;i++){var q=fish[i],ph=t*(.5+boost*.8)+q.p;q.g.position.set(10.4+Math.sin(ph)*(.26),q.y+Y0,q.z);q.g.rotation.y=Math.cos(ph)>0?0:PI;q.g.children[1].rotation.z=Math.sin(t*9)*.5;}});
+      C.mkHit('f2aquarium',10.4,.75,-16.7,.5);var an=0,am=['🐠 אקווריום קטן: דג כתום, דג צהוב ודג כחול. השם של כולם "דגי", כי יוסי בן חמש.','הדגים מגיעים לזכוכית כשאתם מתקרבים. אולי הם חושבים שאתם אוכל 🐟','האקווריום מבעבע בשקט. זה אחד הצלילים הכי מרגיעים בבית.'];
+      C.items.f2aquarium=function(){boost=3;C.sfx(an%2?'ok':'pick');C.toast(am[an++%am.length]);};
+      FZ('nurseryaquarium');}catch(e){}
+    /* ו. המרפסת: פנס נר על הרצפה, מהבהב */
+    try{var iron=col(0x2a2a2e,.5,.6);
+      F(-5.6,0,-33.2,0,function(){B(iron,.2,.03,.2,0,0,0);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(p){B(iron,.015,.3,.015,p[0]*.085,.03,p[1]*.085);});
+        B(iron,.2,.02,.2,0,.33,0);Cn(iron,.12,.02,.1,0,.35,0,8);Tor(iron,.03,.006,0,.47,0,PI/2,0,0);Cy(col(0xf0e8d8,.8),.035,.12,0,.03,0,8);});
+      var lg=new T.Mesh(gB1(),new T.MeshBasicMaterial({color:0xffd890,transparent:true,opacity:.25,depthWrite:false}));lg.scale.set(.17,.3,.17);lg.position.set(-5.6,.18,-33.2);S.add(lg);
+      var fl=new T.Mesh(new T.SphereGeometry(1,8,6),new T.MeshBasicMaterial({color:0xffc24a}));fl.scale.set(.018,.035,.018);fl.position.set(-5.6,.2,-33.2);S.add(fl);
+      var on=true;anim.push(function(t){if(on){var q=1+Math.sin(t*11)*.12+Math.sin(t*17)*.08;fl.scale.set(.018*q,.035*(2-q),.018*q);}});
+      C.mkHit('f2lantern',-5.6,.25,-33.2,.4);
+      C.items.f2lantern=function(){on=!on;fl.visible=on;lg.material.opacity=on?.25:.08;C.sfx(on?'ok':'pick');C.toast(on?'🏮 הנר בפנס דולק, והאור מרצד על המעקה.':'🌑 כיבית את הנר. הכוכבים נראים אפילו טוב יותר.');};
+      FZ('balconylantern');}catch(e){}
+    /* ז. המרפסת: ארגז עציצים עם פרחים */
+    try{var gr=col(0x2f7a38,.9),gr2=col(0x4a9a48,.9),rd=col(0xd23a4a,.7),pk=col(0xe86a9a,.7);
+      F(-8.0,0,-30.5,0,function(){B(mWalnut,1.1,.26,.3,0,.06,0);B(col(0x3a2412,1),1.06,.02,.26,0,.31,0);B(mWalnut,.06,.06,.3,-.45,0,0);B(mWalnut,.06,.06,.3,.45,0,0);
+        for(var i=0;i<7;i++){var x=-.45+i*.15;Sp(i%2?gr:gr2,.08,.07,.07,x,.38,(i%2)*.04-.02);Sp(i%3?rd:pk,.035,.035,.035,x+.02,.48+(i%2)*.04,(i%2)*.04-.02);}});
+      C.mkHit('f2planter',-8.0,.5,-30.5,.6);var pn=0,pm=['🌺 ארגז עציצים עם גרניום אדום וורוד. נראה שמישהו מתחזק אותם בשקט, גם בחורף.','על העלים טל קטן. הרוח מביאה ריח של אדמה ופרחים.'];
+      C.items.f2planter=function(){C.sfx('pick');C.toast(pm[pn++%pm.length]);};
+      FZ('balconyplanter');}catch(e){}
+    function gB1(){return gB1.g||(gB1.g=new T.BoxGeometry(1,1,1));}
+    var before=allMeshes.length;flush(layers.up,allMeshes);
+    for(var q=before;q<allMeshes.length;q++)allMeshes[q].visible=allMeshes._v!==false;
+    C.winAnim.push(function(t){for(var i=0;i<anim.length;i++)anim[i](t);});
+  });
+})();}catch(e){try{console.error('floor2 extra',e);}catch(_){}}
+
 });

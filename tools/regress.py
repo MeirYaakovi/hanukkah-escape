@@ -192,6 +192,13 @@ async def main():
             need=['game_b_vault','game_f2_lib','game_g_court','game_f2_bath','game_g_orchard','tk_enter','tk_flicker','tk_decoy','host_announce','host_lights','master_pendant','nurs_height_chart','lib_barometer','music_score_frame','games_bunting','attic_coat_rack','attic_dress_form','attic_rocking_horse','attic_wind_chimes','attic_nest','studio_extinguisher','garage_pegboard','archive_cobweb','tower_torch','hall_umbrellas','laundry_basket_washboard','boiler_coal_bucket','vault_brass_plaque','storage_crates_fragile','cellar_running_rat']
             check('פיצ׳רים חדשים רשומים',all(x in ft for x in need),[x for x in need if x not in ft])
             ids2=['b_cellar','g_green','g_stable']
+            ids3=['b_storage','f2_work','attic_store','g_rose','studio']
+            check('נטענו 5 משחקי חדר חדשים (ריצה 3)',all(i in ids for i in ids3),ids)
+            for it in ['bladder','bmap','bowl','bgarlic','bgauge','bhallsign','f2robe','f2mannequin','f2aquarium','f2lantern','f2planter','at_spider','at_jack','at_globe','at_tea','g_mailbox','g_sunfl','g_heron','g_aplcart','g_chimes','g_trough','fxHourglass','fxBoom']:
+                check('אגפים (ריצה 3): פריט '+it+' קיים',await E(B,f"typeof CASTLE.items['{it}']")=='function')
+            fe3=await E(B,"CASTLE.feats")
+            for f in ['basement:game_b_storage','basement:storage_ladder','basement:vault_brass_owl','floor2:spool_game','floor2:nurseryaquarium','attic:store-spools-game','attic:run3-spider','garden:rose-bloom-game','garden:pond-heron','furnish:studio-lightmix','furnish:tower-hourglass']:
+                check('אגפים (ריצה 3): feat '+f,f in fe3,len(fe3))
             check('נטענו 5 משחקי חדר נוספים (mg2)',all(i in ids for i in ids2),ids)
             for it in ['bbell','bmouse','bbeacon','bsufg','bwasher','bcam','bjar','f2basket','f2scale','f2garland','f2chime','f2record','f2bust','f2kidart','gramo','dogz','towerBell','poolTemp','at_mirror','at_pushke','at_vane','g_sufg','g_crow','g_lant','g_owl']:
                 check('אגפים: פריט חדש '+it+' קיים',await E(B,f"typeof CASTLE.items['{it}']")=='function')

@@ -799,4 +799,86 @@ try{(function(){
     C.feat.push('hall_umbrellas');}catch(e){ERR('fx5',e);}
   flush(R);
 })();}catch(e){ERR('round-ground',e);}
+
+/* ================= סבב ב (ריצה 2026-12-08 ג, קומת קרקע) ================= */
+try{(function(){
+  var R2=new T.Group();
+  /* 1. מוסך: ערימת צמיגים ליד הפתח המזרחי */
+  try{var tg=grp(R2,12.15,0,6.45,0),rb=M(0x1a1a1c,.95),hb=M(0x9a9aa2,.35,.8);
+    [.08,.23,.38].forEach(function(y,i){tor(tg,.22,.08,rb,.01*i,y,0,[PI/2,0,0],PI*2,10,18);});
+    cy(tg,.06,.06,.04,hb,0,.48,0,null,10);
+    pln(tg,.4,.14,MB(label('צמיגי חורף',192,64,'#f2e8a0','#3a2414','#3a2414',30)),0,.7,.0,[0,-PI/2,0]);
+    decoy(12.15,.4,6.45,.45,['🛞 ערימת צמיגים. מישהו כתב עליה "חורף" ושכח שאנחנו בחנוכה.','🛞 הצמיג התחתון נראה הכי עייף, הוא נושא את כל השאר.']);
+    FEAT('garage-tires');}catch(e){ERR('fy1',e);}
+  /* 2. ארכיון: מאוורר תקרה איטי מעל השולחנות (אנימציה זולה: סיבוב קבוצה אחת) */
+  try{var fan=grp(scene,-10.3,3.0,7.9,0),fw=WOOD(0x5a3418,.6),fbr=M(0xb08a3a,.35,.8);
+    cy(fan,.015,.015,.2,fbr,0,.2,0,null,6);cy(fan,.08,.1,.07,fbr,0,.02,0,null,12);
+    var bl=grp(fan,0,0,0,0);[0,1,2,3].forEach(function(i){var a2=i*PI/2;bx(bl,.5,.012,.11,fw,Math.cos(a2)*.36,0,Math.sin(a2)*.36,[0,-a2,.04]);});
+    cy(bl,.05,.05,.04,fbr,0,-.03,0,null,10);
+    C.winAnim.push(function(t){bl.rotation.y=t*1.6;});
+    decoy(-10.3,2.8,7.9,.8,['🌀 מאוורר תקרה איטי. הוא מזיז את האבק מצד לצד כדי שלא יתיישן.','🌀 המאוורר מסתובב בקצב של חקירה: לאט, ובלי לסיים.']);
+    FEAT('archive-ceilingfan');}catch(e){ERR('fy2',e);}
+  /* 3. מבוא המגדל: שעון חול ענק על דום, לחיץ עם צליל */
+  try{var hgG=grp(R2,1.9,0,-12.6,0),hw=WOOD(0x4a2a14,.6),gl=M(0xcfe8f0,.1,.1),sa=M(0xe8c060,.9);
+    cy(hgG,.2,.24,.9,M(0x6a5a4a,.9),0,.45,0,null,12);bx(hgG,.5,.04,.5,hw,0,.92,0);bx(hgG,.5,.04,.5,hw,0,1.78,0);
+    [[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]].forEach(function(p){cy(hgG,.015,.015,.84,hw,p[0],1.35,p[1],null,6);});
+    con(hgG,.16,.4,gl,0,1.55,0,[PI,0,0],14);con(hgG,.16,.4,gl,0,1.15,0,null,14);
+    con(hgG,.1,.18,sa,0,1.05,0,null,10);sp(hgG,.05,.03,.05,sa,0,1.33,0);
+    pln(hgG,.4,.12,MB(label('הזמן רץ',160,56,'#2a1a0c','#ffe9b0','#c9a24a',30)),0,.55,.245);
+    C.mkHit('fxHourglass',1.9,1.4,-12.6,.55);
+    C.items.fxHourglass=function(){C.sfx('pick');C.toast('⏳ שעון החול: החול זורם, והסופגניות נגמרות מהר ממנו.');};
+    FEAT('tower-hourglass');}catch(e){ERR('fy3',e);}
+  /* 4. מרפסות בריכה: מיטת שיזוף עם מגבת */
+  [['pool_r',-9.9,-5.0,0xc22a22,PI/2],['pool_b',9.9,-5.0,0x2a5ac2,-PI/2]].forEach(function(q){try{
+    var lg=grp(R2,q[1],0,q[2],q[4]),fr=M(0xe8e8ea,.4,.3),cu=M(0xf4efe0,.9);
+    [-.25,.25].forEach(function(x){[-.55,.55].forEach(function(z){cy(lg,.02,.02,.26,fr,x,.13,z,null,6);});});
+    bx(lg,.6,.06,.7,cu,0,.29,.2);bx(lg,.6,.06,.6,cu,0,.55,-.46,[.6,0,0]);
+    bx(lg,.6,.01,.2,M(q[3],.9),0,.325,.12);bx(lg,.6,.012,.1,M(0xf4f4f4,.9),0,.326,.12);
+    sp(lg,.12,.04,.08,M(0xf4f4f4,.9),0,.36,-.1);
+    decoy(q[1],.45,q[2],.55,['🏖️ מיטת שיזוף עם מגבת. מישהו הניח עליה כוס מיץ ונעלם באמצע חנוכה.','🏖️ המגבת עדיין לחה. ההכרזה אמרה "שעה", ועברו שלוש.']);
+    FEAT('pool-lounger-'+q[0]);}catch(e){ERR('fy4',e);}});
+  /* 5. חדרי היציאה: שטיחון כניסה בעברית */
+  [['exit_r',-7.6,PI/2,'#7a1d1d'],['exit_b',7.6,-PI/2,'#1d3a7a']].forEach(function(q){try{
+    var mg=grp(R2,q[1],.03,1.2,q[2]);
+    pln(mg,.9,.55,MB(label('ברוכים היוצאים',256,160,q[3],'#ffe9b0','#ffe9b0',34)),0,0,0,[-PI/2,0,0]);
+    decoy(q[1],.2,1.2,.5,['🧽 שטיחון: "ברוכים היוצאים". בדרך החוצה חובה לנגב רגליים.','🧽 על השטיחון עדיין חתימות של נעליים מהחגיגה.']);
+    FEAT('exit-mat-'+q[0]);}catch(e){ERR('fy5',e);}});
+  /* 6. הפקה: מיקרופון בום תלוי מהתקרה, לחיץ */
+  try{var bm=grp(R2,0,0,0,0),bk=M(0x1a1a1e,.6,.4);
+    rod(bm,3.4,2.85,6.0,.9,2.45,7.7,.022,bk,6);sp(bm,.11,.07,.07,M(0x3a3a3e,1),.9,2.45,7.7);
+    bx(bm,.08,.1,.08,bk,3.4,2.85,6.0);
+    C.mkHit('fxBoom',1.4,2.4,7.4,.8);
+    C.items.fxBoom=function(){C.sfx('pick');C.toast('🎙️ מיקרופון בום: "שקט על הסט!" ... ורק הדוחן בחוץ ממשיך לצפצף.');};
+    FEAT('studio-boommic');}catch(e){ERR('fy6',e);}
+  flush(R2);
+})();}catch(e){ERR('round-ground-b',e);}
+
+/* ===== משחק חדר חדש: חדר ההפקה, מיקס תאורה ===== */
+try{(function(){
+  function E(tag,css,txt,par){var e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
+  var cur=null;
+  var f=function(box,done){
+    var g={dead:false,won:false,sl:[]};if(cur)cur.dead=true;cur=g;
+    g.win=function(w){if(g.won)return;g.won=true;g.dead=true;done(w);};
+    box.textContent='';box.style.direction='rtl';
+    E('div','font-size:18px;font-weight:bold;color:#ffe9b0;margin:4px 0 2px;text-align:center','🎬 מיקס התאורה',box);
+    E('div','font-size:14px;opacity:.85;margin-bottom:8px;text-align:center','הבמאי רוצה בדיוק את הגוון מהדוגמה. כוונו שלושה מחוונים (אדום, ירוק, כחול) עד שהאור שלכם נראה אותו דבר.',box);
+    var tg=[40+Math.floor(Math.random()*180),40+Math.floor(Math.random()*180),40+Math.floor(Math.random()*180)],v=[128,128,128],tol=26;
+    var row=E('div','display:flex;gap:10px;justify-content:center;margin-bottom:10px',null,box);
+    function sw(t){var c=E('div','text-align:center;font-size:13px',null,row);var s=E('div','width:96px;height:70px;border-radius:12px;border:2px solid #ffe9b0',null,c);E('div','margin-top:3px',t,c);return s;}
+    var sT=sw('הדוגמה'),sM=sw('האור שלכם'),names=['אדום','ירוק','כחול'],cols=['#e5484d','#4ac86a','#3b82f6'];
+    sT.style.background='rgb('+tg.join(',')+')';
+    function paint(){sM.style.background='rgb('+v.join(',')+')';}
+    function ok(){for(var i=0;i<3;i++)if(Math.abs(v[i]-tg[i])>tol)return false;return true;}
+    var msg=E('div','margin-top:8px;font-size:14px;text-align:center;min-height:20px',null,box);
+    function chk(){paint();if(ok()){msg.textContent='✔ בול! הבמאי צועק "חתוך, מעולה!"';g.win('כיוונתם את התאורה בדיוק לגוון שביקש הבמאי.');}else msg.textContent='עוד קצת...';}
+    names.forEach(function(n,i){var r=E('label','display:flex;align-items:center;gap:8px;margin:6px 0;color:'+cols[i],null,box);E('span','width:46px;font-weight:bold',n,r);
+      var inp=E('input','flex:1;accent-color:'+cols[i]+';height:34px',null,r);inp.type='range';inp.min=0;inp.max=255;inp.value=128;
+      inp.addEventListener('input',function(){if(g.won)return;v[i]=+inp.value;paint();});inp.addEventListener('change',function(){if(!g.won)chk();});g.sl.push(inp);});
+    g.solve=function(){for(var i=0;i<3;i++){v[i]=tg[i];g.sl[i].value=tg[i];}chk();};
+    paint();
+  };
+  f.roomId='studio';f.solveForTest=function(){if(cur&&cur.solve)cur.solve();};
+  if(!C.roomGames.studio){C.roomGames.studio=f;FEAT('studio-lightmix');}
+})();}catch(e){ERR('studio-game',e);}
 });

@@ -1523,6 +1523,111 @@ try{(function(){
     feat('cellar_running_rat');}catch(e){}
 })();}catch(e){}
 
+/* ================= ריצה 10 (basement): שבעה פרטים חדשים ================= */
+try{(function(){
+  var F=function(id){(C.feats=C.feats||[]).push('basement:'+id);};
+  var M={};function mt(h,r,m){var k=h+'_'+r+'_'+m;return M[k]||(M[k]=new T.MeshStandardMaterial({color:h,roughness:r,metalness:m||0}));}
+  var gb=new T.BoxGeometry(1,1,1),gc=new T.CylinderGeometry(1,1,1,12),gs=new T.SphereGeometry(1,10,8);
+  function add(par,g,m,sx,sy,sz,x,y,z){var o=new T.Mesh(g,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);par.add(o);return o;}
+  function grp(x,y,z,ry){var g=new T.Group();g.position.set(x,FY+y,z);g.rotation.y=ry||0;scene.add(g);return g;}
+  function label(w,h,tw,th,draw){var tx=C.canvasTex(tw,th,draw);return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));}
+  var tn={};function say(k,a){tn[k]=(tn[k]||0)+1;C.toast(a[(tn[k]-1)%a.length]);}
+  function item(key,x,y,z,r,msgs,sfx){C.items[key]=function(){say(key,msgs);C.sfx(sfx||'pick');};ihit(key,x,y,z,r);}
+
+  /* 1. מחסן חנוכה: משחק "הדלקת החנוכייה" (b_storage), אורות שכנים מתחלפים */
+  (function(){
+    function el(tag,css,txt,par){var e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
+    var cur=null;
+    var f=function(box,done){
+      var g={dead:false,won:false};cur&&(cur.dead=true);cur=g;
+      box.textContent='';box.style.direction='rtl';
+      el('div','font-size:18px;font-weight:bold;color:#ffe9b0;margin:4px 0 2px;text-align:center','🕯️ הדלקת הנרות במחסן',box);
+      el('div','font-size:14px;opacity:.85;margin-bottom:8px;text-align:center;line-height:1.4','לחיצה על נר הופכת אותו ואת שכניו (למעלה, למטה, ימין ושמאל). הדליקו את כל תשעת הנרות.',box);
+      var on=[],i,sol=[];for(i=0;i<9;i++)on.push(true);
+      function nb(k){var r=Math.floor(k/3),c=k%3,a=[k];if(r>0)a.push(k-3);if(r<2)a.push(k+3);if(c>0)a.push(k-1);if(c<2)a.push(k+1);return a;}
+      function press(k){nb(k).forEach(function(j){on[j]=!on[j];});}
+      do{for(i=0;i<9;i++)on[i]=true;sol=[];for(i=0;i<9;i++)if(Math.random()<.5){sol.push(i);press(i);}}while(on.every(Boolean));
+      var grid=el('div','display:grid;grid-template-columns:repeat(3,76px);gap:10px;justify-content:center;direction:ltr',null,box),bs=[];
+      function draw(){for(var k=0;k<9;k++){bs[k].textContent=on[k]?'🕯️':'▫️';bs[k].style.background=on[k]?'rgba(255,200,60,.35)':'rgba(255,255,255,.08)';bs[k].style.boxShadow=on[k]?'0 0 14px rgba(255,190,50,.7)':'none';}}
+      function check(){draw();if(on.every(Boolean))setTimeout(function(){g.win('כל הנרות דלקו: כל לחיצה משפיעה על כמה נרות, ולכן צריך לחשוב על הסדר.');},250);}
+      for(i=0;i<9;i++)(function(k){var b=el('button','min-height:76px;border-radius:14px;border:2px solid rgba(255,255,255,.25);color:#fff;font-size:34px;cursor:pointer;touch-action:manipulation;transition:background .15s',null,grid);bs.push(b);
+        b.onclick=function(){if(g.won)return;press(k);C.sfx&&C.sfx('pick');check();};})(i);
+      draw();
+      g.solve=function(){sol.forEach(function(k){bs[k].click();});};
+    };
+    f.roomId='b_storage';f.solveForTest=function(box){if(cur&&cur.solve)cur.solve(box);};C.roomGames['b_storage']=f;
+    F('game_b_storage');
+  })();
+
+  /* 2. מחסן חנוכה: סולם עץ נשען על הקיר הדרומי */
+  (function(){
+    var g=grp(7.2,0,29.38,0),w=mt(0x8a6a3a,.9,0),d=mt(0x5a4224,.9,0);
+    var lean=new T.Group();g.add(lean);lean.rotation.x=.11;
+    add(lean,gb,w,.05,2.3,.05,-.2,1.15,0);add(lean,gb,w,.05,2.3,.05,.2,1.15,0);
+    for(var i=0;i<7;i++)add(lean,gb,d,.4,.035,.04,0,.3+i*.31,0);
+    item('bladder',7.2,1.2,29.3,.7,['סולם עץ ישן נשען על הקיר 🪜. כנראה הגיע לכאן כדי להגיע לנרות שעל המדף העליון.','שלב אחד חסר. מישהו פשוט דילג עליו.'],'pick');F('storage_ladder');
+  })();
+
+  /* 3. המעבר הסודי: מפת מטמון ממוסגרת על הקיר הצפוני */
+  (function(){
+    var g=grp(11.7,0,30.4,0);
+    var map=label(.7,.5,256,184,function(c,w,h){c.fillStyle='#d8c08a';c.fillRect(0,0,w,h);for(var i=0;i<40;i++){c.fillStyle='rgba(110,80,30,'+(.05+.08*((i*37)%10)/10)+')';c.beginPath();c.arc((i*53)%w,(i*91)%h,8+(i%5)*4,0,6.3);c.fill();}
+      c.strokeStyle='#5a3a12';c.lineWidth=2;c.beginPath();c.moveTo(30,140);c.bezierCurveTo(70,40,120,150,170,70);c.bezierCurveTo(200,30,215,80,225,50);c.setLineDash([6,5]);c.stroke();c.setLineDash([]);
+      c.strokeStyle='#a02818';c.lineWidth=5;var x=222,y=48;c.beginPath();c.moveTo(x-9,y-9);c.lineTo(x+9,y+9);c.moveTo(x+9,y-9);c.lineTo(x-9,y+9);c.stroke();
+      c.fillStyle='#4a2c0c';c.font='bold 22px Arial';c.textAlign='center';c.direction='rtl';c.fillText('מפת המטמון',w/2,28);c.fillText('חפשו את הנר',w/2,172);});
+    map.position.set(0,2.15,.02);g.add(map);
+    var fm=mt(0x4a3018,.7,0);add(g,gb,fm,.78,.04,.03,0,2.15+.27,.015);add(g,gb,fm,.78,.04,.03,0,2.15-.27,.015);add(g,gb,fm,.04,.54,.03,-.37,2.15,.015);add(g,gb,fm,.04,.54,.03,.37,2.15,.015);
+    item('bmap',11.7,2.15,30.5,.5,['מפת מטמון ממוסגרת 🗺️. ה-X מסמן את המקום. המקום מסומן, כמובן, בכל המפות.','הדרך מתפתלת ונגמרת בכתם קפה. כנראה המטמון היה שם.'],'pick');F('secret_treasure_map');
+  })();
+
+  /* 4. הכספת: ינשוף פליז על כן עם עיניים מנצנצות */
+  (function(){
+    var g=grp(-3.9,0,36.6,PI/2),br=mt(0xc79a3b,.35,.7);
+    add(g,gb,mt(0x3a3a40,.8,0),.34,.7,.34,0,.35,0);add(g,gb,mt(0x555560,.7,0),.4,.05,.4,0,.72,0);
+    add(g,gs,br,.12,.17,.1,0,.9,0);add(g,gs,br,.09,.09,.08,0,1.1,.01);
+    [-.03,.03].forEach(function(x){add(g,gs,mt(0x1a1a1a,.3,0),.022,.022,.015,x,1.12,.085);});
+    var em=new T.MeshBasicMaterial({color:0xfff0a0}),ey=[-.03,.03].map(function(x){return add(g,gs,em,.014,.014,.01,x,1.12,.1);});
+    [-.04,.04].forEach(function(x){add(g,gb,br,.02,.04,.02,x,1.2,0);});
+    add(g,gb,br,.04,.025,.08,0,1.03,.09);
+    anims.push(function(t){var k=(t%6)/6,b=k>.94?.2:1;ey[0].scale.y=ey[1].scale.y=.014*b;});
+    item('bowl',-3.9,.9,36.6,.5,['ינשוף פליז על כן 🦉. עיניו עוקבות אחריכם. הוא גם מצמץ.','"חכם כמו ינשוף". אך לא חכם מספיק כדי לשמור על הכספת.'],'pick');F('vault_brass_owl');
+  })();
+
+  /* 5. היקב: צרור שום וחבל בצל תלויים על קורה */
+  (function(){
+    var g=grp(-12.4,0,22.0,0);
+    add(g,gb,mt(0x4a3018,.9,0),.04,.04,.04,0,2.6,0);
+    var gm=mt(0xeee6d4,.9,0),om=mt(0xb98a3c,.9,0),st=mt(0x8a7a50,.9,0);
+    add(g,gc,st,.012,1.2,.012,-.25,2.0,0);for(var i=0;i<7;i++){add(g,gs,gm,.07,.06,.07,-.25+((i%2)?.05:-.05)*(1),2.5-i*.12,((i%3)-1)*.02);}
+    add(g,gc,st,.012,1.0,.012,.25,2.1,0);for(var j=0;j<6;j++){add(g,gs,om,.09,.08,.09,.25+((j%2)?.04:-.04),2.55-j*.14,0);}
+    add(g,gb,mt(0x4a3018,.9,0),.7,.035,.035,0,2.6,0);
+    item('bgarlic',-12.4,2.0,22.1,.6,['שום ובצל תלויים לייבוש 🧄. נגד ערפדים ונגד חוסר טעם.','הריח עולה עד התקרה. לפחות העכברים לא מתקרבים.'],'pick');F('cellar_garlic_braid');
+  })();
+
+  /* 6. חדר הדוודים: מד לחץ עגול על הקיר עם מחוג רועד */
+  (function(){
+    var g=grp(-3.3,0,29.65,PI);
+    add(g,gc,mt(0x2a2a2e,.5,.6),.2,.05,.2,0,2.0,.02).rotation.x=PI/2;
+    var face=label(.34,.34,128,128,function(c,w,h){c.fillStyle='#e8e4d8';c.beginPath();c.arc(64,64,60,0,6.3);c.fill();c.strokeStyle='#222';c.lineWidth=2;
+      for(var i=0;i<=10;i++){var a=PI*.75+i/10*PI*1.5;c.beginPath();c.moveTo(64+Math.cos(a)*48,64+Math.sin(a)*48);c.lineTo(64+Math.cos(a)*56,64+Math.sin(a)*56);c.stroke();}
+      c.fillStyle='#b02020';c.beginPath();c.arc(64,64,60,PI*.75+PI*1.5*.8,PI*.75+PI*1.5,false);c.arc(64,64,44,PI*.75+PI*1.5,PI*.75+PI*1.5*.8,true);c.fill();
+      c.fillStyle='#222';c.font='bold 16px Arial';c.textAlign='center';c.direction='rtl';c.fillText('לחץ',64,100);});
+    face.position.set(0,2.0,.047);g.add(face);
+    var nd=new T.Group();nd.position.set(0,2.0,.05);g.add(nd);add(nd,gb,mt(0xa02020,.5,0),.012,.12,.004,0,.05,0);add(g,gc,mt(0x222222,.5,.5),.02,.01,.02,0,2.0,.05).rotation.x=PI/2;
+    anims.push(function(t){nd.rotation.z=-.9+Math.sin(t*.7)*.25+Math.sin(t*5.3)*.03;});
+    item('bgauge',-3.3,2.0,29.55,.5,['מד לחץ ישן 🔧. המחוג רועד, אבל שומר על הגבולות. בערך.','הסימון האדום אומר "סכנה". המחוג מתעלם בנימוס.'],'pick');F('boiler_pressure_gauge');
+  })();
+
+  /* 7. המסדרון: שלט "זהירות ראש" והכוונה */
+  (function(){
+    var g=grp(4.5,0,18.36,0);
+    var s=label(1.3,.38,512,150,function(c,w,h){c.fillStyle='#e0b420';c.fillRect(0,0,w,h);c.fillStyle='#1a1a1a';for(var i=-2;i<14;i++){c.beginPath();c.moveTo(i*40,0);c.lineTo(i*40+20,0);c.lineTo(i*40-10,h);c.lineTo(i*40-30,h);c.fill();}
+      c.fillStyle='#f4f0e0';c.fillRect(30,24,w-60,h-48);c.fillStyle='#1a1a1a';c.font='bold 54px Arial';c.textAlign='center';c.textBaseline='middle';c.direction='rtl';c.fillText('זהירות: תקרה נמוכה',w/2,h/2);});
+    s.position.set(0,2.1,.02);g.add(s);
+    item('bhallsign',4.5,2.1,18.5,.8,['שלט אזהרה: "זהירות: תקרה נמוכה". התקרה נמוכה, אבל היא הרבה יותר אמינה מהמדרגות.','מי שהחליט לתלות שלט ולא לתקן את התקרה, קיבל הכרה.'],'pick');F('hall_ceiling_sign');
+  })();
+})();}catch(e){}
+
 /* ================= סיום: בנייה ================= */
 Object.keys(RM).forEach(function(k){RM[k].B.build(root,k);});
 dustPoints();C.rebuildLocks();window.__bt1=performance.now()-window.__bt0;(function(){var tr=0,n=0;root.traverse(function(o){if(o.isMesh){n++;var g=o.geometry;tr+=(g.index?g.index.count:g.attributes.position.count)/3;}});window.__bstat={meshes:n,tris:Math.round(tr),lights:flick.filter(function(f){return f.L.isPointLight;}).length,sprites:halos.length};})();

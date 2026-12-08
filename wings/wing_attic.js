@@ -1392,6 +1392,105 @@ try{(function(){
   })();
   if(late)flush();
 })();}catch(e){console.warn('attic hourly block',e);}
+/* ===== ריצה 2026-12-08 (ג): 7 שדרוגים בעליית הגג ===== */
+try{(function(){
+  var late=AT.children.length>0;if(late)BT={};
+  var hit=function(item,x,y,z,r){var h;C.atY(FY,function(){h=C.mkHit(item,x,y,z,r);});SCENEOBJ.push(h);return h;};
+  function reg3(id,rm){C.feat=C.feat||{};C.feat['attic_'+id]=rm;feat('run3-'+id);}
+  /* 1. המחסן: משחק "סלילי החוט" - זיכרון רצף צבעים */
+  (function(){
+    var COLS=[['#c0392b','אדום'],['#2e86c1','כחול'],['#27ae60','ירוק'],['#f1c40f','צהוב']];
+    function f(box,done){
+      var g={dead:false,won:false},seq=[],pos=0,busy=true,tm=[],btns=[],i;
+      function el(tag,css,txt,par){var e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
+      box.textContent='';box.style.direction='rtl';
+      el('div','font-size:18px;font-weight:bold;color:#ffe9b0;margin:4px 0 2px;text-align:center','🧵 סלילי החייט',box);
+      var info=el('div','font-size:14px;opacity:.85;margin:0 0 8px;text-align:center','החייט הדליק את הסלילים לפי סדר. צפו וחזרו עליו בדיוק.',box);
+      var grid=el('div','display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:240px;margin:0 auto',null,box);
+      for(i=0;i<4;i++)seq.push(Math.floor(Math.random()*4));
+      function lit(k,on){btns[k].style.opacity=on?'1':'.55';btns[k].style.transform=on?'scale(1.08)':'none';}
+      function show(){busy=true;pos=0;info.textContent='צפו...';seq.forEach(function(k,n){tm.push(setTimeout(function(){if(g.dead)return;lit(k,1);try{C.sfx('pick');}catch(e){}},500+n*700));tm.push(setTimeout(function(){lit(k,0);},500+n*700+450));});
+        tm.push(setTimeout(function(){if(g.dead)return;busy=false;info.textContent='עכשיו אתם!';},500+seq.length*700));}
+      function press(k){if(g.won)return;lit(k,1);setTimeout(function(){lit(k,0);},180);
+        if(k!==seq[pos]){busy=true;info.textContent='טעות. החייט מראה שוב.';try{C.sfx('bad');}catch(e){}tm.push(setTimeout(function(){if(!g.dead)show();},900));return;}
+        try{C.sfx('pick');}catch(e){}pos++;if(pos===seq.length){g.won=true;g.dead=true;tm.forEach(clearTimeout);done('הסלילים נשזרו בסדר הנכון.');}}
+      COLS.forEach(function(c,k){var b=el('button','min-height:64px;border-radius:50%;border:3px solid #fff3;background:radial-gradient(circle at 35% 30%,#fff6,'+c[0]+' 55%);color:#fff;font-size:14px;font-weight:bold;opacity:.55;cursor:pointer;touch-action:manipulation',c[1],grid);b.onclick=function(){if(!busy)press(k);};btns.push(b);});
+      g.solve=function(){if(g.won)return;tm.forEach(clearTimeout);g.dead=false;busy=false;pos=0;seq.forEach(function(k){if(!g.won)press(k);});};
+      f.last=g;show();
+    }
+    f.roomId='attic_store';f.solveForTest=function(box){if(f.last&&f.last.solve)f.last.solve(box);};
+    C.roomGames=C.roomGames||{};C.roomGames.attic_store=f;feat('store-spools-game');
+  })();
+  /* 2. אולם הכניסה: עכביש יורד על חוט, לחיצה מעלה אותו */
+  (function(){
+    var x=-1.3,z=-38.1,y0=3.0,gsp=new T.Group();gsp.position.set(x,y0,z);AT.add(gsp);
+    var th=new T.Mesh(new T.CylinderGeometry(.002,.002,1,3),new T.MeshBasicMaterial({color:0xcfcfcf}));th.position.y=-.5;gsp.add(th);
+    var bm=new T.MeshStandardMaterial({color:0x151210,roughness:.9}),bd=new T.Mesh(new T.SphereGeometry(.05,8,6),bm);bd.position.y=-1.03;gsp.add(bd);
+    var hd=new T.Mesh(new T.SphereGeometry(.018,6,5),bm);hd.position.set(0,-1.03,.035);gsp.add(hd);
+    var lg=new T.Mesh(new T.TorusGeometry(.05,.004,3,8,Math.PI),bm);lg.rotation.set(0,0,0);lg.position.y=-1.03;gsp.add(lg);
+    var len=.3,tg=.3,h=hit('at_spider',x,y0-.9,z,.4);
+    C.items.at_spider=function(){tg=.12;setTimeout(function(){tg=.3+Math.random()*.8;},3000);C.sfx('chat');C.toast('🕷️ העכביש נבהל וטיפס בחזרה לקורה. הוא לא מזיק, רק מתחיל סיפורים.');};
+    ANIMS.push(function(t){len+=(tg-len)*.04;if(Math.abs(tg-len)<.003&&Math.random()<.004)tg=.3+Math.random()*.9;th.scale.y=Math.max(.05,len);th.position.y=-len/2;var y=-len-.03;bd.position.y=y;hd.position.y=y;lg.position.y=y;h.position.y=y0+y+FY;});
+    reg3('spider','attic_hall');
+  })();
+  /* 3. אולם החנוכה: תיבת צעצועים עם בובת קפיץ שקופצת */
+  (function(){
+    var x=-2.2,z=-42.5;
+    bx('wood',.6,.34,.4,x,.17,z,0x7a3a2a);bx('wood',.62,.04,.42,x,.36,z,0x8a4a30);bx('brass',.06,.07,.02,x,.28,z+.2,0xc9a24a);
+    var sp0=new T.Group();sp0.position.set(x+.1,.37,z);AT.add(sp0);
+    var jm=new T.MeshStandardMaterial({color:0xd84a3a,roughness:.8}),fm=new T.MeshStandardMaterial({color:0xe8c8a0,roughness:.8});
+    var sc=new T.Mesh(new T.CylinderGeometry(.012,.012,1,6),new T.MeshStandardMaterial({color:0x999999,metalness:.7,roughness:.4}));sc.position.y=.5;sp0.add(sc);
+    var hd=new T.Mesh(new T.SphereGeometry(.06,8,6),fm);hd.position.y=1;sp0.add(hd);var hat=new T.Mesh(new T.ConeGeometry(.05,.12,8),jm);hat.position.y=1.08;sp0.add(hat);
+    var u=0,dir=0;hit('at_jack',x,.45,z,.4);
+    C.items.at_jack=function(){dir=1;C.sfx('ok');C.toast('🤡 קפיץ! בובת קפיץ קפצה מהתיבה. כמעט נבהלתם.');setTimeout(function(){dir=-1;},1800);};
+    ANIMS.push(function(){if(!dir&&u===0){sp0.visible=false;return;}sp0.visible=true;u+=dir*.12;if(u>1){u=1+Math.sin(performance.now()*.03)*0;}if(u<=0){u=0;dir=0;}var k=Math.max(.02,Math.min(1,u))*.4;sp0.scale.y=k;hd.scale.y=1/Math.max(.2,k*2.5);sp0.position.y=.37;sp0.rotation.z=dir>0?Math.sin(performance.now()*.03)*.08:0;});
+    sp0.visible=false;reg3('jackbox','attic_main');
+  })();
+  /* 4. לול: פנס נייר תלוי עם להבה */
+  (function(){
+    var x=-2.45,y=1.7,z=-48.6;
+    bx('dwood',.04,.04,.28,x+.06,y+.35,z,0x3a2614);cy('dwood',.004,.004,.2,x+.15,y+.25,z,0x333333,0,0,4);
+    cy('paper',.08,.08,.18,x+.15,y,z,0xe8c070,0,0,10);cy('brass',.085,.085,.015,x+.15,y+.1,z,0xb8903a,0,0,10);cy('brass',.085,.085,.015,x+.15,y-.1,z,0xb8903a,0,0,10);
+    var f=new T.Sprite(new T.SpriteMaterial({map:flameTexM,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));f.scale.set(.07,.1,1);f.position.set(x+.15,y-.03,z);AT.add(f);FLAMES.push({f:f,ph:2.2,s:.7});
+    hit('decoy',x+.15,y,z,.3);C.DECOYS.push({p:[0,0,0],m:['🏮 פנס נייר ישן תלוי על קרס. הלהבה קטנה ויציבה, כדי שהיונים לא יבהלו.']});SCENEOBJ[SCENEOBJ.length-1].userData.di=C.DECOYS.length-1;
+    reg3('paperlamp','attic_loft');
+  })();
+  /* 5. המצפה: גלובוס עתיק על מעמד, לחיצה מסובבת */
+  (function(){
+    var x=10.8,z=-44.7;
+    cy('dwood',.14,.17,.04,x,.02,z,0x3a2614,0,0,12);cy('dwood',.025,.025,.7,x,.38,z,0x4a3018,0,0,8);
+    var gl=new T.Group();gl.position.set(x,.95,z);AT.add(gl);
+    var tx=C.canvasTex(128,64,function(c,w,h){c.fillStyle='#2a5a7a';c.fillRect(0,0,w,h);c.fillStyle='#8a9a5a';for(var i=0;i<14;i++){c.beginPath();c.ellipse(Math.random()*w,8+Math.random()*(h-16),5+Math.random()*14,4+Math.random()*9,Math.random()*3,0,6.3);c.fill();}c.fillStyle='rgba(255,255,255,.5)';c.fillRect(0,0,w,5);c.fillRect(0,h-5,w,5);});
+    var gm=new T.Mesh(new T.SphereGeometry(.22,16,12),new T.MeshStandardMaterial({map:tx,roughness:.7}));gm.rotation.z=.4;gl.add(gm);
+    tor('brass',.25,.012,x,.95,z,0xb8903a,0,Math.PI/2,.4);
+    var spd=.004;hit('at_globe',x,.95,z,.4);
+    C.items.at_globe=function(){spd=.12;C.sfx('chat');C.toast('🌍 הגלובוס מסתובב. הגבולות עליו מיושנים, אבל הים נשאר באותו מקום.');};
+    ANIMS.push(function(){spd+=(.004-spd)*.02;gm.rotation.y+=spd;});
+    reg3('globe','attic_obs');
+  })();
+  /* 6. הגניזה: ספל תה עם אדים על שרפרף */
+  (function(){
+    var x=10.9,z=-40.9;
+    cy('dwood',.17,.17,.04,x,.4,z,0x5a3a1c,0,0,12);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){cy('dwood',.014,.018,.4,x+q[0]*.1,.2,z+q[1]*.1,0x4a2e18,0,0,5);});
+    cy('stone',.045,.035,.08,x,.46,z,0xe8e0d0,0,0,10);tor('stone',.03,.008,x+.05,.46,z,0xe8e0d0,0,0,0);cy('stone',.036,.036,.004,x,.495,z,0x6a3a1a,0,0,10);cy('stone',.08,.08,.01,x,.425,z,0xe8e0d0,0,0,12);
+    var st=C.canvasTex(32,32,function(c,w,h){var gr=c.createRadialGradient(16,16,1,16,16,15);gr.addColorStop(0,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(0,0,32,32);});
+    var pf=[0,1,2].map(function(i){var s=new T.Sprite(new T.SpriteMaterial({map:st,transparent:true,depthWrite:false,opacity:0}));AT.add(s);return s;});
+    var cold=false;hit('at_tea',x,.47,z,.3);
+    C.items.at_tea=function(){C.sfx('pick');C.toast(cold?'🍵 התה כבר קר. מי שותה תה בגניזה בכלל?':'🍵 ספל תה חם עם נענע. מישהו יצא באמצע ההפסקה והשאיר אותו כאן.');cold=!cold&&Math.random()<.3;};
+    ANIMS.push(function(t){pf.forEach(function(s,i){var k=(t*.35+i/3)%1;s.position.set(x+Math.sin(t+i*2)*.02,.52+k*.28,z);var sz=.04+k*.08;s.scale.set(sz,sz,1);s.material.opacity=cold?0:Math.sin(k*Math.PI)*.5;});});
+    reg3('teacup','attic_genizah');
+  })();
+  /* 7. הגג: עציץ גרניום ושלט */
+  (function(){
+    var x=10.5,z=-50.4,y=3;
+    cy('stone',.13,.09,.2,x,y+.1,z,0xa8582f,0,0,12);cy('stone',.14,.14,.025,x,y+.21,z,0xb8683a,0,0,12);
+    for(var k=0;k<7;k++){var a=k/7*6.28;sp('cloth',.07,.025,.05,x+Math.cos(a)*.1,y+.3+(k%2)*.05,z+Math.sin(a)*.1,0x3a7a3a,6,[0,-a,.4]);}
+    for(var j=0;j<4;j++)sp('cloth',.04,.04,.04,x+Math.cos(j*1.7)*.06,y+.4+(j%2)*.04,z+Math.sin(j*1.7)*.06,0xd83a4a,6);
+    hit('decoy',x,y+.3,z,.35);C.DECOYS.push({p:[0,0,0],m:['🌺 עציץ גרניום אדום שגדל בכל זאת על הגג, בין האבנים והרוח. חזק יותר ממה שנראה.']});SCENEOBJ[SCENEOBJ.length-1].userData.di=C.DECOYS.length-1;
+    reg3('geranium','attic_roof');
+  })();
+  if(late)flush();
+})();}catch(e){console.warn('attic run3 block',e);}
 C.rebuildLocks();
 });
 
