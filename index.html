@@ -260,7 +260,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 </div></div>
 
 <audio id="bgm" src="bgm.mp3" loop preload="none"></audio>
-<script src="stages.js"></script>
+<script src="stages.sealed.js"></script>
 <script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
 <script>
@@ -941,6 +941,7 @@ var HALL_BACK={studio:[-2.75,3.0,0],exit_r:[-3.0,2.5,-Math.PI/2],exit_b:[3.0,2.5
 function roomById(id){for(var i=0;i<ROOMS.length;i++)if(ROOMS[i].id===id)return ROOMS[i];return ROOMS[0];}
 function teamStages(t){var r=roster(),c=0;for(var n=1;n<=8;n++){var f=false;Object.keys(r).forEach(function(id){if(!f&&teamOf(id)===t&&r[id].solved&&r[id].solved[n])f=true;});if(f)c++;}return c;}
 function roomState(r){
+  if(r.id==='archive')return {ok:false,why:'סגור'};
   var s0=roomState0(r);
   if(s0.ok&&r.need!=null){var c0=rcCount();if(c0<r.need)return {ok:false,why:'🔒 פתרו עוד '+(r.need-c0)+' אתגרי חדרים'};}
   return s0;
@@ -1017,6 +1018,7 @@ function mapBuild(b){
   /* פתחים */
   CONNS.forEach(function(c){if(mapLevel!=='all'){var rr=ridx(c.room);if(rr.floor!==mapLevel)return;}var ok=connOpen[c.room]!==false;svg.appendChild(se('rect',{x:c.rect[0],y:c.rect[2],width:c.rect[1]-c.rect[0],height:c.rect[3]-c.rect[2],fill:ok?'#d9a441':'#5a2a2a',opacity:.9}));});
   rs.forEach(function(r){
+    if(r.id==='archive')return;
     var st=roomState(r),here=curRoom===r,w=r.b[1]-r.b[0],h=r.b[3]-r.b[2];
     var g=se('g',{style:'cursor:pointer'});
     var team=r.team==='r'?'#5a1a20':r.team==='b'?'#1a2a5a':'#241d44';
@@ -1051,13 +1053,13 @@ function openCode(c){
   if(me.inv&&me.inv[c.k]){toast(c.done);return;}
   codeCfg=c;$('carIn').style.display='';$('carGo').textContent='🔑 אישור';$('carT').textContent=c.t;$('carP').textContent=c.p;$('carIn').value='';$('carMsg').textContent='';openM('car');
 }
-function openCar(){openCode({k:'car',t:'🚗 הנעת הרכב',p:'על ההגה פתק: "קוד ההנעה = מספר קני החנוכייה הקטנה שבארון היודאיקה + מספר הכרכים עם הפס הזהב בספריית הקודש". שניהם בסלון.',ans:20,r:60,next:'📍 מה הלאה: בתא הכפפות פתק: "הכספת נמצאת בחדר היציאה של הקבוצה שלכם. הקוד שלה = מספר הסצנה × מספר הטייק, כתובים על לוח הקלאקטה בחדר ההפקה". המפה תוביל אתכם.',ok:'🎉 המנוע נוהם! בתא הכפפות מצאתם פרס. +60 נק׳',bad:'הרכב משתעל ונכבה 💨. בדקו שוב בסלון: ארון היודאיקה וספריית הקודש.',done:'הרכב כבר מונע ומוכן 🚗💨'});}
-function openSafe(){openCode({k:'safe',t:'🔐 כספת ההפקה',p:'על הכספת שלט: "קוד = מספר הסצנה × מספר הטייק". את הנתונים רושמים על לוח הקלאקטה בחדר ההפקה.',ans:21,r:50,next:'📍 מה הלאה: בחזרה למשחק. כדי לצאת מהטירה כל 8 הנרות בסלון צריכים להידלק, לפחות 5 מהם של הקבוצה שלכם, ואז פותחים את דלת היציאה שלכם.',ok:'🔓 הכספת נפתחת! בפנים שכר טרחה לכוכב הערב. +50 נק׳',bad:'הכספת מצפצפת בכעס. כנראה סצנה אחרת, או טייק אחר. בדקו בחדר ההפקה 🎬',done:'הכספת כבר ריקה. מישהו הקדים אתכם 😉'});}
+function openCar(){openCode({k:'car',t:'🚗 הנעת הרכב',p:'על ההגה פתק: "קוד ההנעה = מספר קני החנוכייה הקטנה שבארון היודאיקה + מספר הכרכים עם הפס הזהב בספריית הקודש". שניהם בסלון.',ah:'8345052339472036f1cd54e812d7a8c20887e33dac0a68718dae53d0f2e86bf1',r:60,next:'📍 מה הלאה: בתא הכפפות פתק: "הכספת נמצאת בחדר היציאה של הקבוצה שלכם. הקוד שלה = מספר הסצנה × מספר הטייק, כתובים על לוח הקלאקטה בחדר ההפקה". המפה תוביל אתכם.',ok:'🎉 המנוע נוהם! בתא הכפפות מצאתם פרס. +60 נק׳',bad:'הרכב משתעל ונכבה 💨. בדקו שוב בסלון: ארון היודאיקה וספריית הקודש.',done:'הרכב כבר מונע ומוכן 🚗💨'});}
+function openSafe(){openCode({k:'safe',t:'🔐 כספת ההפקה',p:'על הכספת שלט: "קוד = מספר הסצנה × מספר הטייק". את הנתונים רושמים על לוח הקלאקטה בחדר ההפקה.',ah:'a52e19c875ae8d214f1dabf5c2fc2fdee49e517012c9bd417b4d430ee012988e',r:50,next:'📍 מה הלאה: בחזרה למשחק. כדי לצאת מהטירה כל 8 הנרות בסלון צריכים להידלק, לפחות 5 מהם של הקבוצה שלכם, ואז פותחים את דלת היציאה שלכם.',ok:'🔓 הכספת נפתחת! בפנים שכר טרחה לכוכב הערב. +50 נק׳',bad:'הכספת מצפצפת בכעס. כנראה סצנה אחרת, או טייק אחר. בדקו בחדר ההפקה 🎬',done:'הכספת כבר ריקה. מישהו הקדים אתכם 😉'});}
 $('carGo').addEventListener('click',function(){
   var c=codeCfg;if(!c)return;
   if(me.inv&&me.inv[c.k]){closeM('car');return;}
   var v=parseInt(String($('carIn').value).replace(/\D/g,''),10);
-  if(v===c.ans){me.inv=me.inv||{};me.inv[c.k]=1;me.pts+=c.r;$('carMsg').textContent=c.ok+'\n\n'+(c.next||'');$('carMsg').style.whiteSpace='pre-line';$('carIn').style.display='none';$('carGo').textContent='הבנתי, סגור';sfx('pick');saveMe();refreshAll();}
+  if(sha256hex('code|'+c.k+'|'+v)===c.ah){me.inv=me.inv||{};me.inv[c.k]=1;me.pts+=c.r;$('carMsg').textContent=c.ok+'\n\n'+(c.next||'');$('carMsg').style.whiteSpace='pre-line';$('carIn').style.display='none';$('carGo').textContent='הבנתי, סגור';sfx('pick');saveMe();refreshAll();}
   else{$('carMsg').textContent=c.bad;sfx('bad');}
 });
 function tryEscape(){
@@ -1450,7 +1452,7 @@ doorway(-4.05,2.5,Math.PI/2,{front:'🔴 יציאת האדומים',back:'⬅ ח
 doorway(4.05,2.5,-Math.PI/2,{front:'🔵 יציאת הכחולים',back:'⬅ חזרה לסלון',leafFor:'exit_b',col:0x3b82f6,backRoom:'hall',frontRoom:'exit_b'});
 doorway(-2.75,4.05,Math.PI,{front:'🎥 חדר ההפקה',back:'⬅ חזרה לסלון',backRoom:'hall',frontRoom:'studio'});
 doorway(4.05,8.8,-Math.PI/2,{front:'🚗 המוסך',back:'⬅ חזרה לסטודיו',leafFor:'garage',col:0xd9a441,backRoom:'studio',frontRoom:'garage'});
-doorway(-4.05,8.8,Math.PI/2,{front:'📚 ארכיון החידות',back:'⬅ חזרה לסטודיו',backRoom:'studio',frontRoom:'archive'});
+doorway(-4.05,8.8,Math.PI/2,{front:'🚧 סגור',back:'⬅ חזרה לסטודיו',backRoom:'studio',frontRoom:'archive'});
 updateLocks();
 
 (function(){var r=ridx('tower');mkRoom(r,7.2,9.5,0xcfc8b8,0xffe2b0,[{side:'S',at:2.6},{side:'N',at:0}]);
@@ -1461,7 +1463,7 @@ updateLocks();
 doorway(2.6,-4.05,0,{front:'🏰 מגדל הטירה',back:'⬅ חזרה לסלון',backRoom:'hall',frontRoom:'tower'});
 /* ===== CASTLE API: תשתית לאגפים נוספים (קבצים תחת wings/) ===== */
 var CUSTOM_ITEMS={},CUSTOM_RG={};
-window.CASTLE={
+window.CASTLE={sha256:function(s){return sha256hex(s);},sealDec:function(b,k){return sealDec(b,k);},
   THREE:THREE,scene:scene,box:box,plane:plane,mat:mat,gold:gold,dark:dark,wood:wood,wall:wall,canvasTex:canvasTex,
   lm:lm,lc:lc,ell:ell,cone:cone,mkHit:mkHit,DECOYS:DECOYS,winAnim:winAnim,person:person,animal:animal,putAnimal:putAnimal,plant:plant,nightWindow:nightWindow,
   wallSet:wallSet,mkRoom:mkRoom,doorway:doorway,mkTerrace:mkTerrace,ROOMS:ROOMS,CONNS:CONNS,ridx:ridx,updateLocks:updateLocks,toast:toast,sfx:sfx,
@@ -1881,24 +1883,51 @@ function inputRow(box,ph,tel,check){
   function go(){if(inp.value.trim())check(inp.value.trim());}
   g.addEventListener('click',go);inp.addEventListener('keydown',function(e){if(e.key==='Enter')go();});
 }
+/* ===== חותמות: בדיקת תשובות מול גיבוב SHA-256, בלי שהתשובות יופיעו בקוד ===== */
+var SHA_K=[],SHA_H0=[];(function(){var pr=[],n=2;while(pr.length<64){var ok=true;for(var i=0;i<pr.length;i++)if(n%pr[i]===0){ok=false;break;}if(ok)pr.push(n);n++;}
+  function fr(x){return Math.floor((x-Math.floor(x))*4294967296)>>>0;}
+  for(var i=0;i<64;i++)SHA_K[i]=fr(Math.cbrt(pr[i]));for(i=0;i<8;i++)SHA_H0[i]=fr(Math.sqrt(pr[i]));})();
+function sha256hex(str){
+  var b=unescape(encodeURIComponent(str)),l=b.length,w=[],i,j,m=[];
+  for(i=0;i<l;i++)m[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);
+  m[l>>2]|=0x80<<(24-(l%4)*8);var N=(((l+8)>>6)+1)*16;m[N-1]=l*8;for(i=0;i<N;i++)if(!m[i])m[i]=0;
+  var h=SHA_H0.slice(),K=SHA_K;
+  function rr(x,n){return (x>>>n)|(x<<(32-n));}
+  for(i=0;i<N;i+=16){
+    for(j=0;j<64;j++){if(j<16)w[j]=m[i+j]|0;else{var s0=rr(w[j-15],7)^rr(w[j-15],18)^(w[j-15]>>>3),s1=rr(w[j-2],17)^rr(w[j-2],19)^(w[j-2]>>>10);w[j]=(w[j-16]+s0+w[j-7]+s1)|0;}}
+    var a=h[0],b2=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+    for(j=0;j<64;j++){var S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[j]+w[j])|0,S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&b2)^(a&c)^(b2&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0;}
+    h[0]=(h[0]+a)|0;h[1]=(h[1]+b2)|0;h[2]=(h[2]+c)|0;h[3]=(h[3]+d)|0;h[4]=(h[4]+e)|0;h[5]=(h[5]+f)|0;h[6]=(h[6]+g)|0;h[7]=(h[7]+hh)|0;}
+  var o='';for(i=0;i<8;i++)o+=('00000000'+(h[i]>>>0).toString(16)).slice(-8);return o;
+}
+function sealDec(b64,key){
+  var raw=atob(b64),n=raw.length,ks='',i=0;while(ks.length<n*2){ks+=sha256hex(key+':'+i);i++;}
+  var o='';for(i=0;i<n;i++)o+=String.fromCharCode(raw.charCodeAt(i)^parseInt(ks.substr(i*2,2),16));
+  try{return decodeURIComponent(escape(o));}catch(e){return '';}
+}
+/* canon: הצורה המנורמלת של התשובה. מחזיר true ופותח את ההסבר אם התשובה נכונה */
+function sealOK(st,canon){
+  if(!st||!st.ah)return false;var i=st.ah.indexOf(sha256hex(st.s+'|'+canon));if(i<0)return false;
+  if(st.wk&&st.wk[i]){var w=sealDec(st.wk[i],st.s+'|'+canon);if(w)st.why=w;}return true;
+}
 var R_TYPES={
- text:function(box,st){inputRow(box,'התשובה',false,function(v){var ok=ansMatch(st.ans,v);if(ok)solve();else{wrong();}});},
- num:function(box,st){inputRow(box,'מספר',true,function(v){var x=parseNum(v);if(x===st.ans)solve();else wrong();});},
- choice:function(box,st){var o=el('div','opts');st.opts.forEach(function(t,i){var b=el('button','opt',t);b.addEventListener('click',function(){if(i===st.ans)solve();else wrong();});o.appendChild(b);});box.appendChild(o);},
+ text:function(box,st){inputRow(box,'התשובה',false,function(v){if(sealOK(st,norm(v)))solve();else{wrong();}});},
+ num:function(box,st){inputRow(box,'מספר',true,function(v){var x=parseInt(String(v).replace(/[^\d-]/g,''),10);if(sealOK(st,String(x)))solve();else wrong();});},
+ choice:function(box,st){var o=el('div','opts');st.opts.forEach(function(t,i){var b=el('button','opt',t);b.addEventListener('click',function(){if(sealOK(st,String(i)))solve();else wrong();});o.appendChild(b);});box.appendChild(o);},
  order:function(box,st){
   if(!cur.sh)cur.sh=shuf(st.items,Math.random);var seq=[];
   var line=el('div','seq','—'),o=el('div','opts');box.appendChild(line);box.appendChild(o);
   function draw(){line.textContent=seq.length?seq.map(function(_,i){return (i+1)+'.';}).join(' '):'—';o.textContent='';
     cur.sh.forEach(function(s){var used=seq.indexOf(s)>=0;var b=el('button','opt',(used?(seq.indexOf(s)+1)+'. ':'')+s);if(used)b.style.opacity='.45';
-      b.addEventListener('click',function(){if(used)return;seq.push(s);if(seq.length===st.items.length){if(seq.join('|')===st.items.join('|'))solve();else{seq=[];wrong();}}draw();});o.appendChild(b);});}
+      b.addEventListener('click',function(){if(used)return;seq.push(s);if(seq.length===st.items.length){if(sealOK(st,seq.join('|')))solve();else{seq=[];wrong();}}draw();});o.appendChild(b);});}
   draw();var c=el('button','sm','↺ התחל מחדש');c.addEventListener('click',function(){seq=[];draw();});box.appendChild(c);},
  pairs:function(box,st){
-  var L=st.pairs.map(function(p){return p[0];}),Rr=shuf(st.pairs.map(function(p){return p[1];}),Math.random),sel=null,done={};
+  var L=st.pl.slice(),Rr=shuf(st.pr.slice(),Math.random),sel=null,done={},mt={};
   var wrap=el('div');wrap.style.cssText='display:flex;gap:8px';var cl=el('div'),cr=el('div');cl.style.cssText=cr.style.cssText='flex:1;display:flex;flex-direction:column;gap:6px';wrap.appendChild(cl);wrap.appendChild(cr);box.appendChild(wrap);
   function draw(){cl.textContent='';cr.textContent='';
     L.forEach(function(t,i){var b=el('button','opt',t);b.style.flex='none';if(done[i])b.style.opacity='.35';if(sel===i)b.style.borderColor='#ffb347';b.addEventListener('click',function(){if(done[i])return;sel=i;draw();});cl.appendChild(b);});
-    Rr.forEach(function(t,j){var isDone=Object.keys(done).some(function(i){return st.pairs[i][1]===t;});var b=el('button','opt',t);b.style.flex='none';if(isDone)b.style.opacity='.35';
-      b.addEventListener('click',function(){if(isDone||sel===null)return;if(st.pairs[sel][1]===t){done[sel]=1;sel=null;sfx('pick');if(Object.keys(done).length===L.length){solve();return;}}else{sel=null;wrong();}draw();});cr.appendChild(b);});}
+    Rr.forEach(function(t,j){var isDone=Object.keys(mt).some(function(i){return mt[i]===t;});var b=el('button','opt',t);b.style.flex='none';if(isDone)b.style.opacity='.35';
+      b.addEventListener('click',function(){if(isDone||sel===null)return;if(st.ph.indexOf(sha256hex(st.s+'|p|'+L[sel]+'='+t))>=0){done[sel]=1;mt[sel]=t;sel=null;sfx('pick');if(Object.keys(done).length===L.length){if(sealOK(st,L.map(function(l,k){return l+'='+mt[k];}).sort().join('|')))solve();else wrong();return;}}else{sel=null;wrong();}draw();});cr.appendChild(b);});}
   draw();},
  memory:function(box,st){
   var disp=el('div','bigc','🧠'),o=el('div','opts'),go=el('button','go','התחל');box.appendChild(disp);box.appendChild(go);box.appendChild(o);
@@ -2226,10 +2255,7 @@ function openCat(filter){
       det.innerHTML='';det.appendChild(el('h3','','#'+(i+1)+' · '+p.title));
       det.appendChild(el('p','','קטגוריה: '+(CATH[p.cat]||p.cat)+' · רמה '+p.lvl+' · סוג: '+p.type+' · '+p.id));
       if(p.q)det.appendChild(el('p','','❓ '+p.q));
-      var KH={opts:'אפשרויות',items:'הסדר הנכון',pairs:'זוגות',pool:'סמלים',len:'אורך הרצף',show_ms:'זמן הצגה (מילישניות)',count:'מספר שאלות',max:'מספר מרבי',ops:'פעולות',secs:'שניות',target:'מספר הקשות',icon:'סמל',zone:'רוחב אזור',rounds:'סיבובים',speed:'מהירות',icon_wait:'סמל המתנה',icon_go:'סמל התחלה',max_ms:'זמן תגובה מרבי (מילישניות)',size:'גודל',shuffle:'ערבוב',icon_on:'סמל דולק',icon_off:'סמל כבוי',base:'סמל רגיל',odd:'סמל החריג'};
-      Object.keys(p).forEach(function(k){if(['id','cat','lvl','title','type','q','hint','why'].indexOf(k)>=0)return;
-        if(k==='ans'&&p.type==='choice'&&p.opts&&p.opts[p.ans]!=null){det.appendChild(el('p','','✅ תשובה: '+p.opts[p.ans]));return;}
-        var v=fmtAns(p[k]);if(v)det.appendChild(el('p','',(k==='ans'?'✅ תשובה: ':(KH[k]||k)+': ')+v));});
+      Object.keys(p).forEach(function(k){if(['id','cat','lvl','title','type','q','hint','why','s','ah','wk','ph','pl','pr'].indexOf(k)>=0)return;var v=fmtAns(p[k]);if(v)det.appendChild(el('p','',(k==='ans'?'✅ תשובה: ':k+': ')+v));});
       if(p.hint)det.appendChild(el('p','','💡 רמז: '+p.hint));
       if(p.why)det.appendChild(el('p','','📖 הסבר: '+p.why));
     });grid.appendChild(x);

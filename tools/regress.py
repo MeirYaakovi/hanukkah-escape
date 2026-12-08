@@ -17,10 +17,7 @@ HOOK=("window.__dbg={hitsHidden:function(){return hitList.length>0&&itemHits.con
  "setP:function(id,o){players[id]=o;dirty=true;},mapLv:function(l){mapLevel=l;mapTouched=true;renderMap(true);},"
  "setPhase:function(p){setPhase(p);},chat:function(){return chatLog.map(function(c){return c.m;});},traitor:function(t){return traitorId(t);},"
  "score:function(t){return teamScore(t,true);},move:function(x,z){camera.position.x=x;camera.position.z=z;posDirty=true;},roster:function(){return roster();},"
- "votes:function(){return votes;},cfgTh:function(){return !!(cfg.thr||cfg.thb);},isTr:function(){return iAmTraitor();},fig:function(h){return buildFigure({sk:0,co:1,h:h}).children.length;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;},tkReset:function(){lastTk=0;},dark:function(){return Date.now()<darkUntil;},"
- "ansOK:function(list,v){return ansMatch(list,v);},numP:function(v){return parseNum(v);},poolAns:function(id,v){var p=POOL.filter(function(x){return x.id===id;})[0];return ansMatch(p.ans,v);},"
- "disp:function(){var g=new THREE.Group(),n=0,geo=new THREE.BoxGeometry(1,1,1),tex=new THREE.Texture(),mt=new THREE.MeshBasicMaterial({map:tex});geo.dispose=function(){n++;};tex.dispose=function(){n++;};mt.dispose=function(){n++;};g.add(new THREE.Mesh(geo,mt));disposeObj(g);return n;},"
- "ghostMoving:function(){ghostRebuild();var n=0;ghost.list.forEach(function(e){var p=e.m;while(p){if(p.userData&&p.userData.moving){n++;break;}p=p.parent;}});return n;}};")
+ "votes:function(){return votes;},sealChk:function(id,c){var st=POOL.filter(function(x){return x.id===id;})[0];var ok=sealOK(st,c);return [ok,st.why||''];},archOpen:function(){var r=ROOMS.filter(function(x){return x.id==='archive';})[0];return roomState(r).ok;},cfgTh:function(){return !!(cfg.thr||cfg.thb);},isTr:function(){return iAmTraitor();},fig:function(h){return buildFigure({sk:0,co:1,h:h}).children.length;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;}};")
 def build():
     s=open(os.path.join(REPO,'index.html'),encoding='utf8').read()
     k=s.index('</script>',s.index('function frame(now)'));e=s.rindex('})();',0,k)
@@ -87,6 +84,23 @@ async def main():
             await Dp2.wait_for_function("document.getElementById('step2').style.display===''",timeout=60000);okj=True
         except Exception:okj=False
         check('כניסה עם סיסמת הקבוצה הנכונה עוברת לשלב הדמות',okj)
+        # ---- חידות חתומות
+        stj=open(os.path.join(REPO,'stages.sealed.js'),encoding='utf8').read()
+        check('stages.js לא מכיל תשובות גלויות',('"ans":' not in stj) and ('"pairs":' not in stj))
+        check('חדר הארכיון סגור לשחקנים',(await E(A,"__dbg.archOpen()"))==False)
+        pdir='/home/claude/private_stages'
+        if os.path.isdir(pdir):
+            import json,glob
+            P1=[p for f in sorted(glob.glob(pdir+'/pack_*.json')) for p in json.load(open(f,encoding='utf8'))]
+            tx=[p for p in P1 if p['type']=='text'][0];nm=[p for p in P1 if p['type']=='num'][0];ch=[p for p in P1 if p['type']=='choice'][0]
+            import re as _re
+            nrm=lambda x:_re.sub('[ך]','כ',_re.sub('[ם]','מ',_re.sub('[ן]','נ',_re.sub('[ף]','פ',_re.sub('[ץ]','צ',_re.sub(r'[\s"\'׳״.,!?\-]','',x))))))
+            r1=await E(A,f"__dbg.sealChk({json.dumps(tx['id'])},{json.dumps(nrm(tx['ans'][0]))})")
+            check('חידת טקסט: תשובה נכונה מתקבלת וההסבר נפתח',r1[0]==True and r1[1]==tx['why'],r1)
+            check('חידת טקסט: תשובה שגויה נדחית',(await E(A,f"__dbg.sealChk({json.dumps(tx['id'])},'לאנכון')"))[0]==False)
+            r2=await E(A,f"__dbg.sealChk({json.dumps(nm['id'])},{json.dumps(str(nm['ans']))})");check('חידת מספר: תשובה נכונה מתקבלת',r2[0]==True and r2[1]==nm['why'],r2)
+            r3=await E(A,f"__dbg.sealChk({json.dumps(ch['id'])},{json.dumps(str(ch['ans']))})");check('חידת בחירה: תשובה נכונה מתקבלת',r3[0]==True,r3)
+            r4=await E(A,f"__dbg.sealChk({json.dumps(ch['id'])},{json.dumps(str((ch['ans']+1)%len(ch['opts'])))})");check('חידת בחירה: תשובה שגויה נדחית',r4[0]==False,r4)
         # ---- נראות וקבוצות
         for nm,pg in [('A',A),('B',B),('C',C)]:
             n=await E(pg,"__dbg.players().length");check(f'{nm} רואה את 2 האחרים ברשימה',n==2,n)
