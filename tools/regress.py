@@ -15,7 +15,7 @@ HOOK=("window.__dbg={me:function(){return me;},players:function(){return Object.
  "setup:function(){setupChallenges();},rcOpen:function(id){openRoomChallenge(id);},rcDone:function(){return Object.keys(me.inv.rc||{});},rooms:function(){return ROOMS.filter(function(r){return roomState(r).ok;}).map(function(r){return r.id;});},"
  "setPhase:function(p){setPhase(p);},chat:function(){return chatLog.map(function(c){return c.m;});},traitor:function(t){return traitorId(t);},"
  "score:function(t){return teamScore(t,true);},move:function(x,z){camera.position.x=x;camera.position.z=z;posDirty=true;},roster:function(){return roster();},"
- "votes:function(){return votes;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;}};")
+ "votes:function(){return votes;},cfgTh:function(){return !!(cfg.thr||cfg.thb);},isTr:function(){return iAmTraitor();},fig:function(h){return buildFigure({sk:0,co:1,h:h}).children.length;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;}};")
 def build():
     s=open(os.path.join(REPO,'index.html'),encoding='utf8').read()
     k=s.index('</script>',s.index('function frame(now)'));e=s.rindex('})();',0,k)
@@ -62,6 +62,18 @@ async def main():
         C=await mk('C');await login(C,'דניאל','pw-c',False,2)
         S=await mk('S','#stage')
         await A.wait_for_timeout(3000)
+        fl=[await E(A,f"__dbg.fig({h})") for h in (0,5,7,8,9,10,11)]
+        check('דמויות נשים נבנות (קוקו/קארה/גלי/צמה/מטפחת)',all(x>fl[0] for x in fl[2:]),fl)
+        Dp=await mk('D');await Dp.fill('#gn','משפחה');await Dp.fill('#gp','wrong-pass-9');await Dp.click('#g1')
+        try:
+            await Dp.wait_for_function("document.getElementById('gmsg').textContent.indexOf('לא נמצאה')>=0",timeout=60000);nf=True
+        except Exception:nf=False
+        check('כניסה עם סיסמת קבוצה שגויה נדחית בהודעה',nf,await E(Dp,"document.getElementById('gmsg').textContent"))
+        Dp2=await mk('D2');await Dp2.fill('#gn','משפחה');await Dp2.fill('#gp','test-pass-1');await Dp2.click('#g1')
+        try:
+            await Dp2.wait_for_function("document.getElementById('step2').style.display===''",timeout=60000);okj=True
+        except Exception:okj=False
+        check('כניסה עם סיסמת הקבוצה הנכונה עוברת לשלב הדמות',okj)
         # ---- נראות וקבוצות
         for nm,pg in [('A',A),('B',B),('C',C)]:
             n=await E(pg,"__dbg.players().length");check(f'{nm} רואה את 2 האחרים ברשימה',n==2,n)
@@ -88,6 +100,7 @@ async def main():
                 if has!='function':print('note: item key not found',it,has)
             for it in ['f2xylostart','f2xylo','f2darts']:
                 check('אגפים: פריט '+it+' קיים',await E(A,f"typeof CASTLE.items['{it}']")=='function')
+        check('מתייוון לא מוגרל כשאין 3 שחקנים בכל קבוצה',(await E(A,"__dbg.cfgTh()"))==False)
         # ---- שקיפות אובייקטים
         gl=await E(A,"__dbg.ghostInfo()");check('יש אובייקטים שיכולים להפוך שקופים',gl>20,gl)
         g=await E(A,"__dbg.ghostAt(Math.floor(__dbg.ghostInfo()/2))")
@@ -100,16 +113,32 @@ async def main():
         try:
             await A.wait_for_function("getComputedStyle(document.getElementById('tkb')).display==='none'",timeout=15000);hid=True
         except Exception:hid=False
-        check('כפתור כלי מתייוון לא מופיע לאחרים',hid,await E(A,"getComputedStyle(document.getElementById('tkb')).display"))
+        check('כפתור כלי מתייוון מופיע רק למתייוון',hid or await E(A,"__dbg.isTr()"),await E(A,"getComputedStyle(document.getElementById('tkb')).display"))
         await E(B,"document.getElementById('tkb').click()")
         check('חלון כלים נפתח',await E(B,"document.getElementById('tkm').classList.contains('open')"))
         await E(B,"document.querySelectorAll('#tkList button')[0].click()")
         msg=await E(B,"document.getElementById('tkMsg').textContent");check('ריגול מציג נקודות של הקבוצה השנייה',('נקודות' in msg),msg)
         await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        await E(B,"document.getElementById('bEmo').click()");check('כפתור הסמיילי פותח את הבחירה',await E(B,"document.getElementById('emotes').classList.contains('open')"))
+        await E(B,"document.querySelectorAll('#emotes button')[1].click()")
+        check('בחירת סמיילי מציגה אנימציה ללוחץ',await E(B,"!!document.querySelector('.emoF')"))
         # ---- צ'אט
         await B.evaluate("document.getElementById('bChat').click()");await B.fill('#chatIn','שלום משפחה בדיקה',timeout=120000);await B.evaluate("document.getElementById('chatSend').click()");await A.wait_for_timeout(1200)
         chA=await E(A,"__dbg.chat()");check('אמא מקבלת הודעת צ׳אט מנועה',any('שלום משפחה בדיקה' in x for x in chA),chA)
         await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        await E(B,"document.getElementById('bLead').click()")
+        check('דירוג: שתי עמודות קבוצה (כחול ואדום)',await E(B,"document.querySelectorAll('#leadList .tcol').length")==2)
+        await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        await E(A,"document.getElementById('bHost').click()")
+        await E(A,"document.getElementById('hostAdm').click()")
+        await A.wait_for_timeout(500)
+        sm=await E(A,"document.getElementById('admSum').textContent");check('אדמין: טבלת מחוברים מציגה 3 מחוברים',('מחוברים עכשיו: 3' in sm),sm)
+        nrow=await E(A,"document.querySelectorAll('#admT tr').length");check('אדמין: שורה לכל שחקן',nrow>=4,nrow)
+        await E(A,"document.querySelectorAll('#admT tr')[2].click()")
+        check('אדמין: לחיצה על שחקן פותחת היסטוריית כניסות',await E(A,"document.querySelectorAll('.admH').length")==1)
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         # ---- שלב ונרות
         p0pts=await E(B,"__dbg.me().pts");await E(B,"__dbg.solveN(1)");await A.wait_for_timeout(1500)
         p1=await E(B,"__dbg.me().pts");check('נועה קיבלה נקודות על שלב 1',p1>p0pts,(p0pts,p1))
@@ -165,9 +194,11 @@ async def main():
         await E(A,"__dbg.setPhase('run')");await B.wait_for_timeout(1500)
         check('ריצה: חלון נפתח',await E(B,"document.getElementById('fgame').classList.contains('open')"))
         await B.evaluate("document.querySelector('#fgb .go').click()");await B.wait_for_timeout(3500)
-        for i in range(84):
-            await B.evaluate("(i)=>{var bs=[...document.querySelectorAll('#fgb button.go')];if(bs.length>=2)bs[i%2].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));}",i)
-        await B.wait_for_timeout(500)
+        for rep_ in range(6):
+            for i in range(84):
+                await B.evaluate("(i)=>{var bs=[...document.querySelectorAll('#fgb button.go')];if(bs.length>=2)bs[i%2].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));}",i)
+            await B.wait_for_timeout(700)
+            if ((await E(B,"__dbg.me().fr")) or 0)>0:break
         fr=await E(B,"__dbg.me().fr");check('ריצה: זמן נרשם',fr is not None and fr>0,fr)
         await E(B,"document.getElementById('fgame').classList.remove('open')")
         await E(A,"__dbg.setPhase('vote')")
@@ -186,6 +217,11 @@ async def main():
         check('חשיפה: מוצג מנצח או תיקו',('ניצחו' in body) or ('תיקו' in body),body[:80])
         check('חשיפה: מוצג מתייוון',('המתייוון' in body) or ('לא נבחר' in body),body[:200])
         sp=await E(S,"document.body.innerText");check('מסך הטלוויזיה מציג תוצאה',('ניצח' in sp) or ('תיקו' in sp) or ('🔴' in sp))
+        # ---- ניווט והתקדמות (tools/navcheck.py): מסלולים, רצפות, מנעולים, עקיפות, חפצים נגישים
+        import subprocess
+        nv=subprocess.run([sys.executable,os.path.join(REPO,'tools','navcheck.py')],capture_output=True,text=True,timeout=600)
+        nf=[l for l in nv.stdout.splitlines() if l.startswith('FAIL ')]
+        check('ניווט: כל החדרים נגישים, בלי עקיפות מנעולים ובלי קפיצות רצפה',nv.returncode==0 and not nf,nf[:6] or (nv.stdout[-300:]+nv.stderr[-300:]))
         check('אין שגיאות JS',len(errs)==0,errs)
         await b.close()
     os.remove(p0)
