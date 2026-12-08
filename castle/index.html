@@ -1421,7 +1421,8 @@ window.CASTLE={
     /* גרם מדרגות פיזי + רמפת הליכה. axis='z': עולה מ-z0 אל z1 */
     var n=Math.max(6,Math.round(Math.abs(yB-yA)/0.2)),st=mat(0x8a8174,.9),len=axis==='z'?(z1-z0):(x1-x0);
     for(var i=0;i<n;i++){var t=(i+0.5)/n,yy=yA+(yB-yA)*t;var h=Math.abs(yy-Math.min(yA,yB))+0.1;
-      if(axis==='z')box(x1-x0,0.12,len/n,st,(x0+x1)/2,yy-0.06,z0+len*t);else box(len/n,0.12,z1-z0,st,x0+len*t,yy-0.06,(z0+z1)/2);}
+      var hh=Math.max(0.12,yy-Math.min(yA,yB));/* גרם מלא עד הרצפה התחתונה, לא לוחות צפים */
+      if(axis==='z')box(x1-x0-0.02,hh,len/n,st,(x0+x1)/2,yy-hh/2,z0+len*t);else box(len/n,hh,z1-z0-0.02,st,x0+len*t,yy-hh/2,(z0+z1)/2);}
     var cc={room:room||'hall',rect:[x0,x1,z0,z1],ramp:axis==='z'?{axis:'z',a:[z0,yA],b:[z1,yB]}:{axis:'x',a:[x0,yA],b:[x1,yB]}};CONNS.push(cc);return cc;},
   rebuildLocks:function(){updateLocks();}
 };
