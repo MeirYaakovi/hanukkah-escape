@@ -2131,6 +2131,40 @@ function cullTick(dt){
   arr.sort(function(a,b){return a[0]-b[0];});
   arr.forEach(function(p,i){p[1].visible=i<POOLN;});
 }
+
+/* חפצים שמסתירים את כל שדה הראייה כשעוברים דרכם הופכים שקופים (קירות ורצפות לא) */
+var ghost={n:-1,list:[],active:[],t:0};
+function ghostRebuild(){
+  ghost.n=scene.children.length;ghost.list=[];var bb=new THREE.Box3(),sz=new THREE.Vector3();
+  scene.updateMatrixWorld(true);
+  scene.traverse(function(m){
+    if(!m.isMesh||!m.geometry||m.geometry.type==='PlaneGeometry'||m.userData.noGhost)return;
+    if(m.material&&(m.material.transparent||m.material.type==='MeshBasicMaterial'||Array.isArray(m.material)))return;
+    bb.setFromObject(m);if(bb.isEmpty())return;bb.getSize(sz);
+    var mx=Math.max(sz.x,sz.y,sz.z),mn=Math.min(sz.x,sz.y,sz.z);
+    if(mx>4.5)return;                       /* חלקים ענקיים (רצפות, גגות, קירות) */
+    if(mn<0.4&&mx>2.2)return;               /* קירות דקים ומשקופים ארוכים */
+    if(sz.y>2.8&&mn<0.5)return;             /* עמודי קיר גבוהים ודקים */
+    ghost.list.push({m:m,b:bb.clone().expandByScalar(0.28)});
+  });
+}
+function ghostTick(dt){
+  ghost.t-=dt;if(ghost.t>0)return;ghost.t=0.1;
+  if(STAGE_MODE)return;
+  if(scene.children.length!==ghost.n)ghostRebuild();
+  var p=camera.position,now={};
+  ghost.list.forEach(function(e){
+    var m=e.m;if(!m.visible&&!m.userData._gh)return;
+    if(e.b.containsPoint(p)){
+      now[m.id]=1;
+      if(!m.userData._gh){m.userData._gh=m.material;var c=m.material.clone();c.transparent=true;c.opacity=0.18;c.depthWrite=false;m.material=c;ghost.active.push(m);}
+    }
+  });
+  ghost.active=ghost.active.filter(function(m){
+    if(now[m.id])return true;
+    if(m.userData._gh){m.material.dispose();m.material=m.userData._gh;m.userData._gh=null;}return false;
+  });
+}
 function frame(now){
   requestAnimationFrame(frame);
   var dt=Math.min(0.05,(now-last)/1000);last=now;var t=now/1000;
@@ -2162,7 +2196,7 @@ function frame(now){
   for(var k=0;k<9;k++){var fl=flames[k];if(!fl.visible)continue;var q=1+Math.sin(t*10+k*1.7)*0.08+Math.sin(t*17+k)*0.05;fl.scale.set(0.3*q,0.38*(2-q),1);}
   dreidel.rotation.y=t*2.2;
   for(var s2=1;s2<=8;s2++){stations[s2].halo.material.opacity=0.45+Math.sin(t*2+s2)*0.2;stations[s2].marker.position.y=STATION_POS[s2][1]+Math.sin(t*1.6+s2)*0.04;}
-  updateAvatars(dt,t);tickSparks(dt);npcTick(t,dt);cullTick(dt);
+  updateAvatars(dt,t);tickSparks(dt);npcTick(t,dt);cullTick(dt);ghostTick(dt);
   if(dirty||now-lastUI>1000){dirty=false;lastUI=now;refreshAll();}
   renderer.render(scene,camera);
   if(prevAv&&$('intro').style.display!=='none'){prevAv.rotation.y=Math.PI+Math.sin(t*1.2)*0.7;prevR.render(prevS,prevCam);}
