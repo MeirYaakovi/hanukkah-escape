@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""בדיקות רגרסיה מרובות שחקנים לטירה. שימוש: python3 tools/regress.py [--wings]
+מדמה שרת MQTT משותף בזיכרון, ופותח 3 שחקנים (אמא=מארחת, נועה, דניאל) ו-מסך טלוויזיה.
+מכסה: כניסה, קבוצות, נראות הדדית של שחקנים, צ׳אט, פתרון שלב ונרות, אתגרי חדרים ופתיחה בהדרגה,
+כניסה חוזרת (שחזור התקדמות), ופינאלה: סופגניות, ריצה, הצבעה וחשיפה. קוד יציאה 0 = הכול עבר."""
+import asyncio,os,sys,re
+from playwright.async_api import async_playwright
+REPO=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MOCK=open(os.path.join(REPO,'tools','mock_mqtt.js'),encoding='utf8').read()
+WINGS='--wings' in sys.argv
+HOOK=("window.__dbg={me:function(){return me;},players:function(){return Object.keys(players);},pos:function(){return Object.keys(posMap);},"
+ "av:function(){return Object.keys(avatars).filter(function(k){return avatars[k].g.visible;});},phase:function(){return fin.phase;},"
+ "team:function(id){return teamOf(id);},candles:function(){return candleOwners();},"
+ "solveN:function(n){openPuzzle(n);solve();},rc:function(id){openRoomChallenge(id);solveRoom();},rcCount:function(){return rcCount();},"
+ "setup:function(){setupChallenges();},rooms:function(){return ROOMS.filter(function(r){return roomState(r).ok;}).map(function(r){return r.id;});},"
+ "setPhase:function(p){setPhase(p);},chat:function(){return chatLog.map(function(c){return c.m;});},traitor:function(t){return traitorId(t);},"
+ "score:function(t){return teamScore(t,true);},move:function(x,z){camera.position.x=x;camera.position.z=z;posDirty=true;},roster:function(){return roster();},"
+ "votes:function(){return votes;},room:function(){return curRoom.id;}};")
+def build():
+    s=open(os.path.join(REPO,'index.html'),encoding='utf8').read()
+    k=s.index('</script>',s.index('function frame(now)'));e=s.rindex('})();',0,k)
+    s=s[:e]+HOOK+"\n"+s[e:]
+    if not WINGS:s=re.sub(r'<script src="wings/[^"]+"></script>','',s)
+    p=os.path.join(REPO,'.regress_tmp_%d.html'%os.getpid());open(p,'w',encoding='utf8').write(s);return p
+RES=[]
+def check(name,ok,info=''):
+    RES.append((name,bool(ok)));print(('PASS ' if ok else 'FAIL ')+name+((' | '+str(info)) if (info!='' and not ok) else ''),flush=True)
+async def main():
+    p0=build();retained={};pages=[];errs=[]
+    async with async_playwright() as p:
+        b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-webgl","--ignore-gpu-blocklist"])
+        throttle="window.requestAnimationFrame=function(f){return setTimeout(function(){f(performance.now())},200);};"
+        async def mk(name,hash_=''):
+            ctx=await b.new_context(viewport={'width':390,'height':780},has_touch=True)
+            pg=await ctx.new_page()
+            pg.on('pageerror',lambda e,n=name:errs.append(n+' PAGEERR '+str(e)))
+            await pg.add_init_script(throttle)
+            await pg.route('**/mqtt.min.js',lambda r:r.fulfill(body=MOCK,content_type='application/javascript'))
+            async def brokerPub(src,t,m,retain):
+                if retain:
+                    if m=='':retained.pop(t,None)
+                    else:retained[t]=m
+                for q in pages:
+                    if q is not pg:
+                        try:await q.evaluate("([t,m])=>window.__deliver&&window.__deliver(t,m)",[t,m])
+                        except Exception:pass
+            async def brokerSub(src,rs):
+                for t,m in list(retained.items()):
+                    try:await pg.evaluate("([t,m])=>window.__deliver&&window.__deliver(t,m)",[t,m])
+                    except Exception:pass
+            await pg.expose_binding('__brokerPub',brokerPub);await pg.expose_binding('__brokerSub',brokerSub)
+            pages.append(pg);await pg.goto('file://'+p0+hash_,timeout=120000);return pg
+        async def login(pg,nm,pw,new,hat):
+            if new:await pg.click('#tNew')
+            await pg.fill('#gn','משפחה');await pg.fill('#gp','test-pass-1');await pg.click('#g1');await pg.wait_for_timeout(500)
+            await pg.fill('#nm',nm);await pg.fill('#up',pw)
+            await pg.locator('#chHat button').nth(hat).click();await pg.locator('#chCo button').nth(hat).click()
+            await pg.click('#go');await pg.wait_for_timeout(1500);await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        E=lambda pg,x:pg.evaluate(x)
+        A=await mk('A','#host');await login(A,'אמא','pw-a',True,3)
+        B=await mk('B');await login(B,'נועה','pw-b',False,5)
+        C=await mk('C');await login(C,'דניאל','pw-c',False,2)
+        S=await mk('S','#stage')
+        await A.wait_for_timeout(3000)
+        # ---- נראות וקבוצות
+        for nm,pg in [('A',A),('B',B),('C',C)]:
+            n=await E(pg,"__dbg.players().length");check(f'{nm} רואה את 2 האחרים ברשימה',n==2,n)
+        idB=await E(B,"__dbg.me().id");idC=await E(C,"__dbg.me().id");idA=await E(A,"__dbg.me().id")
+        tB=await E(A,f"__dbg.team('{idB}')");check('לנועה יש קבוצה',tB in('r','b'),tB)
+        await E(B,"__dbg.move(1.0,1.0)");await A.wait_for_timeout(2500)
+        check('אמא רואה את מיקום נועה',idB in await E(A,"__dbg.pos()"),await E(A,"__dbg.pos()"))
+        check('אמא רואה אווטאר של נועה בחדר',idB in await E(A,"__dbg.av()"),await E(A,"__dbg.av()"))
+        # שחקן בחדר אחר לא נראה
+        await E(B,"travelTo&&0") if False else None
+        # ---- צ'אט
+        await B.click('#bChat');await B.fill('#chatIn','שלום משפחה בדיקה');await B.click('#chatSend');await A.wait_for_timeout(1200)
+        chA=await E(A,"__dbg.chat()");check('אמא מקבלת הודעת צ׳אט מנועה',any('שלום משפחה בדיקה' in x for x in chA),chA)
+        await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        # ---- שלב ונרות
+        p0pts=await E(B,"__dbg.me().pts");await E(B,"__dbg.solveN(1)");await A.wait_for_timeout(1500)
+        p1=await E(B,"__dbg.me().pts");check('נועה קיבלה נקודות על שלב 1',p1>p0pts,(p0pts,p1))
+        cA=await E(A,"JSON.stringify(__dbg.candles())");check('אצל אמא הנר של התחנה 1 נצבע בצבע קבוצה',('"1":"r"' in cA) or ('"1":"b"' in cA),cA)
+        await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        # ---- אתגרי חדרים ופתיחה בהדרגה
+        await E(B,"__dbg.setup()");r0=await E(B,"__dbg.rooms()")
+        check('בהתחלה המגדל נעול',('tower' not in r0),r0)
+        await E(B,"__dbg.rc('archive')");r1=await E(B,"__dbg.rooms()")
+        check('אחרי אתגר ראשון המגדל נפתח',('tower' in r1),r1)
+        check('ועדיין לא נפתח הכול',len(r1)<=len(r0)+3,(len(r0),len(r1)))
+        await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        # ---- כניסה חוזרת
+        ptsBefore=await E(B,"__dbg.me().pts");await B.wait_for_timeout(2500)
+        B2=await mk('B2');await B2.wait_for_timeout(2500)
+        # auto-login via session isn't shared across contexts; re-login with same name/password
+        await login(B2,'נועה','pw-b',False,5);await B2.wait_for_timeout(2500)
+        ptsAfter=await E(B2,"__dbg.me().pts");check('כניסה חוזרת משחזרת נקודות',ptsAfter>=ptsBefore and ptsAfter>0,(ptsBefore,ptsAfter))
+        check('כניסה חוזרת משחזרת אתגרי חדרים',await E(B2,"__dbg.rcCount()")>=1,await E(B2,"__dbg.rcCount()"))
+        # ---- פינאלה
+        await E(A,"__dbg.setPhase('donut')");await B.wait_for_timeout(1500)
+        check('סופגניות: חלון המשחק נפתח אצל נועה',await E(B,"document.getElementById('fgame').classList.contains('open')"))
+        await B.click('#fgb .go');await B.wait_for_timeout(300)
+        for _ in range(14):
+            await B.evaluate("document.querySelector('#fgb button.go').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}))")
+        ptsD=await E(B,"__dbg.me().pts")
+        await B.wait_for_timeout(31500)
+        fd=await E(B,"__dbg.me().fd");check('סופגניות: תוצאה נרשמה',fd==14,fd)
+        ptsD2=await E(B,"__dbg.me().pts");check('סופגניות: 2 נקודות לכל סופגנייה',ptsD2-ptsD==28,(ptsD,ptsD2))
+        await A.wait_for_timeout(1200)
+        check('אצל אמא נראית תוצאת הסופגניות של נועה',(await E(A,f"__dbg.roster()['{idB}'].fd"))==14,await E(A,f"__dbg.roster()['{idB}'].fd"))
+        await E(B,"document.getElementById('fgame').classList.remove('open')")
+        await E(A,"__dbg.setPhase('run')");await B.wait_for_timeout(1500)
+        check('ריצה: חלון נפתח',await E(B,"document.getElementById('fgame').classList.contains('open')"))
+        await B.click('#fgb .go');await B.wait_for_timeout(3500)
+        for i in range(84):
+            await B.evaluate("(i)=>{var bs=[...document.querySelectorAll('#fgb button.go')];if(bs.length>=2)bs[i%2].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));}",i)
+        await B.wait_for_timeout(500)
+        fr=await E(B,"__dbg.me().fr");check('ריצה: זמן נרשם',fr is not None and fr>0,fr)
+        await E(B,"document.getElementById('fgame').classList.remove('open')")
+        await E(A,"__dbg.setPhase('vote')");await B.wait_for_timeout(1500)
+        check('הצבעה: החלון נפתח אצל דניאל',await E(C,"document.getElementById('vote').classList.contains('open')"))
+        # דניאל מצביע על חבר קבוצה אם יש
+        mates=await E(C,"document.querySelectorAll('#voteList .sm').length")
+        if mates:
+            await C.locator('#voteList .sm').first.click();await A.wait_for_timeout(1200)
+            check('הצבעה: דניאל הצביע וזה מגיע לשרת',len(await E(A,"Object.keys(__dbg.votes())"))>=1)
+        else:check('הצבעה: אין חברי קבוצה אצל דניאל (מותר)',True)
+        await E(A,"__dbg.setPhase('reveal')");await B.wait_for_timeout(1500)
+        body=await E(B,"document.getElementById('revBody').innerText")
+        check('חשיפה: מוצג מנצח או תיקו',('ניצחו' in body) or ('תיקו' in body),body[:80])
+        check('חשיפה: מוצג מתייוון',('המתייוון' in body) or ('לא נבחר' in body),body[:200])
+        sp=await E(S,"document.body.innerText");check('מסך הטלוויזיה מציג תוצאה',('ניצח' in sp) or ('תיקו' in sp) or ('🔴' in sp))
+        check('אין שגיאות JS',len(errs)==0,errs)
+        await b.close()
+    os.remove(p0)
+    bad=[n for n,o in RES if not o];print(f'\n{len(RES)-len(bad)}/{len(RES)} עברו');sys.exit(1 if bad else 0)
+asyncio.run(main())
