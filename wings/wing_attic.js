@@ -991,6 +991,101 @@ function furnishExtra(){
 }
 C.items.at_spin=function(h){if(dr.st>=0){return;}C.sfx('pick');dr.res=Math.floor(Math.random()*4);dr.st=dr.now;
   var cur=dr.g.rotation.y;dr.a0=cur;var need=(-dr.res*Math.PI/2);var base=cur+Math.PI*2*(3+Math.floor(Math.random()*3));var k=Math.ceil((base-need)/(Math.PI*2));dr.a1=need+k*Math.PI*2;};
+/* ---------- תוספות: מיני-משחקים ודקורציה ---------- */
+function feat(id){(C.feats=C.feats||[]).push('attic:'+id);}
+function furnishExtra(){
+  /* 1. אולם הכניסה: שעון קיר עם מחוגים חיים */
+  (function(){
+    var cx=1.6,cy0=2.15,cz=-39.58;
+    var face=C.canvasTex(128,128,function(c,w,h){c.fillStyle='#e8dcb4';c.beginPath();c.arc(64,64,60,0,6.3);c.fill();c.strokeStyle='#4a2a14';c.lineWidth=6;c.stroke();c.fillStyle='#2a1a0e';c.font='bold 16px Arial';c.textAlign='center';c.textBaseline='middle';for(var i=1;i<=12;i++){var a=i/12*6.283;c.fillText(i,64+Math.sin(a)*46,64-Math.cos(a)*46);}});
+    var fm=new T.Mesh(new T.CircleGeometry(.3,24),new T.MeshStandardMaterial({map:face,roughness:.8}));fm.position.set(cx,cy0,cz);AT.add(fm);
+    tor('wood',.31,.03,cx,cy0,cz+.01,0x4a2a14,0,0,0);
+    var hm=new T.MeshBasicMaterial({color:0x1a1008});
+    var hg=new T.Group(),mg=new T.Group();hg.position.set(cx,cy0,cz+.012);mg.position.set(cx,cy0,cz+.016);
+    var h1=new T.Mesh(new T.BoxGeometry(.025,.15,.004),hm);h1.position.y=.07;hg.add(h1);
+    var h2=new T.Mesh(new T.BoxGeometry(.016,.23,.004),hm);h2.position.y=.11;mg.add(h2);AT.add(hg);AT.add(mg);
+    var last=-1;ANIMS.push(function(){var d=new Date(),m=d.getMinutes();if(m===last)return;last=m;mg.rotation.z=-m/60*6.283;hg.rotation.z=-((d.getHours()%12)+m/60)/12*6.283;});
+    hit('decoy',cx,cy0,cz+.3,.4);C.DECOYS.push({p:[0,0,0],m:['🕰️ שעון קיר ישן שעדיין מראה את השעה האמיתית. כמה זמן נשאר עד הנרות? תמיד יותר ממה שנראה.']});SCENEOBJ[SCENEOBJ.length-1].userData.di=C.DECOYS.length-1;
+    feat('hall-clock');
+  })();
+  /* 2. אולם הכניסה: פנס רצפה ושטיח כניסה */
+  rug(0,-37.6,1.6,1.0,0,'#5a2a2a','#c9a24a');feat('hall-mat');
+  /* 3. אולם חנוכה: חנוכיית נרות קטנה - לחצו על כל נר להדליק; כשכולם דולקים יש הפתעה */
+  (function(){
+    var x0=-2.2,z=-44.9,n=8,lit=[],cnt=0,done=false;
+    push(0,0,0,0);bx('wood',2.0,.05,.34,x0+.62+.46,.86,z,0x4a2e18);[-1,1].forEach(function(s){bx('wood',.06,.86,.3,x0+1.08+s*.9,.43,z,0x3a2410);});pop();
+    for(var i=0;i<n;i++){
+      var cx=x0+.12+i*.25;cy('paper',.02,.022,.14,cx+.0,.96,z,0xf0e6c8,0,0,8);
+      var f=new T.Sprite(new T.SpriteMaterial({map:flameTexM,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));f.scale.set(.1,.15,1);f.position.set(cx,1.09,z);f.visible=false;AT.add(f);
+      var hh=hit('at_candle',cx,.98,z,.13);hh.userData.k=i;lit.push(f);
+    }
+    var base=x0;
+    C.items.at_candle=function(h){
+      var u=h.userData,f=lit[u.k];if(done){C.toast('🕯️ כל הנרות דולקים. שמונה ימים של אור.');return;}
+      f.visible=!f.visible;cnt=0;lit.forEach(function(q){if(q.visible)cnt++;});C.sfx('pick');
+      if(cnt===n){done=true;C.sfx('ok');C.toast('🕎 שמונה נרות דולקים יחד! (בחנוכה מדליקים נר אחד נוסף בכל ערב)');}
+      else C.toast('🕯️ '+cnt+' מתוך '+n+' נרות דולקים');
+    };
+    ANIMS.push(function(t){for(var i=0;i<n;i++){var f=lit[i];if(f.visible){var q=1+Math.sin(t*12+i)*.12;f.scale.set(.1*q,.15*(2-q),1);}}});
+    feat('main-candles');
+  })();
+  /* 4. לול: קערת מספוא ליונים - האכלה */
+  (function(){
+    var x=-1.9,z=-50.9,n=0;
+    cy('stone',.2,.14,.08,x,.04,z,0x8a5a38,0,0,12);for(var i=0;i<16;i++)sp('cloth',.012,.008,.012,x+rnd(-.12,.12),.09,z+rnd(-.12,.12),0xd8b84a,4);
+    var hh=hit('at_feed',x,.2,z,.45);
+    C.items.at_feed=function(h){n++;C.sfx('pick');if(n<5)C.toast('🌾 זרעים לפח... היונים מתקרבות. גוּ-גוּ ('+n+'/5)');else{C.sfx('ok');C.toast('🕊️ היונים שבעות ומרוצות. ינשוף אחד פקח עין ונרדם שוב.');n=0;}};
+    feat('loft-feeder');
+  })();
+  /* 5. מחסן: עכבר שמציץ מחור בקיר, לחיצה מבריחה */
+  (function(){
+    var g=new T.Group();g.position.set(-11.6,.0,-42.5);g.rotation.y=Math.PI/2;AT.add(g);
+    var hole=new T.Mesh(new T.CircleGeometry(.07,12,0,Math.PI),new T.MeshBasicMaterial({color:0x050302}));hole.position.set(-11.61,.08,-42.5);hole.rotation.y=Math.PI/2;AT.add(hole);
+    var mm=new T.MeshStandardMaterial({color:0x8a8078,roughness:1});
+    var b=new T.Mesh(new T.SphereGeometry(1,8,6),mm);b.scale.set(.05,.04,.08);b.position.set(0,.06,0);g.add(b);
+    var hd=new T.Mesh(new T.SphereGeometry(1,8,6),mm);hd.scale.set(.03,.03,.04);hd.position.set(0,.07,.09);g.add(hd);
+    [-1,1].forEach(function(s){var e=new T.Mesh(new T.CircleGeometry(.018,8),new T.MeshStandardMaterial({color:0xd8a0a0,side:T.DoubleSide}));e.position.set(s*.022,.1,.085);g.add(e);});
+    var tail=new T.Mesh(new T.CylinderGeometry(.004,.004,.12,4),new T.MeshStandardMaterial({color:0xd8a0a0}));tail.rotation.x=Math.PI/2;tail.position.set(0,.04,-.12);g.add(tail);
+    g.position.x=-11.58;g.position.y=.0;var sc=0,until=0;
+    var hh=hit('at_mouse',-11.4,.12,-42.5,.4);
+    C.items.at_mouse=function(){C.sfx('chat');until=performance.now()+2500;C.toast('🐭 צ׳יק! העכבר נבהל וחזר לחור. הוא לוקח את הגבינה בפעם הבאה.');};
+    ANIMS.push(function(t){var hid=performance.now()<until;var tg=hid?0:(Math.sin(t*.4)>0?1:0);sc+=(tg-sc)*.1;g.scale.set(1,sc<.02?.001:sc,1);g.position.y=0;g.visible=sc>.02;});
+    feat('store-mouse');
+  })();
+  /* 6. גניזה: חתול ישן על השטיח */
+  (function(){
+    var g=new T.Group();g.position.set(8.3,.0,-38.5);g.rotation.y=-.6;AT.add(g);
+    var m=new T.MeshStandardMaterial({color:0xc08848,roughness:1});
+    var b=new T.Mesh(new T.SphereGeometry(1,10,8),m);b.scale.set(.2,.11,.14);b.position.y=.1;g.add(b);
+    var hd=new T.Mesh(new T.SphereGeometry(1,8,6),m);hd.scale.set(.09,.08,.08);hd.position.set(.2,.09,.04);g.add(hd);
+    [-1,1].forEach(function(s){var e=new T.Mesh(new T.ConeGeometry(.025,.05,4),m);e.position.set(.21,.17,.04+s*.04);g.add(e);});
+    var tl=new T.Mesh(new T.TorusGeometry(.12,.015,5,10,Math.PI*1.2),m);tl.rotation.x=Math.PI/2;tl.position.set(-.05,.03,.1);g.add(tl);
+    SCENEOBJ.push(g);var purr=0;
+    var hh=hit('at_cat',8.3,.15,-38.5,.4);
+    C.items.at_cat=function(){purr=performance.now()+3000;C.sfx('chat');C.toast('🐈 הגניזה שומרת חתול. הוא נוחר, מגרגר וממשיך לישון על דפים בלויים. פררררר...');};
+    ANIMS.push(function(t){var k=1+Math.sin(t*2)*.025+(performance.now()<purr?Math.sin(t*30)*.02:0);b.scale.set(.2,.11*k,.14);});
+    feat('genizah-cat');
+  })();
+  /* 7. גג: כוכב נופל חולף מדי פעם */
+  (function(){
+    var sp1=new T.Sprite(new T.SpriteMaterial({map:haloTexM,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:0}));sp1.scale.set(.5,.5,1);AT.add(sp1);
+    var t0=-99,nx=6;
+    ANIMS.push(function(t){
+      if(!R.attic_roof)return;var cam=CAM;if(!cam||cam.position.y<9.5||cam.position.z>-45)return;
+      if(t>nx&&t-t0>3){t0=t;nx=t+8+Math.random()*10;}
+      var u=(t-t0)/1.4;if(u<0||u>1){sp1.material.opacity=0;return;}
+      sp1.material.opacity=Math.sin(u*Math.PI)*.9;sp1.position.set(13-u*9,8-u*2.5,-56);
+    });
+    feat('roof-shooting-star');
+  })();
+  /* 8. גג: ספסל וכרית ליד המעקה (ישיבה לצפייה) */
+  (function(){
+    push(9.0,3,-51.3,0);bx('stone',1.4,.08,.4,0,.46,0,0x7a7468);[-.6,.6].forEach(function(s){bx('stone',.12,.44,.36,s,.22,0,0x6a655a);});
+    bx('cloth',.5,.08,.34,.3,.54,0,0x7a2a2a);pop();
+    feat('roof-bench-cushion');
+  })();
+}
+
 function furnish(){furnishExtra();furnishLanding();furnishStore();furnishMain();furnishGenizah();furnishObs();furnishLoft();furnishSecret();furnishRoof();}
 /* ---------- הרצה ---------- */
 C.atY(FY,function(){

@@ -834,6 +834,92 @@ anim(function(t){var iv=C.me&&C.me.inv||{};var ok=!!iv.g_rose;if(aliveG&&dryG){a
   C.items.g_cat=function(h){C.toast(CM[(cn++)%CM.length]);C.sfx('chat');};
   anim(function(t){cat.tail.rotation.y=Math.sin(t*2.2)*.6;cat.tail.rotation.x=Math.sin(t*1.1)*.15;cat.g.scale.y=1.5*(1+Math.sin(t*1.8)*.025);});
 })();
+/* ===== תוספות ריצה: 8 שיפורים בגן ===== */
+(function(){
+function feat(id){(C.feats=C.feats||[]).push('garden:'+id);}
+function say(a){return a[Math.floor(Math.random()*a.length)];}
+/* 1. חצר הכניסה: חנוכיית אבן שמדליקים בלחיצה */
+(function(){var r=mkR('g_court'),X=23.2,Z=10.4,g=Gp(r.g,X,0,Z,PI/2);
+  Bx(g,.9,.18,.5,mStoneD,0,.09,0);Cy(g,.12,.18,.9,mStone,0,.63,0,8);Bx(g,1.5,.1,.2,mStone,0,1.13,0);
+  var fl=[];for(var i=0;i<9;i++){var cx=-.68+i*.17;Cy(g,.025,.025,i===4?.2:.14,mWhite,cx,1.23+(i===4?.05:0),0,6);
+    var f=glowSpr(r,X,1.42+(i===4?.07:0),Z,.3,0xffb040,.95);f.visible=false;fl.push(f);}
+  /* תיקון: מיקום הלהבות בעולם לפי סיבוב PI */
+  fl.forEach(function(f,i){f.position.z=Z-(-.68+i*.17);});
+  block(X-.3,Z-.8,X+.3,Z+.8);
+  /* שמש באמצע (אינדקס 4) דולקת מיד כשיש נר; יתר הנרות לפי מספר */
+  function vis(n){fl.forEach(function(f,i){var k=i<4?i:i-1; f.visible=(i===4)?n>0:(k<n);});}
+  var iv0=inv();vis(Math.min(8,iv0.g_hk||0));
+  C.items.g_hanuk=function(){var iv=inv(),n=iv.g_hk||0;
+    if(n>=8){C.toast('🕎 כל שמונת הנרות דולקים והשמש (השמש) שבאמצע: "נר איש וביתו". חג אורים שמח!');C.sfx('ok');return;}
+    n++;iv.g_hk=n;C.saveMe();vis(n);C.sfx('pick');
+    if(n===8){reward('g_hk8',20,'הדלקתם את כל שמונת הנרות בחנוכיית האבן! 🕎');}
+    else C.toast('🕎 נר '+n+' דולק. '+(n===1?'מדליקים מימין לשמאל, והנר החדש תמיד משמאל.':'עוד '+(8-n)+' נרות לחצר מלאה באור.'));};
+  custom('g_hanuk',X,1.2,Z,1.1);
+  anim(function(t){for(var i=0;i<9;i++){var f=fl[i];if(f.visible){var q=.3+Math.sin(t*9+i*1.7)*.04;f.scale.set(q,q*1.2,1);}}});
+  feat('court-hanukkiah');})();
+/* 2. חצר: ציפור שוחה באמבט ציפורים */
+(function(){var r=mkR('g_court'),X=13.7,Z=11.2,g=Gp(r.g,X,0,Z);
+  Cy(g,.2,.28,.12,mStone,0,.06,0,10);Cy(g,.09,.12,.7,mStone,0,.45,0,8);Cy(g,.4,.18,.12,mStone,0,.86,0,14);Disc(g,.34,mWater,0,.93,0,16,1);
+  E(g,.07,.06,.09,M(0x4a6aa0,.8),.05,.99,0);E(g,.04,.04,.04,M(0xe0a040,.8),.05,1.05,-.07);Cn(g,.02,.06,M(0xf0c040,.6),.05,1.05,-.11,5,[-PI/2,0,0]);
+  block(X-.5,Z-.5,X+.5,Z+.5);
+  C.DECOYS.push({p:[X,1,Z],m:['🐦 הדרור מצייץ ומשפריץ מים. הוא מתרחץ לפני שינה.','אמבט הציפורים מלא מי גשם. אל תפריעו לדרור!','בעונת החורף הציפורים צמאות גם כשקר. מישהו דאג להן למים.']});
+  var h=C.mkHit('decoy',X,1,Z,.8);h.userData.di=C.DECOYS.length-1;h.visible=false;hits.push(h);feat('court-birdbath');})();
+/* 3. גן הוורדים: קיפוד מתחת לשיח */
+(function(){var r=mkR('g_rose'),X=18.3,Z=-8.6,g=Gp(r.g,X,0,Z,.5),br=M(0x6a4a30,.95),sp=M(0x3a2a1c,.95);
+  E(g,.22,.14,.15,br,0,.15,0);E(g,.08,.07,.07,M(0xc8a47a,.9),.24,.1,0);E(g,.015,.015,.015,mBlack,.3,.12,.03);E(g,.015,.015,.015,mBlack,.3,.12,-.03);
+  for(var i=0;i<16;i++){var a=i*.62,rr=.12+.06*((i*7)%3)/2;Cn(g,.018,.13,sp,-.04+Math.cos(a)*.14,.19+Math.sin(a*1.3)*.07,Math.sin(a)*.1,4,[Math.sin(a)*.8,0,-Math.cos(a)*.8]);}
+  Cy(g,.07,.07,.02,M(0xe8e8e0,.5),.5,.01,.2,10);
+  block(X-.5,Z-.4,X+.7,Z+.4);
+  var n=0;C.items.g_hedge=function(){var m=['🦔 הקיפוד התגלגל לכדור קוצני. "אני מנומס, פשוט לא חברותי בשעה כזאת".','🦔 הוא לוגם חלב מהצלוחית. קיפודים אמנם לא אמורים לשתות חלב, אבל מי מספר?','🦔 קוצים, אף קטן ועיניים סקרניות. הוא שומר על הוורדים מפני חלזונות.'];C.toast(m[(n++)%3]);C.sfx('chat');};
+  custom('g_hedge',X,.3,Z,.9);feat('rose-hedgehog');})();
+/* 4. גינת הירק: קומפוסטר ועגלת יד */
+(function(){var r=mkR('g_veg'),X=30,Z=-8.1,g=Gp(r.g,X,0,Z,.1);
+  for(var i=0;i<3;i++){Bx(g,1.2,.05,.08,mWoodL,0,.2+i*.2,.55);Bx(g,1.2,.05,.08,mWoodL,0,.2+i*.2,-.55);Bx(g,.08,.05,1.1,mWoodL,.6,.2+i*.2,0);Bx(g,.08,.05,1.1,mWoodL,-.6,.2+i*.2,0);}
+  Bx(g,1.1,.05,1,mSoil,0,.62,0);for(i=0;i<8;i++)E(g,.12,.07,.12,pick([mDark,mWoodD,M(0x4a5a22,.9)]),R(-.4,.4),.68,R(-.4,.4));
+  var w=Gp(r.g,X+.2,0,Z+1.4,1.3);Bx(w,.7,.05,.5,mWoodD,0,.45,0);Bx(w,.7,.3,.04,mWoodD,0,.6,.25);Bx(w,.7,.3,.04,mWoodD,0,.6,-.25);Cy(w,.18,.18,.04,mIron,0,.2,0,10,[0,0,PI/2]);
+  Bx(w,.9,.03,.04,mWoodL,-.8,.55,.18);Bx(w,.9,.03,.04,mWoodL,-.8,.55,-.18);
+  block(X-.8,Z-.8,X+.8,Z+.8);block(X-.5,Z+.9,X+.9,Z+1.9);
+  C.DECOYS.push({p:[X,.7,Z],m:['🍂 קומפוסטר. פסולת מטבח של חודש הופכת לאדמה זהובה. ריח של אדמה, לא של קלחי תירס.','בתוך הקומפוסט תולעים עסוקות. הן מייצרות אדמה טובה לגזר של השנה הבאה.']});
+  var h=C.mkHit('decoy',X,.8,Z,1);h.userData.di=C.DECOYS.length-1;h.visible=false;hits.push(h);feat('veg-compost');})();
+/* 5. האגם: צפרדע על עלה מים שמקרקרת */
+(function(){var r=mkR('g_pond'),X=38.6,Z=-1.3,g=Gp(r.g,X,.04,Z);
+  Cy(g,.3,.3,.02,M(0x3f8a3a,.7),0,0,0,14);E(g,.1,.07,.13,M(0x4a9a30,.7),0,.09,0);E(g,.05,.04,.05,M(0x4a9a30,.7),-.05,.15,-.08);E(g,.05,.04,.05,M(0x4a9a30,.7),.05,.15,-.08);
+  E(g,.02,.02,.02,mBlack,-.05,.18,-.1);E(g,.02,.02,.02,mBlack,.05,.18,-.1);
+  g.userData.keep=true;custom('g_frog',X,.25,Z,.8);
+  var n=0;C.items.g_frog=function(){var m=['🐸 קרררר! הצפרדע קפצה ושוב ישבה על העלה. היא הכריזה: "חג שמח".','🐸 ריבט… ריבט… שמונה לילות והיא עדיין מתלוננת על הקור.','🐸 הצפרדע מביטה בכם בעין אחת ולא זזה. כנראה יודעת משהו.'];C.toast(m[(n++)%3]);C.sfx('chat');g.position.y=.3;setTimeout(function(){g.position.y=.04;},220);};
+  feat('pond-frog');})();
+/* 6. הפרדס: כוורת ודבורים מזמזמות */
+(function(){var r=mkR('g_orchard'),X=26.4,Z=13.2,g=Gp(r.g,X,0,Z,-.3);
+  [[-.3,.0],[.3,.0]].forEach(function(o){Bx(g,.07,.45,.07,mWoodD,o[0],.22,-.25);Bx(g,.07,.45,.07,mWoodD,o[0],.22,.25);});
+  for(var i=0;i<3;i++)Bx(g,.7,.22,.55,i%2?mWoodL:M(0xe8d890,.8),0,.56+i*.22,0);Bx(g,.8,.06,.65,mWhite,0,1.25,0);Bx(g,.5,.015,.04,mBlack,0,.46,.29);
+  block(X-.6,Z-.5,X+.6,Z+.5);
+  var bees=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({color:0xffd23a,size:.06,sizeAttenuation:true}));var bp=new Float32Array(18);bees.geometry.setAttribute('position',new T.BufferAttribute(bp,3));bees.frustumCulled=false;bees.userData.keep=true;r.g.add(bees);
+  anim(function(t){for(var i=0;i<6;i++){var a=t*(1.3+i*.17)+i*1.9;bp[i*3]=X+Math.cos(a)*(.5+.12*i);bp[i*3+1]=1.0+Math.sin(a*2.1+i)*.3;bp[i*3+2]=Z+Math.sin(a*1.3)*(.5+.1*i);}bees.geometry.attributes.position.needsUpdate=true;});
+  C.DECOYS.push({p:[X,.9,Z],m:['🐝 זזזז… הדבורים בכוורת עובדות גם בלילה. הדבש שלהן מתוק כמו סופגניה.','כוורת עץ עם שלוש קומות. בחנוכה מטבלים תפוח בדבש. אנחנו נשארים רחוק כדי לא לעקוץ.']});
+  var h=C.mkHit('decoy',X,.9,Z,1);h.userData.di=C.DECOYS.length-1;h.visible=false;hits.push(h);feat('orchard-beehive');})();
+/* 7. החממה: חידת שלושת העציצים (תואמים את החרוזים שעל השלט) */
+(function(){var r=mkR('g_green'),Z=33.0,xs=[15.2,16.2,17.2],cols=[0xff4a4a,0xffd23a,0xffffff,0xc860ff],names=['אדום','צהוב','לבן','סגול'],state=[3,3,3],want=[0,1,2];
+  var bench0=Gp(r.g,16.2,0,Z);Bx(bench0,2.4,.08,.6,mWoodL,0,.62,0);Bx(bench0,.08,.6,.5,mWoodD,-1.1,.3,0);Bx(bench0,.08,.6,.5,mWoodD,1.1,.3,0);
+  sign(r,16.2,1.9,Z+.3,PI,1.6,.6,'שלושה עציצים מחכים:\nהדום קודם, מזהב מתקדם,\nושלג בסוף.','#3a2a14','#ffe9b0');
+  block(14.9,Z-.4,17.5,Z+.4);
+  var fm=[];xs.forEach(function(x,i){var g=Gp(r.g,x,.66,Z);Cy(g,.14,.1,.2,M(0xa5522e,.8),0,.1,0,10);E(g,.1,.07,.1,M(0x3e7a2c,.9),0,.25,0);var f=new T.Mesh(G_SPH,new T.MeshStandardMaterial({color:cols[3],roughness:.6,emissive:0x181818}));f.scale.set(.1,.07,.1);f.position.set(0,.33,0);g.add(f);f.userData.keep=true;fm.push(f);
+    custom('g_gpot',x,1.0,Z,.5,{k:i});});
+  C.items.g_gpot=function(h){var iv=inv(),k=h.userData.k;if(iv.g_pots){C.toast('העציצים פורחים בסדר הנכון. הגננית מרוצה! 🌺');return;}
+    state[k]=(state[k]+1)%4;fm[k].material.color.setHex(cols[state[k]]);C.sfx('pick');C.toast('עציץ '+(k+1)+': פרח '+names[state[k]]+'.');
+    if(state[0]===0&&state[1]===1&&state[2]===2){reward('g_pots',30,'הצבעים בסדר הנכון! הגננית מחייכת מאחורי הזכוכית. 🌺');}};
+  feat('green-pots-puzzle');})();
+/* 8. האורווה: חתול ישן על חבילת חציר */
+(function(){var r=mkR('g_stable'),X=26.9,Z=29.8,g=Gp(r.g,X,0,Z-.1,.6);
+  Bx(g,1.2,.45,.6,mHay,-.1,.22,0,0,.6);var ct=M(0xc08a4a,.9);E(g,.2,.1,.13,ct,-.1,.5,0);E(g,.09,.08,.08,ct,.1,.52,0);E(g,.04,.05,.02,ct,.13,.6,.04);E(g,.04,.05,.02,ct,.13,.6,-.04);
+  var tl=Cy(g,.02,.03,.3,ct,-.35,.48,.1,6,[0,0,PI/2]);
+  block(X-.8,Z-.6,X+.7,Z+.6);
+  g.userData.keep=true;
+  var n=0;C.items.g_cat=function(){var m=['😺 מרר… החתול פתח עין אחת, נאנח וחזר לישון. הוא שומר על האורווה, ברצינות.','😺 פררררר… אל תעירו אותו! הוא עבד קשה על העכברים.','😺 נשמעים גרגורים עמוקים. החתול מתהפך על הצד ולא מתעניין בכלל.'];C.toast(m[(n++)%3]);C.sfx('chat');};
+  custom('g_cat',X-.1,.7,Z,.8);
+  anim(function(t){g.scale.y=1+Math.sin(t*1.6)*.015;});
+  feat('stable-sleeping-cat');})();
+['g_court','g_rose','g_veg','g_pond','g_orchard','g_green','g_stable'].forEach(function(id){mergeLocal(rooms[id].g);});
+})();
 finalizeRoom(wo);
 root.traverse(function(o){if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
 });
