@@ -517,6 +517,82 @@ function terrace(id,tcols){
   flush(R);
 }
 function pools(){terrace('pool_r',[0xd8302c,0x1d9ad6,0xe8dcc0]);terrace('pool_b',[0x1f4fa8,0xe5484d,0xe8dcc0]);}
+/* ================= חבילת שדרוג קומת הקרקע ================= */
+function signAt(g,txt,w,h,x,y,z,ry,bg,fg,bd){var q=pln(g,w,h,MB(label(txt,Math.round(w*256),Math.round(h*256),bg||'#1a2a4a',fg||'#ffe9b0',bd||'#c9a24a')),x,y,z,[0,ry||0,0]);return q;}
+/* 1. סלון: שרשרת דגלוני סביבונים תלויה מהתקרה */
+function hallGarland(){
+  var R=new T.Group(),cols=[0xe5484d,0x3b82f6,0xffd23a,0x4ac86a,0xff8a30],rm=M(0x3a2a18,.8);
+  function line(x1,z1,x2,z2,n,sag){var pv=null;for(var i=0;i<=n;i++){var u=i/n,x=x1+(x2-x1)*u,z=z1+(z2-z1)*u,y=3.02-Math.sin(u*PI)*sag;
+    if(pv)rod(R,pv[0],pv[1],pv[2],x,y,z,.006,rm,4);
+    if(i>0&&i<n){var f=con(R,.1,.22,M(cols[i%5],.7),x,y-.12,z,[PI,0,0],3);f.rotation.y=Math.atan2(x2-x1,z2-z1)+PI/2;}
+    pv=[x,y,z];}}
+  line(-3.9,1.6,3.9,1.6,16,.28);line(-3.9,-1.2,3.9,-1.2,16,.28);
+  flush(R);
+}
+/* 2. מבוא המגדל: ינשוף על עמוד, צמחים ושלט שומר */
+function towerOwl(){
+  var r=C.ridx('tower'),R=new T.Group(),cx=r.cx,cz=r.cz;
+  var px=cx-2.9,pz=cz+3.0;
+  cy(R,.2,.26,.8,MT(TX.marble,0xffffff,.5,0),px,.4,pz,null,14);cy(R,.25,.25,.05,BRASS,px,.82,pz,null,14);cy(R,.28,.3,.06,M(0x3a3a40,.7),px,.03,pz,null,14);
+  flush(R);
+  var ow=C.putAnimal('owl',px,pz,.5,1.0);ow.g.position.y=.84;
+  var rt=0;C.winAnim.push(function(t){ow.g.rotation.y=.5+Math.sin(t*.4)*.35;});
+  decoy(px,1.1,pz,.55,['🦉 הינשוף של השומר פוקח עין אחת. הוא יודע את כל התשובות, אבל מסרב להגיד.','🦉 "הוּ הוּ", אמר הינשוף. בתרגום חופשי: תספרו שוב.']);
+  C.plant(cx+3.0,cz+3.3,1.3);C.plant(cx-3.0,cz-3.6,1.1);
+}
+/* 3. חדר ההפקה: פנס טבעת, קלאפר ושלט "מצלמים" מהבהב */
+function studioProps(){
+  var r=C.ridx('studio'),R=new T.Group(),cx=r.cx,cz=r.cz,X=cx+2.6,Z=cz-2.1;
+  [[0,0],[2.1,0],[4.2,0]].forEach(function(a){var q=a[0];rod(R,X,1.0,Z,X+Math.sin(q)*.32,0,Z+Math.cos(q)*.32,.012,IRON,5);});
+  cy(R,.025,.025,1.0,IRON,X,1.5,Z,null,6);
+  tor(R,.26,.03,ME(0xfff4e0,0xfff0d0,1.6),X,2.0,Z,[0,-PI/2,0],PI*2,8,28);bx(R,.1,.16,.06,M(0x111,.6),X+.04,2.0,Z);
+  /* קלאפר */
+  var cb=grp(R,cx-2.4,.0,cz+2.5,.4);bx(cb,.5,.34,.04,M(0x1a1a1e,.6),0,.95,0);bx(cb,.5,.07,.045,M(0xf4f2ec,.5),0,1.16,0);
+  for(var i=0;i<6;i++)bx(cb,.045,.07,.05,M(0x111,.5),-.2+i*.08,1.16,0);
+  [[-.2,.08],[.2,.08]].forEach(function(p){cy(cb,.015,.015,.8,IRON,p[0],.4,-.04,null,5);});
+  var ob=pln(R,.4,.22,MB(label('מצלמים!',256,128,'#7a1010','#ffffff','#ffd23a')),cx+0.0,2.65,cz-2.88,[0,0,0]);
+  flush(R);
+  var lamp=new T.Mesh(UB,ME(0xff3030,0xff2020,1.4));lamp.scale.set(.08,.08,.02);lamp.position.set(cx-.35,2.65,cz-2.86);scene.add(lamp);
+  C.winAnim.push(function(t){lamp.visible=(Math.sin(t*3)>-.2);});
+  decoy(X,1.8,Z,.6,['💡 פנס טבעת: מאיר פנים כאילו יש בהן נרות חנוכה.','"שלוש, שתיים, אחת... ושוב נשכחה הכתובית".']);
+  decoy(cx-2.4,.95,cz+2.5,.5,['🎬 קלאפר: "סצנה 8, ליהוק 3, הסופגנייה מקבלת את תפקיד הראשי".']);
+}
+/* 4. ארכיון: גלובוס כוכבים מסתובב ועגלת ספרים */
+function archiveProps(){
+  var r=C.ridx('archive'),R=new T.Group(),cx=r.cx,cz=r.cz,X=cx+2.9,Z=cz+2.2;
+  cy(R,.22,.26,.06,BRASS,X,.03,Z,null,14);cy(R,.04,.04,.7,BRASS,X,.4,Z,null,8);
+  var gl=new T.Group();gl.position.set(X,1.0,Z);scene.add(gl);
+  var gt=ct(256,128,function(g,w,h){g.fillStyle='#10244a';g.fillRect(0,0,w,h);for(var i=0;i<90;i++){g.fillStyle='rgba(255,240,180,'+(.4+Math.random()*.6)+')';g.fillRect(Math.random()*w,Math.random()*h,2,2);}g.strokeStyle='rgba(255,220,120,.5)';for(var k=1;k<8;k++){g.beginPath();g.moveTo(0,k*16);g.lineTo(w,k*16);g.stroke();g.beginPath();g.moveTo(k*32,0);g.lineTo(k*32,h);g.stroke();}});
+  var gs=new T.Mesh(new T.SphereGeometry(.3,18,14),new T.MeshStandardMaterial({map:gt,roughness:.4,metalness:.2}));gl.add(gs);gl.rotation.z=.4;
+  tor(R,.36,.015,BRASS,X,1.0,Z,[0,0,.4],PI*2,6,28);
+  /* עגלת ספרים */
+  var cx2=cx-2.8,cz2=cz+2.0;var ct2=grp(R,cx2,0,cz2,.3);bx(ct2,.8,.04,.45,WOOD(0x6a4224),0,.4,0);bx(ct2,.8,.04,.45,WOOD(0x6a4224),0,.8,0);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(p){cy(ct2,.02,.02,.8,IRON,p[0]*.38,.4,p[1]*.2,null,5);cy(ct2,.05,.05,.03,IRON,p[0]*.38,.03,p[1]*.2,[0,0,PI/2],8);});
+  for(var i=0;i<7;i++){bx(ct2,.06,.26+(i%3)*.04,.2,M([0x8a2a2a,0x2a5a8a,0x3a7a3a,0xc9a24a,0x5a2a6a][i%5],.8),-.3+i*.085,.55,0);}
+  for(var j=0;j<5;j++){bx(ct2,.2,.05,.3,M([0xb8892f,0x6a3a2a][j%2],.8),.2,.85+j*.05,0,[0,j*.3,0]);}
+  flush(R);
+  C.winAnim.push(function(t){gl.rotation.y=t*.4;});
+  decoy(X,1.0,Z,.55,['🌍 גלובוס כוכבים: כל כוכב הוא נר שמישהו הדליק, אבל הוא לא מסמן אף חידה.','הגלובוס מסתובב לאט. אם תצליחו לעצור אותו, תצטרכו גם להסביר לו למה.']);
+  decoy(cx2,.9,cz2,.5,['📚 עגלת ספרים: "להחזרה: ספר הסופגניות, כרך ג׳". איחור של 2,000 שנה.']);
+}
+/* 5. חדרי יציאה ומרפסות בריכה: שטיחי "ברוכים הבאים", שלטי בריכה, טבעות הצלה */
+function exitPools(){
+  [['exit_r',0xd8302c,-1],['exit_b',0x1d6fd6,1]].forEach(function(a){
+    var r=C.ridx(a[0]),R=new T.Group(),cx=r.cx,cz=r.cz;
+    var tx=ct(256,128,function(g,w,h){g.fillStyle='#'+('000000'+a[1].toString(16)).slice(-6);g.fillRect(0,0,w,h);g.strokeStyle='#ffe9b0';g.lineWidth=5;g.strokeRect(8,8,w-16,h-16);g.fillStyle='#ffe9b0';g.font='bold 40px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('ברוכים השבים',w/2,h/2);});
+    pln(R,1.6,.8,MT(tx,0xffffff,.95,0),cx+a[2]*(-2.4),.012,cz+0,[-PI/2,0,0]);
+    flush(R);
+  });
+  ['pool_r','pool_b'].forEach(function(id,k){
+    var r=C.ridx(id),R=new T.Group(),cx=r.cx,cz=r.cz;
+    var px=cx+(k?-3.4:3.4),pz=cz+2.0;
+    cy(R,.04,.05,1.6,M(0x3a2a18,.8),px,.8,pz,null,8);
+    signAt(R,'מי שקופץ מביא סופגניות לכולם',1.1,.45,px,1.5,pz+.06,0,'#0d4a7a','#ffffff','#ffd23a');
+    var rg=grp(R,px,0,pz,0);tor(rg,.2,.06,M(0xe5484d,.5),0,.9,.08,[0,0,0],PI*2,8,18);
+    flush(R);
+    decoy(px,1.4,pz,.6,['🏊 השלט מזהיר: מי שקופץ מביא סופגניות לכולם. המציל כבר מכין רשימת הזמנות.']);
+  });
+}
+[['garland',hallGarland],['towerOwl',towerOwl],['studioProps',studioProps],['archiveProps',archiveProps],['exitPools',exitPools]].forEach(function(p){try{p[1]();}catch(e){ERR(p[0],e);}});
 /* ---------- הרצה ---------- */
 [['hall',typeof hall==='function'?hall:null],['studio',typeof studio==='function'?studio:null],['garage',typeof garage==='function'?garage:null],['archive',typeof archive==='function'?archive:null],['tower',typeof tower==='function'?tower:null],['exits',typeof exits==='function'?exits:null],['pools',typeof pools==='function'?pools:null]].forEach(function(p){if(p[1])try{p[1]();}catch(e){ERR(p[0],e);}});
 C.winAnim.push(function(t){ANIM.forEach(function(f){f(t);});FL.forEach(function(s,i){var q=1+Math.sin(t*10+i*2)*.12+Math.sin(t*17+i)*.07;s.scale.set(.07*q,.1*(2-q),1);});});

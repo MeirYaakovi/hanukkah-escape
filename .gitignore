@@ -1,2 +1,3 @@
 .vshot_tmp_*.html
 .regress_tmp_*.html
+__pycache__/

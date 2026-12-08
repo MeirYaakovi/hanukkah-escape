@@ -552,4 +552,96 @@ function metaText(){
 })();
 setInterval(updBtn,2000);
 window.__pzOpen=openJournal;
+
+/* ===== מיני-משחקים ייחודיים בקומת הקרקע (מחוץ לפנקס): זיכרון נרות, לוח אורות, פאזל מגש ===== */
+(function(){
+var MGS=null;
+function mgCss(){if($('mgCss'))return;var st=el('style');st.id='mgCss';st.textContent=
+'#mgOv{position:fixed;inset:0;z-index:99990;background:rgba(5,8,18,.88);display:none;align-items:center;justify-content:center;direction:rtl;font-family:Arial,sans-serif}'+
+'#mgOv.open{display:flex}#mgBox{background:#111a30;border:2px solid #c9a24a;border-radius:16px;padding:14px;width:min(92vw,360px);color:#ffe9b0;text-align:center}'+
+'#mgBox h3{margin:0 0 4px;font-size:19px}#mgBox p{margin:4px 0 10px;font-size:13px;opacity:.85}'+
+'.mgG{display:grid;gap:8px;margin:8px auto;justify-content:center}.mgB{border:2px solid #c9a24a;border-radius:12px;background:#243456;color:#ffe9b0;font-size:26px;font-weight:bold;min-height:64px;min-width:64px;cursor:pointer;transition:filter .12s,background .12s}'+
+'.mgB.on{background:#ffd23a;color:#3a2a00;filter:brightness(1.15)}.mgB.dim{opacity:.35}'+
+'.mgX{margin-top:8px;padding:8px 18px;border-radius:10px;border:1px solid #c9a24a;background:#2a1a08;color:#ffe9b0;font-size:15px;cursor:pointer}';
+doc.head.appendChild(st);}
+function mgOpen(title,sub,build){
+  mgCss();var ov=$('mgOv');if(!ov){ov=el('div');ov.id='mgOv';var bx=el('div');bx.id='mgBox';ov.appendChild(bx);doc.body.appendChild(ov);}
+  var bx=$('mgBox');bx.innerHTML='';bx.appendChild(el('h3',null,title));bx.appendChild(el('p',null,sub));
+  var area=el('div');bx.appendChild(area);var msg=el('p');bx.appendChild(msg);
+  var cl=el('button','mgX','סגרו');cl.addEventListener('click',function(){ov.classList.remove('open');if(bx._stop)bx._stop();});bx.appendChild(cl);
+  bx._stop=null;ov.classList.add('open');
+  build(area,msg,function(fn){bx._stop=fn;});
+}
+function reward(key,pts,say){var i=inv();if(i[key]){C.toast('✔ כבר פתרתם את זה, בכל זאת כל הכבוד');return;}
+  i[key]=1;C.me.pts=(C.me.pts||0)+pts;try{C.saveMe();C.refreshAll();}catch(e){}C.sfx('ok');C.toast(say+' +'+pts+' נקודות');}
+C.items.mgPlay=function(h){var k=h.userData.mg;if(MGS[k])MGS[k]();};
+/* --- 1. זיכרון נרות (סימון) --- */
+function simon(){
+  var cols=['#e5484d','#3b82f6','#ffd23a','#4ac86a'],fr=[262,330,392,523],names=['אדום','כחול','צהוב','ירוק'];
+  mgOpen('🕯️ זיכרון הנרות','הנרות נדלקים בסדר מסוים. חזרו עליו בדיוק. צריך 6 סיבובים.',function(area,msg,onStop){
+    var grid=el('div','mgG');grid.style.gridTemplateColumns='repeat(2,110px)';area.appendChild(grid);
+    var bs=cols.map(function(c,i){var b=el('button','mgB','🕯️');b.style.borderColor=c;b.style.minHeight='90px';b.dataset.i=i;grid.appendChild(b);return b;});
+    var seq=[],pos=0,busy=true,dead=false,tm=[];onStop(function(){dead=true;tm.forEach(clearTimeout);});
+    function fl(i,d){var b=bs[i];b.style.background=cols[i];beep(fr[i]);tm.push(setTimeout(function(){b.style.background='';},d||320));}
+    function play(){busy=true;msg.textContent='שימו לב... סיבוב '+seq.length+' מתוך 6';var k=0;
+      (function step(){if(dead)return;if(k>=seq.length){busy=false;pos=0;msg.textContent='תורכם!';return;}fl(seq[k],380);k++;tm.push(setTimeout(step,640));})();}
+    function next(){seq.push(Math.floor(Math.random()*4));tm.push(setTimeout(play,500));}
+    bs.forEach(function(b,i){b.addEventListener('click',function(){if(busy||dead)return;fl(i,200);
+      if(seq[pos]!==i){C.sfx('bad');msg.textContent='טעות ('+names[i]+'). מתחילים מחדש.';seq=[];busy=true;tm.push(setTimeout(next,1100));return;}
+      pos++;if(pos===seq.length){if(seq.length>=6){busy=true;msg.textContent='🎉 זיכרון של פיל! כל הנרות דולקים.';reward('mg_simon',25,'🕯️ זיכרון הנרות');}else{busy=true;tm.push(setTimeout(next,700));}}});});
+    next();
+  });
+}
+/* --- 2. לוח אורות 3x3 (הצלה של כל הנרות) --- */
+function lights(){
+  mgOpen('💡 לוח התאורה','לחיצה על נר הופכת אותו ואת שכניו. כבו את כל הנרות כדי לסיים.',function(area,msg){
+    var st=[0,0,0,0,0,0,0,0,0],grid=el('div','mgG'),bs=[],moves=0;grid.style.gridTemplateColumns='repeat(3,76px)';area.appendChild(grid);
+    function tg(i){var r=Math.floor(i/3),c=i%3;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var rr=r+d[0],cc=c+d[1];if(rr>=0&&rr<3&&cc>=0&&cc<3)st[rr*3+cc]^=1;});}
+    for(var k=0;k<9;k++)bs.push(function(i){var b=el('button','mgB');b.addEventListener('click',function(){tg(i);moves++;draw(true);});grid.appendChild(b);return b;}(k));
+    do{st=[0,0,0,0,0,0,0,0,0];for(var j=0;j<8;j++)tg(Math.floor(Math.random()*9));}while(st.every(function(v){return !v;}));
+    function draw(chk){bs.forEach(function(b,i){b.className='mgB'+(st[i]?' on':'');b.textContent=st[i]?'🔥':'';});
+      if(chk&&st.every(function(v){return !v;})){msg.textContent='🌙 הכול כבוי ב-'+moves+' מהלכים.';reward('mg_lights',30,'💡 לוח התאורה');}else msg.textContent='מהלכים: '+moves;}
+    draw(false);
+  });
+}
+/* --- 3. פאזל מגש הסופגניות (8 אריחים) --- */
+function slide(){
+  mgOpen('🧩 מגש הסופגניות','סדרו את האותיות לפי סדר האלף-בית. החלקו אריח אל החלל הריק.',function(area,msg){
+    var L=['א','ב','ג','ד','ה','ו','ז','ח'],t=[0,1,2,3,4,5,6,7,-1],grid=el('div','mgG'),bs=[],moves=0,done=false;grid.style.gridTemplateColumns='repeat(3,76px)';area.appendChild(grid);
+    function nb(e){var r=Math.floor(e/3),c=e%3,o=[];if(r>0)o.push(e-3);if(r<2)o.push(e+3);if(c>0)o.push(e-1);if(c<2)o.push(e+1);return o;}
+    var e=8,last=-1;for(var m=0;m<80;m++){var o=nb(e).filter(function(x){return x!==last;});var n=o[Math.floor(Math.random()*o.length)];t[e]=t[n];t[n]=-1;last=e;e=n;}
+    if(t.every(function(v,i){return v===(i===8?-1:i);})){t[7]=t[8];t[8]=-1;}
+    for(var k=0;k<9;k++)bs.push(function(i){var b=el('button','mgB');b.addEventListener('click',function(){if(done)return;var em=t.indexOf(-1);if(nb(em).indexOf(i)<0)return;t[em]=t[i];t[i]=-1;moves++;draw();beep(300+moves%5*40);});grid.appendChild(b);return b;}(k));
+    function draw(){bs.forEach(function(b,i){var v=t[i];b.textContent=v<0?'':L[v];b.className='mgB'+(v<0?' dim':'');});
+      if(t.every(function(v,i){return v===(i===8?-1:i);})){done=true;msg.textContent='🍩 מגש מסודר ב-'+moves+' מהלכים!';reward('mg_slide',35,'🧩 מגש הסופגניות');}else msg.textContent='מהלכים: '+moves;}
+    draw();
+  });
+}
+MGS={simon:simon,lights:lights,slide:slide};
+/* --- אביזרים פיזיים --- */
+var T=THREE,sc=C.scene;
+function mat(h,r,e){return new T.MeshStandardMaterial({color:h,roughness:r==null?.6:r,emissive:e||0x000000,emissiveIntensity:e?1:0});}
+function mb(g,w,h,d,m,x,y,z){var o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o;}
+function lab(txt,w,h,bg,fg){return new T.CanvasTexture((function(){var c=doc.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle='#c9a24a';g.lineWidth=6;g.strokeRect(4,4,w-8,h-8);g.fillStyle=fg;g.font='bold '+(h*.4)+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2);return c;})());}
+function tag(g,txt,x,y,z,ry,w){var p=new T.Mesh(new T.PlaneGeometry(w||.6,.18),new T.MeshBasicMaterial({map:lab(txt,256,80,'#14203a','#ffe9b0')}));p.position.set(x,y,z);p.rotation.y=ry||0;g.add(p);}
+/* סלון: עמוד נרות צבעוניים */
+(function(){var g=new T.Group();g.position.set(-3.35,0,3.3);sc.add(g);
+  var cyl=function(r,h,m,x,y,z){var o=new T.Mesh(new T.CylinderGeometry(r,r,h,12),m);o.position.set(x,y,z);g.add(o);};
+  cyl(.2,.9,mat(0x3a2a1a),0,.45,0);cyl(.26,.05,mat(0xc9a24a,.3),0,.92,0);
+  [0xe5484d,0x3b82f6,0xffd23a,0x4ac86a].forEach(function(c,i){var a=i*Math.PI/2+.4;cyl(.03,.18,mat(c,.5,c),Math.cos(a)*.14,1.03,Math.sin(a)*.14);});
+  tag(g,'זיכרון הנרות',0,1.35,0,.8);
+  var h=C.mkHit('mgPlay',-3.35,1.1,3.3,.6);h.userData.mg='simon';})();
+/* סטודיו: לוח תאורה על הקיר הדרומי */
+(function(){var r=C.ridx('studio'),g=new T.Group();g.position.set(r.cx-1.7,1.5,r.cz+2.9);sc.add(g);
+  mb(g,.7,.7,.06,mat(0x15171c,.5),0,0,0);
+  for(var i=0;i<9;i++){mb(g,.14,.14,.02,mat(i%2?0x7a4a10:0xffd23a,.4,i%2?0:0x6a4a00),-.2+(i%3)*.2,.2-Math.floor(i/3)*.2,-.04);}
+  tag(g,'לוח תאורה',0,.5,-.04,Math.PI,.6);
+  var h=C.mkHit('mgPlay',r.cx-1.7,1.5,r.cz+2.6,.6);h.userData.mg='lights';})();
+/* מוסך: לוח פאזל על הקיר הדרומי */
+(function(){var r=C.ridx('garage'),g=new T.Group();g.position.set(r.cx+2.6,1.4,r.cz+2.9);sc.add(g);
+  mb(g,.8,.8,.06,mat(0x4a2e18,.7),0,0,0);
+  for(var i=0;i<9;i++){if(i===8)continue;mb(g,.2,.2,.02,mat(0xd8a050,.5),-.22+(i%3)*.22,.22-Math.floor(i/3)*.22,-.04);}
+  tag(g,'מגש הסופגניות',0,.55,-.04,Math.PI,.7);
+  var h=C.mkHit('mgPlay',r.cx+2.6,1.4,r.cz+2.6,.65);h.userData.mg='slide';})();
+})();
 });

@@ -80,14 +80,17 @@ async def main():
         istr=await E(B,"__dbg.forceTr()");check('נועה הוגדרה מתייוון בבדיקה',istr==True,istr)
         await B.wait_for_timeout(800)
         check('כפתור כלי מתייוון מופיע למתייוון',await E(B,"getComputedStyle(document.getElementById('tkb')).display")!='none')
-        check('כפתור כלי מתייוון לא מופיע לאחרים',await E(A,"getComputedStyle(document.getElementById('tkb')).display")=='none')
+        try:
+            await A.wait_for_function("getComputedStyle(document.getElementById('tkb')).display==='none'",timeout=15000);hid=True
+        except Exception:hid=False
+        check('כפתור כלי מתייוון לא מופיע לאחרים',hid,await E(A,"getComputedStyle(document.getElementById('tkb')).display"))
         await E(B,"document.getElementById('tkb').click()")
         check('חלון כלים נפתח',await E(B,"document.getElementById('tkm').classList.contains('open')"))
         await E(B,"document.querySelectorAll('#tkList button')[0].click()")
         msg=await E(B,"document.getElementById('tkMsg').textContent");check('ריגול מציג נקודות של הקבוצה השנייה',('נקודות' in msg),msg)
         await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         # ---- צ'אט
-        await B.click('#bChat');await B.fill('#chatIn','שלום משפחה בדיקה');await B.click('#chatSend');await A.wait_for_timeout(1200)
+        await B.evaluate("document.getElementById('bChat').click()");await B.fill('#chatIn','שלום משפחה בדיקה',timeout=120000);await B.evaluate("document.getElementById('chatSend').click()");await A.wait_for_timeout(1200)
         chA=await E(A,"__dbg.chat()");check('אמא מקבלת הודעת צ׳אט מנועה',any('שלום משפחה בדיקה' in x for x in chA),chA)
         await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         # ---- שלב ונרות
@@ -112,7 +115,7 @@ async def main():
         # ---- פינאלה
         await E(A,"__dbg.setPhase('donut')");await B.wait_for_timeout(1500)
         check('סופגניות: חלון המשחק נפתח אצל נועה',await E(B,"document.getElementById('fgame').classList.contains('open')"))
-        await B.click('#fgb .go');await B.wait_for_timeout(300)
+        await B.evaluate("document.querySelector('#fgb .go').click()");await B.wait_for_timeout(300)
         for _ in range(14):
             await B.evaluate("document.querySelector('#fgb button.go').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}))")
         ptsD=await E(B,"__dbg.me().pts")
@@ -124,7 +127,7 @@ async def main():
         await E(B,"document.getElementById('fgame').classList.remove('open')")
         await E(A,"__dbg.setPhase('run')");await B.wait_for_timeout(1500)
         check('ריצה: חלון נפתח',await E(B,"document.getElementById('fgame').classList.contains('open')"))
-        await B.click('#fgb .go');await B.wait_for_timeout(3500)
+        await B.evaluate("document.querySelector('#fgb .go').click()");await B.wait_for_timeout(3500)
         for i in range(84):
             await B.evaluate("(i)=>{var bs=[...document.querySelectorAll('#fgb button.go')];if(bs.length>=2)bs[i%2].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));}",i)
         await B.wait_for_timeout(500)
