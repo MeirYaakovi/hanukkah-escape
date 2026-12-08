@@ -1086,7 +1086,46 @@ function furnishExtra(){
   })();
 }
 
-function furnish(){furnishExtra();furnishLanding();furnishStore();furnishMain();furnishGenizah();furnishObs();furnishLoft();furnishSecret();furnishRoof();}
+function furnish(){furnishExtraB();furnishExtra();furnishLanding();furnishStore();furnishMain();furnishGenizah();furnishObs();furnishLoft();furnishSecret();furnishRoof();}
+/* ---------- תוספות: קירות ריקים, אפקטים ---------- */
+function furnishExtraB(){
+  /* 1. גניזה: מתלה גלילי קלף + שלט על הקיר הדרומי */
+  (function(){
+    push(7.6,0,-36.42,Math.PI);
+    bx('dwood',1.7,.95,.04,0,1.2,0,0x3a2614);bx('wood',1.8,.05,.1,0,1.7,.04,0x4a3018);bx('wood',1.8,.05,.1,0,.72,.04,0x4a3018);
+    [0,1,2].forEach(function(r){var y=.95+r*.25;bx('wood',1.62,.03,.12,0,y-.07,.07,0x4a3018);
+      for(var i=0;i<4;i++){var x=-.58+i*.39+(r%2)*.06;cy('paper',.045,.045,.34,x,y,.08,[0xd8c8a0,0xc8b88a,0xe0d4b0][(i+r)%3],0,Math.PI/2,10,0);bx('dwood',.02,.1,.1,x+.18,y,.08,0x6a4a28);bx('brass',.01,.08,.012,x+.18,y,.14,0xb8903a);}});
+    pop();
+    sign('שקט! דפים ישנים נחים',1.5,.34,7.6,1.88,-36.4,Math.PI,{fs:44});
+    decoy(7.6,1.2,-36.7,.75,['מתלה גלילים 📜 כל גליל קשור בחוט ועליו תווית: "לא לפתוח בלי כפפות". אף אחד לא מצא כפפות.','בגלילים אין קוד סודי, רק רשימות קניות מלפני מאה שנה: שמן, קמח, ועוד שמן.']);
+  })();
+  /* 2. מחסן: קיר תמונות משפחה ישנות */
+  (function(){
+    var pos=[[-8.2,1.5],[-7.6,1.5],[-7.0,1.5],[-6.4,1.5],[-7.9,.86],[-7.3,.86],[-6.7,.86]];
+    pos.forEach(function(p,i){
+      var bg=0x2a1a0e;bx('dwood',.5,.6,.025,p[0],p[1],-36.4,bg);
+      canvasPlane(.4,.5,p[0],p[1],-36.42,Math.PI,0,100,125,function(c,W,H){var g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#cdb88c');g.addColorStop(1,'#8a7452');c.fillStyle=g;c.fillRect(0,0,W,H);
+        var sh=['#3a2a1c','#5a4630','#2a1e12'][i%3];c.fillStyle=sh;c.beginPath();c.ellipse(W/2,H*.82,W*.36,H*.3,0,Math.PI,0);c.fill();c.fillStyle='#dcc59c';c.beginPath();c.ellipse(W/2,H*.42,W*.16,H*.17,0,0,6.3);c.fill();
+        c.fillStyle=sh;if(i%3===0){c.beginPath();c.ellipse(W/2,H*.33,W*.18,H*.1,0,Math.PI,0);c.fill();}else if(i%3===1){c.fillRect(W*.28,H*.23,W*.44,H*.05);c.fillRect(W*.35,H*.14,W*.3,H*.1);}else{c.beginPath();c.ellipse(W/2,H*.5,W*.18,H*.2,0,0,Math.PI);c.fill();}
+        var v=c.createRadialGradient(W/2,H/2,W*.2,W/2,H/2,W*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(40,20,0,.6)');c.fillStyle=v;c.fillRect(0,0,W,H);},.5);
+    });
+    sign('אלבום המשפחה',1.1,.26,-7.3,1.9,-36.4,Math.PI,{fs:40});
+    decoy(-7.3,1.25,-36.7,.9,['קיר הצילומים 🖼️ שבעה אנשים בחום בצילום ישן. אף אחד לא מחייך, כי הצלם אמר "בלי תזוזות" והמתין שעה.','בתמונה האחרונה מישהו עם סביבון ביד. ילד. הוא הפך לסבא, והסביבון בארגז למטה.']);
+  })();
+  /* 3. מצפה: כוכב נופל בחלון העגול */
+  (function(){
+    var tx=C.canvasTex(128,16,function(c,w,h){var g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.8,'rgba(210,230,255,.7)');g.addColorStop(1,'rgba(255,255,255,1)');c.fillStyle=g;c.fillRect(0,h*.35,w,h*.3);});
+    var g=new T.Group();g.position.set(11.88,2.9,-44.4);g.rotation.y=-Math.PI/2;
+    var m=new T.Mesh(new T.PlaneGeometry(.8,.07),new T.MeshBasicMaterial({map:tx,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0}));m.rotation.z=-.55;g.add(m);g.visible=false;AT.add(g);
+    ANIMS.push(function(t){var p=((t+2)%8)/1.3;if(p>=1){if(g.visible)g.visible=false;return;}g.visible=true;g.position.z=-44.65+p*1.0;g.position.y=3.0-p*.6;m.material.opacity=Math.sin(p*Math.PI);});
+  })();
+  /* 4. גג: עשן עולה מהארובות */
+  (function(){
+    var st=C.canvasTex(64,64,function(c,w,h){var g=c.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,'rgba(200,200,205,.6)');g.addColorStop(1,'rgba(200,200,205,0)');c.fillStyle=g;c.fillRect(0,0,w,h);});
+    var puffs=[];[[10.4,-37.5],[-10.4,-37.5]].forEach(function(q,ci){for(var i=0;i<4;i++){var s=new T.Sprite(new T.SpriteMaterial({map:st,transparent:true,depthWrite:false,opacity:0}));s.position.set(q[0],6.3,q[1]);AT.add(s);puffs.push({s:s,x:q[0],z:q[1],o:i/4,ph:ci*2+i});}});
+    ANIMS.push(function(t){puffs.forEach(function(p){var k=(t*.12+p.o)%1;p.s.position.set(p.x+Math.sin(t*.4+p.ph)*.12+k*.9,6.3+k*2.6,p.z);var sc=.5+k*1.6;p.s.scale.set(sc,sc,1);p.s.material.opacity=Math.sin(k*Math.PI)*.45;});});
+  })();
+}
 /* ---------- הרצה ---------- */
 C.atY(FY,function(){
   scene.add(AT);AT.position.set(0,FY,0);

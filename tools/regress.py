@@ -12,7 +12,7 @@ HOOK=("window.__dbg={me:function(){return me;},players:function(){return Object.
  "av:function(){return Object.keys(avatars).filter(function(k){return avatars[k].g.visible;});},phase:function(){return fin.phase;},"
  "team:function(id){return teamOf(id);},candles:function(){return candleOwners();},"
  "solveN:function(n){openPuzzle(n);solve();},rc:function(id){openRoomChallenge(id);solveRoom();},rcCount:function(){return rcCount();},"
- "setup:function(){setupChallenges();},rooms:function(){return ROOMS.filter(function(r){return roomState(r).ok;}).map(function(r){return r.id;});},"
+ "setup:function(){setupChallenges();},rcOpen:function(id){openRoomChallenge(id);},rcDone:function(){return Object.keys(me.inv.rc||{});},rooms:function(){return ROOMS.filter(function(r){return roomState(r).ok;}).map(function(r){return r.id;});},"
  "setPhase:function(p){setPhase(p);},chat:function(){return chatLog.map(function(c){return c.m;});},traitor:function(t){return traitorId(t);},"
  "score:function(t){return teamScore(t,true);},move:function(x,z){camera.position.x=x;camera.position.z=z;posDirty=true;},roster:function(){return roster();},"
  "votes:function(){return votes;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;}};")
@@ -119,6 +119,22 @@ async def main():
         check('אחרי הכניסה למגדל הוא כבר לא חדש',('tower' not in nr2),nr2)
         check('ועדיין לא נפתח הכול',len(r1)<=len(r0)+3,(len(r0),len(r1)))
         await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        # ---- משחקי חדר מותאמים (רק עם אגפים)
+        if WINGS:
+            ids=await E(B,"Object.keys(CASTLE.roomGames)")
+            check('נטענו 8 משחקי חדר מותאמים',len(ids)>=8,ids)
+            for gid in ids:
+                await E(B,f"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));__dbg.rcOpen('{gid}')")
+                await B.wait_for_timeout(300)
+                hasui=await E(B,"document.getElementById('pza').children.length")
+                check(f'משחק {gid}: ממשק נבנה',hasui>0,hasui)
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('pza'))")
+                try:await B.wait_for_function(f"__dbg.rcDone().indexOf('{gid}')>=0",timeout=15000)
+                except Exception:pass
+                check(f'משחק {gid}: פתרון מעניק התקדמות',gid in await E(B,"__dbg.rcDone()"),await E(B,"__dbg.rcDone()"))
+            await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            check('פריט הנתזים בבריכה קיים',await E(B,"typeof CASTLE.items.splashy")=='function')
+            check('דקויים חדשים נוספו',await E(B,"CASTLE.DECOYS.length")>40,await E(B,"CASTLE.DECOYS.length"))
         # ---- כניסה חוזרת
         ptsBefore=await E(B,"__dbg.me().pts");await B.wait_for_timeout(2500)
         B2=await mk('B2');await B2.wait_for_timeout(2500)
