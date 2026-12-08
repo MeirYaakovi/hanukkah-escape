@@ -1283,6 +1283,8 @@ C.winAnim.push(function(t){
 /* ===== ריצה שעתית: 5 שדרוגים בעליית הגג (מתלה מעילים, בובת חייט, סוס נדנדה, פעמוני רוח, קן ביצים) ===== */
 try{(function(){
   var late=AT.children.length>0;if(late)BT={};
+  var hit=function(item,x,y,z,r){var h;C.atY(FY,function(){h=C.mkHit(item,x,y,z,r);});SCENEOBJ.push(h);return h;};
+  var decoy=function(x,y,z,r,msgs){C.DECOYS.push({p:[0,0,0],m:msgs});var h=hit('decoy',x,y,z,r);h.userData.di=C.DECOYS.length-1;return h;};
   /* 1. אולם הכניסה: מתלה מעילים עם כובע ומטרייה */
   (function(){
     var x=2.2,z=-36.8;

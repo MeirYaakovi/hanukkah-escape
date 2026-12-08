@@ -1410,7 +1410,7 @@ try{(function(){
     add(rt,gs,rm,.07,.05,.04,0,.05,0);add(rt,gs,rm,.035,.03,.03,.07,.06,0);add(rt,gs,mt(0x3a2a28,.9),.012,.012,.012,.1,.06,0);
     add(rt,gb,mt(0x9a7a78,.9),.12,.004,.004,-.12,.04,0).rotation.z=.15;[-1,1].forEach(function(z){add(rt,gs,mt(0x8a6a68,.9),.012,.014,.006,.065,.095,z*.02);});
     var rh=hit(-9,.3,29.5,.4,['עכברוש קטן 🐀 רץ לחור בקיר. הוא שמע מישהו מדבר על גבינה.','פיפ! העכברוש הבטיח לא לגעת ביין.']);
-    var RP=16;anims.push(function(t){var k=(t%RP)/RP;if(k>.35){rt.visible=false;rh.position.y=-50;return;}
+    var RP=16;anims.push(function(t){var k=(t%RP)/RP;if(k>.35){rt.visible=false;rh.position.set(-13.3,FY+.3,29.5);return;}
       var u=k/.35,x=-12.6+u*6.1;rt.visible=true;rt.position.set(x,FY+Math.sin(u*60)*.006,29.55);rt.rotation.y=PI;rh.position.set(x,FY+.3,29.5);});
     feat('cellar_running_rat');}catch(e){}
 })();}catch(e){}
