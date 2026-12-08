@@ -734,7 +734,7 @@ function furnishGenizah(){
   lantern(7.5,2.05,-39.5,.9);
   web(11.95,3.05,-41.9,1.0,'z');web(3.05,3.1,-36.1,.9,'z');web(6.2,3.2,-41.95,.9,'x');web(11.9,2.2,-36.1,.7,'z');
   /* לוח הסבר: הגניזה */
-  canvasPlane(1.25,1.0,5.55,1.55,-41.97,0,0,640,512,function(c,w,h){
+  canvasPlane(1.25,1.0,7.6,1.55,-41.97,0,0,640,512,function(c,w,h){
     c.fillStyle='#e8dcb2';c.fillRect(0,0,w,h);
     for(var i=0;i<14;i++){c.fillStyle='rgba(120,90,40,'+Math.random()*.12+')';c.beginPath();c.ellipse(Math.random()*w,Math.random()*h,60,30,Math.random()*3,0,6.3);c.fill();}
     c.strokeStyle='#5a3418';c.lineWidth=10;c.strokeRect(5,5,w-10,h-10);
@@ -742,7 +742,7 @@ function furnishGenizah(){
     c.fillStyle='#2a1a0e';c.font='27px Arial';
     ['כתבי קודש בלויים לא זורקים לפח.','מניחים אותם במקום מוצנע, או קוברים בכבוד.','בגניזת בית הכנסת בפוסטאט (קהיר העתיקה)','נשמרו מאות אלפי קטעים מכ-1000 שנה:','מכתבי אהבה, חשבונות, שיעורי בית,','ואפילו דף עתיק מ"בן סירא" בעברית.','הם סיפרו לנו איך חיו יהודים בימי הביניים.','נ.ב. גם עיתון שבת עם פסוק לא עף לפח 😉'].forEach(function(l,k){c.fillText(l,w-34,118+k*44);});
   },.15);
-  decoy(5.55,1.55,-41.9,.7,['📜 גניזה: מנהג יהודי לא לזרוק דפים עם שם ה׳ או קטעי קודש. כשהם בלים: מניחים בחדר מיוחד או קוברים בכבוד.','📜 בגניזה הקהירית (בית הכנסת בן-עזרא בפוסטאט) נשמרו מאות אלפי קטעים ממשך כאלף שנה.','📜 בשנות ה-90 של המאה ה-19 החוקר סולומון שכטר הביא חלק גדול מהם לקיימברידג׳. הוא מצא שם מכתבי מסחר, חוזי נישואין ושיעורי בית.','📜 בין הדפים נמצאו גם קטעי "בן סירא" בעברית. הספר היה ידוע בעיקר מתרגומים. גם דבר שאבד, לפעמים מחכה במחסן.','📜 טיפ מהגניזה: לפני שזורקים עיתון, בודקים אם יש בו פסוק 😉']);
+  decoy(7.6,1.55,-41.9,.7,['📜 גניזה: מנהג יהודי לא לזרוק דפים עם שם ה׳ או קטעי קודש. כשהם בלים: מניחים בחדר מיוחד או קוברים בכבוד.','📜 בגניזה הקהירית (בית הכנסת בן-עזרא בפוסטאט) נשמרו מאות אלפי קטעים ממשך כאלף שנה.','📜 בשנות ה-90 של המאה ה-19 החוקר סולומון שכטר הביא חלק גדול מהם לקיימברידג׳. הוא מצא שם מכתבי מסחר, חוזי נישואין ושיעורי בית.','📜 בין הדפים נמצאו גם קטעי "בן סירא" בעברית. הספר היה ידוע בעיקר מתרגומים. גם דבר שאבד, לפעמים מחכה במחסן.','📜 טיפ מהגניזה: לפני שזורקים עיתון, בודקים אם יש בו פסוק 😉']);
   decoy(7.5,1.1,-39.85,.65,['הספר על העמוד פתוח בעמוד כתוב ביד 📖 האותיות מסולסלות. חצי מהעמוד חלוד מדמעות של לומדים.','על הדף: "ספר החשמונאים הראשון נכתב במקור בעברית אבל שרד רק בתרגום ליווני. מי שמוצא אותו, פותח." מישהו הדגיש בעיפרון: "מדף! מדף!"','זהירות: בשטנדר שלנו חתולים ישנים בלילה.']);
   decoy(11.4,1.2,-39.0,.9,['מדף הגניזה 🗄️ כאן שוכנים דפים עם שמות קדושים. מי שנוגע בהם שוטף ידיים לפני כן (לפחות במחשבה).','מכל המדפים שיש בטירה, זה היחיד שאף אחד לא ינקה בשבת.']);
   decoy(4.0,.6,-36.8,.5,['כד חרס עתיק 🏺 הגניזה הקהירית נמצאה בעליית גג של בית כנסת. היה צריך סולם ואומץ. ואבק.']);
@@ -929,6 +929,68 @@ function furnishRoof(){
   C.DECOYS.push({p:[0,0,0],m:['🌕 ירח ענק מעל הטירה. פלא: בכ״ה בכסלו הירח אמור להיות חדש וקטן. כנראה זו ירח-חנוכה מיוחד.','לפי הלוח העברי חג חנוכה נופל בסוף חודש כסלו. הירח כמעט לא נראה, ולכן נרות החנוכה בולטים במיוחד.','ברכת הלבנה: מברכים על הירח החדש מתחת לשמיים פתוחים. כאן בגג אפשר, אם תתעלמו מהאבק.']});mh.userData.di=C.DECOYS.length-1;
 }
 
+
+/* ---------- תוספות: סביבון מסתובב, עטלפים, כוכבים שנפלו, שבבי קלף ---------- */
+var EXTRA=[];
+function giveOnce(flag,pts,msg){var I=inv();if(I[flag])return false;I[flag]=1;C.me.pts=(C.me.pts||0)+pts;C.saveMe();C.refreshAll();C.sfx('ok');C.toast(msg+' +'+pts+' נק׳');return true;}
+function popcnt(m){var n=0;while(m){n+=m&1;m>>=1;}return n;}
+var DRL=['נ','ג','ה','ש'],DRMSG=['נ׳ – "נס": לא מקבלים ולא נותנים. פשוט נס קטן.','ג׳ – "גדול": לוקחים את כל הקופה! נס גדול ממש.','ה׳ – "היה": חצי מהקופה. גם זה נס.','ש׳ – "שם": שמים לקופה. נדיבות היא מצווה.'];
+var dr={g:null,st:-1,a0:0,a1:0,k:0,now:0,res:-1};
+function furnishExtra(){
+  /* א. סביבון גדול על שרפרף באולם החנוכה: הסתובבו וגלו את ארבע האותיות */
+  var gx=-1.3,gz=-41.7;
+  push(gx,0,gz,0);cy('dwood',.22,.26,.04,0,.02,0,0x3a2614,0,0,12);cy('dwood',.04,.05,.5,0,.27,0,0x3a2614,0,0,6);cy('wood',.2,.2,.04,0,.54,0,0x5a3a20,0,0,14);pop();
+  var g=new T.Group();g.position.set(gx,.62,gz);AT.add(g);dr.g=g;
+  var cols=[0x2a58b8,0xb82a58,0x2a8a4a,0xd9a441];
+  for(var k=0;k<4;k++){
+    var tx=C.canvasTex(64,64,function(kk){return function(c,w,h){c.fillStyle='#'+('000000'+cols[kk].toString(16)).slice(-6);c.fillRect(0,0,w,h);c.strokeStyle='#f4ecd0';c.lineWidth=3;c.strokeRect(3,3,58,58);c.fillStyle='#f4ecd0';c.font='bold 44px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(DRL[kk],32,35);};}(k));
+    var pm=new T.Mesh(new T.PlaneGeometry(.2,.2),new T.MeshStandardMaterial({map:tx,roughness:.6,emissive:0x221108,emissiveMap:tx,emissiveIntensity:.35,side:T.DoubleSide}));
+    pm.position.set(Math.sin(k*Math.PI/2)*.1005,.22,Math.cos(k*Math.PI/2)*.1005);pm.rotation.y=k*Math.PI/2;g.add(pm);}
+  var core=new T.Mesh(new T.BoxGeometry(.2,.2,.2),new T.MeshStandardMaterial({color:0x6a4a28,roughness:.7}));core.position.y=.22;g.add(core);
+  var tip=new T.Mesh(new T.ConeGeometry(.1,.16,4),new T.MeshStandardMaterial({color:0x6a4a28,roughness:.7}));tip.rotation.x=Math.PI;tip.rotation.y=Math.PI/4;tip.position.y=.04;g.add(tip);
+  var hd=new T.Mesh(new T.CylinderGeometry(.015,.015,.14,6),new T.MeshStandardMaterial({color:0xd9a441,metalness:.6,roughness:.4}));hd.position.y=.39;g.add(hd);
+  sign('סביבון ענק\nסובבו וגלו את כל ארבע האותיות',.9,.4,gx,1.25,gz-.4,0,{fs:30});
+  hit('at_spin',gx,.85,gz,.38);
+  EXTRA.push(function(t){dr.now=t;if(dr.st<0)return;var u=Math.min(1,(t-dr.st)/2.6),e=1-Math.pow(1-u,3);dr.g.rotation.y=dr.a0+(dr.a1-dr.a0)*e;dr.g.position.y=.62+Math.sin(u*Math.PI)*.04;
+    dr.g.rotation.z=Math.sin(u*40)*.09*(1-u);
+    if(u>=1){dr.st=-1;dr.g.rotation.z=0;var I=inv(),m=I.at_drl||0;m|=1<<dr.res;I.at_drl=m;C.saveMe();C.toast('🌀 '+DRMSG[dr.res]+' ('+popcnt(m)+'/4)');C.sfx('pick');
+      if(m===15)giveOnce('at_spin_all',25,'🎉 ראיתם את כל ארבע האותיות: נ-ג-ה-ש. "נס גדול היה שם"!');}});
+  /* ב. עטלפים תלויים בלול היונים */
+  var bm=new T.MeshStandardMaterial({color:0x2a2228,roughness:.9}),bm2=new T.MeshStandardMaterial({color:0x1a1418,roughness:.9,side:T.DoubleSide});
+  var bats=[];
+  [[-1.7,2.48,-49.2,.4],[1.6,2.42,-49.7,-.5],[.3,2.3,-50.6,.1]].forEach(function(b,i){
+    var bg=new T.Group();bg.position.set(b[0],b[1],b[2]);bg.rotation.y=b[3];
+    var bd=new T.Mesh(new T.SphereGeometry(1,8,6),bm);bd.scale.set(.05,.09,.05);bd.position.y=-.09;bg.add(bd);
+    var hh=new T.Mesh(new T.SphereGeometry(1,8,6),bm);hh.scale.set(.04,.04,.04);hh.position.y=-.2;bg.add(hh);
+    [-1,1].forEach(function(s){var e=new T.Mesh(new T.ConeGeometry(.012,.04,4),bm);e.position.set(s*.025,-.235,0);bg.add(e);});
+    var wings=[];[-1,1].forEach(function(s){var wp=new T.Group();wp.position.set(s*.04,-.09,0);var w=new T.Mesh(new T.PlaneGeometry(.3,.16),bm2);w.position.x=s*.15;wp.add(w);wp.scale.x=.18;wp.rotation.z=s*.15;bg.add(wp);wings.push(wp);});
+    AT.add(bg);bats.push({g:bg,w:wings,ph:i*2.3});
+    decoy(b[0],b[1]-.1,b[2],.3,['עטלף 🦇 תלוי הפוך. הוא ישן, ואל תעירו אותו: גם הוא שמע שיש כאן סופגניות.','עטלפים רואים בלילה בעזרת הד. גם אתם צריכים הד כשאתם מחפשים את המפתח.']);});
+  EXTRA.push(function(t){bats.forEach(function(b){var c=((t+b.ph)%9)/9,fl=c<.2?Math.sin(c/.2*Math.PI):0;b.w.forEach(function(wp,j){wp.scale.x=.18+fl*.95;wp.rotation.z=(j?1:-1)*(.15+fl*.5);});b.g.rotation.z=Math.sin(t*.8+b.ph)*.04+fl*.12;});});
+  /* ג. כוכבים שנפלו במצפה */
+  var starT=C.canvasTex(64,64,function(c,w,h){var gr=c.createRadialGradient(32,32,1,32,32,30);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.2,'rgba(255,240,170,.9)');gr.addColorStop(1,'rgba(255,200,80,0)');c.fillStyle=gr;c.fillRect(0,0,64,64);
+    c.fillStyle='#fffbe0';c.beginPath();for(var i=0;i<12;i++){var r=i%2?7:18,a=i/12*Math.PI*2;c.lineTo(32+Math.sin(a)*r,32-Math.cos(a)*r);}c.closePath();c.fill();});
+  var STP=[[5.0,2.2,-43.0],[8.6,3.15,-45.3],[10.9,1.5,-43.2]],stars=[];
+  STP.forEach(function(p,i){var sp2=new T.Sprite(new T.SpriteMaterial({map:starT,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));sp2.scale.set(.5,.5,1);sp2.position.set(p[0],p[1],p[2]);AT.add(sp2);
+    var h=hit('at_star',p[0],p[1],p[2],.3);h.userData.k=i;stars.push({s:sp2,h:h,ph:i*1.7});});
+  C.items.at_star=function(h){var I=inv(),k=h.userData.k,m=I.at_stars||0;if(m&(1<<k))return;m|=1<<k;I.at_stars=m;C.saveMe();var n=popcnt(m);C.sfx('pick');
+    if(n<3)C.toast('⭐ תפסתם כוכב שנפל מהשמיים ('+n+'/3). עדיין מחלחל בו אור.');else giveOnce('at_stars_all',30,'⭐ שלושת הכוכבים בידיכם. "ככוכבי השמיים לרוב": הברכה של אברהם.');};
+  EXTRA.push(function(t){var m=(C.me&&C.me.inv&&C.me.inv.at_stars)||0;stars.forEach(function(o,i){var got=!!(m&(1<<i));o.s.visible=!got;o.h.userData.off=got;o.h.visible=!got;var q=.5+Math.sin(t*2.4+o.ph)*.1;o.s.scale.set(q,q,1);o.s.position.y=STP[i][1]+Math.sin(t*1.1+o.ph)*.06;});});
+  /* ד. שבבי קלף בגניזה */
+  var SC=[['לא בחיל',3.4,1.5,-40.3,Math.PI/2],['ולא בכוח',10.2,1.9,-41.45,0],['כי אם',11.6,1.4,-37.4,-Math.PI/2],['ברוחי',7.5,1.6,-36.42,Math.PI]];
+  var scr=[];
+  SC.forEach(function(q,i){
+    var tx=C.canvasTex(128,64,function(c,w,h){c.fillStyle='#d8c08a';c.fillRect(0,0,w,h);c.fillStyle='rgba(90,60,20,.25)';for(var j=0;j<40;j++)c.fillRect(Math.random()*w,Math.random()*h,3,3);c.strokeStyle='#8a6a30';c.lineWidth=3;c.strokeRect(2,2,w-4,h-4);c.fillStyle='#3a2410';c.font='bold 26px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('· · ·',w/2,h/2+16);c.fillText('✦',w/2,h/2-14);});
+    var m=new T.Mesh(new T.PlaneGeometry(.26,.13),new T.MeshStandardMaterial({map:tx,roughness:.9,emissive:0x442a0a,emissiveMap:tx,emissiveIntensity:.5,side:T.DoubleSide}));
+    m.position.set(q[1],q[2],q[3]);m.rotation.y=q[4];m.rotation.z=(i-1.5)*.08;AT.add(m);
+    var gl=new T.Sprite(new T.SpriteMaterial({map:haloTexM,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.5}));gl.scale.set(.55,.4,1);gl.position.copy(m.position);AT.add(gl);
+    var h=hit('at_scrap',q[1],q[2],q[3],.28);h.userData.k=i;scr.push({m:m,gl:gl,h:h});});
+  C.items.at_scrap=function(h){var I=inv(),k=h.userData.k,m=I.at_scr||0;if(m&(1<<k))return;m|=1<<k;I.at_scr=m;C.saveMe();C.sfx('pick');var n=popcnt(m);
+    if(n<4)C.toast('📜 שבב קלף ('+n+'/4) עם כתב עתיק: "'+SC[k][0]+'". ממשיכים לחפש בגניזה.');else{var txt=SC.map(function(z){return z[0];}).join(' ');giveOnce('at_scr_all',30,'📜 הרכבתם את הפסוק השלם: "'+txt+'" (זכריה ד׳, ההפטרה של שבת חנוכה).');}};
+  EXTRA.push(function(t){var m=(C.me&&C.me.inv&&C.me.inv.at_scr)||0;scr.forEach(function(o,i){var got=!!(m&(1<<i));o.m.visible=!got;o.gl.visible=!got;o.h.userData.off=got;o.h.visible=!got;if(!got)o.gl.material.opacity=.35+Math.sin(t*3+i)*.15;});});
+}
+C.items.at_spin=function(h){if(dr.st>=0){return;}C.sfx('pick');dr.res=Math.floor(Math.random()*4);dr.st=dr.now;
+  var cur=dr.g.rotation.y;dr.a0=cur;var need=(-dr.res*Math.PI/2);var base=cur+Math.PI*2*(3+Math.floor(Math.random()*3));var k=Math.ceil((base-need)/(Math.PI*2));dr.a1=need+k*Math.PI*2;};
 /* ---------- תוספות: מיני-משחקים ודקורציה ---------- */
 function feat(id){(C.feats=C.feats||[]).push('attic:'+id);}
 function furnishExtra(){
@@ -1051,6 +1113,7 @@ C.winAnim.push(function(t){
   if(bookHits.length){var fnd=!!(C.me&&C.me.inv&&C.me.inv.at_secret);bookHits.forEach(function(b){b.visible=!fnd;});}
   if(secretDoor){var tgt=(C.me&&C.me.inv&&C.me.inv.at_secret)?-1.75:0;doorAng+=(tgt-doorAng)*.06;secretDoor.rotation.y=doorAng;}
   ANIMS.forEach(function(f){f(t);});
+  EXTRA.forEach(function(f){f(t);});
 });
 C.rebuildLocks();
 });

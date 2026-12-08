@@ -510,7 +510,6 @@ function LAND(k){return function(c,W,H){var g=c.createLinearGradient(0,0,0,H);va
   decoy(-9.3,.8,-24.6,.5,['ברווזון גומי צהוב צף בקצף 🦆 "קווא". זה לא רמז, זו תחושת בטן.','הוא נושא כתר קטן של "מלך הרחצה". אף אחד לא זוכר מי הכתיר אותו.','ריח לבנדר מהמים. הקצף אומר: "לא עכשיו, אני בחופשה".']);
   F(-6.2,0,-22.35,PI,function(){Cn(mWhite,.1,.07,.72,0,0,0,10);Sp(mWhite,.27,.07,.2,0,.8,.0);B(mWhite,.52,.06,.38,0,.76,0);Sp(mBrass,.025,.05,.025,0,.9,-.14);Cy(mBrass,.01,.16,0,.85,-.14,6);Sp(mBrass,.04,.02,.03,.1,.9,-.12);Sp(mBrass,.04,.02,.03,-.1,.9,-.12);
     Sp(mBrass,.4,.5,.03,0,1.65,-.28);Sp(mMirror,.35,.45,.03,0,1.65,-.26);});
-  decoy(-6.2,1.65,-22.1,.5,['"הידעת? מצווה לרחוץ ידיים לפני הדלקה"? לא. אבל חשוב לשטוף ידיים אחרי הסופגניות 🧼','המראה מעוררת חשד: היא מראה לכם את עצמכם, אבל קצת יותר מנצחים.']);
   F(-4.6,0,-25.2,0,function(){B(mWhite,.42,.4,.2,0,.4,-.2);B(mWhite,.46,.04,.24,0,.8,-.2);Sp(mWhite,.2,.17,.27,0,.3,.04);Sp(mWhite,.22,.04,.28,0,.5,.04);Cy(mWhite,.1,.3,0,0,.0,8);B(mBrass,.05,.02,.04,0,.84,-.2);});
   rug(-8.0,-23.4,2.2,1.0,0,['#2a5a7a','#3a7a9a','#e8e4d0','#d8b25a']);
   F(-11.7,0,-22.7,PI/2,function(){B(mWalnut,.04,.05,1.0,.0,1.2,0);[-.4,0,.4].forEach(function(z){Cy(mBrass,.02,.04,0,1.18,z,8,PI/2,0);});B(col(0xd8e8f0,.9),.03,.55,.8,.0,.62,0,0);B(col(0x7a1a2c,.9),.04,.5,.7,.03,.65,.0);});
@@ -603,7 +602,6 @@ function LAND(k){return function(c,W,H){var g=c.createLinearGradient(0,0,0,H);va
   F(-5.2,1.04,-33.6,0,function(){B(col(0x8ac0d8,.1,.1),.62,.005,.22,0,.0,0);B(col(0x8ac0d8,.1,.1),.005,.5,.22,-.31,0,0);B(col(0x8ac0d8,.1,.1),.005,.5,.22,.31,0,0);B(col(0x8ac0d8,.15,.1),.62,.005,.22,0,.5,0);});
   /* טלסקופ */
   F(-10.6,0,-32.6,.6,function(){[0,2.1,4.2].forEach(function(a){Cy(mBrass,.015,1.1,Math.cos(a)*.22,0,Math.sin(a)*.22,6,Math.sin(a)*.2,-Math.cos(a)*.2);});CyZ(mBrass,.05,.9,0,1.15,.2,12);CyZ(col(0x1d3b8a,.4,.5),.065,.5,0,1.18,.55,12);Sp(mBlack,.06,.06,.03,0,1.18,.82);});
-  decoy(-10.6,1.2,-32.4,.7,['טלסקופ: אתם רואים כוכב אחד... מתברר שהוא סופגנייה מעופפת? 🔭 לא, זו מנורת רחוב.','"הידעת? בחנוכה הלילות הכי חשוכים בחודש, כי הירח מתחדש. דווקא אז מדליקים!"','בעדשה: ינשוף מביט בכם בחזרה 🦉 מי מסתכל על מי?']);
   plantB(-11.3,-30.8,1.3,'ficus');plantB(-4.1,-30.9,1.1,'fern');plantB(-11.3,-33.3,1.1,'fern');plantB(-4.0,-33.3,1.2,'ficus');plantB(-6.0,-30.7,.7,'cactus');plantB(-9.5,-33.5,.8,'fern');
   /* אורות מיתר */
   for(var i=0;i<14;i++){var u=i/13,x=-11.6+u*8.0,y=2.6-Math.sin(u*PI)*.35;Sp(mFlameGlow,.04,.05,.04,x,y,-31.0-Math.sin(u*PI*2)*.0);}
@@ -631,7 +629,6 @@ function dreidelB(x,y,z,s,hex,ry){var m=col(hex,.5,.1);F(x,y,z,ry||0,function(){
   /* שידה/ארגז צעצועים */
   F(6.5,0,-20.35,0,function(){B(mPine,.95,.45,.5,0,0,0);B(col(0xc0392b,.8),.97,.06,.52,0,.45,-.0);B(col(0xd8a030,.8),.97,.04,.52,0,.2,0);Pl(new T.MeshStandardMaterial({map:C.canvasTex(256,64,function(c,W,H){c.fillStyle='#f0e0b0';c.fillRect(0,0,W,H);c.font='bold 44px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';['#c0392b','#1d6aa0','#2a8a4a','#d8a030','#7a3a8a'].forEach(function(cc,i){c.fillStyle=cc;c.fillText('אבגדה'[i],40+i*44,34);});}),roughness:.8}),.5,.2,0,.26,.26,0);
     B(mPine,.95,.05,.5,.0,.51,-.3,0,0,-1.1);Sp(col(0xe83a3a,.6),.1,.1,.1,-.2,.55,.05);Sp(col(0x3a8ae8,.6),.09,.09,.09,.05,.55,.0);Sp(col(0x8a5a3a,.95),.15,.14,.12,.25,.6,0);Sp(col(0x8a5a3a,.95),.09,.09,.09,.25,.76,0);});
-  decoy(6.5,.7,-20.35,.55,['ארגז הצעצועים: קוביות עם אותיות, כדור אחד אדום, ודובי בלי עין אחת 🧸','בתחתית הארגז: סביבון ישן. הוא סובב ונע, אבל לא מספר אם הוא מנצח 🎲','מישהו כתב על המכסה: "חוקי הסדר: צעצוע אחד בחוץ = צעצוע אחד בפנים". אף אחד לא מקשיב.']);
   /* עריסה */
   F(4.7,0,-20.2,PI/2,function(){B(mWhiteWood,.7,.06,1.3,0,.28,0);B(col(0xf4eee0,.95),.62,.1,1.2,0,.34,0);Sp(col(0xf0b0c0,.95),.26,.07,.2,0,.46,-.45);B(col(0xa0c8e8,.95),.6,.06,.8,0,.43,.2);
     for(var i=0;i<9;i++){var z=-.58+i*.145;B(mWhiteWood,.025,.5,.025,-.34,.34,z);B(mWhiteWood,.025,.5,.025,.34,.34,z);}B(mWhiteWood,.04,.04,1.3,-.34,.85,0);B(mWhiteWood,.04,.04,1.3,.34,.85,0);
@@ -744,7 +741,6 @@ var libIn={};
     F(0,0,1.55,0,function(){Cy(eb,.27,.4,0,0,0,14);Cy(col(0x7a1a2c,.9),.28,.08,0,.4,0,14);Sp(col(0x7a1a2c,.9),.26,.05,.26,0,.48,0);});
     cstick(-.5,.9,-.3,.3);cstick(-.3,.9,-.5,.24);B(mCream,.5,.005,.35,.2,.9,-.1,.4);
   });
-  decoy(8.2,1.0,-28.4,.9,['פסנתר כנף, בן מאה. כשמנגנים בו "סביבון סוב סוב סוב", הוא מגיב במנגינה של "אוי, גם אתם?" 🎹','בתווים על הכן: "מעוז צור ישועתי". הפיוט נכתב במאה ה-13 ומושר אחרי ההדלקה 🎶','על קלידי השנהב: אבק, וכתם קטן של ריבת חלב. זו עדות לסופגניות.']);
   /* כינור וגיטרה על הקיר */
   F(5.4,1.45,-30.14,0,function(){var m=col(0x9a4a1a,.35,.1);Sp(m,.1,.15,.03,0,0,0);Sp(m,.08,.1,.03,0,.17,0);B(mBlack,.03,.32,.02,0,.2,0);Sp(m,.02,.04,.02,0,.55,0);B(mBlack,.01,.5,.005,0,.08,.025);B(mBrass,.01,.08,.005,0,-.15,.03);CyZ(mBlack,.003,.5,.0,.1,.03,3);});
   F(9.4,1.2,-30.14,0,function(){var m=col(0xc08a3a,.4,.1);Sp(m,.17,.2,.04,0,0,0);Sp(m,.13,.13,.04,0,.24,0);B(mBlack,.045,.55,.025,0,.28,0);B(mBlack,.1,.08,.025,0,.85,0);CyZ(mBlack,.06,.02,0,.0,.04,14);B(mBlack,.1,.015,.03,0,-.1,.03);});
@@ -909,6 +905,90 @@ C.items.f2dreidel=function(h){
   if(dreidelSeq[n-1]!==n-1){dBad++;dreidelSeq.length=0;dreidelObjs.forEach(function(d){if(d)d.lift=0;});C.sfx('bad');C.toast('הסביבונים מתגלגלים חזרה 🌀 הסדר לא מספר סיפור.'+(dBad>=2?' רמז: המשפט הנכון רקום על מסגרת בחדר שבו אורגים ותופרים 🧵':''));return;}
   if(n===4){dreidelSeq.length=0;dreidelObjs.forEach(function(d){if(d)d.spin=120;});reward(40,'f2_dreidel','🎉 נס גדול היה שם! הסביבונים מסתובבים בשמחה. +40 נק׳. הידעת? בארץ ישראל מחליפים את ה-ש' + '׳ ב-פ׳: "נס גדול היה פה" 🇮🇱');}
   else C.toast('✔ '+['נ','ג','ה','ש'][n-1]+' במקום. ממשיכים...');};
+/* ---------- משחקים: פסנתר, קוביות אותיות, טלסקופ כוכבים, מראה מעורפלת ---------- */
+function gOvl(title,sub){
+  var ov=document.createElement('div');ov.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(5,3,15,.86);z-index:99999;display:flex;align-items:center;justify-content:center;direction:rtl;font-family:Arial,sans-serif;touch-action:manipulation';
+  var bx=document.createElement('div');bx.style.cssText='background:linear-gradient(#241a42,#140e2a);border:3px solid #d8a64a;border-radius:16px;padding:14px 16px;text-align:center;color:#ffe9b0;width:300px;max-width:94vw;box-shadow:0 0 30px rgba(216,166,74,.35)';
+  bx.innerHTML='<div style="font-size:19px;font-weight:700;margin-bottom:3px">'+title+'</div><div style="font-size:13px;opacity:.85;margin-bottom:10px">'+sub+'</div>';
+  ov.appendChild(bx);document.body.appendChild(ov);
+  var cl=document.createElement('button');cl.textContent='סגירה';cl.style.cssText='margin:6px 3px 0;padding:7px 16px;border-radius:10px;border:2px solid #d8a64a;background:#1a1230;color:#ffe9b0;font-size:15px;font-weight:700;cursor:pointer';
+  function close(){if(ov.parentNode)ov.parentNode.removeChild(ov);}cl.addEventListener('click',close);
+  return {bx:bx,close:close,addClose:function(){bx.appendChild(cl);}};
+}
+function gBtn(t,fn,css){var b=document.createElement('button');b.textContent=t;b.style.cssText='margin:3px;padding:8px 10px;border-radius:10px;border:2px solid #d8a64a;background:#2a2050;color:#ffe9b0;font-size:15px;font-weight:700;cursor:pointer;'+(css||'');b.addEventListener('click',fn);return b;}
+function gMsg(bx){var m=document.createElement('div');m.style.cssText='min-height:34px;font-size:14px;margin:8px 0';bx.appendChild(m);return m;}
+var actx=null;
+function tone(f,d){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+(d||.4));o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(d||.4)+.05);}catch(e){}}
+/* פסנתר: מנגנים, מקשיבים וחוזרים */
+C.mkHit('f2piano',8.2,1.0,-28.2,.9);
+C.items.f2piano=function(){
+  var u=gOvl('🎹 הפסנתר','לחצו "נגנו לי", האזינו למנגינה והחזירו אותה במקשים.');
+  var FR=[262,294,330,349,392,440,494],NM=['דו','רה','מי','פה','סול','לה','סי'],TUNE=[2,4,5,4,2,1,0,2],got=[],busy=false,keys=[];
+  var row=document.createElement('div');row.style.cssText='display:flex;justify-content:center;direction:ltr;margin:6px 0';row.dir='ltr';u.bx.appendChild(row);
+  function flash(i,ms){keys[i].style.background='#ffd870';setTimeout(function(){keys[i].style.background='#f6f0e0';},ms||260);}
+  var msg=gMsg(u.bx);msg.textContent=inv().f2_piano?'כבר ניגנתם נהדר. אפשר לנגן חופשי.':'מוכנים?';
+  FR.forEach(function(f,i){var k=document.createElement('button');k.textContent=NM[i];k.style.cssText='width:36px;height:96px;margin:0 1px;border:2px solid #222;border-radius:0 0 8px 8px;background:#f6f0e0;color:#222;font-size:12px;font-weight:700;padding:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px';keys.push(k);row.appendChild(k);
+    k.addEventListener('click',function(){if(busy)return;tone(f);flash(i,180);if(!got.length&&!u.bx._play)return;
+      if(i!==TUNE[got.length]){got=[];C.sfx('bad');msg.textContent='צליל לא נכון. לחצו "נגנו לי" ונסו שוב.';u.bx._play=false;return;}
+      got.push(i);if(got.length===TUNE.length){u.bx._play=false;got=[];if(reward(40,'f2_piano','🎹 ניגנתם את הפזמון בלי טעות! מישהו מחא כפיים מהקיר. +40 נק׳'))u.close();else msg.textContent='יפה מאוד, שוב בלי טעות!';}else msg.textContent=got.length+' מתוך '+TUNE.length;});});
+  u.bx.appendChild(gBtn('▶ נגנו לי',function(){if(busy)return;busy=true;got=[];msg.textContent='מקשיבים...';TUNE.forEach(function(n,j){setTimeout(function(){tone(FR[n],.45);flash(n,340);if(j===TUNE.length-1)setTimeout(function(){busy=false;u.bx._play=true;msg.textContent='עכשיו אתם';},450);},j*550);});}));
+  u.addClose();
+};
+/* ארגז הצעצועים: הרכבת מילה מקוביות */
+C.mkHit('f2blocks',6.5,.7,-20.35,.6);
+C.items.f2blocks=function(){
+  var u=gOvl('🧸 קוביות האותיות','בארגז קוביות עם אותיות. הרכיבו את שם החג שבו מדליקים נרות (חמש אותיות).');
+  var letters=['ה','ס','נ','ל','כ','ב','ו','ח'],slots=[],pick=[],used={};
+  var sr0=document.createElement('div');sr0.style.cssText='display:flex;gap:6px;justify-content:center;margin:8px 0;direction:rtl';u.bx.appendChild(sr0);
+  for(var i=0;i<5;i++){var d=document.createElement('div');d.style.cssText='width:44px;height:48px;line-height:48px;font-size:28px;font-weight:700;border:2px dashed #d8a64a;border-radius:8px;background:#0b0818';sr0.appendChild(d);slots.push(d);}
+  var msg=gMsg(u.bx);msg.textContent=inv().f2_blocks?'המילה כבר הורכבה בעבר, אבל אפשר שוב.':'לחצו על קוביות לפי הסדר.';
+  var tr=document.createElement('div');tr.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;direction:rtl';u.bx.appendChild(tr);
+  var tiles=[];
+  function refresh(){slots.forEach(function(d,i){d.textContent=pick[i]?pick[i].l:'';});tiles.forEach(function(t){t.b.style.opacity=pick.indexOf(t)>=0?.3:1;});}
+  letters.forEach(function(l,i){var t={l:l},b=gBtn(l,function(){if(pick.indexOf(t)>=0||pick.length>=5)return;pick.push(t);C.sfx('pick');refresh();
+      if(pick.length===5){var w=pick.map(function(q){return q.l;}).join('');if(w==='חנוכה'){if(reward(25,'f2_blocks','🧸 הקוביות מסתדרות למילה! המגדל בחדר מתנדנד בשמחה. +25 נק׳'))u.close();else msg.textContent='נכון, שוב!';}else{msg.textContent='זו לא המילה. הקוביות חוזרות לארגז.';C.sfx('bad');pick=[];refresh();}}},'width:46px;font-size:22px');
+    t.b=b;tiles.push(t);tr.appendChild(b);});
+  u.bx.appendChild(gBtn('↩ נקו',function(){pick=[];refresh();},'margin-top:10px'));u.addClose();
+};
+/* הטלסקופ: איתור תשעה כוכבים בצורת חנוכייה */
+C.mkHit('f2scope',-10.6,1.2,-32.4,.7);
+C.items.f2scope=function(){
+  var u=gOvl('🔭 הטלסקופ','בין אלפי הכוכבים תשעה זוהרים יותר וביחד הם נראים כמו חפץ של חג. לחצו עליהם משמאל לימין.');
+  var cv=document.createElement('canvas');cv.width=270;cv.height=190;cv.style.cssText='border-radius:50%/60%;border:3px solid #b8863a;background:#050b22;width:270px;height:190px;touch-action:none';u.bx.appendChild(cv);
+  var g=cv.getContext('2d'),sd=7,rn=function(){sd=(sd*16807)%2147483647;return (sd-1)/2147483646;},bg=[],tg=[];
+  for(var i=0;i<90;i++)bg.push([rn()*270,rn()*190,.6+rn()*.9]);
+  for(var j=0;j<9;j++)tg.push([36+j*25.5,j===4?70:108+(j%2)*3]);
+  var n=0;
+  function draw(){g.fillStyle='#050b22';g.fillRect(0,0,270,190);bg.forEach(function(b){g.fillStyle='rgba(255,255,255,'+(.4+b[2]*.3)+')';g.fillRect(b[0],b[1],b[2],b[2]);});
+    tg.forEach(function(t,i){g.fillStyle=i<n?'#ffd870':'rgba(255,255,255,.95)';g.beginPath();g.arc(t[0],t[1],i<n?3.6:2.4,0,6.3);g.fill();if(i<n){g.strokeStyle='rgba(255,216,112,.6)';g.lineWidth=1.5;g.beginPath();g.moveTo(t[0],t[1]);g.lineTo(t[0],t[1]+(i===4?50:20));g.stroke();}});
+    if(n>1){g.strokeStyle='rgba(255,216,112,.5)';g.lineWidth=1.5;g.beginPath();g.moveTo(tg[0][0],tg[0][1]+(0===4?50:20));for(var q=1;q<n;q++)g.lineTo(tg[q][0],tg[q][1]+(q===4?50:20));g.stroke();}}
+  draw();var msg=gMsg(u.bx);msg.textContent=inv().f2_stars?'המערכת כבר זוהתה פעם. אפשר להסתכל שוב.':'0 מתוך 9';
+  cv.addEventListener('click',function(e){var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*270/r.width,y=(e.clientY-r.top)*190/r.height;
+    var t=tg[n];if(!t)return;if(Math.hypot(x-t[0],y-t[1])<15){n++;C.sfx('pick');msg.textContent=n+' מתוך 9';draw();
+      if(n===9){if(reward(30,'f2_stars','🔭 תשעה כוכבים מתחברים לחנוכייה בשמיים! +30 נק׳'))u.close();else msg.textContent='שוב החנוכייה בשמיים 🕎';}}
+    else if(tg.some(function(q,i){return i>n&&Math.hypot(x-q[0],y-q[1])<15;})){C.sfx('bad');msg.textContent='לא בסדר הזה. התחילו מהצד השמאלי.';}});
+  u.addClose();
+};
+/* המראה: מנגבים את האדים */
+(function(){
+  var tm=new T.MeshBasicMaterial({map:C.canvasTex(256,256,function(c,W,H){c.fillStyle='rgba(0,0,0,0)';c.clearRect(0,0,W,H);c.fillStyle='#fff';c.font='bold 58px Arial, sans-serif';c.textAlign='center';c.direction='rtl';c.shadowColor='#bfe4ff';c.shadowBlur=14;c.fillText('חג',W/2,100);c.fillText('שמח',W/2,170);}),transparent:true,depthWrite:false});
+  var pl=new T.Mesh(new T.PlaneGeometry(.58,.58),tm);pl.position.set(-6.2,Y0+1.65,-22.07);pl.visible=!!(C.me&&C.me.inv&&C.me.inv.f2_mirror);S.add(pl);C.f2=C.f2||{};C.f2.mirrorText=pl;
+  C.mkHit('f2mirror',-6.2,1.65,-22.1,.55);
+})();
+C.items.f2mirror=function(){
+  var u=gOvl('🪞 המראה','המראה מכוסה אדים. החליקו עם האצבע כדי לנגב.');
+  var W=260,H=190,wrap=document.createElement('div');wrap.style.cssText='position:relative;width:'+W+'px;height:'+H+'px;margin:0 auto;border:4px solid #d8a64a;border-radius:90px/60px;overflow:hidden;background:#9fb4c8';u.bx.appendChild(wrap);
+  var bk=document.createElement('canvas'),fg=document.createElement('canvas');[bk,fg].forEach(function(c){c.width=W;c.height=H;c.style.cssText='position:absolute;left:0;top:0;width:'+W+'px;height:'+H+'px;touch-action:none';wrap.appendChild(c);});
+  var b=bk.getContext('2d');b.fillStyle='#cfe0ee';b.fillRect(0,0,W,H);b.fillStyle='#2a3a5a';b.font='bold 44px Arial';b.textAlign='center';b.direction='rtl';b.fillText('חג חנוכה',W/2,84);b.fillText('שמח! ✨',W/2,142);
+  var g=fg.getContext('2d');g.fillStyle='rgba(235,240,245,.97)';g.fillRect(0,0,W,H);
+  var msg=gMsg(u.bx);msg.textContent=inv().f2_mirror?'הכיתוב כבר נשאר על המראה. אפשר לנגב שוב.':'מנגבים...';var down=false,last=null,done=false;
+  function wipe(e){var r=fg.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;g.globalCompositeOperation='destination-out';g.lineCap='round';g.lineWidth=26;g.beginPath();g.moveTo(last?last[0]:x,last?last[1]:y);g.lineTo(x,y);g.stroke();last=[x,y];}
+  function check(){if(done)return;var d=g.getImageData(0,0,W,H).data,n=0,c=0;for(var y=10;y<H;y+=10)for(var x=10;x<W;x+=10){c++;if(d[(y*W+x)*4+3]<40)n++;}
+    msg.textContent='נוקה '+Math.round(n/c*100)+'%';if(n/c>.62){done=true;C.f2.mirrorText.visible=true;if(reward(20,'f2_mirror','🪞 מתחת לאדים מישהו כתב "חג שמח" באצבע. +20 נק׳'))u.close();else{g.clearRect(0,0,W,H);}}}
+  fg.addEventListener('pointerdown',function(e){down=true;last=null;wipe(e);});fg.addEventListener('pointermove',function(e){if(down)wipe(e);});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){fg.addEventListener(ev,function(){down=false;last=null;check();});});
+  u.addClose();
+};
 /* ---------- סיום: איחוד והצגה ---------- */
 flush(layers.up,allMeshes);
 C.f2=C.f2||{};C.f2.lights=LIGHTS;C.f2.meshes=allMeshes;

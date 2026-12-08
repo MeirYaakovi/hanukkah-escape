@@ -790,6 +790,50 @@ var droneMsgs=['הרחפן מתניע את המדחפים, מרים את החב�
 C.items.g_drone=function(h){droneReq=true;C.toast(droneMsgs[(dmi++)%droneMsgs.length]);C.sfx('pick');};
 anim(function(t){var iv=C.me&&C.me.inv||{};var ok=!!iv.g_rose;if(aliveG&&dryG){aliveG.visible=ok;dryG.visible=!ok;}});
 
+/* ===== תוספות: צפרדעים קופצות, גזרי זהב, פרפרי לילה וחתול אסם ===== */
+(function(){
+  var up=new T.Group();root.add(up);
+  function cnt(m){var n=0;while(m){n+=m&1;m>>=1;}return n;}
+  function bump(flag,k){var iv=inv(),m=iv[flag]||0;if(m&(1<<k))return -1;m|=1<<k;iv[flag]=m;C.saveMe();return cnt(m);}
+  function hasBit(flag,k){var iv=C.me&&C.me.inv||{};return !!((iv[flag]||0)&(1<<k));}
+  /* א. שלוש צפרדעים על עלי הנופר באגם */
+  var PX=40.8,PZ=-4.4,fm=M(0x4a9a3a,.5),fe=M(0xffe060,.4),fb=M(0xe8f0a0,.6);
+  var frogs=[];
+  var PADS=[[[-1.4,.2],[-.6,.9],[.3,1.0],[1.2,.3]],[[1.5,-.5],[.6,-1.1],[-.4,-1.2],[-1.2,-.7]],[[-.2,.1],[.5,.2],[.1,-.5],[-.7,-.2]]];
+  for(var i=0;i<3;i++){
+    var g=Gp(up,PX,.1,PZ);E(g,.09,.05,.11,fm,0,.05,0);E(g,.06,.045,.06,fm,0,.08,.08);E(g,.02,.02,.02,fe,-.035,.13,.09);E(g,.02,.02,.02,fe,.035,.13,.09);E(g,.05,.02,.04,fb,0,.035,.03);
+    E(g,.03,.02,.07,fm,-.08,.02,-.07,[0,.4,0]);E(g,.03,.02,.07,fm,.08,.02,-.07,[0,-.4,0]);g.scale.setScalar(1.25);
+    var h=custom('g_frog',PX,.25,PZ,.32,{k:i});frogs.push({g:g,h:h,pads:PADS[i],ph:i*1.9+.4,a:0,b:1});}
+  C.items.g_frog=function(h){var k=h.userData.k,n=bump('g_frg',k);C.sfx('pick');
+    if(n<0){C.toast('🐸 קוואק? לא, "ריבט". הצפרדע הזאת כבר ספורה.');return;}
+    if(n<3)C.toast('🐸 מצאתם צפרדע ('+n+'/3). עוד כאלה קופצות בין עלי הנופר באגם.');else reward('g_frg_all',25,'🐸 שלוש הצפרדעים נספרו! לפי הסיפור, מכת צפרדע גדולה פעם. הערב רק נחמדה.');};
+  anim(function(t){frogs.forEach(function(f,i){var cyc=2.6,u=((t+f.ph)%cyc)/cyc,n=Math.floor((t+f.ph)/cyc),p0=f.pads[n%4],p1=f.pads[(n+1)%4],hop=u<.22?u/.22:-1;
+    var q=hop<0?0:hop,x=p0[0]+(p1[0]-p0[0])*(hop<0?(u>.22?1:0):q),z=p0[1]+(p1[1]-p0[1])*(hop<0?1:q);if(hop<0){x=p1[0];z=p1[1];}
+    f.g.position.set(PX+x*1.2,.1+(hop<0?0:Math.sin(q*Math.PI)*.28),PZ+z*1);var dx=p1[0]-p0[0],dz=p1[1]-p0[1];f.g.rotation.y=Math.atan2(dx,dz);
+    f.g.scale.y=1.25*(hop<0?1+Math.sin(t*3+i)*.03:1);f.h.position.set(f.g.position.x,.28,f.g.position.z);});});
+  /* ב. גזרי זהב בערוגות הירק */
+  var cm=M(0xffb020,.4,.2,{emissive:0x7a4a00}),cl=M(0x4aa83a,.7);
+  var CP=[[26.0,-6.3],[27.4,-6.4],[28.6,-6.25],[26.4,-.8],[28.4,-.7]],crts=[];
+  CP.forEach(function(q,i){var g=Gp(up,q[0],.2,q[1],i);var c1=Cn(g,.06,.26,cm,0,.08,0,8,[PI,0,0]);Cn(g,.018,.2,cl,.03,.28,0,5,[0,0,-.4]);Cn(g,.018,.22,cl,-.03,.28,0,5,[0,0,.4]);Cn(g,.018,.2,cl,0,.28,.03,5,[.4,0,0]);
+    glowSpr({g:g},0,.2,0,.5,0xffd060,.55);var h=custom('g_carrot',q[0],.35,q[1],.34,{k:i});crts.push({g:g,h:h});});
+  C.items.g_carrot=function(h){var k=h.userData.k,n=bump('g_crt',k);if(n<0)return;C.sfx('pick');
+    if(n<5)C.toast('🥕 עקרתם גזר זהוב ('+n+'/5). הוא נוצץ כמו מטבע חנוכה!');else reward('g_crt_all',30,'🥕 חמשת גזרי הזהב בסל! הגנן יתקשר לבדוק שהם לא גנובים.');};
+  anim(function(t){crts.forEach(function(c,i){var got=hasBit('g_crt',i);c.g.visible=!got;c.h.userData.off=got;if(got)c.h.visible=false;else c.g.rotation.y=i+Math.sin(t*1.5+i)*.2;});});
+  /* ג. פרפרי לילה זוהרים בגן הוורדים */
+  var bfs=[],BC=[0xffc0e0,0xc0e0ff,0xfff0a0,0xd8c0ff,0xa0ffd8,0xffb090],BF=['הפרפר הזה מרפרף: בלילה פרפרים מתנהלים לפי הירח.','פרפר לילה 🦋 נמשך לנרות. תתרחקו מהחנוכייה!','הגוף שלו שוקל פחות ממטבע, והוא עדיין מצליח לעקוף אתכם.'];
+  for(i=0;i<6;i++){var bg=Gp(up,18.5,1.4,-4.6),wm=new T.MeshBasicMaterial({color:BC[i],side:T.DoubleSide,transparent:true,opacity:.85,depthWrite:false});
+    var wl=Gp(bg,0,0,0),wr=Gp(bg,0,0,0);var pl1=new T.Mesh(new T.CircleGeometry(.11,8),wm);pl1.position.x=-.1;pl1.rotation.x=-PI/2;wl.add(pl1);var pl2=new T.Mesh(new T.CircleGeometry(.11,8),wm);pl2.position.x=.1;pl2.rotation.x=-PI/2;wr.add(pl2);
+    E(bg,.012,.012,.07,mBlack,0,0,0);var hh=custom('g_bfly',18.5,1.4,-4.6,.3,{});bfs.push({g:bg,wl:wl,wr:wr,h:hh,p:i*1.05,sp:.22+i*.03});}
+  var bfn=0;C.items.g_bfly=function(h){C.toast(BF[(bfn++)%BF.length]);C.sfx('chat');};
+  anim(function(t){bfs.forEach(function(b,i){var a=t*b.sp+b.p,x=18.5+Math.sin(a*1.3)*4.6,z=-4.6+Math.sin(a*.9+1)*3.3,y=1.1+Math.sin(a*2.1)*.5+.3;b.g.position.set(x,y,z);b.g.rotation.y=Math.atan2(Math.cos(a*1.3)*1.3*4.6,Math.cos(a*.9+1)*.9*3.3);
+    var fl=Math.sin(t*14+i*2)*.9;b.wl.rotation.z=fl;b.wr.rotation.z=-fl;b.h.position.set(x,y,z);});});
+  /* ד. חתול האסם על בייל החציר */
+  var cat=C.putAnimal('cat',27.2,18.2,2.2,1.5);root.add(cat.g);cat.g.position.set(27.2,1.1,18.2);
+  var ch=custom('g_cat',27.2,1.5,18.2,.55,{});
+  var cn=0,CM=['חתול האסם 🐈 מקשקש בזנב. הוא תפס כבר 17 עכברים וכתב על זה ספר, בלי לפרסם.','"פררר". הוא מחכה שמישהו יתן לו חלב. בחנוכה אפשר גם לבנת גבינה.','החתול עוצם עין אחת: הוא רואה מי מסתכל על העכברים. אל תפריעו לו!'];
+  C.items.g_cat=function(h){C.toast(CM[(cn++)%CM.length]);C.sfx('chat');};
+  anim(function(t){cat.tail.rotation.y=Math.sin(t*2.2)*.6;cat.tail.rotation.x=Math.sin(t*1.1)*.15;cat.g.scale.y=1.5*(1+Math.sin(t*1.8)*.025);});
+})();
 /* ===== תוספות ריצה: 8 שיפורים בגן ===== */
 (function(){
 function feat(id){(C.feats=C.feats||[]).push('garden:'+id);}
