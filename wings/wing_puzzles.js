@@ -579,7 +579,7 @@ function mgCss(){if($('mgCss'))return;var st=el('style');st.id='mgCss';st.textCo
 doc.head.appendChild(st);}
 function mgOpen(title,sub,build){
   mgCss();var ov=$('mgOv');if(!ov){ov=el('div');ov.id='mgOv';var bx=el('div');bx.id='mgBox';ov.appendChild(bx);doc.body.appendChild(ov);}
-  var bx=$('mgBox');bx.innerHTML='';bx.appendChild(el('h3',null,title));bx.appendChild(el('p',null,sub));
+  var bx=$('mgBox');if(bx._stop){try{bx._stop();}catch(e){}bx._stop=null;}bx.innerHTML='';bx.appendChild(el('h3',null,title));bx.appendChild(el('p',null,sub));
   var area=el('div');bx.appendChild(area);var msg=el('p');bx.appendChild(msg);
   var cl=el('button','mgX','סגרו');cl.addEventListener('click',function(){ov.classList.remove('open');if(bx._stop)bx._stop();});bx.appendChild(cl);
   bx._stop=null;ov.classList.add('open');

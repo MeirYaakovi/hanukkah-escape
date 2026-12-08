@@ -262,6 +262,17 @@ async def main():
             for f in ['basement:hall-bell','basement:vault-camera','floor2:windchime','floor2:kidsdrawings','furnish:hall-gramophone','furnish:garage-dog','puzzles:mg_match','mg2:b_cellar','mg2:g_stable','attic:roof-weathervane','garden:pond-lanterns','garden:orchard-owl']:
                 check('אגפים: feat '+f,f in fe2,len(fe2))
             check('פריט הנתזים בבריכה קיים',await E(B,"typeof CASTLE.items.splashy")=='function')
+            r4=['r4:basement:hall_torch_game','r4:basement:storage_dreidel_game','r4:basement:secret_bat_game','r4:basement:laundry_clothesline','r4:basement:boiler_steam_pipe','r4:basement:vault_hourglass','r4:basement:cellar_dripping_barrel',
+ 'r4:floor2:quilt_game','r4:floor2:blocks_hanoi_game','r4:floor2:buttons_nim_game','r4:floor2:mannequin','r4:floor2:harp','r4:floor2:prize_wheel','r4:floor2:duck_shelf',
+ 'r4:attic:hall-cat','r4:attic:stairs-mouse','r4:attic:obs-globe','r4:attic:roof-pennants','r4:attic:store-teddy','r4:attic:main-candle-sort','r4:attic:loft-memory',
+ 'r4:garden:lanterns','r4:garden:topiary','r4:garden:bells','r4:garden:rabbit','r4:garden:turtle','r4:garden:butterflies','r4:garden:pinwheels',
+ 'r4:ground:mg_studio','r4:ground:mg_tower','r4:ground:mg_archive','r4:ground:hall_aquarium','r4:ground:garage_tires','r4:ground:pool_ball','r4:ground:exit_guestbook']
+            fe4=await E(B,"CASTLE.feats")
+            check('ריצה 4: 35 סמני שדרוגים חדשים רשומים',all(x in fe4 for x in r4),[x for x in r4 if x not in fe4])
+            for gid in ['basement_hall','b_storage','b_secret','f2_master','f2_nurs','f2_work','attic_main','attic_loft','studio','tower','archive']:
+                check('ריצה 4: משחק חדר '+gid+' קיים',gid in ids,ids)
+            for fn in ['lanternsSolve','topiarySolve','bellsSolve']:
+                check('ריצה 4: חידת גן '+fn+' נפתרת',await E(B,"(function(){try{CASTLE.r4garden."+fn+"();return true}catch(e){return false}})()"))
             check('דקויים חדשים נוספו',await E(B,"CASTLE.DECOYS.length")>40,await E(B,"CASTLE.DECOYS.length"))
             check('נטענו משחקי מרתף חדשים (ריצה 4)',all(i in ids for i in ['b_secret','basement_hall']),ids)
             for it in ['bfusebox','bpuddle','bclothes','bglasses','bledger','bskeleton','bclock','bwheel']:
@@ -418,8 +429,16 @@ async def main():
         await E(A,"__dbg.mapLv(1)");await A.wait_for_timeout(400)
         mt=await E(A,"(()=>{var sv=document.querySelector('#mapWrap svg'),k=sv.getScreenCTM().a,m=99;sv.querySelectorAll('text[font-weight=\"700\"]').forEach(t=>{m=Math.min(m,parseFloat(t.getAttribute('font-size'))*k)});return [m,document.getElementById('mapWrap').scrollWidth>document.getElementById('mapWrap').clientWidth]})()")
         check('UI: במפת קומה שמות החדרים קריאים (>=8px) והמפה גוללת',mt[0]>=8 and mt[1],mt)
+        # מפה בכל הקומות: כל טקסט (שם ושורת מצב) >=8px
+        bad=[]
+        for lv in ['all',3,2,0,1,-1]:
+            await E(A,f"__dbg.mapLv({lv!r})");await A.wait_for_timeout(250)
+            bad+=await E(A,"(()=>{var sv=document.querySelector('#mapWrap svg');if(!sv)return [];var k=sv.getScreenCTM().a,o=[];sv.querySelectorAll('g > g[clip-path] text').forEach(t=>{var fsz=parseFloat(t.getAttribute('font-size'))*k;if(t.textContent.length>1&&fsz<7.9)o.push(t.textContent+':'+fsz.toFixed(1))});return o})()")
+        check('UI: מפה בכל הקומות, שמות ושורות מצב קריאים (>=8px)',len(bad)==0,bad[:6])
         await E(A,"__dbg.mapLv('all')")
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        nox=await E(A,"[].filter.call(document.querySelectorAll('.modal'),m=>!['vote','reveal'].includes(m.id)&&!m.querySelector('.x')&&m.id!=='pz').map(m=>m.id)")
+        check('UI: לכל חלון (חוץ מהצבעה/חשיפה) יש כפתור ✕ לסגירה במגע',len(nox)==0,nox)
         # דירוג: שמות ארוכים בלי רווחים לא דוחפים את הניקוד אל מחוץ לעמודה
         await E(A,"__dbg.setP('zz1',{name:'ChristopherAlex',emoji:'🦊',pts:70000,solved:{},look:{sk:0,co:1,h:1},jt:5,seen:Date.now()});__dbg.setP('zz2',{name:'דניאל_הגדול_מא',emoji:'🐼',pts:99999,solved:{},look:{sk:0,co:1,h:1},jt:6,seen:Date.now()})")
         await E(A,"document.getElementById('bLead').click()");await A.wait_for_timeout(300)
@@ -433,6 +452,9 @@ async def main():
         nt=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_multi.py')],capture_output=True,text=True,timeout=1800)
         nfl=[l for l in nt.stdout.splitlines() if l.startswith('FAIL ')]
         check('רשת: כל בדיקות regress_multi עברו',nt.returncode==0 and not nfl,nfl[:6] or (nt.stdout[-300:]+nt.stderr[-300:]))
+        n2=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net2.py')],capture_output=True,text=True,timeout=1800)
+        n2f=[l for l in n2.stdout.splitlines() if l.startswith('FAIL ')]
+        check('רשת: כל בדיקות regress_net2 עברו (רשומה ישנה אחרי איפוס פינאלה, הצבעה עם שעון מאחר)',n2.returncode==0 and not n2f,n2f[:6] or (n2.stdout[-300:]+n2.stderr[-300:]))
         # ---- חידות: נרמול תשובות, מספרים, תרגילי חישוב, קטלוג מארח, שחרור זיכרון (ציד #5)
         check('חידות: ״הפיל״ מתקבל כ״פיל״ וסימני פיסוק מתעלמים',await E(A,"__dbg.ansOK(['פיל'],'הפיל')&&__dbg.ansOK(['פיל'],'פִּיל!')&&__dbg.ansOK(['פיל'],' (פיל) ')"))
         check('חידות: מילה שונה או קצרה לא מתקבלת',not await E(A,"__dbg.ansOK(['פיל'],'פילים')||__dbg.ansOK(['פיל'],'ה')||__dbg.ansOK(['פיל'],'')"))
@@ -465,6 +487,9 @@ async def main():
         r0=await E(A,"__dbg.me().pts");await E(A,"(function(){var i=document.getElementById('stuSee'),g=document.getElementById('stuGo');for(var k=0;k<8;k++){i.value='אני רואה חנוכייה';g.click();}})()")
         r1=await E(A,"__dbg.me().pts");rn=await E(A,"Object.keys(__dbg.me().inv.rep||{}).length")
         check('דיווחי הפקה: מקסימום 4 דיווחים מזכים בנקודות',(r1-r0)<=80 and rn>=8,(r0,r1,rn))
+        # ---- ציד #5 סבב 2: כל לחיצה על חפץ בטירה (238 אזורי לחיצה) לא זורקת חריגה (למשל משתנה gt שלא הוגדר בגן)
+        bad_it=await E(A,"(function(){var bad=[],hs=[];CASTLE.scene.traverse(function(o){if(o.userData&&o.userData.item&&CASTLE.items[o.userData.item])hs.push(o);});hs.forEach(function(h){try{CASTLE.items[h.userData.item](h);}catch(e){bad.push(h.userData.item+': '+e);}});[].slice.call(document.body.children).forEach(function(d){if(d.style&&d.style.zIndex==='99999'&&d.parentNode)d.parentNode.removeChild(d);});return bad;})()")
+        check('חפצים: אף לחיצה על חפץ בטירה לא זורקת חריגה',bad_it==[],bad_it[:5])
         check('אין שגיאות JS',len(errs)==0,errs)
         check('אין אזהרות קונסול (למשל אטלס מלא: שלט שנעלם)',len(warns)==0,sorted(set(warns))[:6])
         await b.close()
