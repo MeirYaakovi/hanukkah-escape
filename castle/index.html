@@ -1601,7 +1601,7 @@ function updateAvatars(dt,t){
     var lk=o.l&&o.l.length===3?{sk:o.l[0],co:o.l[1],h:o.l[2]}:{sk:0,co:0,h:0};
     var key=o.n+'|'+(o.e||'')+'|'+lk.sk+lk.co+lk.h,a=avatars[id];
     if(a&&a.key!==key){scene.remove(a.g);disposeObj(a.g);a=null;}
-    if(!a){var g=buildFigure(lk);var lab=labelSprite(String(o.e||'').slice(0,4)+' '+o.n.slice(0,14));lab.position.y=1.75;g.add(lab);g.position.set(o.x,0,o.z);scene.add(g);a=avatars[id]={g:g,key:key,px:o.x,pz:o.z,bub:null,bkey:''};}
+    if(!a){var g=buildFigure(lk);var lab=labelSprite(String(o.e||'').slice(0,4)+' '+o.n.slice(0,14));lab.position.y=1.75;g.add(lab);g.position.set(o.x,0,o.z);scene.add(g);g.userData.moving=1;a=avatars[id]={g:g,key:key,px:o.x,pz:o.z,bub:null,bkey:''};}
     var g2=a.g,dx=o.x-g2.position.x,dz=o.z-g2.position.z;
     if(Math.abs(dx)+Math.abs(dz)>8){g2.position.x=o.x;g2.position.z=o.z;dx=0;dz=0;}else{g2.position.x+=dx*Math.min(1,dt*8);g2.position.z+=dz*Math.min(1,dt*8);}
     g2.rotation.y=typeof o.q==='number'?o.q:0;
@@ -2256,13 +2256,14 @@ function openStudio(){
   $('stuSee').value='';$('stuMsg').textContent='';openM('studio');
 }
 var FACTS=['הידעת? בחנוכייה תשעה קנים: שמונה לימי החג, ועוד שמש שמדליקים בו את האחרים.','הידעת? מדליקים בכל לילה נר נוסף, ואת הנר החדש מדליקים ראשון.','הידעת? האותיות על הסביבון, נ׳ ג׳ ה׳ ש׳, הן ראשי תיבות של "נס גדול היה שם". בארץ ישראל האות האחרונה היא פ׳, "פה".','הידעת? הסופגניות והלביבות מזכירות את נס פך השמן, ולכן מטגנים בשמן.','הידעת? חנוכה מתחיל בכ״ה בכסלו ונמשך שמונה ימים.','הידעת? שם החג קשור ל"חנוכת" המזבח בבית המקדש אחרי שהחשמונאים טיהרו אותו.','הידעת? לפי אחת הדעות, "מכבי" הוא ראשי תיבות של "מי כמוכה באלים ה׳".','הידעת? את נרות החנוכה מניחים במקום שרואים אותם מבחוץ, כדי לפרסם את הנס.'];
+var REP_PAY_MAX=4;/* דיווחים שמזכים בנקודות: 4 (חצי משמונה חידות); מעבר לזה אפשר לשדר אבל בלי לצבור נקודות */
 $('stuGo').addEventListener('click',function(){
   var see=$('stuSee').value.trim();
   if(see.length<3){$('stuMsg').textContent='ספרו למצלמה מה אתם רואים (כמה מילים לפחות) 🎤';return;}
   me.inv=me.inv||{};me.inv.rep=me.inv.rep||{};
-  me.inv.rep[repDone()+1]={s:$('stuWho').value||null,t:see.slice(0,200),ts:nowT()};me.pts+=20;
+  var repPay=repDone()<REP_PAY_MAX;me.inv.rep[repDone()+1]={s:$('stuWho').value||null,t:see.slice(0,200),ts:nowT()};if(repPay)me.pts+=20;
   var L=['קאט! מושלם. הבמאי בכה.','הצוות מחא כפיים. רק המפיק חושד גם בך.','"נהדר!" אמר הבמאי, והכין לעצמו קפה.','הקהל בבית שמע הכול. חלקם חושדים בך עכשיו 😏','צוות ההפקה רשם הכול בפנקס שחור. +20 נק׳.'];
-  $('stuMsg').textContent=L[Math.floor(Math.random()*L.length)]+' '+FACTS[Math.floor(Math.random()*FACTS.length)];
+  $('stuMsg').textContent=(function(m){return repPay?m:m.replace(/ ?\+20 נק׳\.?/,'')+' (דיווח נוסף נרשם, בלי נקודות)';})(L[Math.floor(Math.random()*L.length)])+' '+FACTS[Math.floor(Math.random()*FACTS.length)];
   pub('ev/chat',{i:me.id,n:me.name,e:me.emoji,t:teamOf(me.id),m:'🎥 עלה/תה לשידור בחדר ההפקה',ts:nowT()},false);
   sfx('pick');saveMe();refreshAll();
 });
@@ -2323,7 +2324,11 @@ var ghost={n:-1,list:[],active:[],t:0};
 function ghostRebuild(){
   ghost.n=scene.children.length;ghost.list=[];var bb=new THREE.Box3(),sz=new THREE.Vector3();
   scene.updateMatrixWorld(true);
-  scene.traverse(function(m){
+  npcs.forEach(function(o){if(o.g)o.g.userData.moving=1;});
+  /* אווטארים ודמויות NPC זזים: תיבת ההיקף שנשמרת כאן הייתה מתיישנת והחלקים שלהם הפכו שקופים בנקודה הלא נכונה */
+  (function walk(m){
+    if(m.userData&&m.userData.moving)return;
+    m.children.forEach(walk);
     if(!m.isMesh||!m.geometry||m.geometry.type==='PlaneGeometry'||m.userData.noGhost)return;
     if(m.material&&(m.material.transparent||m.material.type==='MeshBasicMaterial'||Array.isArray(m.material)))return;
     bb.setFromObject(m);if(bb.isEmpty())return;bb.getSize(sz);
@@ -2332,7 +2337,7 @@ function ghostRebuild(){
     if(mn<0.4&&mx>2.2)return;               /* קירות דקים ומשקופים ארוכים */
     if(sz.y>2.8&&mn<0.5)return;             /* עמודי קיר גבוהים ודקים */
     ghost.list.push({m:m,b:bb.clone().expandByScalar(0.28)});
-  });
+  })(scene);
 }
 function ghostTick(dt){
   ghost.t-=dt;if(ghost.t>0)return;ghost.t=0.1;
