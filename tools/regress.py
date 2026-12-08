@@ -18,7 +18,8 @@ HOOK=("window.__dbg={me:function(){return me;},players:function(){return Object.
  "score:function(t){return teamScore(t,true);},move:function(x,z){camera.position.x=x;camera.position.z=z;posDirty=true;},roster:function(){return roster();},"
  "votes:function(){return votes;},cfgTh:function(){return !!(cfg.thr||cfg.thb);},isTr:function(){return iAmTraitor();},fig:function(h){return buildFigure({sk:0,co:1,h:h}).children.length;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;},tkReset:function(){lastTk=0;},dark:function(){return Date.now()<darkUntil;},"
  "ansOK:function(list,v){return ansMatch(list,v);},numP:function(v){return parseNum(v);},poolAns:function(id,v){var p=POOL.filter(function(x){return x.id===id;})[0];return ansMatch(p.ans,v);},"
- "disp:function(){var g=new THREE.Group(),n=0,geo=new THREE.BoxGeometry(1,1,1),tex=new THREE.Texture(),mt=new THREE.MeshBasicMaterial({map:tex});geo.dispose=function(){n++;};tex.dispose=function(){n++;};mt.dispose=function(){n++;};g.add(new THREE.Mesh(geo,mt));disposeObj(g);return n;}};")
+ "disp:function(){var g=new THREE.Group(),n=0,geo=new THREE.BoxGeometry(1,1,1),tex=new THREE.Texture(),mt=new THREE.MeshBasicMaterial({map:tex});geo.dispose=function(){n++;};tex.dispose=function(){n++;};mt.dispose=function(){n++;};g.add(new THREE.Mesh(geo,mt));disposeObj(g);return n;},"
+ "ghostMoving:function(){ghostRebuild();var n=0;ghost.list.forEach(function(e){var p=e.m;while(p){if(p.userData&&p.userData.moving){n++;break;}p=p.parent;}});return n;}};")
 def build():
     s=open(os.path.join(REPO,'index.html'),encoding='utf8').read()
     k=s.index('</script>',s.index('function frame(now)'));e=s.rindex('})();',0,k)
@@ -44,7 +45,7 @@ async def main():
             ctx=await b.new_context(viewport={'width':390,'height':780},has_touch=True)
             pg=await ctx.new_page()
             pg.on('pageerror',lambda e,n=name:errs.append(n+' PAGEERR '+str(e)))
-            pg.on('console',lambda m,n=name:warns.append(n+' '+m.text) if m.type=='warning' and 'atlas full' in m.text else None)
+            pg.on('console',lambda m,n=name:warns.append(n+' '+m.type+' '+m.text[:200]) if m.type in('warning','error') and not any(k in m.text for k in('Fetch API','GL Driver','GPU stall','WebGL')) else None)
             await pg.add_init_script(throttle)
             await pg.route('**/mqtt.min.js',lambda r:r.fulfill(body=MOCK,content_type='application/javascript'))
             async def brokerPub(src,t,m,retain):
@@ -93,6 +94,7 @@ async def main():
         await E(B,"__dbg.move(1.0,1.0)");await A.wait_for_timeout(2500)
         check('אמא רואה את מיקום נועה',idB in await E(A,"__dbg.pos()"),await E(A,"__dbg.pos()"))
         check('אמא רואה אווטאר של נועה בחדר',idB in await E(A,"__dbg.av()"),await E(A,"__dbg.av()"))
+        check('רשימת השקיפות לא כוללת אווטארים ו-NPC שזזים',await E(A,"__dbg.ghostMoving()")==0,await E(A,"__dbg.ghostMoving()"))
         # שחקן בחדר אחר לא נראה
         await E(B,"travelTo&&0") if False else None
         # ---- שיפורי אגפים (רץ רק עם --wings)
@@ -305,6 +307,9 @@ async def main():
         nf=[l for l in nv.stdout.splitlines() if l.startswith('FAIL ')]
         check('ניווט: כל החדרים נגישים, בלי עקיפות מנעולים ובלי קפיצות רצפה',nv.returncode==0 and not nf,nf[:6] or (nv.stdout[-300:]+nv.stderr[-300:]))
 
+        vs=subprocess.run([sys.executable,os.path.join(REPO,'tools','validate_stages.py')],capture_output=True,text=True,cwd=REPO,timeout=60)
+        check('מאגר 160 החידות: מבנה תקין וחידות מיני-משחק אנושיות (קצב הקשות, אזור תזמון)',vs.returncode==0,vs.stdout[-300:])
+
         # ---- ממשק מובייל (390x780)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         await E(A,"document.getElementById('bLead').click()");await A.wait_for_timeout(300)
@@ -374,7 +379,12 @@ async def main():
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         check('שחרור זיכרון: disposeObj משחרר גיאומטריה, חומר ומרקם',await E(A,"__dbg.disp()")==3)
         if WINGS:check('אגף המרתף: אין אזהרת atlas full (שלט שנחתך)',len(warns)==0,warns)
+        # דיווחי הפקה: אי אפשר לצבור נקודות בלי סוף
+        r0=await E(A,"__dbg.me().pts");await E(A,"(function(){var i=document.getElementById('stuSee'),g=document.getElementById('stuGo');for(var k=0;k<8;k++){i.value='אני רואה חנוכייה';g.click();}})()")
+        r1=await E(A,"__dbg.me().pts");rn=await E(A,"Object.keys(__dbg.me().inv.rep||{}).length")
+        check('דיווחי הפקה: מקסימום 4 דיווחים מזכים בנקודות',(r1-r0)<=80 and rn>=8,(r0,r1,rn))
         check('אין שגיאות JS',len(errs)==0,errs)
+        check('אין אזהרות קונסול (למשל אטלס מלא: שלט שנעלם)',len(warns)==0,sorted(set(warns))[:6])
         await b.close()
     os.remove(p0)
     bad=[n for n,o in RES if not o];print(f'\n{len(RES)-len(bad)}/{len(RES)} עברו');sys.exit(1 if bad else 0)
