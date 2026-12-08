@@ -1913,7 +1913,7 @@ function donutGame(){
     d.addEventListener('pointerdown',function(e){e.preventDefault();bite();});
     fgKey=function(e){if(e.code==='Space'||e.key==='Enter'){e.preventDefault();bite();}};
     fgT.push(setInterval(function(){left=30-(Date.now()-t0)/1000;tl.textContent='נשארו '+Math.max(0,Math.ceil(left))+' שניות';
-      if(left<=0){over=true;fgClear();me.fd=n;var pts=Math.min(n,100)*2;me.pts+=pts;saveMe();refreshAll();sfx('ok');burst();
+      if(left<=0){over=true;fgClear();me.fd=n;var pts=Math.min(n,100)*2;addFinPts(pts);saveMe();refreshAll();sfx('ok');burst();
         box.textContent='';box.appendChild(el('div','bigc','🍩 '+n));box.appendChild(el('p','','אכלת '+n+' סופגניות! +'+pts+' נקודות לקבוצה.'));}},100));
   });
 }
@@ -1933,7 +1933,7 @@ function startRun(box){
   var row=el('div');row.style.cssText='display:flex;gap:10px';var L=el('button','go','🦵 שמאל'),Rr=el('button','go','ימין 🦵');L.style.fontSize=Rr.style.fontSize='22px';L.style.padding=Rr.style.padding='28px 0';row.appendChild(L);row.appendChild(Rr);
   box.appendChild(info);box.appendChild(bar);box.appendChild(row);
   function step(side){if(over||side===last)return;last=side;dist+=1.25;sfx('pick');info.textContent=Math.min(100,Math.round(dist))+' מ׳';fill.style.width=Math.min(100,dist)+'%';
-    if(dist>=100){over=true;fgClear();var ms=Math.round(performance.now()-t0),sec=ms/1000,pts=Math.max(30,Math.min(240,Math.round(240-Math.max(0,sec-12)*14)));me.fr=ms;me.pts+=pts;saveMe();refreshAll();sfx('ok');burst();
+    if(dist>=100){over=true;fgClear();var ms=Math.round(performance.now()-t0),sec=ms/1000,pts=runPts(ms);me.fr=ms;addFinPts(pts);saveMe();refreshAll();sfx('ok');burst();
       box.textContent='';box.appendChild(el('div','bigc',sec.toFixed(2)+' שנ׳'));box.appendChild(el('p','','סיימתם 100 מטר! +'+pts+' נקודות לקבוצה.'));}}
   L.addEventListener('pointerdown',function(e){e.preventDefault();step('l');});Rr.addEventListener('pointerdown',function(e){e.preventDefault();step('r');});
   fgKey=function(e){var k=e.key.toLowerCase();if(k==='arrowleft'||k==='a'){e.preventDefault();step('l');}else if(k==='arrowright'||k==='l'){e.preventDefault();step('r');}};
@@ -1967,7 +1967,7 @@ function revealBody(){
   if(!STAGE_MODE&&!me.bonus){
     var t=teamOf(me.id),tid2=traitorId(t),add=0;
     if(tid2&&votes[me.id]&&votes[me.id].t===tid2)add=150;
-    me.bonus=true;if(add){me.pts+=add;saveMe();refreshAll();}
+    me.bonus=true;if(add){addFinPts(add);}saveMe();refreshAll();
     box.appendChild(el('p','',add?('צדקת! +'+add+' נקודות'):'אין בונוס הצבעה הפעם'));
   }
   box.appendChild(el('p','','🥇🥈🥉 הכוכבים'));
@@ -1975,7 +1975,21 @@ function revealBody(){
 }
 $('revOk').addEventListener('click',function(){closeM('reveal');});
 var lastPhase='idle';
+function runPts(ms){var sec=ms/1000;return Math.max(30,Math.min(240,Math.round(240-Math.max(0,sec-12)*14)));}
+function addFinPts(n){me.pts+=n;me.inv=me.inv||{};me.inv.fp=(me.inv.fp||0)+n;}
+/* "אפס פינאלה" של המארח: כל שחקן מבטל תוצאות סופגניות/ריצה/בונוס והנקודות שלהן, גם אם היה מנותק ברגע האיפוס */
+function finReset(){
+  var rs=fin&&fin.rs;if(!rs||STAGE_MODE)return;
+  Object.keys(votes).forEach(function(i){if(votes[i]&&(votes[i].ts||0)<rs)delete votes[i];});
+  if(!me.id||!me.name)return;
+  me.inv=me.inv||{};if(me.inv.frs===rs)return;
+  var had=me.fd!=null||me.fr!=null||me.bonus||me.inv.fp;
+  var fp=me.inv.fp;if(fp==null)fp=(me.fd!=null?Math.min(me.fd,100)*2:0)+(me.fr!=null?runPts(me.fr):0);
+  me.pts=Math.max(0,me.pts-fp);me.inv.fp=0;me.fd=null;me.fr=null;me.bonus=false;me.inv.frs=rs;saveMe();dirty=true;
+  if(had&&started)toast('המארח איפס את הפינאלה. אפשר לשחק אותה מחדש!');
+}
 function onFin(){
+  finReset();
   var ph=fin.phase||'idle';if(ph===lastPhase)return;lastPhase=ph;
   closeM('vote');closeM('reveal');
   if(ph==='donut'){if(!STAGE_MODE&&started)donutGame();}
@@ -2172,28 +2186,28 @@ function renderAdm(){
 $('hostAdm').addEventListener('click',function(){closeM('host');renderAdm();openM('adm');clearInterval(admT);admT=setInterval(function(){if(!$('adm').classList.contains('open')){clearInterval(admT);return;}renderAdm();},5000);});
 $('hostCat').addEventListener('click',function(){closeM('host');openCat(null);});
 
-function writeCfg(patch){cfg=Object.assign({},cfg,patch);pub('s/cfg',cfg,true);dirty=true;hostMsg('נשמר ✓');}
+function writeCfg(patch){if(!netOK){hostMsg('אין חיבור כרגע, השינוי לא נשמר. נסו שוב בעוד רגע.');return false;}cfg=Object.assign({},cfg,patch);pub('s/cfg',cfg,true);dirty=true;hostMsg('נשמר ✓');return true;}
 $('hostSave').addEventListener('click',function(){var v=$('hostTime').value;if(!v){hostMsg('בחרו תאריך ושעה');return;}writeCfg({finaleAt:new Date(v).getTime()});});
 $('hostTraitor').addEventListener('click',function(){
   if(members('r').length<3||members('b').length<3){hostMsg('צריך לפחות 3 שחקנים בכל קבוצה');return;}
   var salt=Math.random().toString(36).slice(2,10),patch={salt:salt};
   ['r','b'].forEach(function(t){var ids=members(t);patch['th'+t]=h32(ids[Math.floor(Math.random()*ids.length)]+salt);});
-  writeCfg(patch);hostMsg('הוגרלו שני מתייוונים חדשים. אף אחד לא יודע מי.');
+  if(writeCfg(patch))hostMsg('הוגרלו שני מתייוונים חדשים. אף אחד לא יודע מי.');
 });
 $('hostShuffle').addEventListener('click',function(){
   var ids=Object.keys(roster()),r=rng(String(Date.now())),sh=shuf(ids,r),tov={};sh.forEach(function(id,i){tov[id]=i%2?'b':'r';});
-  writeCfg({tov:tov,thr:null,thb:null});hostMsg('הקבוצות חולקו מחדש. המתייוונים יוגרלו שוב אוטומטית.');
+  if(writeCfg({tov:tov,thr:null,thb:null}))hostMsg('הקבוצות חולקו מחדש. המתייוונים יוגרלו שוב אוטומטית.');
 });
 $('hostAnnBtn').addEventListener('click',function(){var m=$('hostAnn').value.trim();if(!m){hostMsg('כתבו הודעה');return;}pub('ev/ann',{m:m.slice(0,140),ts:nowT()},false);showAnn(m.slice(0,140));$('hostAnn').value='';hostMsg('ההודעה שודרה ✓');});
 $('hostHint').addEventListener('click',function(){var m=$('hostAnn').value.trim();if(!m){hostMsg('כתבו את הרמז בשדה ההודעה');return;}m=m.slice(0,140);pub('ev/ann',{k:'hint',m:m,ts:nowT()},false);showAnn(m);var ab=$('annBanner');if(ab)ab.textContent='💡 רמז מהמארח: '+m;$('hostAnn').value='';hostMsg('הרמז שודר ✓');});
 $('hostFan').addEventListener('click',function(){pub('ev/ann',{k:'fanfare',ts:nowT()},false);toast('🎉 תרועה נשלחה לכולם');sfx('fan');hostMsg('התרועה שודרה ✓');});
 $('hostLights').addEventListener('click',function(){pub('ev/ann',{k:'lights',ts:nowT()},false);darkUntil=0;dirty=true;hostMsg('החשמל הוחזר לכולם ✓');});
-function setPhase(ph){fin={phase:ph,ts:Date.now()};pub('s/fin',fin,true);onFin();hostMsg('שלב: '+ph);}
+function setPhase(ph,newRs){var prs=newRs||fin.rs;fin={phase:ph,ts:Date.now()};if(prs)fin.rs=prs;pub('s/fin',fin,true);onFin();hostMsg('שלב: '+ph);}
 $('hostDonut').addEventListener('click',function(){setPhase('donut');});
 $('hostRun').addEventListener('click',function(){setPhase('run');});
 $('hostVote').addEventListener('click',function(){setPhase('vote');});
 $('hostReveal').addEventListener('click',function(){setPhase('reveal');});
-$('hostReset').addEventListener('click',function(){Object.keys(votes).forEach(function(id){pub('s/v/'+id,null,true);});votes={};setPhase('idle');me.bonus=false;});
+$('hostReset').addEventListener('click',function(){Object.keys(votes).forEach(function(id){pub('s/v/'+id,null,true);});votes={};setPhase('idle',Date.now());});
 $('hostWipe').addEventListener('click',function(){
   if(!confirm('לאפס את כל המשחק לכולם?'))return;
   Object.keys(players).forEach(function(id){pub('s/p/'+id,null,true);});Object.keys(votes).forEach(function(id){pub('s/v/'+id,null,true);});
@@ -2434,7 +2448,7 @@ function userStep(){
   lsSet('sess',Object.assign(lsGet('sess')||{},{u:n,w:pw}));
   if(!cfg.admin){cfg=Object.assign({},cfg,{admin:id});pub('s/cfg',cfg,true);}
   var lgA=(players[id]&&players[id].lg)||[],lgB=(loc&&loc.ph===ph&&loc.lg)||[];me.lg=(lgA.length>=lgB.length?lgA:lgB).concat(Date.now()).slice(-40);$('intro').style.display='none';started=true;dirty=true;saveMe();playBgm();ac();
-  if(fin.phase&&fin.phase!=='idle'){lastPhase='idle';onFin();}
+  finReset();if(fin.phase&&fin.phase!=='idle'){lastPhase='idle';onFin();}
   if(!lsGet('howto_'+id)){lsSet('howto_'+id,1);setTimeout(function(){openM('howto');},900);}
   toast(d?('ברוך שובך, '+n+'! ההתקדמות שלך נטענה.'):'ברוכים הבאים! מצאו את 8 הסימנים הזוהרים בחדר ופתרו אותם. מפתח נחושת מוסתר איפשהו בחדר 🔍');
 }

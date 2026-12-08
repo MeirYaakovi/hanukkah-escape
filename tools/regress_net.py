@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 REPO=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOCK=open(os.path.join(REPO,'tools','mock_mqtt.js'),encoding='utf8').read()
 _src=open(os.path.join(REPO,'tools','regress.py'),encoding='utf8').read()
-_ns={};exec(_src[_src.index('HOOK=('):_src.index('def build')],_ns);HOOK=_ns['HOOK']
+_ns={};exec(_src[_src.index('HOOK=('):_src.index('def build')],_ns);HOOK=_ns['HOOK']+"window.__dbg.fin=function(){return fin;};"
 def build():
     s=open(os.path.join(REPO,'index.html'),encoding='utf8').read()
     k=s.index('</script>',s.index('function frame(now)'));e=s.rindex('})();',0,k)
@@ -99,6 +99,37 @@ async def main():
         await A.wait_for_timeout(9000)
         check('אחרי נפילת השרת ההגדרות הוחזרו לשרת',any(k.endswith('s/cfg') for k in retained),list(retained)[:5])
         check('אחרי נפילת השרת רשומות השחקנים הוחזרו',sum(1 for k in retained if '/s/p/' in k)>=3,len(retained))
+        # ---- איפוס פינאלה: כל שחקן (גם מי שהיה מנותק) מאבד תוצאות סופגניות והנקודות שלהן
+        await E(A,"__dbg.setPhase('idle')");await A.wait_for_timeout(500)
+        pts0={}
+        for nm,pg in (('B',B),('C',C)):
+            pts0[nm]=await E(pg,"__dbg.me().pts");await E(pg,closeAll);await E(pg,"__dbg.donut()")
+            await pg.evaluate("document.querySelector('#fgb .go').click()")
+            await pg.evaluate("(function(){var d=document.querySelector('#fgb .go');for(var i=0;i<8;i++)d.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));})()")
+        await B.wait_for_timeout(31500)
+        fdB=await E(B,"[__dbg.me().fd,__dbg.me().pts,(__dbg.me().inv||{}).fp]")
+        check('סופגניות: התוצאה והנקודות נרשמו',fdB[0]==8 and fdB[1]==pts0['B']+16 and fdB[2]==16,(fdB,pts0))
+        await C.evaluate("window.__drop()");await A.wait_for_timeout(300)
+        await A.evaluate("document.getElementById('hostReset').click()");await A.wait_for_timeout(1500)
+        rB=await E(B,"[__dbg.me().fd,__dbg.me().pts,(__dbg.me().inv||{}).fp]")
+        check('איפוס פינאלה: שחקן מחובר מאבד סופגניות ונקודות',rB[0] is None and rB[1]==pts0['B'] and rB[2]==0,(rB,pts0))
+        await C.evaluate("window.__offline=false");await A.wait_for_timeout(13000)
+        rC=await E(C,"[__dbg.me().fd,__dbg.me().pts,(__dbg.me().inv||{}).fp]")
+        check('איפוס פינאלה: שחקן שהיה מנותק באיפוס מתאפס כשחוזר',rC[0] is None and rC[1]==pts0['C'] and rC[2]==0,(rC,pts0))
+        await E(A,"__dbg.setPhase('donut')");await A.wait_for_timeout(800)
+        await E(B,closeAll);await E(B,"__dbg.donut()")
+        check('אחרי איפוס פינאלה אפשר לשחק שוב סופגניות',await E(B,"!!document.querySelector('#fgb .go')"))
+        await E(B,closeAll);await E(A,closeAll)
+        # ---- פעולות מארח בניתוק: לא הולכות לאיבוד
+        await E(A,"__dbg.setPhase('idle')");await A.wait_for_timeout(500)
+        await A.evaluate("window.__drop()");await A.wait_for_timeout(300)
+        await E(A,"__dbg.setPhase('vote')")
+        await A.evaluate("document.getElementById('hostShuffle').click()")
+        hm=await E(A,"document.getElementById('hostMsg').textContent")
+        check('מארח בניתוק: שינוי הגדרות לא מדווח "נשמר" בטעות',('אין חיבור' in hm),hm)
+        await A.evaluate("window.__offline=false");await A.wait_for_timeout(9000)
+        check('מארח בניתוק: שינוי שלב נשלח לשרת אחרי החיבור מחדש',any(k.endswith('s/fin') and '"vote"' in v for k,v in retained.items()),[(k,v[:60]) for k,v in retained.items() if k.endswith('s/fin')])
+        await E(A,"__dbg.setPhase('idle')");await A.wait_for_timeout(500);await E(A,closeAll)
         # ---- שחזור סשן אחרי טעינה כשהשרת איבד הכול
         retained.clear()
         sid=await E(B,"__dbg.me().id")
@@ -110,6 +141,8 @@ async def main():
         await B.wait_for_timeout(1500)
         nm=await E(B,"__dbg.me().name")
         check('טעינה מחדש כשהשרת ריק: נכנסים אוטומטית עם העותק המקומי',nm=='נועה',nm)
+        lgn=await E(B,"__dbg.me().lg.length")
+        check('היסטוריית כניסות לא נמחקת כשהשרת איבד הכול',lgn>=2,lgn)
         check('וההגדרות חזרו לשרת',any(k.endswith('s/cfg') for k in retained),list(retained)[:3])
         check('אין שגיאות JS',len(errs)==0,errs)
         await b.close()
