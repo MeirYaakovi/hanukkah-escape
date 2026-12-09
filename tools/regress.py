@@ -898,6 +898,10 @@ async def main():
         _ov=await E(A,"(function(){var bad=[];Object.keys(CASTLE.roomGames).forEach(function(id){document.querySelectorAll('.modal.open').forEach(function(m){m.classList.remove('open');});try{__dbg.rcOpen(id);}catch(e){bad.push(id+' ERR');return;}var m=document.querySelector('.modal.open');if(!m){bad.push(id+' none');return;}var c=m.querySelector('.card'),q=c.getBoundingClientRect();if(c.scrollWidth>c.clientWidth+1)bad.push(id+' hscroll '+c.scrollWidth+'>'+c.clientWidth);c.querySelectorAll('button').forEach(function(b){var r=b.getBoundingClientRect();if(r.width&&(r.left<q.left-1||r.right>q.right+1))bad.push(id+' btn out');});});return bad;})()")
         check('UI: כל אתגרי החדרים נכנסים לכרטיס ב-360x640 (בלי גלישה אופקית)',_ov==[],_ov)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))");await A.set_viewport_size({'width':390,'height':780})
+        # ---- ציד #4 סבב 16: סימן + לפני מספר בתוך טקסט עברי מקבל LRM (אחרת "+150" מוצג כ"150+"), גם בטקסט סטטי וגם בטוסט דינמי
+        _sg=await E(A,"(function(){var v=document.querySelector('#vote p').textContent;__dbg.toast('מצאתם פרס. +60 נק׳');var t=document.getElementById('toast');return new Promise(function(r){setTimeout(function(){r([v,t.textContent]);},100);});})()")
+        check('RTL: הסימן + בטקסט סטטי (חלון ההצבעה) מקבל LRM לפני',('\u200e+150' in _sg[0].lower()) and ('+150' in _sg[0]),repr(_sg[0][-12:]))
+        check('RTL: הסימן + בטוסט דינמי מקבל LRM לפני',('\u200e+60' in _sg[1].lower()),repr(_sg[1]))
         check('אין שגיאות JS',len(errs)==0,errs)
         check('אין אזהרות קונסול (למשל אטלס מלא: שלט שנעלם)',len(warns)==0,sorted(set(warns))[:6])
         await b.close()
