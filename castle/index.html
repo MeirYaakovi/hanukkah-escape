@@ -2114,6 +2114,7 @@ function renderVote(){
   });
   if(!box.firstChild)box.textContent='אין חברי קבוצה להצבעה.';
 }
+var revWaitT=null;
 function revealBody(){
   var box=$('revBody');box.textContent='';
   var sr=teamScore('r',true),sb=teamScore('b',true),win=sr===sb?null:(sr>sb?'r':'b');
@@ -2124,7 +2125,10 @@ function revealBody(){
     if(!tid){box.appendChild(el('p','',TE[t]+' אצל '+TN[t]+' לא נבחר מתייוון.'));return;}
     box.appendChild(el('p','',TE[t]+' המתייוון של '+TN[t]+' היה '+(p?iso(p.name):'?')+'. '+(teamCaught(t)?'נתפס! 🎉':'לא נתפס, והקבוצה השנייה קיבלה +300 😈')));
   });
-  if(!STAGE_MODE&&!me.bonus){
+  /* חיבור טרי (רענון בשלב החשיפה): ההצבעה השמורה של השחקן מגיעה מהשרת באיחור. בלי המתנה הוא היה מקבל "אין בונוס" קבוע (me.bonus) למרות שצדק */
+  var lateV=!STAGE_MODE&&!me.bonus&&!(votes[me.id]&&votes[me.id].t)&&Date.now()-connectedAt<4500;
+  if(lateV){clearTimeout(revWaitT);revWaitT=setTimeout(function(){if(fin.phase==='reveal'&&!me.bonus&&$('reveal').classList.contains('open'))revealBody();},4600-(Date.now()-connectedAt));box.appendChild(el('p','','בודק את ההצבעה שלך…'));}
+  else if(!STAGE_MODE&&!me.bonus){
     var t=teamOf(me.id),tid2=traitorId(t),add=0;
     if(tid2&&votes[me.id]&&votes[me.id].t===tid2)add=150;
     me.bonus=true;if(add){addFinPts(add);}saveMe();refreshAll();
