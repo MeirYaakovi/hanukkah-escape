@@ -579,6 +579,9 @@ function LAND(k){return function(c,W,H){var g=c.createLinearGradient(0,0,0,H);va
   var sp=new T.Mesh(new T.PlaneGeometry(70,30),skyM);sp.position.set(-30,12,-30);sp.rotation.y=PI/2;S.add(sp);
   var sp3=new T.Mesh(new T.PlaneGeometry(70,30),skyM);sp3.position.set(-30,12,-52);sp3.rotation.y=PI/4;S.add(sp3);
   var top=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshBasicMaterial({color:0x050a1c,fog:false}));top.position.set(-20,26,-40);top.rotation.x=PI/2;S.add(top);
+  /* הרקע של המרפסת (מישורי שמיים) חייב להיעלם בעליית הגג ובגג, אחרת הוא חותך את כיפת השמיים של הגג בקצה ישר */
+  (function(){var CM=cam,spy=new T.Mesh(new T.PlaneGeometry(.01,.01),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));spy.frustumCulled=false;spy.position.set(0,-50,0);spy.onBeforeRender=function(r,sc,c2){CM=c2;};S.add(spy);
+    C.winAnim.push(function(){if(!CM)return;var v=CM.position.y<8.2;if(v!==sp.visible){sp.visible=sp3.visible=top.visible=v;}});})();
   /* קרקע ועצים למטה */
   var gt=C.canvasTex(512,512,function(c,W,H){c.fillStyle='#0f2418';c.fillRect(0,0,W,H);seedv=5;for(var i=0;i<2500;i++){c.fillStyle='rgba('+(20+Math.floor(sr()*30))+','+(50+Math.floor(sr()*50))+',30,.6)';c.fillRect(sr()*W,sr()*H,3,4);}c.strokeStyle='#4a4030';c.lineWidth=24;c.beginPath();c.moveTo(W*.5,H);c.bezierCurveTo(W*.45,H*.7,W*.6,H*.5,W*.3,0);c.stroke();c.strokeStyle='rgba(255,230,160,.2)';c.lineWidth=2;c.stroke();});
   gt.wrapS=gt.wrapT=T.RepeatWrapping;gt.repeat.set(4,4);var gm=new T.MeshStandardMaterial({map:gt,roughness:1});
