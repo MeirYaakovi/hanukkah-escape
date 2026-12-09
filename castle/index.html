@@ -394,6 +394,7 @@ updSnd();
 /* ================= NETWORK (MQTT over WebSocket) ================= */
 var P='',gkey='',gname='',gpass='',gmode='join',onReady=null;
 var BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
+var SID=Math.random().toString(36).slice(2,9);
 var cfgRecv=0,finRecv=0,mq=null,bi=0,homeBi=null,netFails=0,outbox={},netOK=false,connectedAt=0,tOff=0,chatLog=[],unread=0,darkUntil=0;
 function nowT(){return Date.now()+tOff;}
 try{fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}).then(function(r){var d=r.headers.get('date');if(d){var t=new Date(d).getTime();if(t)tOff=t-Date.now();}}).catch(function(){});}catch(e){}
@@ -505,7 +506,7 @@ function onMsg(t,s){
       if(o2.k==='lights'){darkUntil=0;dirty=true;toast('💡 המארח החזיר את החשמל');sfx('ok');}
       else if(o2.m){window.__lastAnn=String(o2.m).slice(0,140);showAnn(window.__lastAnn);sfx('chat');}
     }else if(window.CASTLE&&window.CASTLE.evh&&window.CASTLE.evh[a[1]]){
-      try{if(!STAGE_MODE&&started)window.CASTLE.evh[a[1]](o2);}catch(e2){console.error('evh '+a[1],e2);}
+      try{if(o2._f&&o2._f===SID)return;if(!STAGE_MODE&&started)window.CASTLE.evh[a[1]](o2);}catch(e2){console.error('evh '+a[1],e2);}
     }
     return;
   }
@@ -2179,7 +2180,7 @@ var lastTk=0,FRAMES=['אני חושד שמישהו מאיתנו עובד בשב�
 function tkc(){me.tk=me.tk||{spy:3,frame:2,fake:2};var c=me.tk;if(c.ent==null)c.ent=2;if(c.flick==null)c.flick=2;if(c.decoy==null)c.decoy=2;if(c.steps==null)c.steps=2;if(c.solve==null)c.solve=2;if(c.door==null)c.door=2;return c;}
 var DECOYS_TXT=['שמעתי שהמפתח מוסתר מתחת לשטיח בסלון.','נראה לי שהקוד קשור לתאריך של החנוכה הראשונה.','כדאי לבדוק קודם את הקומה העליונה, שם הכול מתחיל.','אל תסמכו על הרמזים של החדר הקודם.'];
 function showAnn(m){var b=$('annBanner');if(!b){b=el('div','');b.id='annBanner';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:60;text-align:center;direction:rtl;background:rgba(255,179,71,.95);color:#1a1020;font-weight:700;font-size:17px;padding:12px 16px;display:none';b.addEventListener('click',function(){b.style.display='none';});document.body.appendChild(b);}b.textContent='📢 '+m;b.style.display='block';clearTimeout(b._t);b._t=setTimeout(function(){b.style.display='none';},9000);}
-Object.assign(window.CASTLE,{evh:{},pub:function(r,o){pub(r,o,false);},nowT:nowT,iAmTraitor:function(){return iAmTraitor();},isHost:function(){return !!(me.id&&cfg.admin===me.id);},opp:function(t){return opp(t);},members:function(t){return members(t);},tkCool:function(){return tkCool();},feedLine:function(o){feedLine(o);},showAnn:function(m){showAnn(m);},roomName:function(i){var r=ROOMS[i|0];return r?r.name:'';},nRooms:function(){return ROOMS.length;}});
+Object.assign(window.CASTLE,{evh:{},pub:function(r,o){if(o&&typeof o==='object')o=Object.assign({_f:SID},o);pub(r,o,false);},nowT:nowT,iAmTraitor:function(){return iAmTraitor();},isHost:function(){return !!(me.id&&cfg.admin===me.id);},opp:function(t){return opp(t);},members:function(t){return members(t);},tkCool:function(){return tkCool();},feedLine:function(o){feedLine(o);},showAnn:function(m){showAnn(m);},roomName:function(i){var r=ROOMS[i|0];return r?r.name:'';},nRooms:function(){return ROOMS.length;}});
 window.CASTLE.feat.push('tk_enter','tk_flicker','tk_decoy','host_announce','host_lights','tk_steps','tk_solve','host_hint','host_fanfare','tk_door','host_gather');
 function tkRender(){
   var box=$('tkList');box.textContent='';var c=tkc(),t=teamOf(me.id);

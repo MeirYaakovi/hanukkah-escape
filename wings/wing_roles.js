@@ -46,7 +46,7 @@ addWing('wing_roles',function(C){
   API.stopCD=function(){clearInterval(cdIv);if(cdEl)cdEl.style.display='none';};
 
   /* ---- מארח 2: כינוס בחדר ---- */
-  API.sendGather=function(ri){ri=ri|0;C.pub('ev/hgather',{r:ri,ts:C.nowT()});C.showAnn('כולם מתכנסים: '+C.roomName(ri));return C.roomName(ri);};
+  API.sendGather=function(ri){ri=ri|0;C.pub('ev/hgather',{r:ri,ts:C.nowT()});C.showAnn('כולם מתכנסים: '+C.roomName(ri));C.feedLine({e:'📍',n:'המארח',m:'כולם מתכנסים ב'+C.roomName(ri),t:''});return C.roomName(ri);};
   C.evh.hgather=function(o){var nm=C.roomName(o.r);if(!nm)return;C.showAnn('המארח מזמין את כולם להתכנס ב'+nm);C.feedLine({e:'📍',n:'המארח',m:'כולם מתכנסים ב'+nm,t:''});C.sfx('chat');};
 
   /* ---- מארח 3: סערה לכולם (הבהוב ברק ורעם, ללא השפעה על המשחק) ---- */
