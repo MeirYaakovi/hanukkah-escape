@@ -619,7 +619,10 @@ var haloTex=glowTex('rgba(255,225,150,.9)','rgba(255,170,60,.3)');
 var wood=mat(0x5b3a22,.8),wall=mat(0x6e5236,.95),dark=mat(0x2e1d10,.9),gold=mat(0xd9a441,.35,.8);
 plane(8,8,wood,0,0,0,-Math.PI/2,0);plane(8,8,mat(0x2a2018,1),0,3.2,0,Math.PI/2,0);
 wallSet(0,0,8,8,wall,[{side:'W',at:2.5},{side:'E',at:2.5},{side:'S',at:-2.75},{side:'N',at:2.6}]);
-box(8,0.9,0.06,dark,0,0.45,-3.97);box(0.06,0.9,8,dark,-3.97,0.45,0);box(0.06,0.9,8,dark,3.97,0.45,0);
+/* פנלים תחתונים לאורך הקירות, בלי לחצות את הפתחים: מגדל (צפון, x 1.95..3.25), יציאה אדום (מערב) ויציאה כחול (מזרח), z 1.95..3.05 */
+box(5.95,0.9,0.06,dark,-1.025,0.45,-3.97);box(0.75,0.9,0.06,dark,3.625,0.45,-3.97);
+box(0.06,0.9,5.95,dark,-3.97,0.45,-1.025);box(0.06,0.9,0.95,dark,-3.97,0.45,3.525);
+box(0.06,0.9,5.95,dark,3.97,0.45,-1.025);box(0.06,0.9,0.95,dark,3.97,0.45,3.525);
 var rug=new THREE.Mesh(new THREE.CircleGeometry(1.9,40),mat(0x3a0e0e,1));rug.rotation.x=-Math.PI/2;rug.position.set(0,0.011,-0.4);scene.add(rug);
 var rug2=new THREE.Mesh(new THREE.RingGeometry(1.2,1.4,40),mat(0xd8a64a,1));rug2.rotation.x=-Math.PI/2;rug2.position.set(0,0.013,-0.4);scene.add(rug2);
 (function(){
