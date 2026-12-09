@@ -1536,3 +1536,104 @@ C.r4garden=T0;
   FT('pinwheels');})();
 }catch(e){console.error('garden r4',e);}
 });
+
+/* ===== ריצה 2026-12-09 (סוכן גן): משחק כוסות בחצר, נדנדה בפרדס, דבורה בגן הוורדים, קערת דגי זהב בחממה ===== */
+addWing('garden_r5',function(C){
+try{
+var T=C.THREE,PI=Math.PI,S=C.scene;
+var root=new T.Group();root.name='garden_r5';S.add(root);
+var MC={};
+function M(hex,k){var key=hex+'|'+(k||'');if(!MC[key]){MC[key]=k==='b'?new T.MeshBasicMaterial({color:hex}):k==='bd'?new T.MeshBasicMaterial({color:hex,side:T.DoubleSide}):new T.MeshStandardMaterial({color:hex,roughness:.85,metalness:k==='m'?.6:0,side:k==='d'?T.DoubleSide:T.FrontSide});}return MC[key];}
+var GS=new T.SphereGeometry(1,8,6),GB=new T.BoxGeometry(1,1,1),GY=new T.CylinderGeometry(1,1,1,10),GCo=new T.ConeGeometry(1,1,10),CUPG=new T.CylinderGeometry(.8,1,1,10);
+function mk(g,geo,mat,x,y,z,sx,sy,sz,rx,ry,rz){var o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.scale.set(sx,sy==null?sx:sy,sz==null?sx:sz);if(rx||ry||rz)o.rotation.set(rx||0,ry||0,rz||0);g.add(o);return o;}
+function grp(x,y,z,ry){var o=new T.Group();o.position.set(x,y,z);if(ry)o.rotation.y=ry;root.add(o);return o;}
+function inv(){C.me.inv=C.me.inv||{};return C.me.inv;}
+function reward(flag,pts,msg){var iv=inv();if(!iv[flag]){iv[flag]=1;C.me.pts=(C.me.pts||0)+pts;C.saveMe();C.refreshAll();C.toast(msg+' +'+pts+' נק׳');C.sfx('ok');return true;}return false;}
+function FT(id){(C.feats=C.feats||[]).push('r5:garden:'+id);}
+var ac=null;
+function beep(f,d,type,vol){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol||.14,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+(d||.5));o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+(d||.5)+.05);}catch(e){}}
+function hit(name,x,y,z,r,ex){var h=C.mkHit(name,x,y,z,r);if(ex)for(var q in ex)h.userData[q]=ex[q];return h;}
+var on=false,gt=0;
+var trk=new T.Mesh(new T.PlaneGeometry(.001,.001),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));trk.frustumCulled=false;S.add(trk);
+trk.onBeforeRender=function(rd,sc,cam){var x=cam.position.x,z=cam.position.z,n=x>12.4&&z>-12.5&&z<37.5;if(n!==on){on=n;root.visible=n;}};
+root.visible=false;
+function anim(f){C.winAnim.push(function(t){gt=t;if(on)f(t);});}
+
+/* 1. חצר הכניסה: שולחן אבן ומשחק "איפה הכדור" - שלוש כוסות מתחלפות, שלוש הצלחות ברצף נותנות נקודות */
+(function(){
+  var X=22.3,Z=10.0,g=grp(X,0,Z,-.4),st=M(0x9a968a),cupM=M(0xb5532e),ballM=M(0xe8c040,'b');
+  mk(g,GY,M(0x8a867a),0,.35,0,.12,.7,.12);mk(g,GY,st,0,.72,0,.55,.05,.55);mk(g,GY,M(0x7a766a),0,.02,0,.28,.04,.28);
+  var SX=[-.3,0,.3],cups=[],cupAt=[0,1,2],i;
+  for(i=0;i<3;i++){var cg=new T.Group();cg.position.set(SX[i],.745,0);g.add(cg);mk(cg,CUPG,cupM,0,.1,0,.085,.2,.085);mk(cg,GY,M(0x8a3a1e),0,.2,0,.07,.02,.07);cups.push(cg);}
+  var ball=mk(g,GS,ballM,0,.78,0,.035);
+  var round=0,state='idle',ballCup=0,t0=0,swaps=[],sw=0,swT=0,dur=.5,cleared=0,lift=[0,0,0];
+  function say(s){C.toast(s);}
+  function start(){round=Math.min(cleared,2);ballCup=cupAt[Math.floor(Math.random()*3)];cupAt=[0,1,2];state='reveal';t0=gt;
+    swaps=[];var n=4+round*2+2;for(var k=0;k<n;k++){var a=Math.floor(Math.random()*3),b=(a+1+Math.floor(Math.random()*2))%3;swaps.push([a,b]);}dur=.5-round*.08;sw=0;swT=0;say('👀 עקבו אחרי הכדור הזהוב. סיבוב '+(round+1)+' מתוך 3.');beep(520,.2,'triangle');}
+  C.items.r5g_cup=function(h){var k=h.userData.k;
+    if(state==='idle'){start();return;}
+    if(state!=='pick')return;
+    var c=cupAt[k];state='result';t0=gt;lift[c]=1;lift[ballCup]=1;
+    if(c===ballCup){cleared++;C.sfx('ok');beep(660,.3,'triangle');if(cleared>=3){if(!reward('g_cups',25,'🥤 שלוש פעמים ברצף! עיניים חדות כמו של נץ.'))say('🥤 שוב ניצחתם! הכדור לא ברח.');cleared=0;}else say('✅ נכון! עוד '+(3-cleared)+' סיבובים.');}
+    else{cleared=0;C.sfx('bad');say('❌ לא שם. הכדור מתחת לכוס השנייה. מתחילים מחדש.');}};
+  for(i=0;i<3;i++)hit('r5g_cup',X+Math.cos(-.4)*SX[i],1.0,Z-Math.sin(-.4)*SX[i],.22,{k:i});
+  anim(function(t){
+    var i2,tt=t-t0;
+    if(state==='reveal'){var lf=tt<.9?Math.min(1,tt/.25):Math.max(0,1-(tt-.9)/.25);lift[ballCup]=lf;if(tt>1.2){lift[ballCup]=0;state='shuffle';swT=t;sw=0;}}
+    else if(state==='shuffle'){var s=swaps[sw],u=(t-swT)/dur;
+      if(u>=1){var tmp=cupAt[s[0]];cupAt[s[0]]=cupAt[s[1]];cupAt[s[1]]=tmp;sw++;swT=t;u=0;if(sw>=swaps.length){state='pick';say('🤔 איפה הכדור? לחצו על הכוס.');}}
+      if(state==='shuffle'){s=swaps[sw];var ca=cupAt[s[0]],cb=cupAt[s[1]];
+        for(i2=0;i2<3;i2++){var sl=cupAt.indexOf(i2);cups[i2].position.x=SX[sl];cups[i2].position.z=0;}
+        var e=u*u*(3-2*u);cups[ca].position.x=SX[s[0]]+(SX[s[1]]-SX[s[0]])*e;cups[ca].position.z=Math.sin(e*PI)*.14;
+        cups[cb].position.x=SX[s[1]]+(SX[s[0]]-SX[s[1]])*e;cups[cb].position.z=-Math.sin(e*PI)*.14;}}
+    else if(state==='pick'||state==='idle'){for(i2=0;i2<3;i2++){var sl2=cupAt.indexOf(i2);cups[i2].position.x=SX[sl2];cups[i2].position.z=0;}}
+    else if(state==='result'){if(tt>1.8){for(i2=0;i2<3;i2++)lift[i2]=0;state='idle';}}
+    for(i2=0;i2<3;i2++){cups[i2].position.y=.745+lift[i2]*.16;}
+    ball.position.x=cups[ballCup].position.x;ball.position.z=cups[ballCup].position.z;ball.visible=lift[ballCup]>.1;
+  });
+  FT('cups');
+})();
+
+/* 2. הפרדס: נדנדת חבל עם לוח עץ, לחיצה מגבירה את התנופה */
+(function(){
+  var X=38.6,Z=4.6,g=grp(X,0,Z,0),wd=M(0x6a4a2a),rope=M(0xb89a68);
+  mk(g,GY,wd,-.7,1.2,0,.06,2.4,.06,0,0,.18);mk(g,GY,wd,.7,1.2,0,.06,2.4,.06,0,0,-.18);mk(g,GY,wd,0,2.38,0,.07,1.4,.07,0,0,PI/2);
+  var sw=new T.Group();sw.position.set(0,2.36,0);g.add(sw);
+  mk(sw,GY,rope,-.22,-.95,0,.01,1.9,.01);mk(sw,GY,rope,.22,-.95,0,.01,1.9,.01);mk(sw,GB,M(0x8a6234),0,-1.9,0,.5,.045,.2);
+  var amp=.25,n=0,MS=['🪢 נדנדה חורקת בפרדס. הרוח מניעה אותה בעצמה.','🪢 עוד דחיפה! הנדנדה עפה גבוה.','🪢 כבר שנים אף אחד לא התנדנד כאן. הילדים בחוץ מקנאים.'];
+  C.items.r5g_swing=function(){amp=Math.min(amp+.45,1.0);C.sfx('chat');beep(280,.4,'sawtooth',.06);C.toast(MS[(n++)%3]);};
+  hit('r5g_swing',X,.75,Z,.55);
+  anim(function(t){amp=Math.max(.12,amp*.997);sw.rotation.x=Math.sin(t*2.1)*amp;});
+  FT('swing');
+})();
+
+/* 3. גן הוורדים: דבורה מזמזמת בשמונה מעל הערוגה */
+(function(){
+  var X=15.6,Z=-2.4,g=grp(X,0,Z),bee=new T.Group();g.add(bee);
+  mk(bee,GS,M(0xf0c020),0,0,0,.035,.03,.05);mk(bee,GS,M(0x1a1a1a),0,0,-.025,.036,.031,.012);mk(bee,GS,M(0x1a1a1a),0,0,.015,.036,.031,.01);
+  var wm=M(0xdfeaff,'bd'),w1=mk(bee,new T.PlaneGeometry(1,1),wm,-.04,.03,0,.05,.025,1,-PI/2,0,0),w2=mk(bee,new T.PlaneGeometry(1,1),wm,.04,.03,0,.05,.025,1,-PI/2,0,0);
+  var boost=0,n=0,MS=['🐝 דבורה מנחתת מעל הוורדים. היא עסוקה, בלי לחץ.','🐝 זזזזז. הדבורה עושה מעגל מהיר ונוחתת על ורד.','🐝 דבורה אחת, אלפי עלי כותרת. סדר עדיפויות ברור.'];
+  C.items.r5g_bee=function(){boost=1;C.sfx('chat');beep(220,.5,'sawtooth',.05);C.toast(MS[(n++)%3]);};
+  var hb=hit('r5g_bee',X,1.0,Z,.65);
+  anim(function(t){boost*=.985;var f=1+boost*1.6,a=t*.8*f,r=.8;var px=Math.sin(a)*r,pz=Math.sin(a*2)*r*.5,py=.85+Math.sin(t*1.3)*.1;bee.position.set(px,py,pz);bee.rotation.y=Math.atan2(Math.cos(a)*r,Math.cos(a*2)*r)+PI;
+    var fl=Math.sin(t*70)*.7;w1.rotation.z=fl;w2.rotation.z=-fl;hb.position.set(X+px,py,Z+pz);});
+  FT('bee');
+})();
+
+/* 4. החממה: קערת זכוכית עם דגי זהב על שולחן עץ */
+(function(){
+  var X=15.4,Z=28.2,g=grp(X,0,Z);
+  mk(g,GB,M(0x6a4a2a),0,.62,0,.6,.05,.6);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){mk(g,GB,M(0x4a3220),q[0]*.26,.3,q[1]*.26,.05,.6,.05);});
+  var gl=new T.MeshStandardMaterial({color:0xcfe8ff,roughness:.08,transparent:true,opacity:.28,depthWrite:false});
+  mk(g,GS,gl,0,.82,0,.19,.17,.19);var wat=mk(g,GY,new T.MeshBasicMaterial({color:0x6aa8d0,transparent:true,opacity:.35,depthWrite:false}),0,.84,0,.165,.13,.165);
+  mk(g,GS,M(0xb0a08a),0,.67,0,.15,.03,.15);mk(g,GS,M(0x3e7a2c),.06,.72,.03,.015,.06,.015);
+  var fish=[],oc=[0xf08020,0xf0b020],i;
+  for(i=0;i<2;i++){var f=new T.Group();g.add(f);mk(f,GS,M(oc[i]),0,0,0,.035,.02,.012).scale.set(.035,.02,.012);mk(f,GCo,M(oc[i],'d'),-.045,0,0,.02,.04,.01,0,0,PI/2);fish.push(f);}
+  var boost=0,n=0,MS=['🐟 דג זהב אחד מצמץ אליכם. אתם בטוחים שהוא יודע משהו.','🐟 הדגים התרוצצו בקערה. שלוש שניות זיכרון, לפי השמועה, ובכל זאת כל כך מרוצים.','🐟 בועה קטנה עלתה. הדגים לא התרשמו.'];
+  C.items.r5g_gold=function(){boost=1;C.sfx('chat');beep(740,.12,'sine',.08);C.toast(MS[(n++)%3]);};
+  hit('r5g_gold',X,.82,Z,.35);
+  anim(function(t){boost*=.98;for(var j=0;j<2;j++){var a=t*(.9+j*.3+boost*1.5)*(j?-1:1)+j*2,r=.1-j*.03;fish[j].position.set(Math.cos(a)*r,.82+Math.sin(t*1.4+j)*.025,Math.sin(a)*r);fish[j].rotation.y=-a+(j?PI/2:-PI/2)*(j?-1:1);}});
+  FT('goldfish');
+})();
+}catch(e){console.error('garden r5',e);}
+});

@@ -1910,3 +1910,119 @@ C.winAnim.push(function(t){
 })();
 }catch(e){console.warn('attic_r4',e);}
 });
+
+/* ---------- ריצה 5 (2026-12-09): שני משחקי חדר חדשים ושלוש תוספות בעליית הגג ---------- */
+addWing('attic_r5',function(C){
+try{
+var T=C.THREE,FY=7.2,F=function(k){(C.feats=C.feats||[]).push('r5:attic:'+k);};
+var G=new T.Group();G.position.set(0,FY,0);C.scene.add(G);G.visible=false;
+var HITS=[],ANI=[];
+function el(tag,css,txt,par){var e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
+function snd(k){try{C.sfx(k);}catch(e){}}
+function rnd(n){return Math.floor(Math.random()*n);}
+function hit(item,x,y,z,r,ex){var h;C.atY(FY,function(){h=C.mkHit(item,x,y,z,r);});if(ex)for(var q in ex)h.userData[q]=ex[q];h.visible=false;HITS.push(h);return h;}
+function M(c,r,m){return new T.MeshStandardMaterial({color:c,roughness:r==null?.85:r,metalness:m||0});}
+function mesh(g,geo,m,x,y,z,p){var o=new T.Mesh(geo,m);o.position.set(x,y,z);if(p)o.rotation.set(p[0]||0,p[1]||0,p[2]||0);g.add(o);return o;}
+var CAM=null,spy=new T.Mesh(new T.PlaneGeometry(.01,.01),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));spy.frustumCulled=false;spy.onBeforeRender=function(r,s,cam){CAM=cam;};C.scene.add(spy);spy.position.set(0,-50,0);
+C.winAnim.push(function(t){
+  if(!CAM)return;var up=CAM.position.y>4.5&&CAM.position.y<15&&CAM.position.z<-34.05;
+  if(G.visible!==up){G.visible=up;HITS.forEach(function(h){h.visible=up;});}
+  if(up)for(var i=0;i<ANI.length;i++)ANI[i](t);
+});
+var BTN='overflow:hidden;padding:0;min-height:52px;min-width:52px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:22px;cursor:pointer;touch-action:manipulation;';
+function head(box,title,ins){box.textContent='';box.style.direction='rtl';el('div','font-size:18px;font-weight:bold;color:#ffe9b0;margin:4px 0 2px;text-align:center',title,box);return el('div','font-size:14px;opacity:.85;margin:0 0 8px;text-align:center;line-height:1.4',ins,box);}
+var lastG={};
+function def(id,fn){
+  var f=function(box,done){var g={dead:false,won:false};lastG[id]=g;g.win=function(why){if(g.won)return;g.won=true;g.dead=true;done(why);};fn(box,g);};
+  f.roomId=id;f.solveForTest=function(){var g=lastG[id];if(g&&g.solve)g.solve();};
+  C.roomGames=C.roomGames||{};C.roomGames[id]=f;F('game:'+id);
+}
+
+/* 1. גרם המדרגות: "קרשים חורקים" - בכל מדרגה שלושה קרשים ואחד חורק; מסמנים את החורקים וטופסים בשקט */
+def('attic_stairs',function(box,g){
+  var info=head(box,'🪜 קרשים חורקים','בכל מדרגה קרש אחד חורק. עלו מלמטה למעלה, קרש אחד בכל מדרגה. חריקה מחזירה אתכם למטה, אבל החורקים כבר מסומנים.');
+  var ROWS=5,COLS=3,creak=[],known=[],pos=0,btns=[],i,c;
+  for(i=0;i<ROWS;i++){creak.push(rnd(COLS));known.push(-1);}
+  var wrap=el('div','display:flex;flex-direction:column;gap:6px;max-width:260px;margin:0 auto;direction:ltr;background:#2a1a10;padding:10px;border-radius:12px',null,box);
+  for(i=ROWS-1;i>=0;i--){var row=el('div','display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px',null,wrap);btns[i]=[];
+    for(c=0;c<COLS;c++)(function(r,k){var b=el('button',BTN+'min-height:44px;background:linear-gradient(#8a6038,#6a4824);font-size:18px','',row);btns[r][k]=b;b.onclick=function(){step(r,k);};})(i,c);}
+  function paint(){for(var r=0;r<ROWS;r++)for(var k=0;k<COLS;k++){var b=btns[r][k];b.textContent=known[r]===k?'✖':(r<pos&&b.dataset.ok==='1'?'👣':'');b.style.opacity=r<pos&&b.dataset.ok!=='1'?'.6':'1';}}
+  function reset(){pos=0;btns.forEach(function(row){row.forEach(function(b){b.dataset.ok='0';});});paint();}
+  function step(r,k){if(g.won||r!==pos)return;
+    if(k===creak[r]){known[r]=k;snd('bad');info.textContent='קרררק! הקרש הזה חורק. התחילו מהמדרגה התחתונה.';reset();return;}
+    btns[r][k].dataset.ok='1';snd('pick');pos++;paint();
+    if(pos===ROWS)setTimeout(function(){g.win('עליתם על קצות האצבעות ובלי חריקה אחת. הדלת שבראש המדרגות נפתחת.');},250);}
+  reset();
+  g.solve=function(){reset();for(var r=0;r<ROWS;r++)step(r,(creak[r]+1)%COLS);};
+});
+
+/* 2. המחבוא: "נרות המחבוא" - 3x3 נרות, לחיצה הופכת את הנר ושכניו, מכבים את כולם */
+def('attic_secret',function(box,g){
+  var info=head(box,'🕯️ נרות המחבוא','לחיצה על נר מחליפה אותו ואת ארבעת שכניו (מדליק וכבה). כבו את כל הנרות.');
+  var st=[],pr=[],btns=[],i,k;
+  for(i=0;i<9;i++){st.push(0);pr.push(0);}
+  function tog(n){var r=Math.floor(n/3),c=n%3;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var rr=r+d[0],cc=c+d[1];if(rr>=0&&rr<3&&cc>=0&&cc<3)st[rr*3+cc]^=1;});}
+  do{for(i=0;i<9;i++){st[i]=0;pr[i]=0;}for(i=0;i<9;i++)if(Math.random()<.5){pr[i]=1;tog(i);}}while(st.every(function(v){return !v;}));
+  var wrap=el('div','display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;direction:ltr;background:#1c1208;padding:12px;border-radius:14px;margin:0 auto;width:max-content',null,box);
+  function paint(){for(var n=0;n<9;n++){btns[n].textContent=st[n]?'🔥':'🕯️';btns[n].style.background=st[n]?'radial-gradient(circle,#ffb347,#6a3a10)':'rgba(255,255,255,.08)';}}
+  for(i=0;i<9;i++)(function(n){var b=el('button',BTN+'height:72px;font-size:30px','',wrap);btns.push(b);b.onclick=function(){if(g.won)return;tog(n);pr[n]^=1;snd('pick');paint();
+    if(st.every(function(v){return !v;}))setTimeout(function(){g.win('כל הנרות כבו והחושך שקט. מאחורי הקיר נשמע נקישה קטנה.');},250);};})(i);
+  paint();
+  g.solve=function(){for(var n=0;n<9;n++)if(pr[n]&&!g.won)btns[n].click();};
+});
+
+/* 3. הגניזה: נר נשמה בכוס זכוכית על הדוכן, להבה מרצדת */
+(function(){
+  var X=10.9,Z=-40.9,g=new T.Group();g.position.set(X,0,Z);G.add(g);
+  mesh(g,new T.BoxGeometry(.5,.72,.5),M(0x4a2e18),0,.36,0);mesh(g,new T.BoxGeometry(.56,.04,.56),M(0x6a4424),0,.74,0);
+  var gl=mesh(g,new T.CylinderGeometry(.06,.045,.14,10),new T.MeshStandardMaterial({color:0xcfe6ff,roughness:.1,transparent:true,opacity:.35}),0,.83,0);
+  mesh(g,new T.CylinderGeometry(.04,.04,.07,8),M(0xf2e8c8),0,.805,0);
+  var fl=new T.Mesh(new T.SphereGeometry(.022,8,6),new T.MeshBasicMaterial({color:0xffc060}));fl.scale.set(1,1.8,1);fl.position.set(0,.88,0);g.add(fl);
+  var hal=new T.Sprite(new T.SpriteMaterial({map:C.canvasTex(64,64,function(c,w,h){var gr=c.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(255,200,100,.9)');gr.addColorStop(1,'rgba(255,160,60,0)');c.fillStyle=gr;c.fillRect(0,0,w,h);}),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+  hal.scale.set(.3,.3,1);hal.position.set(0,.88,0);g.add(hal);
+  var plq=mesh(g,new T.PlaneGeometry(.34,.14),new T.MeshBasicMaterial({map:C.canvasTex(256,104,function(c,w,h){c.fillStyle='#e8d9b0';c.fillRect(0,0,w,h);c.strokeStyle='#6a4a20';c.lineWidth=4;c.strokeRect(4,4,w-8,h-8);c.fillStyle='#2a1a0a';c.font='bold 40px Arial';c.textAlign='center';c.textBaseline='middle';c.direction='rtl';c.fillText('נר נשמה',w/2,h/2);})}),0,.5,.255);
+  var v=0,n=0,MS=['🕯️ נר נשמה קטן דולק בכוס. בגניזה לא מדליקים בשביל אף אחד, רק בשביל הזיכרון.','🕯️ הלהבה רעדה ונרגעה. ריח שעווה ישנה באוויר.','🕯️ מישהו הדליק אותו לפני שנים, והוא עוד לא כבה. מדהים.'];
+  C.items.r5_soul=function(){v=1;snd('chat');C.toast(MS[(n++)%3]);};
+  hit('r5_soul',X,.85,Z,.4);
+  ANI.push(function(t){v*=.98;var q=1+Math.sin(t*13)*.1+Math.sin(t*23)*.07+v*Math.sin(t*40)*.25;fl.scale.set(q*(1+v*.3),1.8*(2-q)+v*.4,q);hal.material.opacity=.7+Math.sin(t*9)*.15;});
+  F('genizah-soulcandle');
+})();
+
+/* 4. המחסן: מכונת תפירה ישנה על שולחן, הגלגל מסתובב והמחט עולה ויורדת */
+(function(){
+  var X=-9.0,Z=-44.9,g=new T.Group();g.position.set(X,0,Z);G.add(g);
+  var iron=M(0x1c1c20,.45,.5),gold=M(0xc9a24a,.3,.6);
+  mesh(g,new T.BoxGeometry(.9,.05,.5),M(0x6a4424),0,.74,0);
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){mesh(g,new T.BoxGeometry(.05,.72,.05),M(0x4a2e18),q[0]*.4,.36,q[1]*.2);});
+  mesh(g,new T.BoxGeometry(.5,.06,.2),iron,0,.8,0);mesh(g,new T.BoxGeometry(.1,.3,.14),iron,-.18,.97,0);mesh(g,new T.BoxGeometry(.4,.08,.12),iron,0,1.12,0);
+  mesh(g,new T.BoxGeometry(.06,.14,.1),iron,.2,1.03,0);mesh(g,new T.BoxGeometry(.5,.01,.22),gold,0,.835,0);
+  var nd=mesh(g,new T.CylinderGeometry(.004,.004,.1,4),M(0xcfcfd4,.2,.8),.2,.95,.0);
+  var wh=new T.Group();wh.position.set(-.27,1.0,.08);g.add(wh);mesh(wh,new T.TorusGeometry(.1,.012,6,18),gold,0,0,0);
+  for(var i=0;i<3;i++)mesh(wh,new T.BoxGeometry(.2,.01,.01),gold,0,0,0,[0,0,i*Math.PI/3]);
+  mesh(g,new T.CylinderGeometry(.03,.03,.1,8),iron,.3,1.1,.0,[Math.PI/2,0,0]);
+  var spool=mesh(g,new T.CylinderGeometry(.03,.03,.06,8),M(0xaa2a2a),-.05,1.19,0);
+  var v=0,n=0,MS=['🧵 גלגל המכונה סובב, והמחט עולה ויורדת. סוף סוף תפר ישר במחסן.','🧵 טק-טק-טק. החייט היה גאה בה.','🧵 המכונה מזמזמת שיר ישן על מעילים שנתפרו לפני דור.'];
+  C.items.r5_sewing=function(){v=Math.min(v+.8,1.6);snd('chat');C.toast(MS[(n++)%3]);};
+  hit('r5_sewing',X,1.0,Z,.5);
+  ANI.push(function(t){v*=.985;if(v<.01)return;wh.rotation.z+=v*.5;nd.position.y=.95+Math.abs(Math.sin(wh.rotation.z*1))*.06;});
+  F('store-sewingmachine');
+})();
+
+/* 5. אולם החנוכה: סביבון עץ ענק על דוכן, מסתובב בלחיצה עם אותיות נ-ג-ה-פ */
+(function(){
+  var X=-1.9,Z=-42.2,g=new T.Group();g.position.set(X,0,Z);G.add(g);
+  mesh(g,new T.CylinderGeometry(.2,.26,.7,10),M(0x5a3a1c),0,.35,0);mesh(g,new T.CylinderGeometry(.28,.28,.05,10),M(0x7a5230),0,.72,0);
+  var d=new T.Group();d.position.set(0,.76,0);g.add(d);
+  var wd=M(0xc89a52,.7);
+  mesh(d,new T.BoxGeometry(.3,.3,.3),wd,0,.3,0);mesh(d,new T.ConeGeometry(.21,.22,4),wd,0,.06,0,[Math.PI,Math.PI/4,0]);mesh(d,new T.CylinderGeometry(.02,.02,.16,6),wd,0,.53,0);
+  var L=['נ','ג','ה','פ'];
+  L.forEach(function(ch,i){var p=new T.Mesh(new T.PlaneGeometry(.22,.22),new T.MeshBasicMaterial({map:C.canvasTex(64,64,function(c,w,h){c.fillStyle='#c89a52';c.fillRect(0,0,w,h);c.fillStyle='#3a1c08';c.font='bold 50px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(ch,w/2,h/2+3);})}));
+    var a=i*Math.PI/2;p.position.set(Math.sin(a)*.152,.3,Math.cos(a)*.152);p.rotation.y=a;d.add(p);});
+  var v=0,n=0,MS=['🌀 סביבון ענק מסתובב! נס גדול היה שם... ושוב נעצר על "נ".','🌀 נ-ג-ה-פ. הפעם יצא "ג". גדול, כמו שהוא.','🌀 הסביבון הסתובב כמעט דקה. הרוח והסבלנות של סבא.'];
+  C.items.r5_dreidel=function(){v=Math.min(v+.5,.9);snd('pick');C.toast(MS[(n++)%3]);};
+  hit('r5_dreidel',X,1.15,Z,.45);
+  ANI.push(function(t){if(v<.004)return;v*=.992;d.rotation.y+=v*.5;d.rotation.z=Math.sin(t*9)*.05*v;});
+  F('main-giantdreidel');
+})();
+}catch(e){console.warn('attic_r5',e);}
+});
