@@ -614,6 +614,13 @@ async def main():
         nm=await E(A,"(function(){var r=[].slice.call(document.querySelectorAll('#leadList .nm')).map(function(e){return e.textContent;}).filter(function(t){return t.indexOf('Dan (3)!')>=0;});return r[0]||''})()")
         check('דירוג: שם עם פיסוק לטיני עטוף בבידוד כיווניות',nm.startswith('\u2068') and '\u2069' in nm,repr(nm))
         await E(A,"document.querySelectorAll('.modal').forEach(function(m){m.classList.remove('open');})")
+        # ---- ציד #4 סבב 8: כפתורי מתייוון והודעת המתייוון לא חופפים לג'ויסטיקים ולעמודת הכפתורים (360x640 ו-390x780)
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))");await E(A,"__dbg.forceTr()")
+        for vw,vh in [(360,640),(390,780)]:
+            await A.set_viewport_size({'width':vw,'height':vh});await A.wait_for_timeout(500)
+            ov=await E(A,"""(function(){var o=[],ids=['sab','tkb','bEmo','traitor'],oth=['joyL','joyR','bLead','bMap','bSus','bNotes','bHow','bChat','bSnd','bHost','pts'];ids.forEach(function(a){var p=document.getElementById(a).getBoundingClientRect();if(!p.width)return;oth.forEach(function(b){var q=document.getElementById(b).getBoundingClientRect();if(!q.width)return;var ox=Math.min(p.right,q.right)-Math.max(p.left,q.left),oy=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(ox>1&&oy>1)o.push(a+'/'+b);});});var t=document.getElementById('traitor').getBoundingClientRect(),e=document.getElementById('bEmo').getBoundingClientRect();if(t.bottom>e.top)o.push('traitor/bEmo');return o;})()""")
+            check(f'UI: כפתורי מתייוון והודעתו לא חופפים לג׳ויסטיקים ולעמודת הכפתורים ב-{vw}x{vh}',len(ov)==0,ov)
+        await A.set_viewport_size({'width':390,'height':780})
         check('אין שגיאות JS',len(errs)==0,errs)
         check('אין אזהרות קונסול (למשל אטלס מלא: שלט שנעלם)',len(warns)==0,sorted(set(warns))[:6])
         await b.close()
