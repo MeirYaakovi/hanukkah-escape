@@ -785,6 +785,13 @@ async def main():
             await A.set_viewport_size({'width':vw,'height':vh});await A.wait_for_timeout(500)
             ov=await E(A,"""(function(){var o=[],ids=['sab','tkb','bEmo','traitor'],oth=['joyL','joyR','bLead','bMap','bSus','bNotes','bHow','bChat','bSnd','bHost','pts'];ids.forEach(function(a){var p=document.getElementById(a).getBoundingClientRect();if(!p.width)return;oth.forEach(function(b){var q=document.getElementById(b).getBoundingClientRect();if(!q.width)return;var ox=Math.min(p.right,q.right)-Math.max(p.left,q.left),oy=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(ox>1&&oy>1)o.push(a+'/'+b);});});var t=document.getElementById('traitor').getBoundingClientRect(),e=document.getElementById('bEmo').getBoundingClientRect();if(t.bottom>e.top)o.push('traitor/bEmo');return o;})()""")
             check(f'UI: כפתורי מתייוון והודעתו לא חופפים לג׳ויסטיקים ולעמודת הכפתורים ב-{vw}x{vh}',len(ov)==0,ov)
+        # ---- ציד #4 סבב 12: הפיד הצף של הצ'אט לא יושב על באנר המתייוון ולא על עמודת הכפתורים בטלפון
+        await E(B,"document.getElementById('chatIn').value='שלום מנועה, בדיקת פיד';document.getElementById('chatSend').click()");await A.wait_for_timeout(1500)
+        for vw,vh in [(360,640),(390,780)]:
+            await A.set_viewport_size({'width':vw,'height':vh});await A.wait_for_timeout(400)
+            await E(B,"document.getElementById('chatIn').value='הודעה '+Date.now();document.getElementById('chatSend').click()");await A.wait_for_timeout(900)
+            fr=await E(A,"(function(){var f=document.getElementById('chatFeed');if(!f)return null;var a=f.getBoundingClientRect(),t=document.getElementById('traitor').getBoundingClientRect(),h=document.getElementById('bHost').getBoundingClientRect();return {fb:a.bottom,ft:a.top,fr:a.right,tt:t.top,tw:t.width,hl:h.left,hv:h.width}})()")
+            check(f'UI: הפיד הצף לא חופף לבאנר המתייוון ולעמודת הכפתורים ב-{vw}x{vh}',fr and (fr['tw']==0 or fr['fb']<=fr['tt']+1) and fr['fr']<=fr['hl']+1,fr)
         await A.set_viewport_size({'width':390,'height':780})
         # ---- ציד #4 סבב 10: פאנל האימוג׳י נסגר ב-ESC ובהקשה בחוץ; כפתוריו >=32px גם ב-360
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))");await A.set_viewport_size({'width':360,'height':640});await A.wait_for_timeout(400)
