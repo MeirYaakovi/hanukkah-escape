@@ -136,6 +136,9 @@ async def main():
             for it in ['g_mole','g_cand','g_coin','g_dfly','g_hive','g_vane']:
                 has=await E(A,f"typeof CASTLE.items['{it}']")
                 check('אגפים: פריט גן '+it,has=='function',has)
+            for it in ['g_firefly','g_sparrow','g_swallows']:
+                er=await E(A,"(function(){try{CASTLE.items['"+it+"']({userData:{}});return '';}catch(e){return String(e);}})()")
+                check('גן: לחיצה על '+it+' לא זורקת שגיאה (gt לא מוגדר)',er=='',er)
             for k,rm in [('garden_mole','g_pond'),('garden_candles','g_green'),('garden_coins','g_court'),('garden_dragonflies','g_pond'),('garden_hive','g_orchard'),('garden_vane','g_stable')]:
                 v=await E(A,f"CASTLE.feat['{k}']")
                 check('אגפים: סמן feat '+k,v==rm,v)
