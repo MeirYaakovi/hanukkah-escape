@@ -900,6 +900,7 @@ function say(a){return a[Math.floor(Math.random()*a.length)];}
 /* 7. החממה: חידת שלושת העציצים (תואמים את החרוזים שעל השלט) */
 (function(){var r=mkR('g_green'),Z=33.0,xs=[15.2,16.2,17.2],cols=[0xff4a4a,0xffd23a,0xffffff,0xc860ff],names=['אדום','צהוב','לבן','סגול'],state=[3,3,3],want=[0,1,2];
   var bench0=Gp(r.g,16.2,0,Z);Bx(bench0,2.4,.08,.6,mWoodL,0,.62,0);Bx(bench0,.08,.6,.5,mWoodD,-1.1,.3,0);Bx(bench0,.08,.6,.5,mWoodD,1.1,.3,0);
+  [-.7,.7].forEach(function(dx){Bx(bench0,.07,1.58,.07,mWoodD,dx,1.41,.34);});
   sign(r,16.2,1.9,Z+.3,PI,1.6,.6,'שלושה עציצים מחכים:\nהדום קודם, מזהב מתקדם,\nושלג בסוף.','#3a2a14','#ffe9b0');
   block(14.9,Z-.4,17.5,Z+.4);
   var fm=[];xs.forEach(function(x,i){var g=Gp(r.g,x,.66,Z);Cy(g,.14,.1,.2,M(0xa5522e,.8),0,.1,0,10);E(g,.1,.07,.1,M(0x3e7a2c,.9),0,.25,0);var f=new T.Mesh(G_SPH,new T.MeshStandardMaterial({color:cols[3],roughness:.6,emissive:0x181818}));f.scale.set(.1,.07,.1);f.position.set(0,.33,0);g.add(f);f.userData.keep=true;fm.push(f);
