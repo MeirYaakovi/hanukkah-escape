@@ -61,7 +61,7 @@ game('attic_loft','loft-nonogram',function(box,g){
   function runs(a){var o=[],c=0;a.forEach(function(x){if(x)c++;else{if(c)o.push(c);c=0;}});if(c)o.push(c);return o.length?o:[0];}
   var rc=pat.map(runs),cc=[];for(j=0;j<N;j++){cc.push(runs(pat.map(function(r){return r[j];})));}
   var cur=[];for(i=0;i<N;i++){cur.push([0,0,0,0]);}
-  var wrap=el('div','display:grid;grid-template-columns:70px repeat(4,56px);gap:5px;justify-content:center;direction:ltr;background:#14101e;padding:10px;border-radius:14px;width:max-content;margin:0 auto',null,box);
+  var wrap=el('div','display:grid;grid-template-columns:40px repeat(4,minmax(0,56px));gap:5px;justify-content:center;direction:ltr;background:#14101e;padding:10px;border-radius:14px;width:max-content;max-width:100%;box-sizing:border-box;margin:0 auto',null,box);
   el('div','',null,wrap);for(j=0;j<N;j++)el('div','text-align:center;font-size:15px;color:#ffe9b0;line-height:1.2;white-space:pre;align-self:end',cc[j].join('\n'),wrap);
   var cells=[];
   for(i=0;i<N;i++){el('div','text-align:left;font-size:15px;color:#ffe9b0;align-self:center;padding-right:6px;direction:ltr',rc[i].join(' '),wrap);

@@ -42,7 +42,7 @@ input{font:inherit}
 #toast.show{opacity:1}
 body.stage #toast{left:50%;transform:translateX(-50%);max-width:84%}
 #cross{position:absolute;top:50%;left:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.65)}
-#traitor{position:absolute;bottom:184px;left:0;right:0;text-align:center;font-size:13px;color:#ff8a7a;display:none;text-shadow:0 1px 3px #000,0 0 6px #000;padding:0 8px}
+#traitor{position:absolute;bottom:184px;left:0;right:124px;text-align:center;font-size:13px;color:#ff8a7a;display:none;text-shadow:0 1px 3px #000,0 0 6px #000;padding:0 8px}
 .joy{position:absolute;bottom:28px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);pointer-events:auto!important;touch-action:none}
 .knob{position:absolute;left:32px;top:32px;width:46px;height:46px;border-radius:50%;background:rgba(255,200,120,.45)}
 #joyL{left:22px}#joyR{right:22px}
@@ -60,7 +60,7 @@ body.stage #toast{left:50%;transform:translateX(-50%);max-width:84%}
 @media(max-width:380px){.joy{width:96px;height:96px}}
 #admT{font-size:12px}#admT th,#admT td{padding:4px 3px}
 @media(max-width:430px){#adm .card{padding-left:10px;padding-right:10px}#admT{font-size:10.5px}#admT th,#admT td{padding:4px 1px}}
-@media(max-height:700px){#traitor{left:6px;right:120px;font-size:12px;text-align:right}}
+@media(max-height:700px){#traitor{left:6px;right:124px;font-size:12px;text-align:right}}
 @media(max-width:380px){#emotes{max-width:84px;gap:4px}#emotes button{font-size:20px;padding:2px 1px;min-width:32px;min-height:32px}}
 #uvb{display:none}
 #uvb.on2{background:rgba(150,80,255,.55)}
@@ -105,7 +105,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
     <button class="ib" id="bHost" style="display:none">⚙ מארח</button>
   </div>
   <div id="toast"></div>
-  <div id="vbar" style="display:none;position:absolute;bottom:196px;left:0;right:0;justify-content:center;gap:8px;flex-wrap:wrap;pointer-events:auto"><span class="pill" id="vname"></span><button class="ib" id="vHelp">🎁 עזרה (+10)</button><button class="ib" id="vSteal" style="display:none;border-color:#ff8a7a">🕵️ גנוב 40</button><button class="ib" id="vExit">🚪 יציאה</button></div>
+  <div id="vbar" style="display:none;position:absolute;bottom:196px;left:0;right:124px;justify-content:center;gap:8px;flex-wrap:wrap;pointer-events:auto"><span class="pill" id="vname"></span><button class="ib" id="vHelp">🎁 עזרה (+10)</button><button class="ib" id="vSteal" style="display:none;border-color:#ff8a7a">🕵️ גנוב 40</button><button class="ib" id="vExit">🚪 יציאה</button></div>
   <div id="cross"></div>
   <div id="traitor">😈 אתה המתייוון של הקבוצה שלך: אתה עובד בשביל הקבוצה השנייה. בקר בחדרים וגנוב נקודות, אבל כל כניסה נרשמת. אל תיתפס!</div>
   <div id="mid">
@@ -123,7 +123,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 <style>
 .modal{position:fixed;inset:0;z-index:20;background:rgba(5,4,12,.74);display:none;align-items:center;justify-content:center;padding:14px}
 .modal.open{display:flex}
-.card{position:relative;width:100%;max-width:380px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid rgba(255,179,71,.45);border-radius:18px;padding:16px 16px 14px;box-sizing:border-box;-webkit-user-select:text;user-select:text}
+.card{position:relative;width:100%;max-width:380px;max-height:92vh;max-height:92dvh;overflow:auto;background:var(--card);border:1px solid rgba(255,179,71,.45);border-radius:18px;padding:16px 16px 14px;box-sizing:border-box;-webkit-user-select:text;user-select:text}
 .card h2{margin:0 0 6px;font-size:20px;color:var(--gold);padding-left:44px;min-height:30px}
 .card p{margin:0 0 10px;font-size:14px;line-height:1.5;opacity:.92}
 .x{position:absolute;top:2px;left:2px;width:44px;height:44px;padding:0;background:none;border:0;font-size:20px;opacity:.7}
@@ -574,7 +574,9 @@ scene.fog=new THREE.Fog(0x07060d,7,18);
 var camera=new THREE.PerspectiveCamera(72,1,0.05,50);
 camera.rotation.order='YXZ';camera.position.set(0,1.55,2.6);
 var yaw=0,pitch=0;
-function resize(){var w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+/* פריסת ה-HUD התחתון: שורת הביקור והודעת המתייוון נשארות מעל ערימת הכפתורים האמצעית (אימוג׳י, חשמל, כלים, פנס), כך שלא יכסו אותה */
+function fitHud(){var mid=$('mid'),em=$('emotes'),vb=$('vbar'),tr=$('traitor');if(!mid||!vb||!tr)return;var h=mid.offsetHeight;if(em.classList.contains('open'))h-=em.offsetHeight+8;var top=30+h+8;var vOn=vb.style.display==='flex';var vBot=Math.max(196,top);vb.style.bottom=vBot+'px';tr.style.bottom=(vOn?vBot+vb.offsetHeight+6:Math.max(184,top))+'px';}
+function resize(){fitHud();var w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 window.addEventListener('resize',resize);resize();
 
 var amb=new THREE.AmbientLight(0x6a5238,0.8);scene.add(amb);
@@ -1749,7 +1751,7 @@ function refreshAll(){
   var on2=0,now=Date.now();Object.keys(posMap).forEach(function(i){if(now-posMap[i].t<6000)on2++;});
   if(started&&!STAGE_MODE)on2++;
   $('online').textContent=on2?('👥 '+on2+' בחדר'):'';
-  $('traitor').style.display=(!STAGE_MODE&&started&&iAmTraitor())?'block':'none';
+  $('traitor').style.display=(!STAGE_MODE&&started&&iAmTraitor())?'block':'none';fitHud();
   if(!STAGE_MODE&&started&&(cfg.thr||cfg.thb)&&!shownTraitor){shownTraitor=true;toast('😈 בכל קבוצה מסתתר מתייוון שעובד בשביל הקבוצה השנייה. שימו לב מי נכנס לחדרים!');}
   if(netOK&&now-connectedAt>7000&&(started||STAGE_MODE)&&!autoT){
     var full=members('r').length>=3&&members('b').length>=3,need=full?['r','b'].filter(function(t){return !cfg['th'+t];}):[];
@@ -2226,7 +2228,7 @@ Object.assign(window.CASTLE,{evh:{},pub:function(r,o){if(o&&typeof o==='object')
 window.CASTLE.feat.push('tk_enter','tk_flicker','tk_decoy','host_announce','host_lights','tk_steps','tk_solve','host_hint','host_fanfare','tk_door','host_gather');
 function tkRender(){
   var box=$('tkList');box.textContent='';var c=tkc(),t=teamOf(me.id);
-  function row(lbl,n,fn){var b=el('button','sm',lbl+' ('+n+')');b.style.display='block';b.style.margin='6px 0';b.disabled=n<=0;b.addEventListener('click',fn);box.appendChild(b);}
+  function row(lbl,n,fn){var b=el('button','sm',lbl+' ('+n+')');b.style.display='block';b.style.width='100%';b.style.margin='6px 0';b.disabled=n<=0;b.addEventListener('click',fn);box.appendChild(b);}
   row('🔍 ריגול: כמה נקודות יש לקבוצה השנייה?',c.spy,function(){if(tkCool())return;c.spy--;saveMe();$('tkMsg').textContent='🔍 '+(t==='r'?'🔵':'🔴')+' לקבוצה השנייה יש '+teamScore(opp(t),false)+' נקודות.';tkRender();});
   row('🎭 הודעה מזויפת בשם חבר קבוצה',c.frame,function(){if(tkCool(1))return;var ms=members(t).filter(function(i){return i!==me.id;}),R=roster();if(!ms.length){$('tkMsg').textContent='אין חברי קבוצה נוספים.';return;}var f=ms[Math.floor(Math.random()*ms.length)],pl=R[f]||{};c.frame--;saveMe();pub('ev/chat',{i:f,n:pl.name||'?',e:pl.emoji||'🙂',t:t,m:FRAMES[Math.floor(Math.random()*FRAMES.length)],ts:nowT(),tm:1},false);$('tkMsg').textContent='🎭 נשלחה הודעה לצ׳אט הקבוצה בשם '+(pl.name||'?')+'.';tkRender();});
   row('🔔 התראת שווא לקבוצה השנייה',c.fake,function(){if(tkCool(1))return;c.fake--;saveMe();pub('ev/fake',{t:t,ts:nowT()},false);$('tkMsg').textContent='🔔 הקבוצה השנייה חושבת שהדלקתם נר.';tkRender();});

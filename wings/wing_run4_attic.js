@@ -33,8 +33,8 @@ function defGame(id,fn){
 /* ===== 1. אולם החנוכה: משחק "סדר ההדלקה" ===== */
 defGame('attic_main',function(box,g){
   var N=2+Math.floor(Math.random()*7),info=gameHead(box,'🕎 סדר ההדלקה','ליל '+N+' של חנוכה. לחצו קודם על השמש (הנר הגבוה), ואחר כך על נרות הלילה: מהנר החדש, בצד שמאל, אל הישן. נרות כבויים נשארים בחושך.');
-  var row=el('div','display:flex;gap:6px;justify-content:center;align-items:flex-end;direction:ltr;margin:14px 0',null,box),cs=[],pos=-1,i;
-  function mk(idx,tall){var b=el('button','width:30px;height:'+(tall?84:64)+'px;border-radius:6px;border:2px solid #d8a64a;background:linear-gradient(#f4e8c8,#c9b27a);cursor:pointer;touch-action:manipulation;position:relative;padding:0;min-height:48px',null,row);
+  var row=el('div','display:flex;gap:4px;justify-content:center;align-items:flex-end;direction:ltr;margin:14px 0',null,box),cs=[],pos=-1,i;
+  function mk(idx,tall){var b=el('button','flex:0 0 auto;width:32px;height:'+(tall?84:64)+'px;border-radius:6px;border:2px solid #d8a64a;background:linear-gradient(#f4e8c8,#c9b27a);cursor:pointer;touch-action:manipulation;position:relative;padding:0;min-height:48px',null,row);
     var fl=el('div','position:absolute;top:-16px;left:6px;font-size:16px;display:none','🔥',b);b._fl=fl;if(idx>=0&&idx<8-N)b.style.opacity='.35';cs.push(b);return b;}
   var sh=mk(-1,true);
   for(i=0;i<8;i++)mk(i,false);

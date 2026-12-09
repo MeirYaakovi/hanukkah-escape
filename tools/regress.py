@@ -20,6 +20,7 @@ HOOK=("window.__dbg={acState:function(){return AC?AC.state:'none';},hitsHidden:f
  "votes:function(){return votes;},tkReset:function(){lastTk=0;},dark:function(){return Date.now()<darkUntil;},sealChk:function(id,c){var st=POOL.filter(function(x){return x.id===id;})[0];var ok=sealOK(st,c);return [ok,st.why||''];},archOpen:function(){var r=ROOMS.filter(function(x){return x.id==='archive';})[0];return roomState(r).ok;},cfgTh:function(){return !!(cfg.thr||cfg.thb);},isTr:function(){return iAmTraitor();},fig:function(h){return buildFigure({sk:0,co:1,h:h}).children.length;},enter:function(id){var r=ROOMS.filter(function(x){return x.id===id;})[0];curRoom=r;markSeen(r);dirty=true;refreshAll();return 1;},newRooms:function(){return ROOMS.filter(isNewRoom).map(function(r){return r.id;});},refresh:function(){dirty=true;refreshAll();return 1;},forceTr:function(){cfg.salt=cfg.salt||'x';cfg['th'+teamOf(me.id)]=h32(me.id+cfg.salt);dirty=true;refreshAll();return iAmTraitor();},ghostInfo:function(){ghostRebuild();var l=ghost.list;return l.length;},ghostAt:function(i){var e=ghost.list[i],c=e.b.getCenter(new THREE.Vector3());camera.position.x=c.x;camera.position.z=c.z;camera.position.y=c.y;ghost.t=0;ghostTick(1);var a=ghost.active.length;camera.position.set(0,80,0);ghost.t=0;ghostTick(1);return [a,ghost.active.length,e.m.material.transparent];},room:function(){return curRoom.id;},"
  "ansOK:function(list,v){return ansMatch(list,v);},numP:function(v){return parseNum(v);},poolAns:function(id,v){var p=POOL.filter(function(x){return x.id===id;})[0];return sealText(p,v);},"
  "disp:function(){var g=new THREE.Group(),n=0,geo=new THREE.BoxGeometry(1,1,1),tex=new THREE.Texture(),mt=new THREE.MeshBasicMaterial({map:tex});geo.dispose=function(){n++;};tex.dispose=function(){n++;};mt.dispose=function(){n++;};g.add(new THREE.Mesh(geo,mt));disposeObj(g);return n;},"
+ "vis:function(v){visiting=v;dirty=true;refreshAll();return 1;},"
  "ghostMoving:function(){ghostRebuild();var n=0;ghost.list.forEach(function(e){var p=e.m;while(p){if(p.userData&&p.userData.moving){n++;break;}p=p.parent;}});return n;}};")
 def build():
     s=open(os.path.join(REPO,'index.html'),encoding='utf8').read()
@@ -829,6 +830,22 @@ async def main():
             await E(B,"document.getElementById('chatIn').value='הודעה '+Date.now();document.getElementById('chatSend').click()");await A.wait_for_timeout(900)
             fr=await E(A,"(function(){var f=document.getElementById('chatFeed');if(!f)return null;var a=f.getBoundingClientRect(),t=document.getElementById('traitor').getBoundingClientRect(),h=document.getElementById('bHost').getBoundingClientRect();return {fb:a.bottom,ft:a.top,fr:a.right,tt:t.top,tw:t.width,hl:h.left,hv:h.width}})()")
             check(f'UI: הפיד הצף לא חופף לבאנר המתייוון ולעמודת הכפתורים ב-{vw}x{vh}',fr and (fr['tw']==0 or fr['fb']<=fr['tt']+1) and fr['fr']<=fr['hl']+1,fr)
+        # ---- ציד #4 סבב 11: מתייוון שמבקר בחדר: שורת הביקור (עזרה/גנוב/יציאה) לא חופפת לערימת הכפתורים האמצעית, לעמודה הימנית ולהודעת המתייוון
+        await E(A,"__dbg.me().sab=2;__dbg.setP('zzv',{name:'נועה',emoji:'🦊',pts:5,seen:Date.now(),lg:[]});__dbg.vis('zzv')")
+        for vw,vh in [(360,640),(390,780)]:
+            await A.set_viewport_size({'width':vw,'height':vh});await A.wait_for_timeout(500)
+            ov=await E(A,"""(function(){var o=[],ids=['vname','vHelp','vSteal','vExit','traitor'],oth=['bEmo','sab','tkb','uvb','joyL','joyR','bLead','bMap','bSus','bVisit','bLog','bNotes','bHow','bChat','bSnd','bHost','pts','toast'];function R(i){return document.getElementById(i).getBoundingClientRect();}ids.forEach(function(a){var p=R(a);if(!p.width)return;oth.forEach(function(b){if(b==='toast')return;var q=R(b);if(!q.width)return;var ox=Math.min(p.right,q.right)-Math.max(p.left,q.left),oy=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(ox>1&&oy>1)o.push(a+'/'+b);});});var vb=R('vbar'),tr=R('traitor');if(vb.width&&tr.width&&Math.min(vb.bottom,tr.bottom)-Math.max(vb.top,tr.top)>1&&Math.min(vb.right,tr.right)-Math.max(vb.left,tr.left)>1)o.push('vbar/traitor');return o;})()""")
+            check(f'UI: מתייוון בביקור: שורת הביקור לא חופפת לכפתורים ב-{vw}x{vh}',len(ov)==0,ov)
+        await E(A,"__dbg.vis(null)");await A.set_viewport_size({'width':390,'height':780})
+        if WINGS:
+            # ---- ציד #4 סבב 11: משחקי חדר לא גולשים מהחלון ב-360x640 (שורת כוכבים וירחים, נונוגרם, נרות) ולחצני הנרות >=32px
+            await A.set_viewport_size({'width':360,'height':640});await A.wait_for_timeout(300)
+            for rid,sel in [('f2_balc','#pza button'),('attic_loft','#pza button'),('attic_main','#pza button')]:
+                await E(A,"__dbg.rcOpen('%s')"%rid);await A.wait_for_timeout(200)
+                m=await E(A,"(function(){var c=document.querySelector('#pz .card'),w=Math.min.apply(null,[].map.call(document.querySelectorAll('%s'),function(b){return b.getBoundingClientRect().width;}));return {h:c.scrollWidth-c.clientWidth,w:w};})()"%sel)
+                check('UI: משחק חדר %s ב-360x640 לא גולש וכפתוריו >=32px'%rid,m['h']<=1 and m['w']>=31.5,m)
+                await E(A,"document.getElementById('pz').classList.remove('open')")
+            await A.set_viewport_size({'width':390,'height':780})
         await A.set_viewport_size({'width':390,'height':780})
         # ---- ציד #4 סבב 10: פאנל האימוג׳י נסגר ב-ESC ובהקשה בחוץ; כפתוריו >=32px גם ב-360
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))");await A.set_viewport_size({'width':360,'height':640});await A.wait_for_timeout(400)
