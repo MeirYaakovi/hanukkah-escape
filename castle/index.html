@@ -61,7 +61,7 @@ body.stage #toast{left:50%;transform:translateX(-50%);max-width:84%}
 #admT{font-size:12px}#admT th,#admT td{padding:4px 3px}
 @media(max-width:430px){#adm .card{padding-left:10px;padding-right:10px}#admT{font-size:10.5px}#admT th,#admT td{padding:4px 1px}}
 @media(max-height:700px){#traitor{left:6px;right:120px;font-size:12px;text-align:right}}
-@media(max-width:380px){#emotes{max-width:72px}#emotes button{font-size:20px;padding:2px 1px}}
+@media(max-width:380px){#emotes{max-width:84px;gap:4px}#emotes button{font-size:20px;padding:2px 1px;min-width:32px;min-height:32px}}
 #uvb{display:none}
 #uvb.on2{background:rgba(150,80,255,.55)}
 #cbadge{color:#ff8a7a}
@@ -1679,7 +1679,10 @@ function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeo
 function openM(id){$(id).classList.add('open');}
 function closeM(id){$(id).classList.remove('open');if(id==='pz')clearT();else if(id==='fgame')fgClear();}
 /* סגירה יזומה בלבד: ESC או לחיצה מחוץ לחלון */
-document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=document.querySelectorAll('.modal.open');if(!o.length)return;closeM(o[o.length-1].id);e.preventDefault();});
+function closeEmo(){var em=$('emotes');if(em&&em.classList.contains('open')){em.classList.remove('open');$('bEmo').classList.remove('on');return true;}return false;}
+/* פאנל האימוג׳י נסגר גם ב-ESC ובהקשה מחוצה לו (למשל על כפתור אחר או על העולם) */
+document.addEventListener('pointerdown',function(e){if(!e.target.closest||e.target.closest('#emotes,#bEmo'))return;closeEmo();},true);
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=document.querySelectorAll('.modal.open');if(!o.length){if(closeEmo())e.preventDefault();return;}closeM(o[o.length-1].id);e.preventDefault();});
 document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('pointerdown',function(e){m._bd=(e.target===m);});m.addEventListener('click',function(e){if(e.target===m&&m._bd){closeM(m.id);}m._bd=false;});});
 document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',function(){closeM(b.getAttribute('data-close'));});});
 function fmtCount(ms){
