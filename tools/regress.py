@@ -778,6 +778,9 @@ async def main():
         hw=await E(A,"Array.from(document.querySelectorAll('#howto p')).map(function(p){return p.textContent.trim().slice(0,3);})")
         nums=[x for x in hw if x[:1].isdigit()]
         check('UI: מספור "איך משחקים" רציף וללא אותיות עברית ליד ספרות (RTL)',len(nums)>=8 and all(x[1:2]=='.' for x in nums) and [x[0] for x in nums]==[str(k) for k in range(1,len(nums)+1)],hw)
+        await E(A,"__dbg.mapLv('all')");await A.wait_for_timeout(400)
+        dh=await E(A,"(()=>{var h=document.getElementById('mapDragHint'),w=document.getElementById('mapWrap');return [!!h,h&&h.style.display!=='none',w.scrollWidth>w.clientWidth+2]})()")
+        check('UI: מפה רחבה מהמסך מציגה רמז גרירה',dh[0] and dh[1] and dh[2],dh)
         # מפה: בקומה בודדת הטקסט קריא (>=8px) והמפה גוללת, לא מכווצת
         await E(A,"__dbg.mapLv(1)");await A.wait_for_timeout(400)
         mt=await E(A,"(()=>{var sv=document.querySelector('#mapWrap svg'),k=sv.getScreenCTM().a,m=99;sv.querySelectorAll('text[font-weight=\"700\"]').forEach(t=>{m=Math.min(m,parseFloat(t.getAttribute('font-size'))*k)});return [m,document.getElementById('mapWrap').scrollWidth>document.getElementById('mapWrap').clientWidth]})()")
