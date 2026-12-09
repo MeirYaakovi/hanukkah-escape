@@ -5,7 +5,7 @@ addWing('wing_roles',function(C){
   function el(tag,css,txt,par){var e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
   function $(i){return document.getElementById(i);}
   function myTeam(){return C.me&&C.me.id?C.teamOf(C.me.id):null;}
-  function tk(){var m=C.me;m.tk=m.tk||{};if(m.tk.sight==null)m.tk.sight=2;if(m.tk.fog==null)m.tk.fog=2;return m.tk;}
+  function tk(){var m=C.me;m.tk=m.tk||{};if(m.tk.sight==null)m.tk.sight=2;if(m.tk.fog==null)m.tk.fog=2;if(m.tk.jam==null)m.tk.jam=2;return m.tk;}
   var SIGHT=['נראה מישהו חשוד מתחבא ב','שמעתי רחשים מכיוון','מישהו עם מעיל כהה נכנס זה עתה אל'];
   var API={};C.roles=API;
 
@@ -25,6 +25,13 @@ addWing('wing_roles',function(C){
     fogEl.style.opacity='1';clearTimeout(fogT);fogT=setTimeout(function(){fogEl.style.opacity='0';},4500);
     C.toast('🌫️ ערפל כבד יורד על הטירה… אי אפשר לראות');};
 
+  /* ---- מתייוון 3: הפרעת קליטה (תג "חיבור לא יציב" מזויף אצל הקבוצה השנייה) ---- */
+  API.sendJam=function(){var t=myTeam();if(!t)return false;C.pub('ev/jam',{t:t,ts:C.nowT()});return true;};
+  var jamEl=null,jamT=0;
+  C.evh.jam=function(o){var t=myTeam();if(!t||o.t===t)return;
+    if(!jamEl){jamEl=el('div','position:fixed;top:48px;right:10px;z-index:46;pointer-events:none;direction:rtl;background:rgba(160,40,40,.92);color:#fff;border-radius:10px;padding:5px 12px;font-weight:700;font-size:15px;display:none',null,document.body);}
+    jamEl.textContent='📡 חיבור לא יציב… מנסה להתחבר';jamEl.style.display='block';clearTimeout(jamT);jamT=setTimeout(function(){jamEl.style.display='none';},6000);C.sfx('bad');};
+
   /* ---- מארח 1: ספירה לאחור לכולם ---- */
   var cdEl=null,cdIv=0;
   function showCD(sec,label){
@@ -42,6 +49,15 @@ addWing('wing_roles',function(C){
   API.sendGather=function(ri){ri=ri|0;C.pub('ev/hgather',{r:ri,ts:C.nowT()});C.showAnn('כולם מתכנסים: '+C.roomName(ri));return C.roomName(ri);};
   C.evh.hgather=function(o){var nm=C.roomName(o.r);if(!nm)return;C.showAnn('המארח מזמין את כולם להתכנס ב'+nm);C.feedLine({e:'📍',n:'המארח',m:'כולם מתכנסים ב'+nm,t:''});C.sfx('chat');};
 
+  /* ---- מארח 3: סערה לכולם (הבהוב ברק ורעם, ללא השפעה על המשחק) ---- */
+  var stormEl=null;
+  function storm(){
+    if(!stormEl){stormEl=el('div','position:fixed;inset:0;z-index:44;pointer-events:none;opacity:0;background:rgba(235,240,255,.85);transition:opacity .12s',null,document.body);}
+    var k=0;(function f(){stormEl.style.opacity=(k%2===0)?'1':'0';k++;if(k<5)setTimeout(f,k===1?90:140);})();
+    C.sfx('zap');C.toast('⚡ ברק ורעם מעל הטירה! המארח מזמין סערה.');}
+  API.sendStorm=function(){C.pub('ev/hstorm',{ts:C.nowT()});storm();return true;};
+  C.evh.hstorm=function(){storm();C.feedLine({e:'⚡',n:'המארח',m:'סערה מעל הטירה',t:''});};
+
   /* ---- ממשק ---- */
   var lastH=0;
   function hcool(msg){if(Date.now()-lastH<8000){msg.textContent='חכו '+Math.ceil((8000-(Date.now()-lastH))/1000)+' שניות.';return true;}lastH=Date.now();return false;}
@@ -53,7 +69,9 @@ addWing('wing_roles',function(C){
     var a=function(){return API.sendSight();};a.k='sight';a.say=function(r){return '🕵️ הקבוצה השנייה חושבת שמישהו נראה ב'+C.roomName(r)+'.';};
     var b=function(){return API.sendFog();};b.k='fog';b.say=function(){return '🌫️ ערפל ירד על הקבוצה השנייה לכמה שניות.';};
     row('🕵️ דיווח ראייה מזויף ביומן הקבוצה השנייה',c.sight,a);
-    row('🌫️ ערפל מטעה אצל הקבוצה השנייה',c.fog,b);}
+    var d=function(){return API.sendJam();};d.k='jam';d.say=function(){return '📡 לקבוצה השנייה יוצג שהחיבור לא יציב לכמה שניות.';};
+    row('🌫️ ערפל מטעה אצל הקבוצה השנייה',c.fog,b);
+    row('📡 הפרעת קליטה אצל הקבוצה השנייה',c.jam,d);}
   function renderHost(){
     var card=document.querySelector('#host .card');if(!card||$('hostRoles'))return;
     var box=el('div','margin-top:10px;border-top:1px solid #8a7a5a;padding-top:8px',null,card);box.id='hostRoles';
@@ -68,11 +86,13 @@ addWing('wing_roles',function(C){
     for(var i=0;i<C.nRooms();i++){var o=el('option',null,C.roomName(i),rs);o.value=i;}
     var bg=el('button','',' 📍 כינוס בחדר',r2);bg.className='sm';bg.style.flex='1';
     bg.addEventListener('click',function(){if(hcool(msg))return;var n=API.sendGather(+rs.value);msg.textContent='📍 הוזמנו כולם אל '+n+' ✓';});
+    var r3=el('div','display:flex;gap:6px;margin:6px 0',null,box);var bs=el('button','',' ⚡ סערה לכולם',r3);bs.className='sm';bs.style.flex='1';
+    bs.addEventListener('click',function(){if(hcool(msg))return;API.sendStorm();msg.textContent='⚡ הסערה שודרה לכולם ✓';});
     box.appendChild(msg);
     var stop=el('button','',' ⏹️ בטל ספירה',box);stop.className='sm';stop.addEventListener('click',function(){API.stopCD();C.pub('ev/hcd',{s:10,l:'בוטל',ts:C.nowT()});msg.textContent='הספירה אצלך בוטלה';});
   }
   var tkb=$('tkb'),bh=$('bHost');
   if(tkb)tkb.addEventListener('click',function(){if(C.iAmTraitor())renderTk();});
   if(bh)bh.addEventListener('click',function(){if(C.isHost())renderHost();});
-  (C.feat=C.feat||{}).roles_tk_sight='ui';C.feat.roles_tk_fog='ui';C.feat.roles_host_countdown='ui';C.feat.roles_host_gather='ui';
+  (C.feat=C.feat||{}).roles_tk_sight='ui';C.feat.roles_tk_fog='ui';C.feat.roles_host_countdown='ui';C.feat.roles_host_gather='ui';C.feat.roles_tk_jam='ui';C.feat.roles_host_storm='ui';
 });

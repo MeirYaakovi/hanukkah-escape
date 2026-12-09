@@ -44,7 +44,7 @@ async def main():
         throttle="window.requestAnimationFrame=function(f){return setTimeout(function(){f(performance.now())},200);};"
         async def mk(name,hash_=''):
             ctx=await b.new_context(viewport={'width':390,'height':780},has_touch=True)
-            pg=await ctx.new_page()
+            pg=await ctx.new_page();pg.set_default_navigation_timeout(300000);pg.set_default_timeout(120000)
             pg.on('pageerror',lambda e,n=name:errs.append(n+' PAGEERR '+str(e)))
             pg.on('console',lambda m,n=name:warns.append(n+' '+m.type+' '+m.text[:200]) if m.type in('warning','error') and not any(k in m.text for k in('Fetch API','GL Driver','GPU stall','WebGL')) else None)
             await pg.add_init_script(throttle)
@@ -568,6 +568,12 @@ async def main():
         ov=await E(A,"(function(){var e=document.getElementById('emotes').getBoundingClientRect(),o=0;['joyL','joyR'].forEach(function(i){var j=document.getElementById(i).getBoundingClientRect();var ox=Math.min(e.right,j.right)-Math.max(e.left,j.left),oy=Math.min(e.bottom,j.bottom)-Math.max(e.top,j.top);if(ox>0&&oy>0)o=Math.max(o,ox);});return o;})()")
         check('פאנל אימוג׳י ב-360x640 לא חופף לג׳ויסטיקים',ov<=0,ov)
         await E(A,"document.getElementById('bEmo').click()");await A.set_viewport_size({'width':390,'height':780})
+        if WINGS:
+            import json
+            for t in json.load(open(os.path.join(REPO,'tools','regress_wings_run12.json'),encoding='utf8')):
+                try:ok=await E(A,"(function(){return !!("+t['expr']+");})()")
+                except Exception as ex:ok=False
+                check('ריצה 12: '+t['name'],ok,t['expr'][:80])
         check('אין שגיאות JS',len(errs)==0,errs)
         check('אין אזהרות קונסול (למשל אטלס מלא: שלט שנעלם)',len(warns)==0,sorted(set(warns))[:6])
         await b.close()

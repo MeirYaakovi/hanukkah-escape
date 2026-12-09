@@ -1,0 +1,170 @@
+[
+{
+"name": "מרתף: משחק מיון בקבוקים ביקב משולב",
+"expr": "!!(CASTLE.roomGames['b_cellar']&&CASTLE.roomGames['b_cellar'].mixed)&&(CASTLE.feats||[]).indexOf('r11:basement:cellar_bottle_sort_game')>=0"
+},
+{
+"name": "מרתף: משחק ווסת הלחץ בחדר הדוודים משולב",
+"expr": "!!(CASTLE.roomGames['b_boiler']&&CASTLE.roomGames['b_boiler'].mixed)&&(CASTLE.feats||[]).indexOf('r11:basement:boiler_pressure_game')>=0"
+},
+{
+"name": "מרתף: משחק זוגות כביסה משולב",
+"expr": "!!(CASTLE.roomGames['b_laundry']&&CASTLE.roomGames['b_laundry'].mixed)&&(CASTLE.feats||[]).indexOf('r11:basement:laundry_pairs_game')>=0"
+},
+{
+"name": "מרתף: מטף כיבוי אש במסדרון",
+"expr": "typeof CASTLE.items['r11ext']==='function'&&(CASTLE.feats||[]).indexOf('r11:basement:hall_extinguisher')>=0"
+},
+{
+"name": "מרתף: כד חרס עם גפן ביקב",
+"expr": "typeof CASTLE.items['r11vase']==='function'&&(CASTLE.feats||[]).indexOf('r11:basement:cellar_vine_pot')>=0"
+},
+{
+"name": "מרתף: ערימת בולי עץ וגרזן בחדר הדוודים",
+"expr": "typeof CASTLE.items['r11logs']==='function'&&(CASTLE.feats||[]).indexOf('r11:basement:boiler_log_pile')>=0"
+},
+{
+"name": "מרתף: מנורת שמן מהבהבת במחסן חנוכה",
+"expr": "typeof CASTLE.items['r11lamp']==='function'&&(CASTLE.feats||[]).indexOf('r11:basement:storage_oil_lamp')>=0"
+},
+{
+"name": "מרתף: כיור אבן מטפטף בחדר הכביסה",
+"expr": "typeof CASTLE.items['r11sink']==='function'&&(CASTLE.feats||[]).indexOf('r11:basement:laundry_stone_sink')>=0"
+},
+{
+"name": "מרתף: שטיח מנורה אדום בכספת",
+"expr": "typeof CASTLE.items['r11rug']==='function'&&(CASTLE.feats||[]).indexOf('r11:basement:vault_menorah_rug')>=0"
+},
+{
+"name": "משחק חדר סדר הדורות בגלריה",
+"expr": "typeof CASTLE.roomGames['f2_hall']==='function'&&typeof CASTLE.roomGames['f2_hall'].solveForTest==='function'"
+},
+{
+"name": "פמוטי קיר בחדר השינה",
+"expr": "typeof CASTLE.items['f2sconce']==='function'"
+},
+{
+"name": "מסגרת רקמה בסדנת התפירה",
+"expr": "typeof CASTLE.items['f2hoop']==='function'"
+},
+{
+"name": "תוף מרים בחדר המוזיקה",
+"expr": "typeof CASTLE.items['f2tambourine']==='function'"
+},
+{
+"name": "פיניאטה בחדר המשחקים",
+"expr": "typeof CASTLE.items['f2pinata']==='function'"
+},
+{
+"name": "מנורת ירח בחדר הילדים",
+"expr": "typeof CASTLE.items['f2moonlight']==='function'"
+},
+{
+"name": "מאוורר תקרה בספרייה",
+"expr": "typeof CASTLE.items['f2fan']==='function'"
+},
+{
+"name": "ינשוף במרפסת",
+"expr": "typeof CASTLE.items['f2owl']==='function'"
+},
+{
+"name": "מדף נרות באמבטיה",
+"expr": "typeof CASTLE.items['f2candleshelf']==='function'"
+},
+{
+"name": "עליית גג: משחק קרשים חורקים במדרגות",
+"expr": "!!(CASTLE.roomGames.attic_stairs&&CASTLE.roomGames.attic_stairs.solveForTest&&CASTLE.feats.indexOf('r5:attic:game:attic_stairs')>=0)"
+},
+{
+"name": "עליית גג: משחק נרות המחבוא",
+"expr": "!!(CASTLE.roomGames.attic_secret&&CASTLE.roomGames.attic_secret.solveForTest&&CASTLE.feats.indexOf('r5:attic:game:attic_secret')>=0)"
+},
+{
+"name": "הגניזה: נר נשמה",
+"expr": "!!CASTLE.items.r5_soul&&CASTLE.feats.indexOf('r5:attic:genizah-soulcandle')>=0"
+},
+{
+"name": "המחסן: מכונת תפירה",
+"expr": "!!CASTLE.items.r5_sewing&&CASTLE.feats.indexOf('r5:attic:store-sewingmachine')>=0"
+},
+{
+"name": "אולם החנוכה: סביבון ענק",
+"expr": "!!CASTLE.items.r5_dreidel&&CASTLE.feats.indexOf('r5:attic:main-giantdreidel')>=0"
+},
+{
+"name": "חצר הכניסה: משחק הכוסות",
+"expr": "!!CASTLE.items.r5g_cup&&CASTLE.feats.indexOf('r5:garden:cups')>=0"
+},
+{
+"name": "הפרדס: נדנדת חבל",
+"expr": "!!CASTLE.items.r5g_swing&&CASTLE.feats.indexOf('r5:garden:swing')>=0"
+},
+{
+"name": "גן הוורדים: דבורה מזמזמת",
+"expr": "!!CASTLE.items.r5g_bee&&CASTLE.feats.indexOf('r5:garden:bee')>=0"
+},
+{
+"name": "החממה: קערת דגי זהב",
+"expr": "!!CASTLE.items.r5g_gold&&CASTLE.feats.indexOf('r5:garden:goldfish')>=0"
+},
+{
+"name": "סלון: משחק סביבון מסתובב רשום ופתיר",
+"expr": "typeof CASTLE.roomGames['hall']==='function'&&typeof CASTLE.roomGames['hall'].solveForTest==='function'&&CASTLE.roomGames['hall'].roomId==='hall'"
+},
+{
+"name": "מוסך: משחק מאזניים רשום ופתיר",
+"expr": "typeof CASTLE.roomGames['garage']==='function'&&typeof CASTLE.roomGames['garage'].solveForTest==='function'&&CASTLE.roomGames['garage'].roomId==='garage'"
+},
+{
+"name": "בריכה אדומה: משחק מטבע בקרקעית רשום ופתיר",
+"expr": "typeof CASTLE.roomGames['pool_r']==='function'&&typeof CASTLE.roomGames['pool_r'].solveForTest==='function'&&CASTLE.roomGames['pool_r'].roomId==='pool_r'"
+},
+{
+"name": "בריכה כחולה: משחק נתיבי שחייה רשום ופתיר",
+"expr": "typeof CASTLE.roomGames['pool_b']==='function'&&typeof CASTLE.roomGames['pool_b'].solveForTest==='function'&&CASTLE.roomGames['pool_b'].roomId==='pool_b'"
+},
+{
+"name": "מתייוון: כלי הפרעת קליטה",
+"expr": "typeof CASTLE.roles.sendJam==='function'&&typeof CASTLE.evh.jam==='function'&&CASTLE.feat.roles_tk_jam==='ui'"
+},
+{
+"name": "מארח: כלי סערה לכולם",
+"expr": "typeof CASTLE.roles.sendStorm==='function'&&typeof CASTLE.evh.hstorm==='function'&&CASTLE.feat.roles_host_storm==='ui'"
+},
+{
+"name": "סלון: לוח שחמט",
+"expr": "typeof CASTLE.items['r5Chess']==='function'"
+},
+{
+"name": "הפקה: מתלה תלבושות",
+"expr": "typeof CASTLE.items['r5Rack']==='function'"
+},
+{
+"name": "מוסך: מגבה הידראולי",
+"expr": "typeof CASTLE.items['r5Jack']==='function'"
+},
+{
+"name": "ארכיון: ארון קטלוג",
+"expr": "typeof CASTLE.items['r5Cat']==='function'"
+},
+{
+"name": "בריכה אדומה: כיסא מציל",
+"expr": "typeof CASTLE.items['r5Guard0']==='function'"
+},
+{
+"name": "בריכה כחולה: כיסא מציל",
+"expr": "typeof CASTLE.items['r5Guard1']==='function'"
+},
+{
+"name": "יציאה אדומה: שעון קיר",
+"expr": "typeof CASTLE.items['r5Clock0']==='function'"
+},
+{
+"name": "יציאה כחולה: שעון קיר",
+"expr": "typeof CASTLE.items['r5Clock1']==='function'"
+},
+{
+"name": "סמני סבב 5 קרקע",
+"expr": "CASTLE.feats.filter(function(f){return /^r5:ground:/.test(f)}).length>=6"
+}
+]
