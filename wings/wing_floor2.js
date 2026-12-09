@@ -1010,14 +1010,14 @@ var dreidelSeq=[],dreidelObjs=[];
   })();
   /* 4. משחקים: לוח ניקוד ממוסגר על הקיר הצפוני */
   (function(){
-    hang(8.9,1.75,-33.76,0,1.5,.95,function(c,W,H){
+    hang(8.9,2.1,-33.76,0,1.5,.95,function(c,W,H){
       c.fillStyle='#17352a';c.fillRect(0,0,W,H);c.strokeStyle='rgba(240,240,230,.5)';c.lineWidth=3;c.strokeRect(10,10,W-20,H-20);
       c.textAlign='center';c.fillStyle='#f4ecd0';fitFont(c,'לוח השיאים 🏆',W-80,40);c.fillText('לוח השיאים 🏆',W/2,52);
-      var rows=[['סבתא','340'],['דוד משה','275'],['אבא','120'],['החתול','999*']];rows.forEach(function(r,i){var y=100+i*40;c.strokeStyle='rgba(240,240,230,.25)';c.lineWidth=1;c.beginPath();c.moveTo(34,y+12);c.lineTo(W-34,y+12);c.stroke();
+      var rows=[['סבתא','340'],['דוד משה','275'],['אבא','120'],['החתול','999*']];rows.forEach(function(r,i){var y=92+i*36;c.strokeStyle='rgba(240,240,230,.25)';c.lineWidth=1;c.beginPath();c.moveTo(34,y+12);c.lineTo(W-34,y+12);c.stroke();
         c.fillStyle='#e8e0c0';c.font='bold 26px Arial';c.textAlign='right';c.fillText(r[0],W-40,y);c.textAlign='left';c.fillText(r[1],40,y);});
-      c.textAlign='center';c.fillStyle='rgba(240,230,190,.7)';c.font='16px Arial';c.fillText('* הכדור נעלם מתחת לשידה',W/2,H-22);
+      c.textAlign='center';c.fillStyle='rgba(240,230,190,.7)';c.font='15px Arial';c.fillText('* הכדור נעלם מתחת לשידה',W/2,H-12);
     },380,240,mWalnut);
-    decoy(8.9,1.75,-33.6,.7,['לוח השיאים: סבתא מובילה בפער, והחתול רשום עם 999 בלי שאף אחד ראה אותו משחק 🏆','"הכוכבית" אומרת הכול: ככה זה כשהשיא נקבע בלילה כשכולם ישנים.']);
+    decoy(8.9,2.1,-33.6,.7,['לוח השיאים: סבתא מובילה בפער, והחתול רשום עם 999 בלי שאף אחד ראה אותו משחק 🏆','"הכוכבית" אומרת הכול: ככה זה כשהשיא נקבע בלילה כשכולם ישנים.']);
   })();
 })();
 })();
