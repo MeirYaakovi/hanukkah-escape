@@ -609,6 +609,11 @@ async def main():
                 try:ok=await E(A,"(function(){return !!("+t['expr']+");})()")
                 except Exception as ex:ok=False
                 check('ריצה 12: '+t['name'],ok,t['expr'][:80])
+        # ---- ציד #4 סבב 8: שמות שחקנים עם אותיות לטיניות/ספרות/פיסוק מבודדים כיווניות (בלי זה "Dan (3)!" מוצג "!Dan (3)")
+        await E(A,"__dbg.setP('rxbidi',{name:'Dan (3)!',emoji:'🦊',pts:3,seen:Date.now(),lg:[]});__dbg.refresh();document.getElementById('bLead').click()");await A.wait_for_timeout(500)
+        nm=await E(A,"(function(){var r=[].slice.call(document.querySelectorAll('#leadList .nm')).map(function(e){return e.textContent;}).filter(function(t){return t.indexOf('Dan (3)!')>=0;});return r[0]||''})()")
+        check('דירוג: שם עם פיסוק לטיני עטוף בבידוד כיווניות',nm.startswith('\u2068') and '\u2069' in nm,repr(nm))
+        await E(A,"document.querySelectorAll('.modal').forEach(function(m){m.classList.remove('open');})")
         check('אין שגיאות JS',len(errs)==0,errs)
         check('אין אזהרות קונסול (למשל אטלס מלא: שלט שנעלם)',len(warns)==0,sorted(set(warns))[:6])
         await b.close()
