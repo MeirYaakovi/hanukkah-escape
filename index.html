@@ -732,7 +732,7 @@ var batteryMesh=new THREE.Group();
 (function(){var b1=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.2,12),mat(0xc9ced6,.3,.8));b1.rotation.z=Math.PI/2;batteryMesh.add(b1);var b2=new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.052,0.08,12),mat(0x2e9d5b,.5));b2.rotation.z=Math.PI/2;b2.position.x=0.06;batteryMesh.add(b2);})();
 batteryMesh.position.set(-1.6,0.06,1.6);batteryMesh.rotation.y=0.8;scene.add(batteryMesh);
 var itemHits=[];
-function mkHit(item,x,y,z,r){var m=new THREE.Mesh(new THREE.SphereGeometry(r,8,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));m.position.set(x,y,z);m.userData.item=item;scene.add(m);itemHits.push(m);return m;}
+function mkHit(item,x,y,z,r){var m=new THREE.Mesh(new THREE.SphereGeometry(r,8,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));m.position.set(x,y,z);m.userData.item=item;m.layers.set(1);scene.add(m);itemHits.push(m);return m;}
 var bookHit=mkHit('key',3.5,1.46,-0.9,0.3),batHit=mkHit('battery',-1.6,0.1,1.6,0.3);
 var DECOYS=[
  {p:[-3.55,1.0,1.2],m:['על הקיר תלוי ציור של סופגנייה עם שפם 🍩','מתחת לציור כתוב בטעות: "הפך נמצא בחדר הבא"… מישהו סתם צחק עליכם.']},
@@ -1551,7 +1551,7 @@ for(var sn=1;sn<=8;sn++){
   var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.6}));
   halo.scale.set(1.3,1.3,1);halo.position.set(spp[0],spp[1]-0.15,spp[2]);scene.add(halo);
   var hit=new THREE.Mesh(new THREE.SphereGeometry(sn===8?1.3:0.85,8,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
-  hit.position.set(spp[0],sn===8?1.2:spp[1]-0.7,spp[2]);hit.userData.stage=sn;scene.add(hit);hitList.push(hit);
+  hit.position.set(spp[0],sn===8?1.2:spp[1]-0.7,spp[2]);hit.userData.stage=sn;hit.layers.set(1);scene.add(hit);hitList.push(hit);
   stations[sn]={marker:mk,halo:halo,state:'open'};
 }
 function setMarker(n,state){var s=stations[n];if(s.state===state)return;s.state=state;s.marker.material.map=markerTex(n,state);s.marker.material.needsUpdate=true;}
@@ -2278,7 +2278,7 @@ function mkJoy(root,cb){
 }
 mkJoy($('joyL'),function(x,y){mx=x;my=y;});
 mkJoy($('joyR'),function(x,y){lx=x;ly=y;});
-var ray=new THREE.Raycaster(),lookId=null,px=0,py=0,sx=0,sy=0,st0=0;
+var ray=new THREE.Raycaster();ray.layers.enable(1);var lookId=null,px=0,py=0,sx=0,sy=0,st0=0;
 function interact(cx,cy){
   if(STAGE_MODE||!started)return;
   if(visiting){toast('אתם אורחים בחדר הזה 🚪');return;}

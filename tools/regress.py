@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 REPO=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOCK=open(os.path.join(REPO,'tools','mock_mqtt.js'),encoding='utf8').read()
 WINGS='--wings' in sys.argv
-HOOK=("window.__dbg={me:function(){return me;},players:function(){return Object.keys(players);},pos:function(){return Object.keys(posMap);},"
+HOOK=("window.__dbg={hitsHidden:function(){return hitList.length>0&&itemHits.concat(hitList).every(function(h){return !h.layers.test(camera.layers)&&h.layers.test(ray.layers);});},me:function(){return me;},players:function(){return Object.keys(players);},pos:function(){return Object.keys(posMap);},"
  "av:function(){return Object.keys(avatars).filter(function(k){return avatars[k].g.visible;});},phase:function(){return fin.phase;},"
  "team:function(id){return teamOf(id);},candles:function(){return candleOwners();},"
  "solveN:function(n){openPuzzle(n);solve();},rc:function(id){openRoomChallenge(id);solveRoom();},rcCount:function(){return rcCount();},"
@@ -98,8 +98,11 @@ async def main():
         check('רשימת השקיפות לא כוללת אווטארים ו-NPC שזזים',await E(A,"__dbg.ghostMoving()")==0,await E(A,"__dbg.ghostMoving()"))
         # שחקן בחדר אחר לא נראה
         await E(B,"travelTo&&0") if False else None
+        check('ביצועים: כדורי הלחיצה השקופים לא נשלחים לציור (שכבה 1) אבל עדיין לחיצים', await E(A,"__dbg.hitsHidden()")==True)
         # ---- שיפורי אגפים (רץ רק עם --wings)
         if WINGS:
+            for _g in ('g_firefly','g_sparrow','g_swallows'):
+                check('גן: לחיצה על '+_g+' לא זורקת שגיאה (gt לא מוגדר)', await E(A,"(function(){try{CASTLE.items['"+_g+"']({userData:{}});return 'ok';}catch(e){return String(e);}})()")=='ok',_g)
             fe=await E(A,"(window.CASTLE&&CASTLE.feats)||[]")
             check('אגפים: נרשמו לפחות 40 שיפורים',len(fe)>=40,len(fe))
             for pre in ['basement','floor2','attic','garden','furnish']:
