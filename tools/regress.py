@@ -699,6 +699,9 @@ async def main():
         n7=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net7.py')],capture_output=True,text=True,timeout=1800)
         n7f=[l for l in n7.stdout.splitlines() if l.startswith('FAIL')]
         check('רשת: כל בדיקות regress_net7 עברו (אירוע מארח לא מתנגן כפול אצל המארח בגלל הד השרת)',n7.returncode==0 and not n7f,n7f[:6] or (n7.stdout[-300:]+n7.stderr[-300:]))
+        n8=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net8.py')],capture_output=True,text=True,timeout=1800)
+        n8f=[l for l in n8.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net8 עברו (הקמה מחדש של קבוצה ממכשיר חדש לא מאפסת התקדמות של שחקנים קיימים)',n8.returncode==0 and not n8f,n8f[:6] or (n8.stdout[-300:]+n8.stderr[-300:]))
         # ---- חידות: נרמול תשובות, מספרים, תרגילי חישוב, קטלוג מארח, שחרור זיכרון (ציד #5)
         check('חידות: ״הפיל״ מתקבל כ״פיל״ וסימני פיסוק מתעלמים',await E(A,"__dbg.ansOK(['פיל'],'הפיל')&&__dbg.ansOK(['פיל'],'פִּיל!')&&__dbg.ansOK(['פיל'],' (פיל) ')"))
         check('חידות: מילה שונה או קצרה לא מתקבלת',not await E(A,"__dbg.ansOK(['פיל'],'פילים')||__dbg.ansOK(['פיל'],'ה')||__dbg.ansOK(['פיל'],'')"))
@@ -723,7 +726,9 @@ async def main():
         ci=await E(A,"POOL.findIndex(function(p){return p.type==='choice';})")
         await E(A,f"[].filter.call(document.querySelectorAll('#catBody button'),b=>b.textContent==='{ci+1}')[0].click()");await A.wait_for_timeout(200)
         want=await E(A,f"POOL[{ci}].opts[POOL[{ci}].ans]")
-        check('קטלוג מארח: תשובת בחירה מוצגת כטקסט ולא כמספר',('תשובה: '+want) in await E(A,"document.querySelector('#catBody').textContent"),want)
+        cbt=await E(A,"document.querySelector('#catBody').textContent")
+        if want is None:check('קטלוג מארח: תשובות החידות חתומות ולא מוצגות בקטלוג',('תשובה: ' not in cbt),cbt[:120])  # אחרי החתימה אין ans בדף
+        else:check('קטלוג מארח: תשובת בחירה מוצגת כטקסט ולא כמספר',('תשובה: '+want) in cbt,want)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         check('שחרור זיכרון: disposeObj משחרר גיאומטריה, חומר ומרקם',await E(A,"__dbg.disp()")==3)
         if WINGS:check('אגף המרתף: אין אזהרת atlas full (שלט שנחתך)',len(warns)==0,warns)
