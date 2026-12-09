@@ -450,7 +450,7 @@ function exitRoom(id,s,mainCol,hex,teamTxt){
   bx(R,.06,1.3,2.5,M(0x15151a,.5,.4),X(-3.48),1.95,-1.0);
   [-1.1,1.1].forEach(function(z){rod(R,X(-3.44),2.55,z-.0-1.0,X(-3.44),3.1,z-1.0,.01,IRON,4);});
   /* --- מתלה מעילים --- */
-  var ck=grp(R,X(-3.15),0,.45,ry0);cy(ck,.2,.22,.04,M(0x222,.6),0,.02,0,null,14);cy(ck,.025,.025,1.85,wd,0,.95,0,null,8);for(var h=0;h<6;h++){var a=h*1.05;rod(ck,0,1.7,0,Math.cos(a)*.18,1.84,Math.sin(a)*.18,.012,wd,5);sp(ck,.02,.02,.02,BRASS,Math.cos(a)*.18,1.85,Math.sin(a)*.18);}
+  var ck=grp(R,X(-3.15),0,-2.65,ry0);cy(ck,.2,.22,.04,M(0x222,.6),0,.02,0,null,14);cy(ck,.025,.025,1.85,wd,0,.95,0,null,8);for(var h=0;h<6;h++){var a=h*1.05;rod(ck,0,1.7,0,Math.cos(a)*.18,1.84,Math.sin(a)*.18,.012,wd,5);sp(ck,.02,.02,.02,BRASS,Math.cos(a)*.18,1.85,Math.sin(a)*.18);}
   [[0.9,mainCol],[3.2,0xe8e0d0],[5.1,0x2a3a5a]].forEach(function(p){var a=p[0];sp(ck,.12,.3,.07,FAB(p[1]),Math.cos(a)*.18,1.5,Math.sin(a)*.18,[0,-a,0]);});sp(ck,.12,.08,.12,FAB(mainCol),0,1.88,0);
   /* --- מתקן מים --- */
   var wc=grp(R,cx+(s<0?1.7:-1.7),0,-3.15,0);bx(wc,.34,.9,.34,M(0xe8e8ee,.5),0,.45,0);cy(wc,.14,.14,.35,M(0x6ab8e8,.2,.1),0,1.12,0,null,16);sp(wc,.14,.06,.14,M(0x6ab8e8,.2,.1),0,1.3,0);bx(wc,.06,.04,.04,M(0x3a8ad8,.4),0,.8,.18);bx(wc,.06,.04,.04,M(0xd83a3a,.4),.1,.8,.18);
