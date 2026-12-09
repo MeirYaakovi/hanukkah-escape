@@ -87,7 +87,7 @@ reg('roof_moon','attic_roof');
   B(0x4a2e18,x,y+1.45,z+.03,.86,1.5,.06);B(0x6a4426,x,y+2.24,z+.04,.7,.12,.06);
   var gl=new T.Mesh(GP,new T.MeshStandardMaterial({map:C.canvasTex(128,256,function(c,w,h){var gr=c.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#7a8a96');gr.addColorStop(.5,'#c8d2d8');gr.addColorStop(1,'#5a6a76');c.fillStyle=gr;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,230,170,.25)';c.beginPath();c.arc(w*.7,h*.3,24,0,6.3);c.fill();}),roughness:.15,metalness:.6}));
   gl.scale.set(.7,1.3,1);gl.position.set(x,y+1.45,z+.07);G.add(gl);
-  var sheet=B(0xd8d2c0,x,y+1.5,z+.1,.95,1.7,.04);sheet.material=new T.MeshStandardMaterial({color:0xd8d2c0,roughness:1});
+  var sheet=B(0xd8d2c0,x,y+1.5,z+.1,.95,1.7,.04);sheet.material=new T.MeshStandardMaterial({map:C.canvasTex(128,256,function(c,w,h){var i,g;c.fillStyle='#cfc8b4';c.fillRect(0,0,w,h);for(i=0;i<w;i++){var k=Math.sin(i/w*Math.PI*7.5+Math.sin(i*.09)*1.2);c.fillStyle=k>0?'rgba(255,250,235,'+(k*.22)+')':'rgba(70,55,35,'+(-k*.3)+')';c.fillRect(i,0,1,h);}g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(60,45,25,.35)');g.addColorStop(.18,'rgba(0,0,0,0)');g.addColorStop(.85,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(50,38,20,.4)');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(60,45,25,.28)';for(i=0;i<9;i++){c.beginPath();c.arc(i*w/8,h-2,w/16,0,Math.PI);c.fill();}}),color:0xffffff,roughness:1});
   var st=0,t0=0;
   C.items.at4_mirror=function(){
     if(st===0){st=1;t0=-1;C.sfx('pick');if(once('at4_mirror',5,'🪞 הסדין נשמט ומאחוריו מראה עתיקה. מישהו מביט בכם בחזרה, זה רק אתם עם אבק על הכובע.'))return;}
