@@ -1707,6 +1707,15 @@ function updateAvatars(dt,t){
 /* ================= UI HELPERS ================= */
 var toastEl=$('toast'),toastT=0;
 function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('show');},Math.min(9000,Math.max(3200,1800+String(t).length*70)));}
+/* RTL: סימן + או − לפני ספרה בתוך טקסט עברי מוצג אחרי המספר ("150+"). סימן LRM לפניו מחזיר אותו למקומו */
+var SIGNRE=/(?<![‎\d])([+−])(?=\d)/g;
+function fixSigns(n){
+  if(!n)return;
+  if(n.nodeType===3){var v=n.nodeValue;if(v&&SIGNRE.test(v)){SIGNRE.lastIndex=0;n.nodeValue=v.replace(SIGNRE,'‎$1');}SIGNRE.lastIndex=0;return;}
+  if(n.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA|INPUT|CANVAS)$/.test(n.nodeName))return;
+  for(var c=n.firstChild;c;c=c.nextSibling)fixSigns(c);
+}
+try{fixSigns(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')fixSigns(m.target);else m.addedNodes.forEach(fixSigns);});}).observe(document.body,{childList:true,characterData:true,subtree:true});}catch(e){}
 function openM(id){$(id).classList.add('open');}
 function closeM(id){$(id).classList.remove('open');if(id==='pz')clearT();else if(id==='fgame')fgClear();}
 /* סגירה יזומה בלבד: ESC או לחיצה מחוץ לחלון */
