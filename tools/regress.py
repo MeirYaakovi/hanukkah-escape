@@ -719,6 +719,22 @@ async def main():
                 check('ריצה 25: הוקי evh ותפקידים',await E(B,"['r25shake','r25haze','r25stars','r25clap'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendShake','sendHaze','sendStars','sendClap','chime','drip'].every(function(f){return typeof CASTLE.roles25[f]=='function'})"))
             else:
                 check('ריצה 25: קבצי האגפים ריקים — נדלגים (השדרוגים לא נשמרו)',True)
+            # ---- ריצה 26 (בנאי שעתי): 34 שדרוגים
+            for pre,n in [('basement',6),('floor2',6),('attic',6),('garden',6),('ground',6),('roles',4)]:
+                check('ריצה 26: '+pre+' feats',await E(B,f"Object.keys(CASTLE.feat).filter(function(k){{return k.indexOf('{pre}_r26_')===0;}}).length>={n}"))
+            check('ריצה 26: פריטים לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^(b26_|f26_|a26_|g26_|h26_)/.test(k);});if(ks.length<20)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r26force=true")
+            for gid in ['b_storage','basement_hall','f2_master','f2_lib','attic_stairs','attic_main','g_orchard','g_court','pool_b','exit_r']:
+                check(f'ריצה 26: משחק {gid} נרשם',await E(B,f"typeof CASTLE.roomGames['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t26_{gid}';document.body.appendChild(b);window.__w26_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w26_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t26_{gid}'))")
+                try:await B.wait_for_function(f"window.__w26_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 26: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w26_{gid}")!=None)
+                await E(B,f"document.getElementById('t26_{gid}').remove()")
+            await E(B,"CASTLE.r26force=false")
+            check('ריצה 26: הוקי evh ותפקידים',await E(B,"['r26ducks','r26balloons'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendDucks','sendBalloons'].every(function(f){return typeof CASTLE.roles26[f]=='function'})"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
             myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
             check('ריצה 6: נר כבה/מנגינה לא זורקים',await E(B,f"(function(){{try{{CASTLE.evh.candle6({{t:'{ot6}',r:3}});CASTLE.evh.candle6({{t:'{myt6}',r:3}});CASTLE.evh.hmusic6({{}});return true;}}catch(e){{return false;}}}})()"))
