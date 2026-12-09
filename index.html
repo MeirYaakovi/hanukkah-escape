@@ -311,7 +311,7 @@ var QUEST=[null,
 
 /* ================= STATE ================= */
 var me={id:null,name:'',emoji:EMOJIS[0],tier:'kid',look:{sk:0,co:0,h:1},pts:0,solved:{},w:0,h:0,bonus:false,inv:{},dig:{},sab:2,jt:0,fd:null,fr:null};
-var players={},cfg={},fin={phase:'idle'},votes={},posMap={};
+var players={},cfg={},fin={phase:'idle'},votes={},posMap={},stageEp=null;
 var started=false,dirty=true;
 
 function rosterRaw(){
@@ -531,6 +531,8 @@ function onMsg(t,s){
     /* המארח שמר הגדרה בשרת חלופי ואחרי החזרה לשרת הבית מגיעה משם הודעת הגדרות שמורה ישנה (חותמת cts קטנה יותר): לא נותנים לה לדרוס, ומפרסמים מחדש */
     if(cfgMine&&s&&Date.now()-connectedAt<6000&&(cfg.cts||0)<(cfgMine.cts||0)){cfg=cfgMine;pub('s/cfg',cfg,true);}
     cfgRecv++;if(cfg.gname&&gkey)lsSet('cfgbak_'+gkey,cfg);
+    /* המסך המשותף (טלוויזיה) אין לו שם שחקן, ולכן לא עבר את הבדיקה שלמטה: אם הוא היה מנותק כשהמארח איפס, נשארו אצלו שחקנים, נרות והצבעות ישנים. מזהים עידן חדש גם אצלו */
+    if(STAGE_MODE&&typeof cfg.epoch==='number'&&cfg.epoch>=1e12&&stageEp!==cfg.epoch){stageEp=cfg.epoch;purgeOldEpoch();dirty=true;}
     if(cfg.epoch&&me.name&&lsGet('epoch_'+gkey)!==cfg.epoch){if(cfg.rb){lsSet('epoch_'+gkey,cfg.epoch);dirty=true;return;}purgeOldEpoch();var had=me.pts>0||Object.keys(me.solved).length>0;lsSet('epoch_'+gkey,cfg.epoch);if(had){resetLocal();saveMe();}}
   }else if(a[1]==='fin'){
     var nf=s?JSON.parse(s):{phase:'idle'};
