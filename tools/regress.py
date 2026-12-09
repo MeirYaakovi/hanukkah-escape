@@ -630,6 +630,22 @@ async def main():
                 await E(B,f"document.getElementById('t17_{gid}').remove()")
             await E(B,"CASTLE.r6force=false;CASTLE.r7force=false;CASTLE.r13force=false;CASTLE.r17force=false")
             check('ריצה 17: הוקי evh ותפקידים',await E(B,"['r17ring','r17cold','r17conf','r17maoz'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendRing','sendCold','sendConfetti','sendMaoz','uiClick','hoot','setOwl'].every(function(f){return typeof CASTLE.roles17[f]=='function'})"))
+            # ---- ריצה 22 (בנאי שעתי): 35 שדרוגים
+            for f in ['basement_r22_mirror', 'basement_r22_moonwin', 'basement_r22_frog', 'basement_r22_horse', 'basement_r22_crystal', 'basement_r22_game_binarycandles', 'basement_r22_game_coalnim', 'floor2_r22_fishtank', 'floor2_r22_fan', 'floor2_r22_fern', 'floor2_r22_harp', 'floor2_r22_shootstar', 'floor2_r22_game_heavyball', 'floor2_r22_game_series', 'attic_r22_doorbell', 'attic_r22_sufganiya', 'attic_r22_shofar', 'attic_r22_compass', 'attic_r22_cowl', 'attic_r22_loft-cross', 'attic_r22_secret-jugs', 'garden_r22_chess', 'garden_r22_swan', 'garden_r22_arch', 'garden_r22_flytrap', 'garden_r22_picnic', 'garden_r22_game_flood', 'garden_r22_game_gardenpath', 'ground_r22_garage_spingame', 'ground_r22_studio_reel', 'ground_r22_pool_r_flamingo', 'ground_r22_exit_r_pigeon', 'roles_r22_tk_call', 'roles_r22_host_spin', 'roles_r22_host_breath']:
+                check('ריצה 22: feat '+f,await E(B,f"!!CASTLE.feat['{f}']"))
+            for it in ['b22_mirror', 'b22_moonwin', 'b22_frog', 'b22_horse', 'b22_crystal', 'f22_fishtank', 'f22_fan', 'f22_fern', 'f22_harp', 'f22_shootstar', 'a22_doorbell', 'a22_sufganiya', 'a22_shofar', 'a22_compass', 'a22_cowl', 'g22_chess', 'g22_swan', 'g22_arch', 'g22_flytrap', 'g22_picnic', 'r22_reel', 'r22_flamingo', 'r22_pigeon']:
+                check('ריצה 22: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r22force=true")
+            for gid in ['b_storage', 'b_boiler', 'f2_nurs', 'f2_games', 'attic_loft', 'attic_secret', 'g_pond', 'g_veg', 'garage']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t15_{gid}';document.body.appendChild(b);window.__w15_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w15_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t15_{gid}'))")
+                try:await B.wait_for_function(f"window.__w15_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 22: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w15_{gid}")!=None)
+                await E(B,f"document.getElementById('t15_{gid}').remove()")
+            await E(B,"CASTLE.r22force=false")
+            check('ריצה 22: הוקי evh ותפקידים',await E(B,"['r22call','r22spin','r22breath'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendCall','sendSpin','sendBreath'].every(function(f){return typeof CASTLE.roles22[f]=='function'})"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
             myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
             check('ריצה 6: נר כבה/מנגינה לא זורקים',await E(B,f"(function(){{try{{CASTLE.evh.candle6({{t:'{ot6}',r:3}});CASTLE.evh.candle6({{t:'{myt6}',r:3}});CASTLE.evh.hmusic6({{}});return true;}}catch(e){{return false;}}}})()"))
