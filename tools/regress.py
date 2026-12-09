@@ -754,6 +754,22 @@ async def main():
                 await E(B,f"document.getElementById('t27_{gid}').remove()")
             await E(B,"CASTLE.r27force=false")
             check('ריצה 27: הוקי evh ותפקידים',await E(B,"['r27fly','r27parade'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendFly','sendParade'].every(function(f){return typeof CASTLE.roles27[f]=='function'})"))
+            # ---- ריצה 28 (בנאי שעתי): 38 שדרוגים
+            for f in ['basement_r28_game_dreidelmem', 'basement_r28_game_coinpurse', 'basement_r28_apples', 'basement_r28_gears', 'basement_r28_key', 'basement_r28_fireflies', 'basement_r28_ship', 'floor2_r28_game_oddtoy', 'floor2_r28_game_alarmset', 'floor2_r28_mailbox', 'floor2_r28_ring', 'floor2_r28_candle', 'floor2_r28_fabric', 'floor2_r28_jar', 'attic_r28_game_tailor-river', 'attic_r28_game_egg-rotate', 'attic_r28_press', 'attic_r28_lantern', 'attic_r28_dog', 'attic_r28_vane', 'attic_r28_cradle', 'garden_r28_game_five-bees', 'garden_r28_game_duck-bridge', 'garden_r28_barrow', 'garden_r28_hive', 'garden_r28_bubbles', 'garden_r28_sunflower', 'garden_r28_donkey', 'ground_r28_game_poollamps', 'ground_r28_game_slidepuzzle', 'ground_r28_tower_owl', 'ground_r28_studio_popcorn', 'ground_r28_garage_jack', 'ground_r28_exit_r_gumball', 'roles_r28_tk_web', 'roles_r28_host_rainbow', 'roles_r28_snd_crickets', 'roles_r28_snd_rustle']:
+                check('ריצה 28: feat '+f,await E(B,f"!!CASTLE.feat['{f}']"))
+            for it in ['b28_apples', 'b28_gears', 'b28_key', 'b28_fireflies', 'b28_ship', 'f28_mailbox', 'f28_ring', 'f28_candle', 'f28_fabric', 'f28_jar', 'a28_press', 'a28_lantern', 'a28_dog', 'a28_vane', 'a28_cradle', 'g28_barrow', 'g28_hive', 'g28_bubbles', 'g28_sunflower', 'g28_donkey', 'r28_owl', 'r28_popcorn', 'r28_jack', 'r28_gumball']:
+                check('ריצה 28: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r28force=true")
+            for gid in ['b_storage', 'b_secret', 'f2_nurs', 'f2_master', 'attic_main', 'attic_loft', 'g_rose', 'g_pond', 'pool_r', 'exit_r']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t28_{gid}';document.body.appendChild(b);window.__w28_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w28_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t28_{gid}'))")
+                try:await B.wait_for_function(f"window.__w28_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 28: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w28_{gid}")!=None)
+                await E(B,f"document.getElementById('t28_{gid}').remove()")
+            await E(B,"CASTLE.r28force=false")
+            check('ריצה 28: הוקי evh ותפקידים',await E(B,"['r28web','r28rainbow'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendWeb','sendRainbow','crickets','rustle'].every(function(f){return typeof CASTLE.roles28[f]=='function'})"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
             myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
             check('ריצה 6: נר כבה/מנגינה לא זורקים',await E(B,f"(function(){{try{{CASTLE.evh.candle6({{t:'{ot6}',r:3}});CASTLE.evh.candle6({{t:'{myt6}',r:3}});CASTLE.evh.hmusic6({{}});return true;}}catch(e){{return false;}}}})()"))
