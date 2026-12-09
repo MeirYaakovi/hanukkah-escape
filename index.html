@@ -278,8 +278,13 @@ function norm(s){return String(s||'').replace(/[֑-ׇ]/g,'').replace(/[\s"'׳״.
 /* נרמול תשובות לחידות בלבד (לא משמש למפתחות קבוצה/שחקן): ללא ניקוד, רווחים וסימני פיסוק, אותיות סופיות ואותיות לועזיות קטנות */
 function normAns(s){return String(s||'').toLowerCase().replace(/[֑-ׇ]/g,'').replace(/[\s"'`´’‘”“׳״.,;:!?()\[\]\-–—_]/g,'').replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ');}
 var LS='hnk9_';
-function lsGet(k){try{return JSON.parse(localStorage.getItem(LS+k));}catch(e){return null;}}
-function lsSet(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}}
+/* שמירה כפולה: localStorage + עוגייה (לשדות קריטיים) כדי שדפדפנים/וובויו שמנקים אחסון לא ישכחו קבוצה וסיסמה */
+var CK={sess:1};
+function ckGet(k){try{var m=document.cookie.match(new RegExp('(?:^|; )'+LS+k+'=([^;]*)'));return m?JSON.parse(decodeURIComponent(m[1])):null;}catch(e){return null;}}
+function ckSet(k,v){try{document.cookie=LS+k+'='+encodeURIComponent(JSON.stringify(v))+';max-age=31536000;path=/;SameSite=Lax';}catch(e){}}
+function lsGet(k){var v=null;try{v=JSON.parse(localStorage.getItem(LS+k));}catch(e){}if(v==null&&CK[k]){v=ckGet(k);if(v!=null){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}}}return v;}
+function lsSet(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}if(CK[k])ckSet(k,v);}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 
 /* ================= DATA ================= */
 var HEB=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני'];
@@ -407,6 +412,8 @@ function pub(rel,obj,retain){
 }
 function rawPub(rel,obj,retain){try{mq.publish(P+'/'+rel,obj==null?'':JSON.stringify(obj),{qos:retain?1:0,retain:!!retain});}catch(e){}}
 function flushOutbox(){var o=outbox;outbox={};Object.keys(o).forEach(function(rel){rawPub(rel,o[rel],true);});}
+/* רענון הודעות שמורות כל 8 דקות: שרתים ציבוריים מוחקים הודעות שמורות ישנות, ופרסום מחדש מאריך את חייהן */
+setInterval(function(){if(!started||!netOK||!P)return;try{if(cfg&&cfg.gname)pub('s/cfg',cfg,true);if(fin&&fin.phase&&fin.phase!=='idle')pub('s/fin',fin,true);if(me&&me.name)saveMe();}catch(e){}},480000);
 function setGroup(g,p){gname=g.trim();gpass=p;gkey=h32(norm(gname)+'|'+p)+h32(p+'#'+norm(gname));P='hnk26/g'+gkey;}
 function resetNet(){if(mq){mq.__lost=true;try{mq.end(true);}catch(e){}}mq=null;netOK=false;}
 function netConnect(){
@@ -1910,9 +1917,10 @@ function sealOK(st,canon){
   if(!st||!st.ah)return false;var i=st.ah.indexOf(sha256hex(st.s+'|'+canon));if(i<0)return false;
   if(st.wk&&st.wk[i]){var w=sealDec(st.wk[i],st.s+'|'+canon);if(w)st.why=w;}return true;
 }
+function sealText(st,v){var n=normAns(v);if(!n)return false;return sealOK(st,n)||sealOK(st,stripHe(n))||sealOK(st,'ה'+n);}
 var R_TYPES={
- text:function(box,st){inputRow(box,'התשובה',false,function(v){if(sealOK(st,norm(v)))solve();else{wrong();}});},
- num:function(box,st){inputRow(box,'מספר',true,function(v){var x=parseInt(String(v).replace(/[^\d-]/g,''),10);if(sealOK(st,String(x)))solve();else wrong();});},
+ text:function(box,st){inputRow(box,'התשובה',false,function(v){if(sealText(st,v))solve();else{wrong();}});},
+ num:function(box,st){inputRow(box,'מספר',true,function(v){var x=parseNum(v);if(!isNaN(x)&&sealOK(st,String(x)))solve();else wrong();});},
  choice:function(box,st){var o=el('div','opts');st.opts.forEach(function(t,i){var b=el('button','opt',t);b.addEventListener('click',function(){if(sealOK(st,String(i)))solve();else wrong();});o.appendChild(b);});box.appendChild(o);},
  order:function(box,st){
   if(!cur.sh)cur.sh=shuf(st.items,Math.random);var seq=[];
@@ -2225,7 +2233,7 @@ function tkRender(){
 }
 function tkCool(net){if(net&&!netOK){$('tkMsg').textContent='אין חיבור כרגע, הפעולה לא נשלחה ולא נוצלה. נסו שוב בעוד רגע.';return true;}if(Date.now()-lastTk<30000){$('tkMsg').textContent='חכו '+Math.ceil((30000-(Date.now()-lastTk))/1000)+' שניות.';return true;}lastTk=Date.now();return false;}
 $('tkb').addEventListener('click',function(){if(!iAmTraitor())return;$('tkMsg').textContent='';tkRender();openM('tkm');});
-$('logout').addEventListener('click',function(){try{localStorage.removeItem(LS+'sess');}catch(e){}location.reload();});
+$('logout').addEventListener('click',function(){try{localStorage.removeItem(LS+'sess');document.cookie=LS+'sess=;max-age=0;path=/';}catch(e){}location.reload();});
 
 /* ================= HOST ================= */
 function hostMsg(t){$('hostMsg').textContent=t;}
@@ -2531,12 +2539,17 @@ function groupStep(mode){
       if(tries<BROKERS.length-1){tries++;bi++;gm.textContent='בודק שרת אחר…';resetNet();cfg={};players={};onReady=ready;netConnect();return;}
       var bak=lsGet('cfgbak_'+gkey);
       if(bak&&bak.gname){cfg=bak;pub('s/cfg',cfg,true);gm.textContent='';}
-      else{gm.textContent='הקבוצה לא נמצאה או שהסיסמה שגויה. אם יצרתם אותה במכשיר אחר, כנסו ממנו קודם.';resetNet();return;}
+      else{
+        /* השרת הציבורי מחק את ההודעה השמורה (קורה בשרתים חינמיים). אם השם והסיסמה נכונים, מאפשרים להקים את הקבוצה מחדש בלי לאבד התקדמות: עידן קבוע, כך שכל המכשירים מסכימים ושום דבר לא מתאפס */
+        var rev=false;try{rev=confirm('הקבוצה לא נמצאה בשרת (ייתכן שהשרת הציבורי מחק אותה). אם השם והסיסמה נכונים, ללחוץ אישור כדי להקים אותה מחדש עם אותם פרטים. ההתקדמות לא תימחק.');}catch(e){}
+        if(rev){cfg={gname:gname,epoch:lsGet('epoch_'+gkey)||1};pub('s/cfg',cfg,true);gm.textContent='';}
+        else{gm.textContent='הקבוצה לא נמצאה או שהסיסמה שגויה. אם הסיסמה נכונה, אשרו הקמה מחדש.';resetNet();return;}
+      }
     }
     lsSet('bi_'+gkey,bi%BROKERS.length);homeBi=bi%BROKERS.length;
     if(mode==='new'){
       if(cfg.gname){gm.textContent='כבר קיימת קבוצה כזו. עברו ל"הצטרפות לקבוצה".';resetNet();return;}
-      cfg={gname:gname,epoch:nowT()};pub('s/cfg',cfg,true);
+      cfg={gname:gname,epoch:lsGet('epoch_'+gkey)||nowT()};pub('s/cfg',cfg,true);
     }
     lsSet('sess',Object.assign(lsGet('sess')||{},{g:gname,p:gpass}));
     gm.textContent='';$('step1').style.display='none';

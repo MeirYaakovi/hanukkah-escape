@@ -5,7 +5,7 @@
 import json,glob,hashlib,secrets,sys,base64,random,re
 SRC=sys.argv[1] if len(sys.argv)>1 else '/home/claude/private_stages'
 def norm(s):
-    s=re.sub(r'[֑-ׇ]','',str(s));s=re.sub(r'[\s"\'׳״.,!?\-]','',s)
+    s=re.sub(r'[֑-ׇ]','',str(s).lower());s=re.sub(r'[\s"\'`´’‘”“׳״.,;:!?()\[\]\-–—_]','',s)
     return s.replace('ך','כ').replace('ם','מ').replace('ן','נ').replace('ף','פ').replace('ץ','צ')
 def H(x):return hashlib.sha256(x.encode('utf8')).hexdigest()
 def ks(key,n):

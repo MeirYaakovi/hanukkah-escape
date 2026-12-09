@@ -5,8 +5,11 @@ const src=fs.readFileSync(path.join(__dirname,'..','wings','wing_puzzles.js'),'u
 const a=src.indexOf('/*PZH-BEGIN*/'),b=src.indexOf('/*PZH-END*/');
 const cs=src.indexOf('function check('),ce=src.indexOf('/* ===== נתוני החידות');
 if(a<0||b<0||cs<0||ce<0){console.log('FAIL לא נמצאו בלוקי הנרמול/הבדיקה');process.exit(1);}
-var A={};
-eval(src.slice(a,b)+src.slice(cs,ce)+';global.nz=nz;global.hsh=hsh;global.check=check;global.setA=function(k,v){A[k]=v;};');
+var SEAL={},C={me:{inv:{}},sha256:function(x){return require('crypto').createHash('sha256').update(x,'utf8').digest('hex');}};
+function inv(){return C.me.inv;}
+eval(src.slice(a,b)+src.slice(cs,ce)+';global.nz=nz;global.check=check;');
+function hsh(c){return c;}
+function setA(k,v){SEAL[k]={s:'t',ah:v.map(function(c){return C.sha256('t|'+c);})};}
 let bad=0;function t(name,ok){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)bad++;}
 t('חידות פנקס: מספר עם יחידה במילים שווה למספר',nz('7 נרות')===nz('7')&&nz('7 פעולות')===nz('7'));
 t('חידות פנקס: מספר במילים שווה לספרות',nz('ארבע')===nz('4')&&nz('חמישה')===nz('5')&&nz('שתים עשרה')===nz('12')&&nz('שנים-עשר')===nz('12'));

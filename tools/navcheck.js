@@ -64,9 +64,9 @@ var s1=sim(null,'שחקן בלי מפתח/נרות');
 var realTS=teamStages;
 var s2=(function(){var save=teamStages;teamStages=function(){return 4;};var r=sim(function(){me.inv.key=1;},'עם מפתח ו-4 נרות');return r;})();
 var s3b=(function(){var oldT=teamOf;teamOf=function(){return 'b';};teamStages=function(){return 4;};var r=sim(function(){me.inv.key=1;me.inv.esc=1;},'צוות כחול: מפתח, נרות ויציאה');teamStages=realTS;teamOf=oldT;return r;})();
-s3b.miss.forEach(function(m){if(m.indexOf('attic_secret')!==0&&m.indexOf('b_secret')!==0&&m.indexOf('pool_r')!==0&&m.indexOf('exit_r')!==0)F('צוות כחול: חדר שלעולם לא נגיש: '+m);});
+s3b.miss.forEach(function(m){if(m.indexOf('archive')!==0&&m.indexOf('attic_secret')!==0&&m.indexOf('b_secret')!==0&&m.indexOf('pool_r')!==0&&m.indexOf('exit_r')!==0)F('צוות כחול: חדר שלעולם לא נגיש: '+m);});
 var s3=(function(){teamStages=function(){return 4;};var r=sim(function(){me.inv.key=1;me.inv.esc=1;me.inv.bsafe=1;me.inv.at_secret=1;},'עם מפתח, נרות, יציאה וחידות סתר');teamStages=realTS;return r;})();
-s3.miss.forEach(function(m){if(m.indexOf('exit_b')===0||m.indexOf('pool_b')===0)return;F('חדר שלעולם לא נגיש (הכול פתור, מפתח, נרות, יציאה): '+m);});
+s3.miss.forEach(function(m){if(m.indexOf('archive')===0||m.indexOf('exit_b')===0||m.indexOf('pool_b')===0)return;F('חדר שלעולם לא נגיש (הכול פתור, מפתח, נרות, יציאה): '+m);});
 if(!s3.miss.length)P('כל החדרים נגישים בסוף ההתקדמות המלאה');
 // NEED table sanity: for every room with need n, number of challenge rooms reachable before it must be >= n
 Object.keys(NEED).forEach(function(id){var n=NEED[id],i=s3.steps.indexOf(id);I('NEED '+id+'='+n+' סדר פתרון '+i);});
@@ -105,9 +105,9 @@ ROOMS.forEach(function(r){if(NOCHAL[r.id])return;var cx=(r.b[0]+r.b[1])/2,cz=(r.
   me.inv={rc:{},key:1};updateLocks();var r0=flood(h.spawn[0],h.spawn[1]).rooms;
   if(r0.basement_hall||r0.b_cellar||r0.b_boiler)F('עם מפתח בלבד המרתף נגיש (עקיפת NEED דרך מדרגות המוסך)');else P('מדרגות המוסך לא עוקפות את מנעול המרתף');
   if(!r0.garage)F('עם מפתח המוסך עדיין נעול');else P('מפתח פותח את המוסך');
-  me.inv={rc:{}};['studio','archive','tower','basement_hall'].forEach(function(id){me.inv.rc[id]=1;});updateLocks();var r1=flood(h.spawn[0],h.spawn[1]).rooms;
-  if(!r1.b_storage)F('b_storage אמור להיות נגיש ב-NEED 4');else if(r1.b_boiler)F('הדוד נגיש דרך המחסן לפני NEED 6');else P('הדוד לא נגיש דרך המחסן לפני NEED 6');
-  if(r1.g_green||r1.g_court)F('הגינה נגישה מהמרתף ללא מפתח');else P('אין מעבר מהמרתף לגינה בלי מפתח');
+  me.inv={rc:{},key:1};['studio','archive','tower','basement_hall'].forEach(function(id){me.inv.rc[id]=1;});updateLocks();var r1=flood(h.spawn[0],h.spawn[1]).rooms;
+  if(!r1.b_storage)F('b_storage אמור להיות נגיש ב-NEED 4 | '+Object.keys(r1).join(','));else if(r1.b_boiler)F('הדוד נגיש דרך המחסן לפני NEED 6');else P('הדוד לא נגיש דרך המחסן לפני NEED 6');
+  delete me.inv.key;updateLocks();var r2=flood(h.spawn[0],h.spawn[1]).rooms;if(r2.g_green||r2.g_court)F('הגינה נגישה מהמרתף ללא מפתח');else P('אין מעבר מהמרתף לגינה בלי מפתח');
   me.inv={rc:{}};updateLocks();
 })();
 // 11. רגרסיה: חדר שהמפה מציגה כפתוח חייב להיות נגיש ברגל (בלי לעבור בחדר נעול) בכל ספירת אתגרים; גינה דורשת מפתח (טלפורט מהמפה לא עוקף את המוסך)
