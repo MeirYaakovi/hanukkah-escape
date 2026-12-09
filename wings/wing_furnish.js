@@ -630,8 +630,8 @@ function extras(){
     C.mkHit('fxGauge',x,y,z-.2,.45);var ok=0;C.items.fxGauge=function(){C.sfx('pick');if(pr>.3&&pr<.75){ok++;pr=.45;C.toast('✅ לחץ מושלם! ('+ok+'/3)');if(ok>=3){ok=0;fxOnce('fxGauge',5,'🛞 כל הצמיגים מנופחים בול! (+5)');}}else{pr=Math.min(1,pr+.35);C.toast(pr>.8?'💨 יותר מדי! הצמיג כמעט התפוצץ':'🛞 עוד קצת אוויר... נפחו שוב כשהמחוג בירוק');ok=0;}};
     FEAT('garage-gauge');})();
   /* 6. מוסך: גלגל חילוף על קיר + שלט */
-  (function(){var R=new T.Group();tire(R,10.95,1.95,10.5,.32,[PI/2,0,0]);bx(R,.7,.06,.12,WOOD(0x6a4424,.7),10.95,1.55,10.5);
-    var sg=new T.Mesh(UP,MB(label('חלפים: יום א׳–ה׳',256,80,'#1a2a4a','#f2e8a0','#f2e8a0',38)));sg.scale.set(1.0,.32,1);sg.position.set(10.0,2.7,10.54);sg.rotation.y=PI;scene.add(sg);flush(R);FEAT('garage-spare');})();
+  (function(){var R=new T.Group();tire(R,11.85,1.95,10.5,.32,[PI/2,0,0]);bx(R,.7,.06,.12,WOOD(0x6a4424,.7),11.85,1.55,10.5);
+    var sg=new T.Mesh(UP,MB(label('חלפים: יום א׳–ה׳',256,80,'#1a2a4a','#f2e8a0','#f2e8a0',38)));sg.scale.set(1.0,.32,1);sg.position.set(11.6,2.7,10.54);sg.rotation.y=PI;scene.add(sg);flush(R);FEAT('garage-spare');})();
   /* 7. ארכיון: עכבר ספרים ועציץ קטן */
   (function(){var a=C.putAnimal('mouse',-11.9,10.0,2.2,1.0);var hh=C.mkHit('decoy',-11.9,.15,10.0,.4);C.DECOYS.push({p:[-11.9,.15,10.0],m:['🐭 עכבר ספרים: כרסם עמוד שלם בספר "דיני נרות". הוא מתעקש שזה היה דף חמישי.','🐭 הוא נושא פירור סופגנייה. איך הוא הגיע לארכיון?']});hh.userData.di=C.DECOYS.length-1;FEAT('archive-mouse');})();
   (function(){if(C.plant){C.plant(-4.9,5.0,1.0);}FEAT('archive-plant');})();

@@ -538,7 +538,7 @@ function furnishStore(){
   blocks(-5.8,-41.5);
   /* קופסאות חנוכה */
   [[-3.85,-45.15,.2],[-4.2,-45.2,0]].forEach(function(p,i){bx('paper',.55,.4,.4,p[0],.2,p[1],0x8a6a3a,p[2]);bx('paper',.5,.01,.35,p[0],.41,p[1],0xa8884a,p[2]);});
-  var hb=sign('חנוכה 5712\n(שברירי: נרות!)',.5,.28,-4.15,.5,-44.99,0,{fs:30});hb.rotation.y=0;
+  var hb=sign('חנוכה 5712\n(שברירי: נרות!)',.5,.28,-4.15,.5,-44.93,0,{fs:30});hb.rotation.y=0;
   bx('paper',.5,.36,.4,-3.95,.58,-45.15,0x6a4a2a,.3);
   /* גלויות על קיר: פוסטר חנוכה ישן */
   canvasPlane(.9,1.2,-8.0,1.7,-45.95,0,0,256,340,function(c,w,h){var g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1d2a5a');g.addColorStop(1,'#0a1030');c.fillStyle=g;c.fillRect(0,0,w,h);c.strokeStyle='#d9a441';c.lineWidth=6;c.strokeRect(8,8,w-16,h-16);c.fillStyle='#ffe9b0';c.textAlign='center';c.font='bold 40px Arial';c.fillText('חג אורים',w/2,62);for(var k=0;k<9;k++){c.fillStyle=k==4?'#ffd24a':'#ffb347';c.fillRect(30+k*22,170,8,40);c.fillStyle='#ff9a20';c.beginPath();c.arc(34+k*22,160,6,0,6.3);c.fill();}c.fillStyle='#8a6a3a';c.fillRect(24,215,w-48,10);c.font='24px Arial';c.fillStyle='#d8c8a0';c.fillText('תשי״ב · הוצאת "אור"',w/2,290);});
@@ -684,7 +684,7 @@ function furnishMain(){
   var ch=hit('at_chest',-2.3,.6,-43.3,.55);
   /* מגדל תיבות חנוכה + מנקודת ישיבה */
   [[2.2,-45.2],[2.35,-44.6],[2.15,-44.65]].forEach(function(p,i){bx('paper',.5,.42,.4,p[0],.21+(i===2?.42:0),p[1],[0x8a6a3a,0x7a5a2a,0x9a7a4a][i],i*.3);});
-  sign('חג אורים\nשברירי!',.5,.3,2.2,.62,-44.95,0,{fs:34});
+  sign('חג אורים\nשברירי!',.46,.28,2.15,.63,-44.43,0,{fs:32});
   mannequin(2.2,-41.2,-.9,1);
   candelabra(-2.15,-41.2);candelabra(2.2,-45.5);
   garland(-2.9,2.4,-41.4,2.9,2.4,-41.4,12,.2);garland(-2.9,3.0,-45.2,2.9,3.0,-45.2,12,.25);
@@ -1386,7 +1386,7 @@ try{(function(){
     for(var k=0;k<14;k++){var a=k/14*Math.PI*2;bx('paper',.34,.025,.03,x+Math.cos(a)*.26,.06+(k%3)*.012,z+Math.sin(a)*.26,[0xc8a850,0xb89840,0xd8b860][k%3],-a+Math.PI/2);}
     cy('paper',.24,.2,.05,x,.03,z,0xb89840,0,0,14);
     [[-.07,.04],[.07,.02],[0,-.08]].forEach(function(e,i){sp('paper',.045,.06,.045,x+e[0],.1,z+e[1],[0xf0e8d8,0xe8dcc0,0xf0ece0][i],8);});
-    sign('ביצים! נא לא להפריע',.9,.22,x,.7,-51.6,0,{fs:40});
+    sign('ביצים! נא לא להפריע',.9,.22,x,.3,-50.45,0,{fs:40});bx('wood',.04,.19,.04,x-.38,.095,-50.47,0x5a3a1c);bx('wood',.04,.19,.04,x+.38,.095,-50.47,0x5a3a1c);
     decoy(x,.2,z,.4,['🥚 קן עם שלוש ביצים. היונה יושבת עליהן רוב היום, ועכשיו יצאה לסידורים. לא נוגעים.']);
     C.feat.push('attic_nest');
   })();
