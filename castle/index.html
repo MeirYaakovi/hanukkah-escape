@@ -72,7 +72,7 @@ body.stage #toast{left:50%;transform:translateX(-50%);max-width:84%}
 #chatList{height:40vh;overflow:auto;font-size:14px;line-height:1.55;padding:4px 2px;background:rgba(255,255,255,.04);border-radius:10px;margin-bottom:8px}
 .cm{margin:3px 6px;overflow-wrap:anywhere}.cm b{color:var(--gold);font-weight:600}.cm.me b{color:#7fe0a0}.cm.tm{border-right:3px solid #ffb347;padding-right:6px}
 #chatFeed{position:fixed;left:50%;transform:translateX(-50%);bottom:190px;width:min(88vw,540px);height:150px;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none;z-index:6;overflow:hidden}
-.fl{color:#6dff8a;text-shadow:0 0 6px #000,0 1px 3px #000,0 0 2px #000;font-size:15px;font-weight:600;text-align:center;padding:1px 0;animation:flup 9s linear forwards}
+.fl{overflow-wrap:anywhere;color:#6dff8a;text-shadow:0 0 6px #000,0 1px 3px #000,0 0 2px #000;font-size:15px;font-weight:600;text-align:center;padding:1px 0;animation:flup 9s linear forwards}
 .fl.tm{color:#ffd36d}
 body.stage .fl{font-size:22px}
 @keyframes flup{0%{opacity:0;transform:translateY(8px)}4%{opacity:1;transform:none}65%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
@@ -2178,8 +2178,13 @@ $('bLog').addEventListener('click',function(){
 });
 
 /* ================= CHAT / SABOTAGE ================= */
+/* הפיד הצף לא יושב על באנר המתייוון ועל סרגל הביקור: מעלים אותו מעליהם ומקצרים כשאין גובה */
+function feedPlace(f){var b=190;['traitor','vbar'].forEach(function(id){var e=$(id);if(e&&e.offsetHeight>0){var r=e.getBoundingClientRect();b=Math.max(b,Math.round(innerHeight-r.top)+6);}});
+  if(innerWidth<700&&!STAGE_MODE){f.style.left='8px';f.style.transform='none';f.style.width=(innerWidth-128)+'px';}else{f.style.left='';f.style.transform='';f.style.width='';}
+  f.style.bottom=b+'px';f.style.height=Math.max(54,Math.min(150,innerHeight-b-300))+'px';}
 function feedLine(c){
   var f=$('chatFeed');if(!f){f=document.createElement('div');f.id='chatFeed';document.body.appendChild(f);}
+  feedPlace(f);
   var d=document.createElement('div');d.className='fl'+(c.tm?' tm':'');
   d.textContent=(c.tm?'🔒 ':'')+(TE[c.t]||'')+(c.e||'')+' '+iso(c.n||'')+': '+iso(String(c.m||'').slice(0,100));
   f.appendChild(d);while(f.children.length>7)f.removeChild(f.firstChild);
