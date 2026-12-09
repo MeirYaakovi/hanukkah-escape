@@ -2254,7 +2254,7 @@ $('chatMode').addEventListener('click',function(){chatTeam=!chatTeam;$('chatMode
 function sendChat(){var inp=$('chatIn'),m=inp.value.trim();if(!m||!me.name)return;if(!netOK){toast('אין חיבור כרגע, ההודעה לא נשלחה. נסו שוב בעוד רגע.');return;}if(Date.now()-lastChat<700)return;lastChat=Date.now();pub('ev/chat',{i:me.id,n:me.name,e:me.emoji,t:teamOf(me.id),m:m.slice(0,140),ts:nowT(),tm:chatTeam?1:0},false);inp.value='';}
 $('chatSend').addEventListener('click',sendChat);
 $('chatIn').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat();});
-$('bChat').addEventListener('click',function(){unread=0;renderChat();openM('chat');dirty=true;});
+$('bChat').addEventListener('click',function(){unread=0;openM('chat');renderChat();dirty=true;});
 var lastSab=0;
 $('sab').addEventListener('click',function(){
   if(!iAmTraitor()||(me.sab||0)<=0)return;
