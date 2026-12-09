@@ -248,7 +248,7 @@ L=tmpL;
 /* ---------- רישום חדרים וחיבורי הליכה ---------- */
 C.addConn({room:'tower',rect:[-1,1,-14.4,-5.6],ramp:{axis:'z',a:[-14.4,3.6],b:[-5.6,0]}});
 C.addRoom({id:'f2_hall',name:'גלריית האבות',emoji:'🖼️',floor:2,y:3.6,b:HALL,spawn:[0,-18.2,0],cx:0,cz:-25});
-C.addConn({room:'f2_hall',rect:[-1.1,1.1,-16.5,-14.3]});
+C.addConn({room:'f2_hall',rect:[-1,1,-16.5,-14.3]});
 DEFS.forEach(function(d){var b=d.b;C.addRoom({id:d.id,name:d.name,emoji:d.emoji,floor:2,y:3.6,b:b,spawn:d.door.w==='E'?[b[1]-1.0,d.door.at,PI/2]:[b[0]+1.0,d.door.at,-PI/2],cx:(b[0]+b[1])/2,cz:(b[2]+b[3])/2});
   C.addConn({room:d.id,rect:d.door.w==='E'?[-3.5,-2.9,d.door.at-0.55,d.door.at+0.55]:[2.9,3.5,d.door.at-0.55,d.door.at+0.55]});});
 C.addConn({room:'f2_hall',rect:[-1,1,-34.15,-33.7]});

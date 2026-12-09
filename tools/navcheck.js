@@ -161,4 +161,12 @@ ROOMS.forEach(function(r){if(NOCHAL[r.id])return;var cx=(r.b[0]+r.b[1])/2,cz=(r.
     CONNS.forEach(function(c){if(c.room!=='tower'&&c.room!=='exit_r'&&c.room!=='exit_b')return;var r=c.rect;
       var cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2;if(Math.min(q.width,q.depth)<0.2&&r[1]-0.05>p.x-hx&&r[0]+0.05<p.x+hx&&r[3]-0.05>p.z-hz&&r[2]+0.05<p.z+hz)bad.push(c.room);});});
   if(bad.length)F('פנל תחתון חוצה פתח האולם: '+bad.join(','));else P('אין פנל תחתון שחוצה את פתחי מגדל/יציאה');})();
+// 15. רגרסיה (צייד #2 סבב 22): בתוך כל פתח, סריקה עדינה (2 ס״מ) לאורך ציר המעבר: גובה הרצפה לא קופץ (נקודה בפינת המבוא בצד המדרגות הועלתה בבת אחת 3.6 מ׳ דרך הקיר)
+(function(){setAllOpen();var bad=[];
+  CONNS.forEach(function(c,ci){var r=c.rect,w=r[1]-r[0],d=r[3]-r[2],ax=(c.ramp?c.ramp.axis:(d>w?'z':'x'));
+    var lo=ax==='z'?r[2]:r[0],hi=ax==='z'?r[3]:r[1],c0=ax==='z'?r[0]:r[2],c1=ax==='z'?r[1]:r[3],mj=0;
+    for(var cr=c0+0.02;cr<=c1-0.02;cr+=0.04){var ly=null;for(var v=lo-0.8;v<=hi+0.8;v+=0.02){var x=ax==='z'?cr:v,z=ax==='z'?v:cr;
+      if(walkOK(x,z)){var y=groundY(x,z);if(ly!==null&&Math.abs(y-ly)>mj)mj=Math.abs(y-ly);ly=y;}else ly=null;}}
+    if(mj>0.2)bad.push('#'+ci+' '+c.room+' '+mj.toFixed(2));});
+  if(bad.length)F('קפיצת גובה רצפה בתוך פתח (מעבר דרך קיר בין קומות): '+bad.join(' | '));else P('אין קפיצות גובה רצפה בתוך פתחים (סריקה עדינה)');})();
 return {report:rep};
