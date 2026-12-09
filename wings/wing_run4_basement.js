@@ -137,7 +137,7 @@ def('basement_hall',function(box,g){
 
 /* ===== 7. b_laundry: חבל כביסה עם גרביים מתנדנדים ===== */
 (function(){
-  var g=grp(-9.4,0,34.8,0);
+  var g=grp(-11.3,0,34.8,0);g.scale.x=.62;
   bx(g,dwood,.05,2.1,.05,-1.6,1.05,0);bx(g,dwood,.05,2.1,.05,1.6,1.05,0);
   bx(g,sm(0xd8d0b8,.9),3.2,.015,.015,0,2.05,0);
   var cols=[0xd04040,0x4a78e0,0xe8c030,0x40b060,0xe080c0,0xffffff],sw=[];
@@ -146,7 +146,7 @@ def('basement_hall',function(box,g){
     bx(h,sm(0x9a7a50,.6),.02,.05,.04,0,-.0,0);sw.push(h);}
   anims.push(function(t){for(var i=0;i<6;i++)sw[i].rotation.z=Math.sin(t*1.3+i*1.1)*.1;});
   C.items.b4line=function(){say('line',['חבל כביסה עם גרביים ⚽. אף גרב אינה זהה לשכנתה, כמו בכל בית.','הגרב הכחולה מתנדנדת. הבעיה: איפה השנייה? בדקו במכונה.','על החבל תלוי פתק: "יבש עד החג. כנראה לא".']);};
-  ihit('b4line',-9.4,1.7,34.8,.9);F('sockline','b_laundry');
+  ihit('b4line',-11.3,1.7,34.8,.7);F('sockline','b_laundry');
 })();
 
 /* ===== 8. b_cellar: חור עכבר עם עכבר מציץ ===== */

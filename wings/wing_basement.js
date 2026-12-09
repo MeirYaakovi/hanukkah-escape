@@ -589,7 +589,7 @@ function gaugeTex(){return C.canvasTex(128,128,function(c,w,h){c.fillStyle='#e8e
   B.box(0x3a4a50,.7,.9,.15,-4.8,1.7,22.9,0,'x');B.box(0x1a1a1c,.58,.78,.02,-4.72,1.7,22.9,0,'x');for(var fz2=0;fz2<4;fz2++)B.box(pk([0xa02020,0xc8a010,0x2a7a2a]),.04,.1,.03,-4.69,1.95-fz2*.2,22.7+fz2*.07*0+((fz2%2)*.2),0);
   B.tq(lPanel,.44,.3,-4.865,1.25,22.9,PI/2);B.seg(0x111111,-4.75,2.1,22.9,-4.6,3.0,22.9,.015,'x',4);
   /* צינורות תקרה */
-  pipeRun(B,[[-4.85,2.95,22.3],[4.85,2.95,22.3]],.05,0x6a5a48);pipeRun(B,[[-4.85,2.7,22.6],[0.9,2.7,22.6],[0.9,2.7,28],[4.85,2.7,28]],.04,0x4d5a58);
+  /* הצינורות לא חוצים את שלט הדלת (x∈±.9, y 2.6-3.0) */pipeRun(B,[[-4.85,2.95,22.3],[-1.05,2.95,22.3]],.05,0x6a5a48);pipeRun(B,[[1.05,2.95,22.3],[4.85,2.95,22.3]],.05,0x6a5a48);pipeRun(B,[[-4.85,2.7,22.6],[-0.95,2.7,22.6],[-0.95,2.7,28],[4.85,2.7,28]],.04,0x4d5a58);
   for(var f3=-4;f3<=4;f3+=1.8)flange(B,f3,2.95,22.3,.05,'x');
   B.box(0x6a6e72,.5,.42,1.8,-1.4,2.95,26.8,0,'x');
   ventGrate(B,-2.4,2.45,21.62,0,.8,.36);
@@ -1941,14 +1941,14 @@ try{(function(){
   });F4('secret_bat_game');}catch(e){console.error('r4 secret',e);}
 
   /* 4. כביסה: חבל כביסה עם בגדים מתנופפים */
-  try{var gl=g4(-10.5,0,35.9,0);
+  try{var gl=g4(-11.4,0,35.9,0);gl.scale.x=.6;
     [-1.9,1.9].forEach(function(x){a4(gl,q4C,m4(0x5a4a3a,.8),.04,2.0,.04,x,1.0,0);});
     a4(gl,q4B,m4(0xcfc6b0,.9),3.8,.012,.012,0,1.95,.0);
     var cl=[],cc=[0xe8e0d0,0x4a78e0,0xd04a4a,0xe0c040];
     for(var i=0;i<4;i++){var c=new T.Group();c.position.set(-1.35+i*.9,1.93,0);gl.add(c);a4(c,q4B,m4(cc[i],.9),.4,.5,.012,0,-.25,0);a4(c,q4B,m4(0x8a6a3a,.8),.04,.06,.02,0,0,0);cl.push(c);}
     C.winAnim.push(function(t){for(var i=0;i<4;i++)cl[i].rotation.z=Math.sin(t*1.3+i*1.7)*.07;});
     C.items.r4cloth=function(){say4('cl',['חבל כביסה עם בגדים נוטפים 🧦. כמה זמן הם תלויים כאן? עוד מהחנוכה שעבר.','הסדין החצי כחול מתנופף כאילו יש כאן רוח. אולי יש.','מישהו שכח גרב בודד. הגרב השני כנראה בכביסה אחרת.']);C.sfx('pick');};
-    var h=C.mkHit('r4cloth',-10.5,1.4,35.9,.8);h.position.y+=FY;h.material.visible=false;
+    var h=C.mkHit('r4cloth',-11.4,1.4,35.9,.7);h.position.y+=FY;h.material.visible=false;
     F4('laundry_clothesline');}catch(e){console.error('r4 line',e);}
 
   /* 5. דוודים: אדי קיטור עולים מצינור + צפצוף לחיצה */
