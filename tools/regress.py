@@ -452,6 +452,24 @@ async def main():
                 check(f'ריצה 8: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w8_{gid}")!=None)
                 await E(B,f"document.getElementById('t8_{gid}').remove()")
             check('ריצה 8: הוקי evh dimlight/hsong',await E(B,"typeof CASTLE.evh.dimlight==='function'&&typeof CASTLE.evh.hsong==='function'"))
+            # ---- ריצה 9 (בנאי שעתי): 31 שדרוגים
+            fe9=await E(B,"CASTLE.feats")
+            for f in ['basement:game-coal', 'basement:game-sudoku', 'basement:jack', 'basement:jewel', 'basement:exitsign', 'floor2:game-fabric', 'floor2:game-towels', 'floor2:stand', 'floor2:hatstand', 'floor2:bookstack', 'floor2:bigdice', 'floor2:lantern', 'attic:game-frogs', 'attic:game-eggsquare', 'attic:snowglobe', 'attic:puddle', 'attic:moonlamp', 'attic:letters', 'garden:game-slide', 'garden:flag', 'garden:fish', 'garden:pumpkin', 'garden:suncatcher', 'garden:scarecrow', 'garden:crow', 'ground:game-hall', 'ground:sconce', 'ground:exit-map', 'ground:lavalamp', 'roles:flicker', 'roles:bell']:
+                check('ריצה 9: feat '+f,'r9:'+f in fe9,len(fe9))
+            for it in ['r9jack', 'r9jewel', 'r9exit', 'r9stand', 'r9hats', 'r9stack', 'r9dice', 'r9lantern', 'r9snowglobe', 'r9puddle', 'r9moonlamp', 'r9letters', 'r9flag', 'r9fish', 'r9pumpkin', 'r9suncatcher', 'r9scarecrow', 'r9crow', 'r9Sconce', 'r9Map0', 'r9Map1', 'r9Lava']:
+                check('ריצה 9: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r9force=true")
+            for gid in ['b_boiler', 'basement_hall', 'f2_work', 'f2_bath', 'attic_hall', 'attic_loft', 'g_stable', 'hall']:
+                check(f'ריצה 9: משחק {gid} נרשם',await E(B,f"typeof CASTLE.roomGames['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t9_{gid}';document.body.appendChild(b);window.__w9_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w9_{gid}=w||'ok';}});return 1;}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t9_{gid}'))")
+                try:await B.wait_for_function(f"window.__w9_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 9: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w9_{gid}")!=None)
+                await E(B,f"document.getElementById('t9_{gid}').remove()")
+            await E(B,"CASTLE.r9force=false")
+            check('ריצה 9: הוקי evh r9flick/r9bell',await E(B,"['r9flick','r9bell'].every(function(k){return typeof CASTLE.evh[k]==='function';})"))
             # ---- ריצה 5: קרקע (תפקידים)
             fe5=await E(B,"CASTLE.feats")
             for f in ['hall-cat','hall-donuts','studio-onair','garage-worklamp','archive-owl','tower-banner','pool-duck','exit-coatrack','roles-creak','roles-announce']:
