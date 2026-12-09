@@ -42,7 +42,7 @@ input{font:inherit}
 #toast.show{opacity:1}
 body.stage #toast{left:50%;transform:translateX(-50%);max-width:84%}
 #cross{position:absolute;top:50%;left:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.65)}
-#traitor{position:absolute;bottom:160px;left:0;right:0;text-align:center;font-size:13px;color:#ff8a7a;display:none}
+#traitor{position:absolute;bottom:184px;left:0;right:0;text-align:center;font-size:13px;color:#ff8a7a;display:none;text-shadow:0 1px 3px #000,0 0 6px #000;padding:0 8px}
 .joy{position:absolute;bottom:28px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);pointer-events:auto!important;touch-action:none}
 .knob{position:absolute;left:32px;top:32px;width:46px;height:46px;border-radius:50%;background:rgba(255,200,120,.45)}
 #joyL{left:22px}#joyR{right:22px}
@@ -56,6 +56,9 @@ body.stage #toast{left:50%;transform:translateX(-50%);max-width:84%}
 .emoF{position:fixed;left:50%;bottom:120px;font-size:64px;pointer-events:none;z-index:50;animation:emoF 1.6s ease-out forwards}
 @keyframes emoF{0%{transform:translate(-50%,0) scale(.6);opacity:0}15%{opacity:1;transform:translate(-50%,-30px) scale(1.2)}100%{transform:translate(-50%,-220px) scale(1);opacity:0}}
 #emotes button{background:none;border:0;font-size:24px;padding:2px 4px}
+#vbar[style*="flex"]~#traitor{bottom:250px}
+@media(max-width:380px){.joy{width:96px;height:96px}}
+@media(max-height:700px){#traitor{left:6px;right:120px;font-size:12px;text-align:right}}
 @media(max-width:380px){#emotes{max-width:72px}#emotes button{font-size:20px;padding:2px 1px}}
 #uvb{display:none}
 #uvb.on2{background:rgba(150,80,255,.55)}
@@ -70,7 +73,7 @@ body.stage #toast{left:50%;transform:translateX(-50%);max-width:84%}
 .fl.tm{color:#ffd36d}
 body.stage .fl{font-size:22px}
 @keyframes flup{0%{opacity:0;transform:translateY(8px)}4%{opacity:1;transform:none}65%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
-#sab{display:none;font-size:13px!important;border-color:rgba(255,100,80,.6)}
+#sab{display:none;font-size:13px!important;border-color:rgba(255,100,80,.6);max-width:108px;white-space:normal;line-height:1.15;text-align:center;padding:5px 8px}
 .errm{color:#ff9a8a;font-size:13px;min-height:18px;margin-top:6px}
 body.stage #top{right:0}
 body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage .jl{display:none}
@@ -100,7 +103,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
     <button class="ib" id="bHost" style="display:none">⚙ מארח</button>
   </div>
   <div id="toast"></div>
-  <div id="vbar" style="display:none;position:absolute;bottom:150px;left:0;right:0;justify-content:center;gap:8px;flex-wrap:wrap;pointer-events:auto"><span class="pill" id="vname"></span><button class="ib" id="vHelp">🎁 עזרה (+10)</button><button class="ib" id="vSteal" style="display:none;border-color:#ff8a7a">🕵️ גנוב 40</button><button class="ib" id="vExit">🚪 יציאה</button></div>
+  <div id="vbar" style="display:none;position:absolute;bottom:196px;left:0;right:0;justify-content:center;gap:8px;flex-wrap:wrap;pointer-events:auto"><span class="pill" id="vname"></span><button class="ib" id="vHelp">🎁 עזרה (+10)</button><button class="ib" id="vSteal" style="display:none;border-color:#ff8a7a">🕵️ גנוב 40</button><button class="ib" id="vExit">🚪 יציאה</button></div>
   <div id="cross"></div>
   <div id="traitor">😈 אתה המתייוון של הקבוצה שלך: אתה עובד בשביל הקבוצה השנייה. בקר בחדרים וגנוב נקודות, אבל כל כניסה נרשמת. אל תיתפס!</div>
   <div id="mid">
