@@ -532,7 +532,7 @@ function onMsg(t,s){
     /* המארח שמר הגדרה בשרת חלופי ואחרי החזרה לשרת הבית מגיעה משם הודעת הגדרות שמורה ישנה (חותמת cts קטנה יותר): לא נותנים לה לדרוס, ומפרסמים מחדש */
     if(cfgMine&&s&&Date.now()-connectedAt<6000&&(cfg.cts||0)<(cfgMine.cts||0)){cfg=cfgMine;pub('s/cfg',cfg,true);}
     cfgRecv++;if(cfg.gname&&gkey)lsSet('cfgbak_'+gkey,cfg);
-    if(cfg.epoch&&me.name&&lsGet('epoch_'+gkey)!==cfg.epoch){if(cfg.rb){lsSet('epoch_'+gkey,cfg.epoch);dirty=true;return;}var had=me.pts>0||Object.keys(me.solved).length>0;lsSet('epoch_'+gkey,cfg.epoch);if(had){resetLocal();saveMe();}}
+    if(cfg.epoch&&me.name&&lsGet('epoch_'+gkey)!==cfg.epoch){if(cfg.rb){lsSet('epoch_'+gkey,cfg.epoch);dirty=true;return;}purgeOldEpoch();var had=me.pts>0||Object.keys(me.solved).length>0;lsSet('epoch_'+gkey,cfg.epoch);if(had){resetLocal();saveMe();}}
   }else if(a[1]==='fin'){
     var nf=s?JSON.parse(s):{phase:'idle'};
     /* המארח קבע שלב בשרת חלופי ואחרי החזרה לשרת הבית מגיעה משם הודעה שמורה ישנה: לא נותנים לה לדרוס את השלב, ומפרסמים אותו מחדש */
@@ -540,6 +540,14 @@ function onMsg(t,s){
     fin=nf;finRecv++;onFin();
   }
   dirty=true;
+}
+/* איפוס מארח בזמן שהייתי מנותק: הודעות המחיקה השמורות (שחקנים, הצבעות, ביקורים, שלב) לא נשלחות שוב בחיבור מחדש, ולכן נשארו אצלי שחקנים ונרות ישנים עד רענון. כשמזהים עידן חדש משליכים כל מה שנוצר לפניו (רשומת שחקן עם ep אחר, הצבעה/ביקור/שלב עם חותמת לפני העידן). דברים מהעידן החדש שהגיעו לפני ההגדרות נשמרים */
+function purgeOldEpoch(){
+  var ep=cfg.epoch;if(typeof ep!=='number'||ep<1e12)return;
+  Object.keys(players).forEach(function(id){if(id!==me.id&&players[id]&&players[id].ep!==ep)delete players[id];});
+  Object.keys(votes).forEach(function(id){if(!votes[id]||(votes[id].ts||0)<ep)delete votes[id];});
+  Object.keys(vlogs).forEach(function(h){Object.keys(vlogs[h]).forEach(function(v){if(((vlogs[h][v]||{}).ts||0)<ep)delete vlogs[h][v];});if(!Object.keys(vlogs[h]).length)delete vlogs[h];});
+  if(fin&&fin.phase&&fin.phase!=='idle'&&(fin.ts||0)<ep){fin={phase:'idle'};finMine=null;onFin();}
 }
 /* אותו שחקן בשני מכשירים: מאחדים התקדמות כך שאף מכשיר לא דורס את השני (רק בתוך אותו epoch, כדי לא להחיות התקדמות אחרי איפוס) */
 function mergeOwn(d){
