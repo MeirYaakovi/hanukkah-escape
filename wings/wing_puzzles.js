@@ -1,6 +1,6 @@
 /* wing_puzzles: ציד האוצר של הטירה — 11 חידות פיזיות + חידת בונוס + חידת-על, ופנקס חידות (HUD: bQuest).
-   הערת תכנון: התשובות לא נשמרות כטקסט. כל תשובה עוברת נרמול (בלי ניקוד, אותיות סופיות, רווחים, סימנים; מספרים נשמרים כספרות בלבד)
-   ונשמרת כאן רק כגיבוב כפול FNV-1a (ראו PZH למטה). כך אי אפשר לקרוא תשובה בקוד במקרה; רק לנסות ולנחש.
+   הערת תכנון: התשובות והפתרונות לא נשמרים כטקסט. כל תשובה עוברת נרמול (בלי ניקוד, אותיות סופיות, רווחים, סימנים; מספרים נשמרים כספרות בלבד)
+   ונבדקת מול SHA-256 עם מלח (בלוק SEAL); ההסבר מוצפן ונפתח רק עם התשובה הנכונה. המקור נשמר מחוץ לריפו.
    מצב שחקן: C.me.inv['pz_<id>']=1 לחידה שנפתרה (פרס פעם אחת), C.me.inv.pzh = רמות רמזים, C.me.inv.pzs = ממצאים שנראו. */
 addWing('wing_puzzles',function(C){
 var THREE=C.THREE,doc=document;
@@ -10,8 +10,6 @@ function inv(){var m=C.me;if(!m)return {};m.inv=m.inv||{};return m.inv;}
 
 /* ===== נרמול וגיבוב תשובות ===== */
 /*PZH-BEGIN*/
-function fnv(s,h){for(var i=0;i<s.length;i++){h=(h^s.charCodeAt(i))>>>0;h=Math.imul(h,16777619)>>>0;}return h>>>0;}
-function hsh(s){return fnv(s,2166136261).toString(36)+'-'+fnv('pz|'+s,0x2f6b9d3).toString(36);}
 function nz(s){
   s=String(s==null?'':s).toLowerCase().replace(/[֑-ׇ]/g,'');
   if(/^[\d\s:.,\-\/׳'״"]+$/.test(s)&&/\d/.test(s))return 'd'+s.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
@@ -26,94 +24,207 @@ function nz(s){
 var NUMW0={'אחד':1,'אחת':1,'שניים':2,'שנים':2,'שתיים':2,'שתים':2,'שלוש':3,'שלושה':3,'ארבע':4,'ארבעה':4,'חמש':5,'חמישה':5,'שש':6,'שישה':6,'שבע':7,'שבעה':7,'שמונה':8,'תשע':9,'תשעה':9,'עשר':10,'עשרה':10,'אחדעשר':11,'אחתעשרה':11,'שניםעשר':12,'שתיםעשרה':12,'שניםעשרה':12,'שנימעשר':12,'שנייםעשר':12,'שתייםעשרה':12};
 var NUMW={};Object.keys(NUMW0).forEach(function(k){NUMW[k.replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ')]=NUMW0[k];});
 /*PZH-END*/
-var A={
-  dreidel:['iuea45-1tsgr4j'],
-  painting:['75g9to-6ge4au'],
-  mirror:['wt2msc-16o3eqe','u2w6ky-1w5gye8'],
-  gallery:['1qst54t-1cpy7q3'],
-  xylo:['94lccn-17ds63d'],
-  clock:['1eqsws9-xbwm2j'],
-  atbash:['1yodtuz-f2uawl','1yvjys4-ibhqne','cerhsl-k2n5e3'],
-  timeline:['15hitym-13n914w','f6dqac-1x6p63u'],
-  candles:['198l5tz-8bklbl'],
-  riddles:['r362s8-d0k28m','staknu-ooz51w'],
-  logic:['160vhrr-10b1v0h','1uw1tjk-1x98yya'],
-  jugs:['12lkfj3-8l6r85'],
-  meta:['29dk42-aixvwc']
+/*SEAL-BEGIN*/
+var SEAL={
+ "dreidel": {
+  "s": "fee1a2f8",
+  "ah": [
+   "5e5b2d9446f5855f316589557a3ac8d904f03331ed9e0a7efe08874192025884"
+  ],
+  "wk": [
+   "A6dgnL+99BGswRyAVHRvFI70hGu1EZB00apQGhszX8PEUybl5NoVoL24i3qhjTzc78zJDgCwj2N6P9Agb8KIIVQLj5y6cDPrvydWG9aiijqwDwidtoneWqmqzJcZ8I4ff0lYsxMFBzX7MYnESuNgR1rAhM5wyC2DUwDdIYWbUQMFSH7QNGjibqfnZ0FstPTC2z7d29yXsoTZG6aMXzEAmaXPVzqXJMiBGkY="
+  ]
+ },
+ "painting": {
+  "s": "13ad69e6",
+  "ah": [
+   "045f09d807f967862f3d7dcc138cc6ea8918e0a9edc4cdbcd023fd9d57f9662d"
+  ],
+  "wk": [
+   "CLEiLQjv+5Xntvu0Xlz7GzFwZvpp8sXFq+s7VVoWUVdxMZWKYZDxlPxpPK86M1inijHrw1+HHW4RU8XuYHDLnPd/vHdHeXWwx7OPs6BPL+oVOOyyuh/ZHuxONQ6g4QS/LxTY0Cq0+LHd/FOi4Uorz9MvDk6xxuZNeGj9OjxL4qgP/H2zQ4eQ7TivkciEMr0TiDu1LOWPgKe0Hy4JMegoBFDI"
+  ]
+ },
+ "mirror": {
+  "s": "9ef6b3ad",
+  "ah": [
+   "b7faf5fb9326316e4a52861498f8c3dbc2186dac9ebfec3f01697c8d8e4a8b1e",
+   "84b155f7bb3c37bfb1e32e6fd31fd77627e2ca0ec7cae663005cd339aef5868e"
+  ],
+  "wk": [
+   "EmOtfzAukt8i6tKDRmsLGrphzj/OMUqrbhJV/gnYqwHb8RoAneMP6MH0zQgd4eCXZT8qumUlt6uSE7iuC/ti1FIz6KdTK8WG712d2uhPYph+RjEONvRsAwWS30LpK/X8CJhwplrmnhCNJMe9tQAdQhwrcoPPwLUqzUMNJc4ARcPPqANoLu7w5NtsEaoxLH80XHCKO1W0Wye3WMJGxHRid2bVjREJ7CrF5EiAoFtFwFNLiy+K5OM5CAmSpfNcynrPkT6cQSAbOq6WYjDLwjVDwlI=",
+   "s8InVh82axZNvB4SBwHkfzWRLv72XMjCUWsrMRU/vHyCPDGXgXcYgerZsWIQ07lrjyPGm9QQEqLF0h7yCmet1vtsEaYT3ILZPQSc6MeHu5LKiQ8ZvRztUnAZ+n1cwKkpANtOx303el6Cr7o9F6AijJjeoOYNsdwQV5EO6pa+tAzSYmiHxR11ed6ga+R0I4KyVz5gaMahGtmp0H+ncPZ+HbmHti7fuiCfG/EUnpZWd0Px76L38n95Vdpr/8bJATPjx6gBUe1xRnN7x48JOa0Dxwc="
+  ]
+ },
+ "gallery": {
+  "s": "424c16a2",
+  "ah": [
+   "25d6fb768bcbf732a94df896e1c53f32088b69e511607b0227118b45b3307811"
+  ],
+  "wk": [
+   "25gZvNUxmwgZ8XjMUR+Lo3YTM+6ZILOcNbONk60czYLYq500W++BFp43DZjkLsq8cQa/7FA18CXN+eCQ73Xopmp4D+gXDHk4LE+I1k4n2lKrOIzRtVsweBDDKyNvW9fKEvucjH4FKCXF4i4tKIF7FQ8RY9oBHzWC7IUs/WTgF8KSS9Nn0rAYnOZzgsewdX+c/Rel7j9FW6YyoNbLU9FD7M0UjJaVVqowtlL0oEFf5A79Gcrp2AleJtj7daU95EHsHdG8GajA"
+  ]
+ },
+ "xylo": {
+  "s": "1d4b775e",
+  "ah": [
+   "7a923e9e78441cea73a4962c127f40658fafef3085d61dd1289694a02a3b1c03"
+  ],
+  "wk": [
+   "NyagZpdlZrR4sGzlrtsCda0B58raqwWPUpqmkXwunJxXROHahfkWppkKMrOhmzMcxrjlV47qGd4jO2U8g/rjrRJP0dFGVP7AyftTDADLHx0YhdZtUJ1J5w3I2XlroxrW+i6cemGO9O4jsK6mH0FucSdtyg=="
+  ]
+ },
+ "clock": {
+  "s": "68129cba",
+  "ah": [
+   "9cea2fa74e44202eaf2619592c6eb6336e03ed0b27526239f0f07b0d32d6fea2"
+  ],
+  "wk": [
+   "eiVnG1m9ECAOwQdR0ZQIdFm6FbBsOOKy/LucmJvMqnNX8HQYmLoeEfD3nU76Oot0I+zdvI1vExox5cKrtdcJjBGW6zuOkJ6VwcUlYDrCnU8tbdqGsaJyv5o31znMGiypXElkX62meMM="
+  ]
+ },
+ "atbash": {
+  "s": "03121e37",
+  "ah": [
+   "400c4e387e5878d24d0a8886191ac0e8aa41cb38cbc5eedca02d6d394b1e3aba",
+   "b9309f119cd5250e40b5dcb43c48f1a17b8cd19420340a84367af219adc46241",
+   "05dda46f7f24d64a9560b8961eed805ee8e603aba41ad2a600f7dfe3d8f06fc9"
+  ],
+  "wk": [
+   "WzBHw8OYpxV+SdIbDJLIPCwUwEupNl1AlTogutUXUdqHTbQjY81DO3+R6lrUAIJ9hFAcbg9weD2XnSR8HuIf8jaIXG76N/Aoezng8t/usnGlnR3+xMZasdqSZrA/oGkBogvuZPoG4a5oGj04NzA4K3Vz500ZK3X7K24tdLA9h0aXQn6v8pcWF53aFc2lftW750TFvSimFnMGwfzN",
+   "WVGlzIW8JcQ8YKdBnCC/mJovR3YLtJPiBpKYxDA/+Z6xGtehyHI4zlUdPSmnUIqab8CbPUOk5bqdDMqFKJxGf/d8LSbEWglWtS0Ee+Xe2YxFWN8gUZo0gfv3aJfdoNbS6z4jhJ9Vy5AVvny6FKgvdhCuLQL67QouYC/t/QfWuO8Jgrdk07lJ5X1bKWH9JbyI2ZK5qwA6sk1YaRv9",
+   "A8BiRCR9/g+5TVMt0QCcLeBr83liPXNpMGByn2PeLPo7sy2dF21euWd4xFn036xqvblwkwZLGgihnGBT1G8cgyvcHATl6+XFQeqJWFKVDC5zmN+hiK6wmR0VbZy7INYxtOhhZOBf00qqZzzR8dmb52EF75w1bjGzm0FLsAIfb1zMjafwzoFlSEVdOi+PIRRerf/ttd9nMWv0Y1S8"
+  ]
+ },
+ "timeline": {
+  "s": "216c73e0",
+  "ah": [
+   "602e86c47d42382512a39232aeff9c5b7a5f88a55dd0de088555be37c4c83fa9",
+   "c3b1585b567cc1e55231f4573a4af77780574709e0febc66c78bd2e15d55148b"
+  ],
+  "wk": [
+   "poHEMO+B/4RP31o0OBopXgM58WF9aC+sPkFBoTmDGJ9Vcblkj9+XlfPViJzFB45MN/ByPaTUAB6Rh2FB90ljS6oHrPFS1AfrA1hNYEOrS7l0uAVOSsoMTQdJc3ETThQXuEAbfEEpPTYN5ezeTb7CGrJfqGjDkz4aRtma2J9p+bc1TqdqVrON3m3NoygI+DrlpQY5H35Z4Kqow8lb0rRN6u6vuw+2mH3a6XHg9z6SvCLp/bbmoTqfeV5v0qHh0q8=",
+   "TIjkPYIh2UesiWg2BOmIu8/Li1geAJ9Ws2+xDU5Dju2soWlF+cSqlqXq5CnidM/b+PNdf7snVcNkxvcC+2UsBD43SM7G3UFBlZCKYLDNjqylLdnJkg1xdweT0xDBOHh92HaxR7k8fOPRlgfIrzmPDchYSB59PNAqB6cqsvun+ZwVN9BY1wrUl1971Xx+w2akT1R2hhujIOtF9655nxC9UhGLmrRp0MUJJZ6DEk0jHTzITIX97t4R13wasT00Mb8="
+  ]
+ },
+ "candles": {
+  "s": "5d8cad3d",
+  "ah": [
+   "0ef5cc4e2a6fe138843d710740e5ab6bc4fb750075409490f3645b67984bf80a"
+  ],
+  "wk": [
+   "tZL5Vpu0yHtjWpI9O/3qOg/Vym7QE1TNZSoKpHnt+v03ia8D9vivna+kmCBsfSj0APXqazxno7ErrcednadzE9ffLjKOjyjj+ZZxfbSBSxIG5tDqrNIycNoZmB0EW9XCoq9JdSGpc8i0"
+  ]
+ },
+ "riddles": {
+  "s": "59ce0707",
+  "ah": [
+   "daf6543c05580002162c368f6b85f68e0bdf6e7d974f0615faa9d485755b5a43",
+   "6902326e22872008a880647d830f88c57b049694999e7acaa99e27b9ef45b38f"
+  ],
+  "wk": [
+   "/IN9YeNguEku9qhRtE1qMF0oV30VljgTerpuo/f30xcrygI7hf8tRQd/Nwta44SrSUL9kaEtM06cvNHfHBuFDqSeQyUpXoIjG0QJzURaShiZfwMprsueFaIBmpfSGiomBnpQQr98VmX5lYfjk1O3C4MF4SVPyW6zd552yGMHwPuKj5wrL2YGAIQ1ZB2RtNGvTgoFD1e5bNfJ2hdSTIrFGD56pGycyWFWEMaKxk2LmJtnlOfsa21H4ZXZAY0w",
+   "PTQD+zoHRPlVo+dQdAyktHVlRg+FGxMrF4ItC8SPqguNip1/AfJT4Rf5uoPGOXGeaz5L6L7l3yAjOBMHSLaXEfZN5LZ+yyLD+xlZgVHeRHat1pMMmwoSkfNxH63Dbj0BqK2xUB47CQHMHkawkQc2XGwMANfKjSuonqklXrL3IAXfLQIQ9WVKdXuQJmZRUdubFAo9/EU86eM4NniHtNEOiQTEAiHxuhS8I4tbFsqbRrdO5QiSephFvwnBQp6L"
+  ]
+ },
+ "logic": {
+  "s": "f642a37e",
+  "ah": [
+   "166d095219c391d166d203f3a529d4c030f0b5f3bc259575baec96753dd5727f",
+   "20b4ccc5c613ec74a2af3b1d9e585dd31ff3e4ce1752ab3d587051c7a384889e"
+  ],
+  "wk": [
+   "in+1ODK4ti1mNw++GyiWldtqblebaaOncRWAz/teti1wWryCHpNqRWv4AmRMHAbHH13G8iyUd4mBLO6i7dwZ0/2vlNumI0dwDUqbq7kAQZlFM/CkWRvBXRJ/wrJYASpD3Y9GDZpG/HgLQs4yTzn+UEyXz/epN2cChVF9X4oNcJRkozcPDBWU5A/oAarJl2mZrW+Clv7soo/yqJxTbI9YpktIw5pVEGxqqiqz1g5MsHaqbRscfN5hHxBDc8wgJBqPtXe0h312/PXAhIy8owqw0P9smt4DqIPwsW4O1aofPjPRO8y6FA==",
+   "WbzmxvABtJsArzszwFmu8DgMnez6GmroPsSAMUAR1JzpeG4epqmJ4aif/6oBFt2YmW0jY/An/qHWcjbIfpzkqAGzoKAiXnWA9S/sUWsVIPTbQbgZmOkhkhowr+rqubwxYFO4uuxqxW8P1U6ZKfrZ22bQv+z3mf21kXF92x1lLAarjx4GRdPjUiMFY4nSHlDj4YshT6tyA9wpJWbA6pULk/5BIBtbgYoVMuoBdcAPCFcvaLae3+clZ281YZuiNKRG0Brrsg4so5xVUM9OpCKZDzBjpQdK8hfUrR/PDwAceIYQBhXM1w=="
+  ]
+ },
+ "jugs": {
+  "s": "c220a3f6",
+  "ah": [
+   "62fc2b354c34bf880db4367200a7420426baeb67c1dc772e64ebdba2b3caa160"
+  ],
+  "wk": [
+   "W5J9uLJ1hxcnPRj859cPzBzCFBXZOHgNPS9lGkJNnNuBxElD94O2FGHAS3zh0aqAUOOm3dW/aydF44zMi2kO//dTCPkI6CRlTCCIZnCuBjxo0U6XL94lq4cQp8uJECOSzNiqBUxnjyOKkBadPpg1IWYJTtowLC2YLWiBIA/LIAgasvNk1S2Lfh/vUM0JeJ75pnnD9icnJFb4thSS15qs/2oaycjw092ATn0/4hwlWvVt1bUKx8d4krFgEsC2m279EKqI2ibNfq1lYbpJi5bPAgH3DH5t7zpetuUlPFkz4bYuQkTmN8BNoziclS9T"
+  ]
+ },
+ "meta": {
+  "s": "1b147b20",
+  "ah": [
+   "6c6d46dfd1a3a9c9cac119c50175128b8837d7adf2ccaf7edce4990690cb77bc"
+  ],
+  "wk": [
+   "quohXVmAfd+YUR0NzL4gCWNakP2gJEcOyT6MJXSqFL44OoWdsNf4n8jCK5LDQQXrW6f0WmTbYHbUGPR8eb5Bs1GRZA=="
+  ]
+ }
 };
+/*SEAL-END*/
+function whyOf(id,c){
+  var S=SEAL[id];if(!S||c==null)return '';var i=S.ah.indexOf(C.sha256(S.s+'|'+c));
+  return i>=0&&S.wk&&S.wk[i]?C.sealDec(S.wk[i],S.s+'|'+c):'';
+}
 function check(id,val){
-  var base=nz(val),a=A[id]||[],c=[base];
+  var S=SEAL[id];if(!S)return false;var base=nz(val),c=[base];
   if(base.charAt(0)==='ה'&&base.length>=4)c.push(base.slice(1));              /* ״הגבורה״ = ״גבורה״ */
   if(id==='logic')c.push(base.replace(/ו(?=דנה|אלי|נועה|גיל)/g,''));         /* ״...נועה וגיל״: ״ו״ החיבור לפני שם */
-  for(var k=0;k<c.length;k++){var h=hsh(c[k]);for(var i=0;i<a.length;i++)if(a[i]===h)return true;}
+  for(var k=0;k<c.length;k++){
+    if(S.ah.indexOf(C.sha256(S.s+'|'+c[k]))>=0){var i=inv();i.pzk=i.pzk||{};i.pzk[id]=c[k];return true;}
+  }
   return false;
 }
+function whyShown(id){return whyOf(id,(inv().pzk||{})[id]);}
 
 /* ===== נתוני החידות ===== */
 var ROOMN={hall:'🏛️ הסלון',studio:'🎥 חדר ההפקה',garage:'🚗 המוסך',archive:'📚 ארכיון החידות',tower:'🏰 מבוא המגדל',exit:'🚪 חדר היציאה של הקבוצה שלכם',pool:'🍹 מרפסת הבריכה (אחרי היציאה מהטירה)'};
 var HINT_COST=[5,10];
-/* האות המוצפנת (אתב״ש) של כל חידה, לפי סדר הפנקס. מפוענחת: נסגדולהיהשם */
+/* האות המוצפנת (אתב״ש) של כל חידה, לפי סדר הפנקס. */
 var P=[
  {id:'dreidel',t:'קיר הסביבונים',room:'hall',pts:30,need:[],L:'ט',
   story:'במדף שעל קיר הסלון, משמאל לפתח המגדל, עומדים סביבונים. רק הזהובים שייכים לחידה: על כל אחד חרותה אות מהנס הגדול. את ערכי האותיות תמצאו על לוחית במבוא המגדל.',
   q:'מהו סכום ערכי הגימטריה של ארבע האותיות שעל הסביבונים הזהובים?',
-  h:['האותיות שעל הזהובים הן ראשי התיבות של ״נס גדול היה שם״. התעלמו מהכחולים.','מצאו בלוחית הגימטריה שבמבוא המגדל את הערך של כל אות, וחברו ארבעה מספרים.'],
-  why:'נ=50, ג=3, ה=5, ש=300, ובסך הכול 358. בגימטריה כל אות היא גם מספר, ולפעמים מילים שונות מגלות את אותו ערך.'},
+  h:['התעלמו מהסביבונים הכחולים. על כל זהוב חרותה אות אחת.','מצאו בלוחית הגימטריה שבמבוא המגדל את הערך של כל אות, וחברו ארבעה מספרים.']},
  {id:'painting',t:'שולחן החג',room:'tower',pts:40,need:[],L:'ח',
   story:'צייר זהיר צייר את שולחן החג ולא שכח אף פרט. הציור תלוי במבוא המגדל.',
   q:'כפלו את מספר הסופגניות במספר הסביבונים שבציור, ואז חסרו את מספר מטבעות הזהב. מה התוצאה?',
-  h:['ספרו כל סוג בנפרד: סופגניות (עגולות עם ריבה), סביבונים ומטבעות זהב. הלביבות והנרות אינם חלק מהחישוב.','קודם כפל ואחר כך חיסור.'],
-  why:'7 סופגניות × 3 סביבונים = 21, פחות 9 מטבעות = 12. סופגניות ולביבות מטוגנות בשמן, זכר לנס פך השמן.'},
+  h:['ספרו כל סוג בנפרד: סופגניות (עגולות עם ריבה), סביבונים ומטבעות זהב. הלביבות והנרות אינם חלק מהחישוב.','קודם כפל ואחר כך חיסור.']},
  {id:'mirror',t:'הכתובת במראה',room:'tower',pts:40,need:['dreidel'],L:'ר',
   story:'במבוא המגדל כתב השומר משפט על לוחית נחושת. הוא כתב אותו מול מראה, ולכן הכתב הפוך.',
   q:'קחו את האות הראשונה של כל מילה במשפט שעל הלוחית. איזו מילה מתקבלת?',
-  h:['המשפט הוא ארבע מילים משירת הים. האות הראשונה של כל מילה יוצרת מילה אחת.','המילה האחרונה כתובה במלואה: יהוה. האות הראשונה שלה היא י. התוצאה היא כינוי של גיבור החג.'],
-  why:'מי כמוכה באלים יהוה: מ-כ-ב-י, מכבי. זה אחד ההסברים לשם ״המכבי״ שקיבל יהודה (יש הסברים נוספים, כמו ״מקבת״ שפירושה פטיש).'},
+  h:['המשפט הוא ארבע מילים משירת הים. האות הראשונה של כל מילה יוצרת מילה אחת. זכרו שהכתב הפוך.','קראו את האותיות לפי סדר המילים במשפט. המילה שתתקבל קשורה לגיבורי החג.']},
  {id:'gallery',t:'חמשת הבנים',room:'tower',pts:60,need:['mirror'],L:'ק',
   story:'בקיר המזרחי תלויים חמישה דיוקנאות: בני מתתיהו הכהן, מי שהצית את המרד. בכל ציור מסתתרים כמה פכי שמן.',
   q:'כתבו ברצף את מספר הפכים בדיוקן של כל אחד מהבנים, לפי סדר השמות שעל הלוחית (חמש ספרות).',
-  h:['הציורים תלויים בסדר שונה מהרשימה. את שם הבן קוראים בתחתית כל ציור.','ספרו כל פך בנפרד, ורשמו מספר לכל שם לפי הסדר שברשימה.'],
-  why:'חמשת בני מתתיהו: יוחנן, שמעון, יהודה, אלעזר ויונתן. יהודה המכבי הוביל את המרד, ואחריו המשיכו אחיו שמעון ויונתן.'},
+  h:['הציורים תלויים בסדר שונה מהרשימה. את שם הבן קוראים בתחתית כל ציור.','ספרו כל פך בנפרד, ורשמו מספר לכל שם לפי הסדר שברשימה.']},
  {id:'xylo',t:'קסילופון האותיות',room:'studio',pts:50,need:['clock'],L:'פ',
   story:'בחדר ההפקה נשכח קסילופון קטן, ולידו דף תווים. יחד הם מנגנים מילה.',
   q:'נגנו את התווים לפי הסדר שבדף. אילו אותיות הם מנגנים? כתבו את המילה.',
-  h:['המוטות ממוספרים 1 עד 8 משמאל לימין. כל מספר בדף הוא מוט אחד.','רשמו את האות שעל כל מוט לפי סדר הנגינה. המילה קשורה לגיבורי החג.'],
-  why:'ג-ב-ו-ר-ה: גבורה. חנוכה מציין גם את גבורת המכבים וגם את נס פך השמן.'},
+  h:['המוטות ממוספרים 1 עד 8 משמאל לימין. כל מספר בדף הוא מוט אחד.','רשמו את האות שעל כל מוט לפי סדר הנגינה שבדף, וקראו אותן כמילה אחת.']},
  {id:'clock',t:'השעון בסלפי',room:'studio',pts:50,need:['painting'],L:'כ',
   story:'על מסך המצלמה בחדר ההפקה מוצג שעון הקיר, אבל המצלמה במצב סלפי, ולכן התמונה הפוכה כמו במראה.',
   q:'מהי השעה האמיתית של שעון הקיר? (למשל: 7:45)',
-  h:['במראה ימין הופך לשמאל. דמיינו איפה היו המחוגים בלי ההיפוך.','טריק: מחסרים את השעה המוצגת מ־11:60.'],
-  why:'במסך נראית השעה 8:35, והשעה האמיתית היא 3:25. 11:60 פחות 8:35 הם 3:25.'},
+  h:['במראה ימין הופך לשמאל. דמיינו איפה היו המחוגים בלי ההיפוך.','במראה לא מספיק להחליף צדדים: חשבו מה חסר לשעה ולדקות המוצגות עד סוף מחזור של 12 שעות.']},
  {id:'atbash',t:'מגילת אתב״ש',room:'archive',pts:60,need:[],L:'צ',
   story:'בארכיון נמצאה מגילה. מי שכתב אותה השתמש בשיטה עתיקה: אתב״ש, שכבר מופיעה בספר ירמיהו.',
   q:'פענחו את המילה המוצפנת שבמגילה: איזו עיר מסתתרת בה?',
-  h:['אתב״ש: האות הראשונה (א) מוחלפת באחרונה (ת), השנייה (ב) בלפני האחרונה (ש), וכן הלאה. האותיות הסופיות כמו הרגילות.','כתבו את האלפבית בשורה אחת, ומתחתיו אותו אלפבית בסדר הפוך: א-ת, ב-ש, ג-ר, ד-ק, ה-צ, ו-פ, ז-ע, ח-ס, ט-נ, י-מ, כ-ל.'],
-  why:'י→מ, פ→ו, ק→ד, מ→י, ז→ע, מ→י, ט→נ: מודיעין. בעיירה מודיעין התחיל מתתיהו ובניו את המרד.'},
+  h:['אתב״ש: האות הראשונה (א) מוחלפת באחרונה (ת), השנייה (ב) בלפני האחרונה (ש), וכן הלאה. האותיות הסופיות כמו הרגילות.','כתבו את האלפבית בשורה אחת, ומתחתיו אותו אלפבית בסדר הפוך: א-ת, ב-ש, ג-ר, ד-ק, ה-צ, ו-פ, ז-ע, ח-ס, ט-נ, י-מ, כ-ל.']},
  {id:'timeline',t:'הלוח השבור',room:'archive',pts:50,need:['atbash'],L:'מ',
   story:'לוח ציר הזמן שבארכיון התפרק לחמש חתיכות. על כל אחת אירוע, ובפינה אות חרותה.',
   q:'סדרו את האירועים מהקדום למאוחר וכתבו את האותיות לפי הסדר. איזו מילה מתקבלת?',
-  h:['שימו לב: ״לפנה״ס״ סופרים אחורה, כך שמספר גדול יותר פירושו אירוע קדום יותר.','הראשון הוא בית המקדש הראשון, והאחרון הוא חורבן בית שני.'],
-  why:'בית ראשון (כ־960 לפנה״ס), אלכסנדר (332), מרד המכבים (167), חנוכת המקדש (164), חורבן בית שני (70 לספירה): מ-נ-ו-ר-ה, מנורה.'},
+  h:['שימו לב: ״לפנה״ס״ סופרים אחורה, כך שמספר גדול יותר פירושו אירוע קדום יותר.','הראשון הוא בית המקדש הראשון, והאחרון הוא חורבן בית שני.']},
  {id:'candles',t:'שובר הנרות',room:'garage',pts:30,need:[],L:'צ',
   story:'המוסך משמש גם מחסן. ליד ארגזי הנרות נשכח שובר אספקה מצהיב.',
   q:'כמה נרות צריך להזמין לכל החג, כולל השמשים?',
-  h:['חנוכייה אחת: סכום המספרים 1 עד 8, ועוד שמונה שמשים.','זה מספר הנרות לחנוכייה אחת. עכשיו כפלו במספר החנוכיות.'],
-  why:'1+2+…+8 = 36, ועוד 8 שמשים הם 44 נרות לחנוכייה. כפול 3 חנוכיות = 132.'},
+  h:['חנוכייה אחת: סכום המספרים 1 עד 8, ועוד שמונה שמשים.','זה מספר הנרות לחנוכייה אחת. עכשיו כפלו במספר החנוכיות.']},
  {id:'riddles',t:'לוח החידות',room:'garage',pts:40,need:['candles'],L:'ב',
   story:'על קיר המוסך תלוי לוח חידות שהשאיר השומר: שלוש חידות והוראה אחת.',
   q:'פתרו את שלוש החידות וקחו את האות הראשונה של כל תשובה, לפי הסדר. איזו מילה מתקבלת?',
-  h:['הראשונה היא כלי קטן ושמן בתוכו. השנייה מאירה ונמסה. השלישית היא צעצוע החג.','האותיות הראשונות יוצרות מילה שקשורה לתאורה.'],
-  why:'פך, נר, סביבון: ראשי התיבות יוצרים ״פנס״. פך השמן הקטן הוא לב הסיפור: נשאר פך אחד שלא חולל, ודלק שמונה ימים.'},
+  h:['כל חידה מתארת חפץ מהחג. כתבו קודם את שמות שלושת החפצים, ורק אחר כך קחו את האות הראשונה של כל אחד.','קראו את שלוש האותיות הראשונות ברצף. תתקבל מילה אחת, קצרה.']},
  {id:'logic',t:'התור לנר',room:'exit',pts:70,need:['timeline','riddles'],L:'י',
   story:'על לוח הגיר בחדר היציאה ארבעה ילדים מחכים בתור להדליק נר, והרשימה נמחקה למחצה.',
   q:'כתבו את ארבעת השמות לפי הסדר, מהראשון לאחרון (עם רווח בין שם לשם).',
-  h:['דנה ואלי צמודים זה לזה. בדקו באילו מקומות בתור הם יכולים לעמוד.','נועה לא ראשונה ולא אחרונה, ולכן היא שנייה או שלישית. נסו כל אפשרות.'],
-  why:'הסדר היחיד שמתאים לכל הרמזים: דנה, אלי, נועה, גיל. שיטת עבודה טובה: מתייחסים לזוג הצמוד כאל בלוק אחד ובודקים איפה הוא יכול לעמוד.'},
+  h:['דנה ואלי צמודים זה לזה. בדקו באילו מקומות בתור הם יכולים לעמוד.','התחילו מהרמז שמגביל את המקומות של נועה, ואז מקמו את הזוג הצמוד. נסו כל אפשרות עד שכל הרמזים מסתדרים.']},
  {id:'jugs',t:'שני הכדים',room:'pool',pts:50,need:[],L:'',bonus:1,
   story:'בבר שליד הבריכה שכחו חידה: שני כדי שמן, אחד של 5 ליטר ואחד של 3, בלי סימני מדידה.',
   q:'כמה פעולות לכל הפחות צריך (מילוי, ריקון או שפיכה מכד לכד) כדי למדוד בדיוק 4 ליטר?',
-  h:['התחילו במילוי הכד הגדול ושפכו ממנו אל הקטן.','אחרי כל פעולה רשמו כמה ליטרים יש בכל כד.'],
-  why:'שש פעולות: למלא את ה־5, לשפוך אל ה־3 (נשארו 2), לרוקן את ה־3, לשפוך את ה־2 אל ה־3, למלא שוב את ה־5, ולשפוך אל ה־3 עד שיתמלא. בכד הגדול נשארו 4.'}
+  h:['התחילו במילוי הכד הגדול ושפכו ממנו אל הקטן.','אחרי כל פעולה רשמו כמה ליטרים יש בכל כד.']}
 ];
 var BYID={};P.forEach(function(p,i){BYID[p.id]=p;p.n=i+1;});
 var CORE=P.filter(function(p){return !p.bonus;});
@@ -524,7 +635,7 @@ function renderHints(p,box){
     var i=inv();i.pzh=i.pzh||{};i.pzh[p.id]=lv+1;var m=C.me;m.pts=Math.max(0,(m.pts||0)-c);save();C.sfx('pick');renderHints(p,box);});box.appendChild(b);}
 }
 function okText(p){
-  var s='✅ נפתר! '+p.why;
+  var s='✅ נפתר! '+whyShown(p.id);
   if(p.L)s+='\n\n🔠 האות המוצפנת שלכם (מקום '+p.n+'): '+p.L;
   else s+='\n\n⭐ חידת בונוס, בלי אות. כבוד.';
   return s;
@@ -554,7 +665,7 @@ function renderMeta(){
 }
 function metaText(){
   var nm=(C.me&&C.me.name)?('־'+C.me.name):'כם';
-  return '🕯️ פך השמן האחרון נמצא!\n\nהשומר הזקן יוצא מהצללים, מסיר את הכובע ואומר: ״שנים חיכיתי למי שיקרא את כל הפתקים. ועוד הספקתם להתווכח על כמה סופגניות יש בציור.״\n\n✨ נס גדול היה שם, ובזכותכם הוא גם כאן.\n\n🏅 תעודת מגלי הפך מוענקת ל'+nm+'. פרס: '+META_PTS+' ⭐ (וסופגנייה וירטואלית עם ריבה).';
+  return '🕯️ פך השמן האחרון נמצא!\n\nהשומר הזקן יוצא מהצללים, מסיר את הכובע ואומר: ״שנים חיכיתי למי שיקרא את כל הפתקים. ועוד הספקתם להתווכח על כמה סופגניות יש בציור.״\n\n'+whyShown('meta')+'\n\n🏅 תעודת מגלי הפך מוענקת ל'+nm+'. פרס: '+META_PTS+' ⭐ (וסופגנייה וירטואלית עם ריבה).';
 }
 
 /* ===== כפתור HUD ===== */
