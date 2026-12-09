@@ -1072,7 +1072,7 @@ $('carGo').addEventListener('click',function(){
 });
 function tryEscape(){
   if(visiting)return;
-  var t=teamOf(me.id),own=candleOwners(),lit=0,mine=0;for(var n=1;n<=8;n++){if(own[n])lit++;if(own[n]===t)mine++;}
+  var t=teamOf(me.id),own=candleOwners(),lit=0,mine=0;for(var n=1;n<=8;n++){if(own[n])lit++;if(own[n]===t||own[n]==='x')mine++;}
   if(me.inv&&me.inv.esc){toast('כבר יצאתם מהטירה! 🎉 עכשיו עזרו לקבוצה.');return;}
   if(lit<8){toast('דלת היציאה נעולה 🔒 המנורה בסלון עוד לא דולקת במלואה ('+lit+'/8 נרות).');return;}
   if(mine<5){toast('כל הנרות דולקים, אבל רק '+mine+' מהם של הקבוצה שלכם. צריך לפחות 5 כדי שהדלת תיפתח 🕯️');return;}

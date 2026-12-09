@@ -141,4 +141,16 @@ ROOMS.forEach(function(r){if(NOCHAL[r.id])return;var cx=(r.b[0]+r.b[1])/2,cz=(r.
   if(bad.length)F('שחקן בתוך פתח נעול נשאר קפוא או הוזז לחדר נעול: '+bad.join(','));else P('unstick: שחקן בפתח שננעל מוזז לחדר פתוח ('+n+' פתחים)');
   me.inv={rc:{}};updateLocks();
 })();
+// 13. רגרסיה: תיקו בבעלות על נרות (הקבוצות פתרו אותן במספר שווה) לא נועל את דלת היציאה לכולם לנצח
+(function(){
+  var oo=candleOwners,ot=teamOf,id0=me.id;me.id=me.id||'tester';
+  try{
+    candleOwners=function(){var o={};for(var n=1;n<=8;n++)o[n]='x';return o;};
+    ['r','b'].forEach(function(tm){teamOf=function(){return tm;};me.inv={rc:{}};tryEscape();
+      if(!me.inv.esc)F('כל 8 הנרות בתיקו (שתי הקבוצות פתרו הכול): דלת היציאה לא נפתחת לקבוצה '+tm);else P('תיקו בכל הנרות: דלת היציאה נפתחת ל-'+tm);});
+    candleOwners=function(){var o={};for(var n=1;n<=8;n++)o[n]=n<=4?'r':'b';return o;};
+    teamOf=function(){return 'r';};me.inv={rc:{}};tryEscape();
+    if(me.inv.esc)F('פיצול 4-4 פתח יציאה (צריך לפחות 5 נרות של הקבוצה)');else P('פיצול 4-4 עדיין לא פותח יציאה');
+  }finally{candleOwners=oo;teamOf=ot;me.id=id0;me.inv={rc:{}};updateLocks();}
+})();
 return {report:rep};
