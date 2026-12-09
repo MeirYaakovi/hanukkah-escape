@@ -136,6 +136,9 @@ async def main():
             for it in ['g_mole','g_cand','g_coin','g_dfly','g_hive','g_vane']:
                 has=await E(A,f"typeof CASTLE.items['{it}']")
                 check('אגפים: פריט גן '+it,has=='function',has)
+            for it in ['g_firefly','g_sparrow','g_swallows']:
+                er=await E(A,"(function(){try{CASTLE.items['"+it+"']({userData:{}});return '';}catch(e){return String(e);}})()")
+                check('גן: לחיצה על '+it+' לא זורקת שגיאה (gt לא מוגדר)',er=='',er)
             for k,rm in [('garden_mole','g_pond'),('garden_candles','g_green'),('garden_coins','g_court'),('garden_dragonflies','g_pond'),('garden_hive','g_orchard'),('garden_vane','g_stable')]:
                 v=await E(A,f"CASTLE.feat['{k}']")
                 check('אגפים: סמן feat '+k,v==rm,v)
@@ -332,6 +335,11 @@ async def main():
         nrow=await E(A,"document.querySelectorAll('#admT tr').length");check('אדמין: שורה לכל שחקן',nrow>=4,nrow)
         await E(A,"document.querySelectorAll('#admT tr')[2].click()")
         check('אדמין: לחיצה על שחקן פותחת היסטוריית כניסות',await E(A,"document.querySelectorAll('.admH').length")==1)
+        for _w,_h in ((390,780),(360,640)):
+            await A.set_viewport_size({'width':_w,'height':_h});await A.wait_for_timeout(300)
+            _ov=await E(A,"(function(){var w=document.getElementById('admT').parentNode;return [w.scrollWidth,w.clientWidth]})()")
+            check(f'אדמין: טבלת המחוברים נכנסת ברוחב {_w} בלי גלילה אופקית (עמודות לא נחתכות)',_ov[0]<=_ov[1]+1,_ov)
+        await A.set_viewport_size({'width':390,'height':780});await A.wait_for_timeout(200)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         # ---- שלב ונרות
         p0pts=await E(B,"__dbg.me().pts");await E(B,"__dbg.solveN(1)");await A.wait_for_timeout(1500)
