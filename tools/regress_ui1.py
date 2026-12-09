@@ -72,6 +72,16 @@ async def main():
                 else:
                     check('המפה בקומה '+str(lv)+' (שהשחקן לא בה) נפתחת ממורכזת ולא צמודה לשמאל'+tag,r is not None and (r['sw']<=r['cw']+4 or abs(r['sl']-(r['sw']-r['cw'])/2)<=3),r)
             await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            # התנתקות בפנקס דורשת אישור בלחיצה שנייה (טעות אגודל לא מוציאה מהמשחק)
+            await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            await pg.tap('#bNotes');await pg.wait_for_timeout(400)
+            await pg.tap('#logout');await pg.wait_for_timeout(300)
+            st=await pg.evaluate("({url:location.href,open:document.getElementById('notes').classList.contains('open'),t:document.getElementById('logout').textContent})")
+            check('התנתקות: לחיצה אחת מבקשת אישור ולא מתנתקת'+tag,st['open'] and 'שוב' in st['t'],st)
+            await pg.wait_for_timeout(4400)
+            t2=await pg.evaluate("document.getElementById('logout').textContent")
+            check('התנתקות: בקשת האישור פגה אחרי כמה שניות'+tag,t2=='התנתקות',t2)
+            await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             check('אין שגיאות JS'+tag,not errs,errs[:2])
             await pg.context.close()
         # טלפון אופקי: ההודעה הקופצת לא מכסה את הג'ויסטיק השמאלי

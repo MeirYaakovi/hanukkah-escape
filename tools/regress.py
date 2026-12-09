@@ -957,6 +957,9 @@ async def main():
         n21=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net21.py')],capture_output=True,text=True,timeout=1800)
         n21f=[l for l in n21.stdout.splitlines() if l.startswith('FAIL')]
         check('רשת: כל בדיקות regress_net21 עברו (רענון בחשיפה לפני שההצבעה השמורה הגיעה לא נועל "אין בונוס")',n21.returncode==0 and not n21f,n21f[:6] or (n21.stdout[-300:]+n21.stderr[-300:]))
+        u1=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_ui1.py')],capture_output=True,text=True,timeout=1800)
+        u1f=[l for l in u1.stdout.splitlines() if l.startswith('FAIL')]
+        check('ממשק: כל בדיקות regress_ui1 עברו (חלונות נסגרים, מפה ממורכזת, יעדי מגע, התנתקות עם אישור)',u1.returncode==0 and not u1f,u1f[:6] or (u1.stdout[-300:]+u1.stderr[-300:]))
         # ---- חידות: נרמול תשובות, מספרים, תרגילי חישוב, קטלוג מארח, שחרור זיכרון (ציד #5)
         check('חידות: ״הפיל״ מתקבל כ״פיל״ וסימני פיסוק מתעלמים',await E(A,"__dbg.ansOK(['פיל'],'הפיל')&&__dbg.ansOK(['פיל'],'פִּיל!')&&__dbg.ansOK(['פיל'],' (פיל) ')"))
         check('חידות: מילה שונה או קצרה לא מתקבלת',not await E(A,"__dbg.ansOK(['פיל'],'פילים')||__dbg.ansOK(['פיל'],'ה')||__dbg.ansOK(['פיל'],'')"))
