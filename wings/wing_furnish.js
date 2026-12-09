@@ -207,7 +207,7 @@ function studio(){
     o.tx.needsUpdate=true;});});
   var ml=new T.PointLight(0x6ab8ff,.55,4.5,1.6);ml.position.set(-.5,1.5,4.9);scene.add(ml);
   /* --- כיסאות במאי + שולחן קטן --- */
-  dchair(R,1.1,5.35,PI+.25,'במאי');dchair(R,2.0,5.45,PI-.2,'הפקה');
+  dchair(R,1.1,5.65,PI+.25,'במאי');dchair(R,2.0,5.75,PI-.2,'הפקה');
   var tb=grp(R,1.55,0,5.0,0);cy(tb,.2,.2,.03,WOOD(0x6a4424,.5),0,.55,0,null,18);cy(tb,.02,.02,.55,IRON,0,.27,0,null,6);mug(tb,.05,.565,.02,0xc0392b);bx(tb,.18,.01,.12,M(0xf4f2ec,.9),-.06,.57,-.05,[0,.3,0]);
   /* --- מתלה בגדים --- */
   var rk=grp(R,3.0,0,5.1,0);[-1,1].forEach(function(s){cy(rk,.015,.015,1.75,SILVER,s*.65,.9,0,null,8);bx(rk,.06,.04,.6,SILVER,s*.65,.03,0);[-.28,.28].forEach(function(z){cy(rk,.03,.03,.03,IRON,s*.65,.025,z,[0,0,PI/2],8);});});
@@ -542,7 +542,7 @@ function towerOwl(){
 }
 /* 3. חדר ההפקה: פנס טבעת, קלאפר ושלט "מצלמים" מהבהב */
 function studioProps(){
-  var r=C.ridx('studio'),R=new T.Group(),cx=r.cx,cz=r.cz,X=cx+2.6,Z=cz-2.1;
+  var r=C.ridx('studio'),R=new T.Group(),cx=r.cx,cz=r.cz,X=cx-1.8,Z=cz-1.6;
   [[0,0],[2.1,0],[4.2,0]].forEach(function(a){var q=a[0];rod(R,X,1.0,Z,X+Math.sin(q)*.32,0,Z+Math.cos(q)*.32,.012,IRON,5);});
   cy(R,.025,.025,1.0,IRON,X,1.5,Z,null,6);
   tor(R,.26,.03,ME(0xfff4e0,0xfff0d0,1.6),X,2.0,Z,[0,-PI/2,0],PI*2,8,28);bx(R,.1,.16,.06,M(0x111,.6),X+.04,2.0,Z);
