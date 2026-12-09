@@ -785,6 +785,12 @@ async def main():
         check('UI: ב-780x390 כפתור "איך משחקים" לא מוסתר ופותח את החלון',_top=='bHow' and await E(A,"document.getElementById('howto').classList.contains('open')"),_top)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))");await A.set_viewport_size({'width':390,'height':780})
+        # ---- ציד #4 סבב 11: גוף הודעת צ'אט באנגלית ("hello world!") עטוף בבידוד כיווניות, אחרת הסימן "!" קופץ לצד שמאל
+        await B.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))");await B.evaluate("document.getElementById('bChat').click()");await B.fill('#chatIn','hello world!',timeout=120000);await B.evaluate("document.getElementById('chatSend').click()");await A.wait_for_timeout(1500)
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))");await E(A,"document.getElementById('bChat').click()");await A.wait_for_timeout(300)
+        cm=await E(A,"(function(){var r=[].slice.call(document.querySelectorAll('#chatList .cm')).map(function(e){return e.textContent;}).filter(function(t){return t.indexOf('hello world!')>=0;});return r.length?r[r.length-1]:'';})()")
+        check('צ׳אט: גוף הודעה לטינית עטוף בבידוד כיווניות',cm.endswith('\u2068hello world!\u2069'),repr(cm))
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         check('אין שגיאות JS',len(errs)==0,errs)
         check('אין אזהרות קונסול (למשל אטלס מלא: שלט שנעלם)',len(warns)==0,sorted(set(warns))[:6])
         await b.close()
