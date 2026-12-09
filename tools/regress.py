@@ -510,6 +510,24 @@ async def main():
             await E(B,"CASTLE.r8force=false")
             check('ריצה 21: יכולות מתייוון/מארח',await E(B,"typeof CASTLE.roles21==='object'&&['sendShade','sendWhisper','sendGong','sendStar'].every(function(k){return typeof CASTLE.roles21[k]==='function';})"))
             check('ריצה 21: הוקי evh',await E(B,"['r21shade','r21whisp','r21gong','r21star'].every(function(k){return typeof CASTLE.evh[k]==='function';})"))
+            # ---- ריצה 24: 35 שדרוגים חדשים (wing_r24_*.js)
+            fe24=await E(B,"CASTLE.feats.filter(function(x){return x.indexOf('r24:')===0;})")
+            for pre,n in [('basement',7),('floor2',7),('attic',7),('garden',7),('ground',7)]:
+                c24=len([x for x in fe24 if x.startswith('r24:'+pre+':')])
+                check('ריצה 24: '+pre+' feats >= '+str(n),c24>=n,c24)
+            its24="r24b_mouse r24b_steam r24b_bat r24b_iron r24b_gem r24f_balloon r24f_deskbell r24f_penguin r24f_lighthouse r24f_umbrella r24a_harp r24a_feathers r24a_barometer r24a_cauldron r24a_chandelier r24g_windmill r24g_toad r24g_croc r24g_flytrap r24g_lantern r24r_monitor r24r_parasol r24r_hourglass".split()
+            for it in its24:
+                check('ריצה 24: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r8force=true")
+            for gid in ['b_vault','b_boiler','f2_lib','f2_music','attic_hall','attic_obs','g_veg','g_orchard','hall','studio']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t24_{gid}';document.body.appendChild(b);window.__w24_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w24_{gid}=w||'ok';}});return 1;}})()")
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t24_{gid}'))")
+                try:await B.wait_for_function(f"window.__w24_{gid}!==null",timeout=20000)
+                except Exception:pass
+                check(f'ריצה 24: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w24_{gid}")!=None)
+                await E(B,f"document.getElementById('t24_{gid}').remove()")
+            await E(B,"CASTLE.r8force=false")
+            check('ריצה 24: יכולות מתייוון/מארח (פתק מזויף, צילום קבוצתי)',await E(B,"typeof CASTLE.roles24g==='object'&&typeof CASTLE.roles24g.sendNote==='function'&&typeof CASTLE.roles24g.sendPhoto==='function'&&typeof CASTLE.evh.r24note==='function'&&typeof CASTLE.evh.r24photo==='function'"))
             # ---- ריצה 5: קרקע (תפקידים)
             fe5=await E(B,"CASTLE.feats")
             for f in ['hall-cat','hall-donuts','studio-onair','garage-worklamp','archive-owl','tower-banner','pool-duck','exit-coatrack','roles-creak','roles-announce']:
