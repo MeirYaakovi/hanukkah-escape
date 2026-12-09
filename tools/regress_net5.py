@@ -14,7 +14,7 @@ _body='''
         await E(A,"__dbg.sendChat('סוד-צוות-xyz',true)")
         await A.wait_for_timeout(1000)
         await E(A,"__dbg.sendChat('פומבי-abc',false)")
-        await S.wait_for_timeout(2500)
+        await until(S,"document.body.innerText.indexOf('פומבי-abc')>=0",15000);await S.wait_for_timeout(1000)
         txt=await E(S,"document.body.innerText+' '+document.body.textContent")
         check('המסך המשותף מציג הודעה פומבית',('פומבי-abc' in txt),txt[-200:])
         check('המסך המשותף לא מציג הודעה סודית לצוות',('סוד-צוות-xyz' not in txt))

@@ -717,6 +717,9 @@ async def main():
         n8=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net8.py')],capture_output=True,text=True,timeout=1800)
         n8f=[l for l in n8.stdout.splitlines() if l.startswith('FAIL')]
         check('רשת: כל בדיקות regress_net8 עברו (הקמה מחדש של קבוצה ממכשיר חדש לא מאפסת התקדמות של שחקנים קיימים)',n8.returncode==0 and not n8f,n8f[:6] or (n8.stdout[-300:]+n8.stderr[-300:]))
+        n9=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net9.py')],capture_output=True,text=True,timeout=1800)
+        n9f=[l for l in n9.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net9 עברו (נוכחות בלשונית ברקע, יציאה מהדף, ניתוק offline/online)',n9.returncode==0 and not n9f,n9f[:6] or (n9.stdout[-300:]+n9.stderr[-300:]))
         # ---- חידות: נרמול תשובות, מספרים, תרגילי חישוב, קטלוג מארח, שחרור זיכרון (ציד #5)
         check('חידות: ״הפיל״ מתקבל כ״פיל״ וסימני פיסוק מתעלמים',await E(A,"__dbg.ansOK(['פיל'],'הפיל')&&__dbg.ansOK(['פיל'],'פִּיל!')&&__dbg.ansOK(['פיל'],' (פיל) ')"))
         check('חידות: מילה שונה או קצרה לא מתקבלת',not await E(A,"__dbg.ansOK(['פיל'],'פילים')||__dbg.ansOK(['פיל'],'ה')||__dbg.ansOK(['פיל'],'')"))

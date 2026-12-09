@@ -2471,6 +2471,23 @@ function unstick(){
     camera.position.x=px;camera.position.z=pz;posDirty=true;return true;}
   return false;
 }
+/* נוכחות: נשלחת מהלולאה הראשית, ובנוסף כל 3 שניות כשהלשונית ברקע (נעילת מסך, מעבר לאפליקציה אחרת: שם requestAnimationFrame נעצר והשחקן נעלם לאחרים ולטבלת המארח אחרי 7 שניות) */
+function pubPos(){
+  if(!me.id||!me.name||!netOK)return;
+  var m={x:Math.round(camera.position.x*100)/100,z:Math.round(camera.position.z*100)/100,q:Math.round(yaw*100)/100,n:me.name,e:me.emoji,l:[me.look.sk,me.look.co,me.look.h]};
+  if(myEmote&&Date.now()-myEmote.rt<4200){m.r=myEmote.r;m.rt=myEmote.rt;}
+  pub('pos/'+me.id,m,false);
+}
+setInterval(function(){if(document.hidden&&started&&!STAGE_MODE)pubPos();},3000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)posDirty=true;});
+window.addEventListener('pagehide',function(){try{if(started&&!STAGE_MODE&&netOK&&me.id)rawPub('pos/'+me.id,null,false);}catch(e){}});
+/* ניתוק אינטרנט שהדפדפן מדווח עליו: מפסיקים לשלוח מיד (פרסומים שמורים נכנסים לתור) וכשהרשת חוזרת מתחברים מחדש מיד, בלי לחכות 30-45 שניות לזיהוי שקע תקוע */
+window.addEventListener('offline',function(){if(P&&mq&&netOK){netOK=false;netStatus('אין אינטרנט…');}});
+window.addEventListener('online',function(){
+  if(!P||!mq)return;
+  var cl=mq;cl.__lost=true;netOK=false;try{cl.end(true);}catch(e){}
+  mq=null;netFails=0;netStatus('מתחבר מחדש…');netConnect();
+});
 function frame(now){
   requestAnimationFrame(frame);
   var dt=Math.min(0.05,(now-last)/1000);last=now;var t=now/1000;
@@ -2490,9 +2507,7 @@ function frame(now){
     var moved=Math.abs(nx-lastX)+Math.abs(nz-lastZ)+Math.abs(yaw-lastYaw)>0.004;
     if(netOK&&(moved||posDirty||now-lastPres>1500)&&now-lastPres>120){
       lastPres=now;lastX=nx;lastZ=nz;lastYaw=yaw;posDirty=false;
-      var m={x:Math.round(nx*100)/100,z:Math.round(nz*100)/100,q:Math.round(yaw*100)/100,n:me.name,e:me.emoji,l:[me.look.sk,me.look.co,me.look.h]};
-      if(myEmote&&Date.now()-myEmote.rt<4200){m.r=myEmote.r;m.rt=myEmote.rt;}
-      pub('pos/'+me.id,m,false);
+      pubPos();
     }
   }else{camera.rotation.set(pitch,yaw,0);}
   var lit=window.__litAll||0;
