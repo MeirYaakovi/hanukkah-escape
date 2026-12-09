@@ -454,6 +454,32 @@ async def main():
                 except Exception:pass
                 check(f'ריצה 5: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w5_{gid}")!=None)
                 await E(B,f"document.getElementById('t5_{gid}').remove()")
+            # ---- ריצה 6 (בנאי שעתי): 35 שדרוגים
+            fe6=await E(B,"CASTLE.feats")
+            for f in ['basement:game-crates', 'basement:game-colorcode', 'basement:game-sorting', 'basement:hanglamp', 'basement:barrel', 'basement:steam', 'basement:washer', 'floor2:game-melody', 'floor2:game-scramble', 'floor2:game-nim', 'floor2:wallclock', 'floor2:faucet', 'floor2:mannequin', 'floor2:telescope', 'attic:genizah-scroll-sort', 'attic:obs-constellation', 'attic:store-suitcase-weigh', 'attic:store-cuckoo', 'attic:obs-hourglass', 'attic:roof-smoke', 'attic:hall-dreidel-garland', 'garden:veg-rows-game', 'garden:court-fountain-simon', 'garden:orchard-press-timing', 'garden:rose-beehive', 'garden:pond-paperboat', 'garden:orchard-applebasket', 'garden:stable-rooster', 'ground:exit_r_bags', 'ground:exit_b_lights', 'ground:hall-stained', 'ground:garage-bike', 'ground:pool-beachball', 'ground:roles-candle', 'ground:roles-music']:
+                check('ריצה 6: feat '+f,'r6:'+f in fe6,len(fe6))
+            for it in ['r6hanglamp', 'r6barrel', 'r6steam', 'r6washer', 'r6wallclock', 'r6faucet', 'r6mannequin', 'r6telescope', 'r6_cuckoo', 'r6_hourglass', 'r6_smoke', 'r6_dreidelgarland', 'r6_bees', 'r6_boat', 'r6_applebasket', 'r6_rooster', 'r6Stained', 'r6Bike', 'r6Ball0', 'r6Ball1']:
+                check('ריצה 6: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r6force=true")
+            for gid in ['b_storage', 'b_vault', 'b_laundry', 'f2_music', 'f2_lib', 'f2_games', 'attic_genizah', 'attic_obs', 'attic_store', 'g_veg', 'g_court', 'g_orchard', 'exit_r', 'exit_b']:
+                check(f'ריצה 6: משחק {gid} נרשם',await E(B,f"typeof CASTLE.roomGames['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t6_{gid}';document.body.appendChild(b);window.__w6_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w6_{gid}=w||'ok';}});return 1;}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t6_{gid}'))")
+                try:await B.wait_for_function(f"window.__w6_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 6: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w6_{gid}")!=None)
+                await E(B,f"document.getElementById('t6_{gid}').remove()")
+            await E(B,"CASTLE.r6force=false")
+            check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
+            myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
+            check('ריצה 6: נר כבה/מנגינה לא זורקים',await E(B,f"(function(){{try{{CASTLE.evh.candle6({{t:'{ot6}',r:3}});CASTLE.evh.candle6({{t:'{myt6}',r:3}});CASTLE.evh.hmusic6({{}});return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"__dbg.forceTr()");await E(B,"window.__dbg.tkReset();document.getElementById('tkb').click()")
+            check('ריצה 6: כפתור נר כבה במתייוון',await E(B,"!!document.getElementById('tkRoles6')"))
+            await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            await E(A,"document.getElementById('bHost').click()")
+            check('ריצה 6: כפתור מנגינת חג למארח',await E(A,"!!document.getElementById('hostRoles6')"))
+            await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             # ---- ריצה 2026-12-08 ד: קומת הקרקע, תפקידים
             ft4=await E(B,"CASTLE.feat")
             for k in ['ground_aquarium','ground_coinbox','roles_tk_sight','roles_tk_fog','roles_host_countdown','roles_host_gather']:
