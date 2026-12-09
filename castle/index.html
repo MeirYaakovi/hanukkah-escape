@@ -575,6 +575,8 @@ function mergeOwn(d){
     Object.keys(sc.i||{}).forEach(function(k){var v=sc.i[k];
       if(v&&typeof v==='object'){var mine=me.inv[k]=me.inv[k]||{};Object.keys(v).forEach(function(q){if(mine[q]==null){mine[q]=v[q];if(k==='rc'&&typeof v[q]==='number')gain+=v[q];if(k==='rep')gain+=20;ch=true;}});}
       else if(me.inv[k]==null){me.inv[k]=v;ch=true;}});
+    /* מונה נקודות הפינאלה (סופגניות, ריצה, בונוס) הולך עם הנקודות שאומצו (המקסימום): אחרת "אפס פינאלה" מוריד רק חלק והשאר נשארות נקודות רפאים */
+    if(!stale&&sc.i&&typeof sc.i.fp==='number'&&sc.i.fp>(+me.inv.fp||0)){me.inv.fp=sc.i.fp;ch=true;}
     Object.keys(sc.d||{}).forEach(function(k){if(me.dig[k]==null){me.dig[k]=sc.d[k];ch=true;}});
     if(sc.s!=null&&sc.s<me.sab){me.sab=sc.s;ch=true;}
   }
