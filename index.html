@@ -2127,6 +2127,7 @@ $('bChat').addEventListener('click',function(){unread=0;renderChat();openM('chat
 var lastSab=0;
 $('sab').addEventListener('click',function(){
   if(!iAmTraitor()||(me.sab||0)<=0)return;
+  if(!netOK){toast('אין חיבור כרגע, החבלה לא נשלחה ולא נוצלה. נסו שוב בעוד רגע.');return;}
   if(Date.now()-lastSab<30000){toast('המפסק עדיין חם. חכו קצת.');return;}
   lastSab=Date.now();me.sab--;saveMe();pub('ev/sab',{ts:nowT()},false);darkUntil=Date.now()+9000;sfx('zap');
   toast('⚡ חבלת בחשמל. אף אחד לא יודע שזה אתה 😈');dirty=true;
@@ -2142,15 +2143,15 @@ function tkRender(){
   var box=$('tkList');box.textContent='';var c=tkc(),t=teamOf(me.id);
   function row(lbl,n,fn){var b=el('button','sm',lbl+' ('+n+')');b.style.display='block';b.style.margin='6px 0';b.disabled=n<=0;b.addEventListener('click',fn);box.appendChild(b);}
   row('🔍 ריגול: כמה נקודות יש לקבוצה השנייה?',c.spy,function(){if(tkCool())return;c.spy--;saveMe();$('tkMsg').textContent='🔍 '+(t==='r'?'🔵':'🔴')+' לקבוצה השנייה יש '+teamScore(opp(t),false)+' נקודות.';tkRender();});
-  row('🎭 הודעה מזויפת בשם חבר קבוצה',c.frame,function(){if(tkCool())return;var ms=members(t).filter(function(i){return i!==me.id;}),R=roster();if(!ms.length){$('tkMsg').textContent='אין חברי קבוצה נוספים.';return;}var f=ms[Math.floor(Math.random()*ms.length)],pl=R[f]||{};c.frame--;saveMe();pub('ev/chat',{i:f,n:pl.name||'?',e:pl.emoji||'🙂',t:t,m:FRAMES[Math.floor(Math.random()*FRAMES.length)],ts:nowT(),tm:1},false);$('tkMsg').textContent='🎭 נשלחה הודעה לצ׳אט הקבוצה בשם '+(pl.name||'?')+'.';tkRender();});
-  row('🔔 התראת שווא לקבוצה השנייה',c.fake,function(){if(tkCool())return;c.fake--;saveMe();pub('ev/fake',{t:t,ts:nowT()},false);$('tkMsg').textContent='🔔 הקבוצה השנייה חושבת שהדלקתם נר.';tkRender();});
-  row('👣 כניסה מזויפת לחדר (ביומן הקבוצה השנייה)',c.ent,function(){if(tkCool())return;var r=Math.floor(Math.random()*ROOMS.length);c.ent--;saveMe();pub('ev/fake',{t:t,k:'room',r:r,ts:nowT()},false);$('tkMsg').textContent='👣 הקבוצה השנייה חושבת שמישהו נכנס ל'+ROOMS[r].name+'.';tkRender();});
-  row('🕯️ הבהוב חשיכה קצר אצל הקבוצה השנייה',c.flick,function(){if(tkCool())return;c.flick--;saveMe();pub('ev/fake',{t:t,k:'flick',ts:nowT()},false);$('tkMsg').textContent='🕯️ המסך של הקבוצה השנייה הבהב.';tkRender();});
-  row('🧭 רמז מטעה בצ׳אט הקבוצה השנייה',c.decoy,function(){if(tkCool())return;c.decoy--;saveMe();pub('ev/chat',{i:'',n:'רמז אלמוני',e:'🕯️',t:opp(t),m:DECOYS_TXT[Math.floor(Math.random()*DECOYS_TXT.length)],ts:nowT(),tm:1},false);$('tkMsg').textContent='🧭 נשלח רמז מטעה לצ׳אט הקבוצה השנייה.';tkRender();});
-  row('👻 צעדי רפאים אצל הקבוצה השנייה',c.steps,function(){if(tkCool())return;c.steps--;saveMe();pub('ev/fake',{t:t,k:'steps',ts:nowT()},false);$('tkMsg').textContent='👻 הקבוצה השנייה שמעה צעדים ריקים.';tkRender();});
-  row('🧩 הודעת פתרון מזויפת לקבוצה השנייה',c.solve,function(){if(tkCool())return;c.solve--;saveMe();pub('ev/fake',{t:t,k:'solve',ts:nowT()},false);$('tkMsg').textContent='🧩 הקבוצה השנייה חושבת שפתרתם חידה.';tkRender();});
+  row('🎭 הודעה מזויפת בשם חבר קבוצה',c.frame,function(){if(tkCool(1))return;var ms=members(t).filter(function(i){return i!==me.id;}),R=roster();if(!ms.length){$('tkMsg').textContent='אין חברי קבוצה נוספים.';return;}var f=ms[Math.floor(Math.random()*ms.length)],pl=R[f]||{};c.frame--;saveMe();pub('ev/chat',{i:f,n:pl.name||'?',e:pl.emoji||'🙂',t:t,m:FRAMES[Math.floor(Math.random()*FRAMES.length)],ts:nowT(),tm:1},false);$('tkMsg').textContent='🎭 נשלחה הודעה לצ׳אט הקבוצה בשם '+(pl.name||'?')+'.';tkRender();});
+  row('🔔 התראת שווא לקבוצה השנייה',c.fake,function(){if(tkCool(1))return;c.fake--;saveMe();pub('ev/fake',{t:t,ts:nowT()},false);$('tkMsg').textContent='🔔 הקבוצה השנייה חושבת שהדלקתם נר.';tkRender();});
+  row('👣 כניסה מזויפת לחדר (ביומן הקבוצה השנייה)',c.ent,function(){if(tkCool(1))return;var r=Math.floor(Math.random()*ROOMS.length);c.ent--;saveMe();pub('ev/fake',{t:t,k:'room',r:r,ts:nowT()},false);$('tkMsg').textContent='👣 הקבוצה השנייה חושבת שמישהו נכנס ל'+ROOMS[r].name+'.';tkRender();});
+  row('🕯️ הבהוב חשיכה קצר אצל הקבוצה השנייה',c.flick,function(){if(tkCool(1))return;c.flick--;saveMe();pub('ev/fake',{t:t,k:'flick',ts:nowT()},false);$('tkMsg').textContent='🕯️ המסך של הקבוצה השנייה הבהב.';tkRender();});
+  row('🧭 רמז מטעה בצ׳אט הקבוצה השנייה',c.decoy,function(){if(tkCool(1))return;c.decoy--;saveMe();pub('ev/chat',{i:'',n:'רמז אלמוני',e:'🕯️',t:opp(t),m:DECOYS_TXT[Math.floor(Math.random()*DECOYS_TXT.length)],ts:nowT(),tm:1},false);$('tkMsg').textContent='🧭 נשלח רמז מטעה לצ׳אט הקבוצה השנייה.';tkRender();});
+  row('👻 צעדי רפאים אצל הקבוצה השנייה',c.steps,function(){if(tkCool(1))return;c.steps--;saveMe();pub('ev/fake',{t:t,k:'steps',ts:nowT()},false);$('tkMsg').textContent='👻 הקבוצה השנייה שמעה צעדים ריקים.';tkRender();});
+  row('🧩 הודעת פתרון מזויפת לקבוצה השנייה',c.solve,function(){if(tkCool(1))return;c.solve--;saveMe();pub('ev/fake',{t:t,k:'solve',ts:nowT()},false);$('tkMsg').textContent='🧩 הקבוצה השנייה חושבת שפתרתם חידה.';tkRender();});
 }
-function tkCool(){if(Date.now()-lastTk<30000){$('tkMsg').textContent='חכו '+Math.ceil((30000-(Date.now()-lastTk))/1000)+' שניות.';return true;}lastTk=Date.now();return false;}
+function tkCool(net){if(net&&!netOK){$('tkMsg').textContent='אין חיבור כרגע, הפעולה לא נשלחה ולא נוצלה. נסו שוב בעוד רגע.';return true;}if(Date.now()-lastTk<30000){$('tkMsg').textContent='חכו '+Math.ceil((30000-(Date.now()-lastTk))/1000)+' שניות.';return true;}lastTk=Date.now();return false;}
 $('tkb').addEventListener('click',function(){if(!iAmTraitor())return;$('tkMsg').textContent='';tkRender();openM('tkm');});
 $('logout').addEventListener('click',function(){try{localStorage.removeItem(LS+'sess');}catch(e){}location.reload();});
 
@@ -2449,11 +2450,14 @@ function groupStep(mode){
   resetNet();setGroup(g,pw);outbox={};homeBi=null;netFails=0;cfg={};players={};votes={};fin={phase:'idle'};chatLog=[];
   gm.textContent='מתחבר…';
   var tm=setTimeout(function(){if(onReady)gm.textContent='החיבור איטי, ממשיכים לנסות…';},9000);
-  var tries=0,sbi=lsGet('bi_'+gkey);if(typeof sbi==='number')bi=sbi;
+  var tries=0,waitedMore=false,sbi=lsGet('bi_'+gkey);if(typeof sbi==='number')bi=sbi;
   var ready=function(){
     clearTimeout(tm);
     if(mode==='new'&&!cfg.gname){var bk=lsGet('cfgbak_'+gkey);if(bk&&bk.gname){cfg=bk;pub('s/cfg',cfg,true);}}
     if(mode==='join'&&!cfg.gname){
+      /* חזרה לקבוצה מוכרת (יש עותק מקומי של ההגדרות): שרת ציבורי איטי שלא מסר את ההודעה השמורה תוך 2.3 שניות לא מצדיק קפיצה לשרת אחר, כי אז נוחתים בשרת ריק ומתפצלים מהחברים. ממתינים עוד קצת בשרת הנוכחי */
+      var bak0=lsGet('cfgbak_'+gkey),myP=P;
+      if(bak0&&bak0.gname&&!waitedMore&&netOK){waitedMore=true;gm.textContent='השרת איטי, ממתינים…';setTimeout(function(){if(P===myP&&!started)ready();},4500);return;}
       if(tries<BROKERS.length-1){tries++;bi++;gm.textContent='בודק שרת אחר…';resetNet();cfg={};players={};onReady=ready;netConnect();return;}
       var bak=lsGet('cfgbak_'+gkey);
       if(bak&&bak.gname){cfg=bak;pub('s/cfg',cfg,true);gm.textContent='';}
