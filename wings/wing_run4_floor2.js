@@ -93,7 +93,7 @@ addWing('run4_floor2',function(C){
       if(a[i+d]&&a[i+d]!=='.'&&a[i+d]!==c&&a[i+2*d]==='.')return i+2*d;return -1;}
     function draw(){row.textContent='';
       for(var i=0;i<7;i++)(function(i){var c=s[i];
-        var b=el('button',BTN+';width:46px;height:56px;font-size:24px;padding:0;background:'+(c==='.'?'rgba(0,0,0,.35)':'rgba(255,255,255,.12)'),c==='s'?'⭐':c==='m'?'🌙':'',row);
+        var b=el('button',BTN+';flex:1 1 0;min-width:0;max-width:46px;height:56px;font-size:24px;padding:0;background:'+(c==='.'?'rgba(0,0,0,.35)':'rgba(255,255,255,.12)'),c==='s'?'⭐':c==='m'?'🌙':'',row);
         b.onclick=function(){go(i);};})(i);}
     function go(i){if(g.won||g.dead)return;var j=nexts(s,i);if(j<0){try{C.sfx('bad');}catch(e){}return;}
       s[j]=s[i];s[i]='.';moves++;try{C.sfx('pick');}catch(e){}draw();
