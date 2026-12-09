@@ -655,7 +655,7 @@ function dreidelB(x,y,z,s,hex,ry){var m=col(hex,.5,.1);F(x,y,z,ry||0,function(){
   F(8.4,0,-16.9,PI,function(){var m=col(0xb88a58,.95);Sp(m,.15,.17,.13,0,.15,0);Sp(m,.11,.11,.11,0,.36,0);Sp(m,.04,.04,.03,-.08,.45,0);Sp(m,.04,.04,.03,.08,.45,0);Sp(col(0xe8d8b0,.9),.05,.04,.03,0,.34,.1);Sp(m,.05,.1,.05,-.17,.17,.0);Sp(m,.05,.1,.05,.17,.17,.0);Sp(col(0xc0392b,.8),.1,.03,.04,0,.24,.05);});
   bshelf(8.2,-16.38,PI,1.5,1.3,41,.3);
   /* פוסטר אותיות */
-  hang(3.48,1.7,-20.0,PI/2,.8,1.05,function(c,W,H){c.fillStyle='#fdf2d0';c.fillRect(0,0,W,H);c.fillStyle='#c0392b';c.font='bold 30px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('האלף-בית של הילדים',W/2,28);var L=['א','ב','ג','ד','ה','ו','ז','ח','ט','י','כ','ל'],cl=['#c0392b','#1d6aa0','#2a8a4a','#d8a030','#7a3a8a','#c0392b'];for(var i=0;i<12;i++){var x=40+(i%3)*75,y=84+Math.floor(i/3)*70;c.fillStyle=cl[i%6];c.beginPath();c.arc(x,y,28,0,6.3);c.fill();c.fillStyle='#fff';c.font='bold 36px Arial, sans-serif';c.fillText(L[i],x,y+3);}
+  hang(3.48,1.7,-20.0,PI/2,.8,1.05,function(c,W,H){c.fillStyle='#fdf2d0';c.fillRect(0,0,W,H);c.fillStyle='#c0392b';c.font='bold 30px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('האלף-בית של הילדים',W/2,28,W-24);var L=['א','ב','ג','ד','ה','ו','ז','ח','ט','י','כ','ל'],cl=['#c0392b','#1d6aa0','#2a8a4a','#d8a030','#7a3a8a','#c0392b'];for(var i=0;i<12;i++){var x=40+(i%3)*75,y=84+Math.floor(i/3)*70;c.fillStyle=cl[i%6];c.beginPath();c.arc(x,y,28,0,6.3);c.fill();c.fillStyle='#fff';c.font='bold 36px Arial, sans-serif';c.fillText(L[i],x,y+3);}
     c.fillStyle='#4a3a2a';c.font='18px Arial, sans-serif';c.fillText('אותיות וסביבונים',W/2,H-22);},260,340,mPine);
   hang(9.9,2.0,-16.25,PI,.9,.6,LAND(3),240,160,mPine);
   plantB(11.2,-20.3,.9,'fern');plantB(4.1,-16.8,.8,'fern');
@@ -1241,7 +1241,7 @@ try{(function(){
       C.feat.push('master_pendant');}catch(e){}
     /* 2. חדר הילדים: טבלת גובה על הקיר, עם סימונים בעברית */
     try{var hm=fillTex(128,512,function(c,W,H){c.fillStyle='#f0dcae';c.fillRect(0,0,W,H);c.fillStyle='#8a1a26';c.fillRect(0,0,W,52);
-        c.fillStyle='#fff';c.font='bold 26px Arial, sans-serif';c.textAlign='center';c.direction='rtl';c.fillText('כמה גדלנו?',W/2,35);
+        c.fillStyle='#fff';c.font='bold 26px Arial, sans-serif';c.textAlign='center';c.direction='rtl';c.fillText('כמה גדלנו?',W/2,35,W-14);
         for(var i=0;i<=12;i++){var y=H-30-i*(H-96)/12;c.fillStyle='#3a2410';c.fillRect(i%2?W-36:W-52,y,i%2?36:52,3);if(i%2===0){c.font='bold 17px Arial';c.textAlign='left';c.fillText(String(60+i*10),6,y+6);}}
         [[5,'#2a6aa8','בן 3'],[8,'#2a8a4a','בן 5'],[10,'#d2693a','בן 7']].forEach(function(m){var y=H-30-m[0]*(H-96)/12;c.fillStyle=m[1];c.fillRect(34,y-2,52,6);c.font='bold 15px Arial';c.textAlign='center';c.fillText(m[2],60,y-8);});});
       F(11.2,0,-20.78,0,function(){B(mPine,.3,1.6,.02,0,.05,0);B(mWalnut,.34,.04,.04,0,1.65,0);B(mWalnut,.34,.04,.04,0,.03,0);Pl(hm,.26,1.5,0,.8,.012,0);});

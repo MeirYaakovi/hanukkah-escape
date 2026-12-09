@@ -71,4 +71,76 @@ addWing('wing_minigames2',function(C){
     draw();
     g.solve=function(){cur=secret.slice();draw();chk.click();};
   });
+
+  /* ===== ריצת קרקע 2026-12-09: ארבעה משחקי חדר חדשים (hall, garage, pool_r, pool_b) ===== */
+  /* 6. הסלון: עצרו את הסביבון על האות הנכונה שלוש פעמים ברצף */
+  def('hall',function(box,g){
+    head(box,'🪀 סביבון מסתובב','האותיות מתחלפות במהירות. לחצו "עצור" בדיוק כשהסביבון מראה את האות המבוקשת. שלוש עצירות מדויקות ברצף, וטעות מחזירה להתחלה.');
+    var L=['נ','ג','ה','פ'],tgt=rnd(4),idx=0,hits=0;
+    var want=el('div','text-align:center;font-size:16px;margin:4px 0;color:#ffe9b0',null,box);
+    var dr=el('div','font-size:84px;line-height:110px;text-align:center;background:#2a1a10;border-radius:16px;max-width:200px;margin:6px auto;color:#ffd27a;font-weight:bold',L[0],box);
+    var st=el('div','text-align:center;margin:4px;font-size:18px;min-height:24px',null,box);
+    var bt=el('button',BTN+'display:block;width:100%;max-width:260px;margin:8px auto;height:60px;font-size:22px;background:#b45309',null,box);bt.textContent='✋ עצור';
+    function info(){want.textContent='האות המבוקשת: '+L[tgt];st.textContent='✔ '.repeat(hits)+'○ '.repeat(3-hits);}
+    function stop(){if(g.won)return;if(idx===tgt){hits++;sfx('pick');info();if(hits>=3)setTimeout(function(){g.win('הסביבון נעצר שלוש פעמים על האות הנכונה.');},250);}
+      else{hits=0;sfx('bad');info();}}
+    bt.onclick=stop;
+    var iv=setInterval(function(){if(!box.isConnected||g.dead){clearInterval(iv);return;}if(!alive(box,g))return;idx=(idx+1)%4;dr.textContent=L[idx];},650);
+    info();
+    g.solve=function(){for(var k=0;k<3;k++){idx=tgt;dr.textContent=L[idx];stop();}};
+  });
+
+  /* 7. המוסך: מאזניים - מאזנים את החלק במשקולות */
+  def('garage',function(box,g){
+    head(box,'⚖️ מאזניים במוסך','החלק המתכתי שוקל כמה שרשום מצד שמאל. בחרו משקולות לצד ימין כך שהמאזניים יתאזנו בדיוק, ולחצו "שקלו".');
+    var W=[3,4,6,7,9],pick=shuf([0,1,2,3,4]).slice(0,2+rnd(2)),T=0,on=[0,0,0,0,0],btns=[];
+    pick.forEach(function(i){T+=W[i];});
+    var bal=el('div','text-align:center;font-size:20px;margin:6px;direction:rtl',null,box);
+    var row=el('div','display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0',null,box);
+    var msg=el('div','text-align:center;min-height:22px;margin:6px;font-size:15px',null,box);
+    function tot(){var s=0;for(var i=0;i<5;i++)if(on[i])s+=W[i];return s;}
+    function draw(){bal.textContent='החלק: '+T+' ק״ג   ⚖️   משקולות: '+tot()+' ק״ג';for(var i=0;i<5;i++){btns[i].style.background=on[i]?'#2e7d4f':'rgba(255,255,255,.1)';}}
+    W.forEach(function(w,i){var b=el('button',BTN+'height:60px;font-size:16px',w+' ק״ג',row);btns.push(b);b.onclick=function(){if(g.won)return;on[i]^=1;sfx('pick');msg.textContent='';draw();};});
+    var chk=el('button',BTN+'display:block;width:100%;height:52px;background:#b45309;font-size:18px',null,box);chk.textContent='⚖️ שקלו';
+    chk.onclick=function(){if(g.won)return;var t=tot();if(t===T)setTimeout(function(){g.win('המאזניים התאזנו בדיוק.');},200);else{msg.textContent=t>T?'הצד הימני כבד מדי.':'הצד הימני קל מדי.';sfx('bad');}};
+    draw();
+    g.solve=function(){for(var i=0;i<5;i++)on[i]=pick.indexOf(i)>=0?1:0;draw();chk.click();};
+  });
+
+  /* 8. מרפסת הבריכה האדומה: חיפוש מטבע בקרקעית לפי מספר מרחק */
+  def('pool_r',function(box,g){
+    head(box,'🪙 מטבע בקרקעית','מטבע שקע באחד האריחים. לחיצה על אריח מגלה כמה אריחים (למעלה, למטה, ימינה, שמאלה) המטבע רחוק ממנו. הסיקו איפה הוא.');
+    var N=5,sx=rnd(N),sy=rnd(N),cells=[],tries=0;
+    var info=el('div','text-align:center;margin:4px;font-size:15px',null,box);
+    var gr=el('div','display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:300px;margin:0 auto;background:#0b4f6c;padding:8px;border-radius:12px',null,box);
+    function hit(x,y){if(g.won)return;var c=cells[y*N+x],d=Math.abs(x-sx)+Math.abs(y-sy);tries++;
+      if(d===0){c.textContent='🪙';c.style.background='#d8a64a';info.textContent='מצאתם אחרי '+tries+' ניסיונות!';sfx('ok');setTimeout(function(){g.win('המטבע נמצא בעזרת מדידות מרחק.');},300);}
+      else{c.textContent=d;c.style.background='rgba(255,255,255,.22)';sfx('pick');info.textContent='ניסיונות: '+tries;}}
+    for(var y=0;y<N;y++)for(var x=0;x<N;x++)(function(x,y){var b=el('button',BTN+'height:50px;font-size:20px;background:rgba(255,255,255,.08)',null,gr);cells.push(b);b.onclick=function(){hit(x,y);};})(x,y);
+    g.solve=function(){hit(sx,sy);};
+  });
+
+  /* 9. מרפסת הבריכה הכחולה: סדר שחיינים בנתיבים לפי רמזים */
+  def('pool_b',function(box,g){
+    head(box,'🏊 נתיבי השחייה','שלושה שחיינים, שלושה נתיבים (1 הוא הימני). הרמזים נכונים כולם. שבצו כל שחיין בנתיב אחר.');
+    var N=['דני','רוני','גלי'],perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]],sec=perms[rnd(6)].slice(),clues=[];
+    var cand=[];
+    for(var a=0;a<3;a++){for(var l=0;l<3;l++)cand.push({t:N[a]+(sec[a]===l?' שוחה בנתיב ':' לא שוחה בנתיב ')+(l+1),f:(function(a,l,tr){return function(p){return (p[a]===l)===tr;};})(a,l,sec[a]===l)});
+      for(var b=a+1;b<3;b++){var adj=Math.abs(sec[a]-sec[b])===1;cand.push({t:N[a]+(adj?' שוחה בנתיב סמוך ל':' שוחה בנתיב שאינו סמוך ל')+N[b],f:(function(a,b,adj){return function(p){return (Math.abs(p[a]-p[b])===1)===adj;};})(a,b,adj)});
+        var lt=sec[a]<sec[b];cand.push({t:'מספר הנתיב של '+N[a]+(lt?' קטן ממספר הנתיב של ':' גדול ממספר הנתיב של ')+N[b],f:(function(a,b,lt){return function(p){return (p[a]<p[b])===lt;};})(a,b,lt)});}}
+    cand=shuf(cand);var rest=perms.slice();
+    for(var k=0;k<cand.length&&rest.length>1;k++){var nx=rest.filter(cand[k].f);if(nx.length<rest.length){clues.push(cand[k].t);rest=nx;}}
+    var ul=el('div','background:rgba(255,255,255,.08);border-radius:12px;padding:8px 12px;margin:6px 0;line-height:1.7;font-size:15px',null,box);
+    clues.forEach(function(t){el('div',null,'• '+t,ul);});
+    var cur=[0,1,2],btns=[];
+    var row=el('div','display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0',null,box);
+    function draw(){for(var i=0;i<3;i++)btns[i].textContent=N[i]+'\nנתיב '+(cur[i]+1);}
+    for(var i=0;i<3;i++)(function(i){var b=el('button',BTN+'height:64px;font-size:16px;white-space:pre-line',null,row);btns.push(b);b.onclick=function(){if(g.won)return;cur[i]=(cur[i]+1)%3;sfx('pick');draw();};})(i);
+    var msg=el('div','text-align:center;min-height:22px;margin:4px;font-size:15px',null,box);
+    var chk=el('button',BTN+'display:block;width:100%;height:52px;background:#b45309;font-size:18px',null,box);chk.textContent='🏁 התחרות מתחילה';
+    chk.onclick=function(){if(g.won)return;var ok=cur.every(function(v,i){return v===sec[i];});
+      if(ok)setTimeout(function(){g.win('שיבצתם את השחיינים לפי הרמזים.');},250);else{msg.textContent='משהו לא מסתדר עם הרמזים.';sfx('bad');}};
+    draw();
+    g.solve=function(){cur=sec.slice();draw();chk.click();};
+  });
 });

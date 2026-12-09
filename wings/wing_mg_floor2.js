@@ -85,6 +85,33 @@ addWing('wing_mg_floor2',function(C){
     g.solve=function(){[[[0,1]],[[0]],[[2,3]],[[1]],[[0,1]]].forEach(function(s){sel=s[0].slice();cross();});};
   });
 
+  /* 4. גלריית האבות: סדר הדורות (סידור לפי גיל לפי רמזים, שנים אקראיות בכל פעם) */
+  def('f2_hall',function(box,g){
+    head(box,'🖼️ סדר הדורות','הדיוקנאות בגלריה התבלבלו. לפי הרמזים, הקישו על בני המשפחה לפי הסדר, מהמבוגר ביותר אל הצעיר ביותר.');
+    var NM=['סבא יוסף','סבתא מרים','דוד אליהו','דודה רחל','סבא שמעון','סבתא חנה'];
+    var five=shuf(NM).slice(0,5),order=five.slice();/* order[0] מבוגר ביותר */
+    var clues=[],k;
+    for(k=0;k<4;k++)clues.push(order[k]+' נולד/ה לפני '+order[k+1]+'.');
+    clues=shuf(clues);
+    var cl=el('div','font-size:14px;line-height:1.7;background:rgba(255,255,255,.07);border-radius:10px;padding:8px 10px;margin-bottom:8px',null,box);
+    clues.forEach(function(c,i){el('div',null,(i+1)+'. '+c,cl);});
+    var slots=el('div','display:flex;gap:4px;direction:rtl;justify-content:center;margin-bottom:8px;flex-wrap:wrap',null,box);
+    var pool=el('div','display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;direction:rtl',null,box);
+    var picked=[],msg=el('div','text-align:center;min-height:20px;font-size:14px;margin-top:8px;color:#ffd9a0',null,box);
+    var pb=shuf(five).map(function(n){var b=el('button',BTN+'font-size:15px;padding:8px 4px;height:60px;white-space:normal;line-height:1.2','🖼️ '+n,pool);b.dataset.n=n;return b;});
+    function draw(){slots.textContent='';for(var i=0;i<5;i++)el('div','min-width:58px;height:46px;border:2px dashed rgba(255,255,255,.3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;text-align:center;padding:2px',picked[i]||(i===0?'מבוגר':i===4?'צעיר':''),slots);
+      pb.forEach(function(b){var u=picked.indexOf(b.dataset.n)>=0;b.style.opacity=u?.3:1;});}
+    function tap(n){if(g.won||picked.indexOf(n)>=0)return;picked.push(n);sfx('pick');
+      if(picked.length===5){var ok=picked.every(function(v,i){return v===order[i];});
+        if(ok){draw();setTimeout(function(){g.win('סידרתם את הדורות לפי הרמזים: מי שמסיק מכל הרמזים יחד מגיע לסדר הנכון.');},300);return;}
+        sfx('bad');msg.textContent='הסדר לא מסתדר עם הרמזים. נסו שוב.';picked=[];}
+      draw();}
+    pb.forEach(function(b){b.onclick=function(){tap(b.dataset.n);msg.textContent=picked.length?'':msg.textContent;};});
+    var rs=el('button',BTN+'display:block;margin:8px auto 0;padding:0 18px;font-size:15px','🔄 מחדש',box);rs.onclick=function(){picked=[];msg.textContent='';draw();};
+    draw();
+    g.solve=function(){picked=[];order.forEach(function(n){tap(n);});};
+  });
+
   /* ===== חפצים חדשים בקומה השנייה (נבנים ב-C.atY, בלי הצללה, אנימציה זולה) ===== */
   try{(function(){
     var T=C.THREE,PI=Math.PI,Y0=3.6;
@@ -167,6 +194,94 @@ addWing('wing_mg_floor2',function(C){
       });
       C.mkHit('f2musicstand',7.0,1.1,-27.2,.4);var mn=0,mm=['🎼 מעמד תווים עם דף ישן. כל התווים מסומנים בעיפרון: "לאט יותר!"','על המעמד נשארה הערה: "המנגינה הבאה מחכה לכם בפסנתר".'];
       C.items.f2musicstand=function(){C.sfx('pick');C.toast(mm[mn++%mm.length]);};FZ('music_stand');
+
+      /* ---- ריצה 5: חפצים ומיני-משחקי חפץ ---- */
+      function act(x0,x1,z0,z1){return typeof camera!=='undefined'&&camera.position.y>4.4&&camera.position.x>x0-1&&camera.position.x<x1+1&&camera.position.z>z0-1&&camera.position.z<z1+1;}
+      function tmesh(g,geo,hex,x,y,z){var m=new T.Mesh(geo,bm(hex));m.position.set(x,y,z);g.add(m);return m;}
+      /* 2. חדר השינה: זוג פמוטי קיר עם להבות מרצדות */
+      var sFl=[];
+      [-9.6,-5.4].forEach(function(x){grp(x,-21.56,0,function(g){
+        C.lm(g,.08,.2,.015,BR,0,1.85,.01);C.lm(g,.025,.025,.14,BR,0,1.78,.08);C.lc(g,.05,.035,.03,BR,0,1.73,.15);
+        C.lc(g,.018,.018,.12,WH,0,1.82,.15);sFl.push(tmesh(g,new T.SphereGeometry(1,6,5),0xffc24a,0,1.92,.15));sFl[sFl.length-1].scale.set(.014,.03,.014);
+      });C.mkHit('f2sconce',x,1.85,-21.4,.3);});
+      var scn=0,scm=['🕯️ פמוט קיר מפליז. נר בלילה שמאיר את החדר בעדינות.','הנר בפמוט הוא נר חנוכה שנשאר מהשנה שעברה. סבתא לא זורקת כלום.'];
+      C.items.f2sconce=function(){C.sfx('pick');C.toast(scm[scn++%scm.length]);};FZ('master_sconce');
+      /* 3. סדנת התפירה: מסגרת רקמה על הקיר */
+      grp(-9.0,-26.04,PI,function(g){
+        var tx=C.canvasTex(128,128,function(c,w,h){c.fillStyle='#f1e6cc';c.fillRect(0,0,w,h);c.strokeStyle='#2a62a8';c.lineWidth=5;c.beginPath();for(var i=0;i<3;i++){var a=-Math.PI/2+i*2*Math.PI/3;c.lineTo(64+34*Math.cos(a),66+34*Math.sin(a));}c.closePath();c.stroke();c.beginPath();for(i=0;i<3;i++){a=Math.PI/2+i*2*Math.PI/3;c.lineTo(64+34*Math.cos(a),66+34*Math.sin(a));}c.closePath();c.stroke();c.fillStyle='#8a1a26';c.font='bold 15px sans-serif';c.textAlign='center';c.fillText('חג אורים',64,118);});
+        var d=tmesh(g,new T.CircleGeometry(.2,20),0xffffff,0,1.65,.012);d.material=new T.MeshBasicMaterial({map:tx});
+        var r=new T.Mesh(new T.TorusGeometry(.205,.014,6,22),bm(0x7a5028));r.position.set(0,1.65,.02);g.add(r);C.lm(g,.03,.04,.03,0xb8923a,0,1.88,.03);
+      });
+      C.mkHit('f2hoop',-9.0,1.65,-26.2,.35);var hn=0,hm=['🪡 מסגרת רקמה עם מגן דוד תפור בחוט כחול. כל תפר נעשה ביד.','בתחתית הרקמה כתוב "חג אורים". הרקמה הושלמה בחנוכה לפני שנים רבות.'];
+      C.items.f2hoop=function(){C.sfx('pick');C.toast(hm[hn++%hm.length]);};FZ('work_hoop');
+      /* 4. חדר המוזיקה: תוף מרים תלוי על הקיר, מצלצל בלחיצה (מיני-משחק מקצב) */
+      var tamb=null,tshake=0,tcount=0;
+      grp(10.4,-30.16,0,function(g){
+        tamb=new T.Group();tamb.position.set(0,1.75,.05);g.add(tamb);
+        var ring=new T.Mesh(new T.TorusGeometry(.17,.03,6,22),bm(0x8a5a2c));tamb.add(ring);
+        var hd=new T.Mesh(new T.CircleGeometry(.17,20),bm(0xe8dcc0));hd.position.z=-.005;tamb.add(hd);
+        for(var i=0;i<6;i++){var a=i*Math.PI/3,zl=tmesh(tamb,new T.CylinderGeometry(.035,.035,.006,8),0xd8b84a,.17*Math.cos(a),.17*Math.sin(a),.035);zl.rotation.x=PI/2;}
+      });
+      anims.push(function(t){if(tamb&&tshake>0&&act(3.4,11.8,-30.2,-26.6)){tshake=Math.max(0,tshake-.02);tamb.rotation.z=Math.sin(t*40)*.25*tshake;}});
+      C.mkHit('f2tambourine',10.4,1.75,-30.0,.35);var tm2=['🥁 תוף מרים: אחת, שתיים, שלוש... ','🎶 קצב יפה! עוד פעם?','🪘 ארבע פעמים ברצף: זה כבר ריקוד!'];
+      C.items.f2tambourine=function(){tshake=1;tcount++;C.sfx(tcount%4===0?'ok':'pick');C.toast(tcount%4===0?'🎉 ריקוד סביבונים! ארבע נקישות ברצף של מרים.':tm2[tcount%3]);};FZ('music_tambourine');
+      /* 5. חדר המשחקים: פיניאטה בצורת סביבון, שלוש מכות ומתפזרות סוכריות (מיני-משחק חפץ) */
+      var pin=null,pSw=0,pHits=0,pCandy=[],pT=0;
+      grp(10.5,-31.3,0,function(g){
+        pin=new T.Group();pin.position.set(0,3.2,0);g.add(pin);
+        tmesh(pin,new T.CylinderGeometry(.008,.008,.9,4),0x8a6a3a,0,-.45,0);
+        tmesh(pin,new T.ConeGeometry(.17,.26,4),0xd23a4a,0,-.95,0).rotation.x=PI;
+        tmesh(pin,new T.BoxGeometry(.3,.2,.3),0x2a62a8,0,-.78,0);tmesh(pin,new T.BoxGeometry(.06,.1,.06),0xe8c23a,0,-.62,0);
+        for(var i=0;i<8;i++){var cm=tmesh(g,new T.SphereGeometry(.03,5,4),[0xd23a4a,0x2a62a8,0xe8c23a,0x3a8a44][i%4],0,-9,0);cm.userData.v=[(Math.random()-.5)*1.2,Math.random()*.6+.3,(Math.random()-.5)*1.2];pCandy.push(cm);}
+      });
+      anims.push(function(t){if(!pin||!act(3.4,11.8,-33.8,-30.6))return;
+        if(pSw>0){pSw=Math.max(0,pSw-.012);pin.rotation.z=Math.sin(t*9)*.4*pSw;pin.rotation.x=Math.cos(t*7)*.25*pSw;}
+        if(pT>0){pT-=.016;for(var i=0;i<pCandy.length;i++){var c=pCandy[i],v=c.userData.v;c.position.x+=v[0]*.016;c.position.z+=v[2]*.016;v[1]-=.045;c.position.y+=v[1]*.016*3;if(c.position.y<.05){c.position.y=.05;v[1]=0;v[0]=0;v[2]=0;}}
+          if(pT<=0){pin.visible=true;pCandy.forEach(function(c){c.position.set(0,-9,0);});}}
+      });
+      C.mkHit('f2pinata',10.5,2.3,-31.3,.45);
+      C.items.f2pinata=function(){if(pT>0)return;pSw=1;pHits++;C.sfx('bad');
+        if(pHits>=3){pHits=0;pin.visible=false;pT=3.2;pCandy.forEach(function(c,i){c.position.set(0,2.2,0);c.userData.v=[(Math.random()-.5)*1.2,Math.random()*.6+.3,(Math.random()-.5)*1.2];});C.toast('🎉 הפיניאטה נשברה! הסוכריות התפזרו על הרצפה. בחנוכה זה גלגלי שוקולד.');}
+        else C.toast('🪅 פיניאטה סביבון. עוד '+(3-pHits)+' מכות!');};FZ('games_pinata');
+      /* 6. חדר הילדים: מנורת לילה בצורת ירח */
+      var moon=null;
+      grp(5.4,-20.78,0,function(g){
+        var tx=C.canvasTex(64,64,function(c,w,h){var r=c.createRadialGradient(32,32,4,32,32,30);r.addColorStop(0,'rgba(255,240,170,1)');r.addColorStop(.5,'rgba(255,220,120,.5)');r.addColorStop(1,'rgba(255,220,120,0)');c.fillStyle=r;c.fillRect(0,0,64,64);c.fillStyle='#fff2b8';c.beginPath();c.arc(32,32,15,0,6.3);c.fill();c.globalCompositeOperation='destination-out';c.beginPath();c.arc(39,28,13,0,6.3);c.fill();});
+        moon=new T.Mesh(new T.PlaneGeometry(.5,.5),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));moon.position.set(0,1.25,-.005);g.add(moon);
+      });
+      anims.push(function(t){if(moon&&act(3.4,11.8,-20.8,-16.2))moon.material.opacity=.75+Math.sin(t*1.4)*.25;});
+      C.mkHit('f2moonlight',5.4,1.25,-20.5,.35);var mnn=0,mnm=['🌙 מנורת לילה בצורת ירח. היא מאירה לאט, כמו ערש.','"ירח, ירח, תשמור עליי," לוחש הילד לפני השינה.'];
+      C.items.f2moonlight=function(){C.sfx('pick');C.toast(mnm[mnn++%mnm.length]);};FZ('nurs_moonlight');
+      /* 7. הספרייה: מאוורר תקרה מסתובב */
+      var fan=null,fanFast=0;
+      grp(7.6,-23.7,0,function(g){
+        tmesh(g,new T.CylinderGeometry(.015,.015,.25,5),0x4a3a2a,0,3.07,0);fan=new T.Group();fan.position.set(0,2.93,0);g.add(fan);
+        tmesh(fan,new T.CylinderGeometry(.08,.08,.06,10),0xb8923a,0,0,0);
+        for(var i=0;i<4;i++){var bl=tmesh(fan,new T.BoxGeometry(.5,.012,.1),0x6a4524,0,0,0);bl.position.set(Math.cos(i*PI/2)*.34,0,Math.sin(i*PI/2)*.34);bl.rotation.y=-i*PI/2;}
+      });
+      anims.push(function(t){if(fan&&act(3.4,11.8,-26.2,-21.2))fan.rotation.y=t*(fanFast?5:1.6);});
+      C.mkHit('f2fan',7.6,2.85,-23.7,.5);var fnn=['🌀 מאוורר תקרה. הלחיצה שינתה את המהירות.','🌬️ הספרייה מתאווררת בנעימות.'];
+      C.items.f2fan=function(){fanFast=fanFast?0:1;C.sfx('pick');C.toast(fanFast?fnn[0]:fnn[1]);};FZ('lib_fan');
+      /* 8. המרפסת: ינשוף על עמוד, מסובב את הראש */
+      var owlH=null;
+      grp(-4.4,-33.45,0,function(g){
+        C.lc(g,.03,.035,1.0,WD,0,.5,0);C.lm(g,.14,.03,.14,WD,0,1.0,0);
+      });
+      var ow=C.animal('owl');ow.g.position.set(-4.4,1.02+Y0,-33.45);ow.g.rotation.y=.1;ow.g.scale.set(.8,.8,.8);owlH=ow.g.children[2];
+      anims.push(function(t){if(owlH&&act(-11.8,-3.4,-33.8,-30.2))owlH.rotation.y=Math.sin(t*.6)*1.1;});
+      C.mkHit('f2owl',-4.4,1.25,-33.4,.35);var owm=['🦉 ינשוף על עמוד המרפסת. הוא מסובב את הראש ובוחן אתכם.','"וּוּ-וּוּ". הינשוף יודע איפה כל החידות, אבל לא אומר.'];var owc=0;
+      C.items.f2owl=function(){C.sfx('pick');C.toast(owm[owc++%owm.length]);};FZ('balc_owl');
+      /* 9. האמבטיה: מדף נרות ריחניים */
+      var bFl=[];
+      grp(-9.6,-25.54,0,function(g){
+        C.lm(g,.7,.03,.14,WD,0,1.5,.07);C.lm(g,.04,.12,.1,WD,-.28,1.43,.06);C.lm(g,.04,.12,.1,WD,.28,1.43,.06);
+        [[0xe8d8a8,-.22],[0xc8a0d8,0],[0xa8d8c0,.22]].forEach(function(j){C.lc(g,.055,.055,.09,j[0],j[1],1.56,.08);var f=tmesh(g,new T.SphereGeometry(1,6,5),0xffc24a,j[1],1.64,.08);f.scale.set(.012,.026,.012);bFl.push(f);});
+      });
+      C.mkHit('f2candleshelf',-9.6,1.58,-25.4,.4);var cs=['🕯️ שלושה נרות ריחניים: וניל, לבנדר ונענע. האמבטיה מריחה כמו ספא.','"אל תשאירו נר דולק כשיוצאים", כתבה סבתא בפתק קטן.'],csn=0;
+      C.items.f2candleshelf=function(){C.sfx('pick');C.toast(cs[csn++%cs.length]);};FZ('bath_candles');
+      anims.push(function(t){var q=Math.sin(t*12)*.1+Math.sin(t*19)*.07;
+        if(act(-11.8,-3.4,-21.6,-16.2))for(var i=0;i<sFl.length;i++)sFl[i].scale.y=.03*(1+q*(i?1:-1));
+        if(act(-11.8,-3.4,-25.6,-22))for(i=0;i<bFl.length;i++)bFl[i].scale.y=.026*(1+q*(i%2?1:-1));});
     });
     C.winAnim.push(function(t){for(var i=0;i<anims.length;i++)anims[i](t);});
     C.feat.push&&C.feat.push('mgf2_objects');

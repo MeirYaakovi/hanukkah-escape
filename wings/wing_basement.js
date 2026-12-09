@@ -1985,4 +1985,143 @@ try{(function(){
     var h4=C.mkHit('r4barrel',-6.4,.5,26.5,.6);h4.position.y+=FY;h4.material.visible=false;
     F4('cellar_dripping_barrel');}catch(e){console.error('r4 barrel',e);}
 })();}catch(e){console.error('r4 basement',e);}
+
+/* ================= ריצה 11 (basement): שלושה משחקי חדר חדשים (משתלבים עם הקיימים) ================= */
+try{(function(){
+  var F=function(k){(C.feats=C.feats||[]).push('r11:basement:'+k);};
+  function el(tag,css,txt,par){var e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
+  function shf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  var BT='padding:0;min-width:52px;min-height:52px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-size:24px;cursor:pointer;touch-action:manipulation;margin:3px;';
+  function hd(box,t,s){el('div','font-size:18px;font-weight:bold;color:#ffe9b0;margin:4px 0 2px;text-align:center',t,box);el('div','font-size:14px;opacity:.85;margin-bottom:8px;text-align:center;line-height:1.4',s,box);}
+  /* מעטפת: כל משחק חדש מתחלף עם המשחק הקיים של החדר (פעם זה ופעם זה), בלי לדרוס אותו */
+  var pending=[];
+  function mix(id,fn,feat){pending.push(function(){
+    var old=C.roomGames[id],cur=null,n=0;
+    var f=function(box,done){
+      var useNew=!old||(n++%2===0);
+      if(!useNew){cur=old;return old(box,done);}
+      var g={dead:false,won:false};cur={solveForTest:function(){if(g.solve)g.solve();}};
+      g.win=function(why){if(g.won)return;g.won=true;g.dead=true;done(why);};
+      g.alive=function(){return !g.dead&&box.isConnected;};
+      box.textContent='';box.style.direction='rtl';fn(box,g);};
+    f.roomId=id;f.mixed=true;f.oldGame=old;f.solveForTest=function(box){if(cur&&cur.solveForTest)cur.solveForTest(box);};
+    C.roomGames[id]=f;F(feat);});}
+  function install(){pending.forEach(function(p){try{p();}catch(e){console.error('r11 mix',e);}});pending=[];}
+  if(document.readyState==='complete')setTimeout(install,0);else window.addEventListener('load',function(){setTimeout(install,0);});
+
+  /* 1. יקב: מיון בקבוקים לפי כמות היין (החלפת שני בקבוקים בכל פעם) */
+  mix('b_cellar',function(box,g){
+    hd(box,'🍾 מיון בקבוקים','סדרו את הבקבוקים מהכי ריק (מימין) עד הכי מלא (משמאל). לחצו על שני בקבוקים כדי להחליף ביניהם.');
+    var lv=shf([1,2,3,4,5]);while(lv.every(function(v,i){return v===i+1;}))lv=shf(lv);
+    var row=el('div','display:flex;justify-content:center;align-items:flex-end;gap:8px;direction:rtl;height:150px',null,box),sel=-1,bs=[];
+    var msg=el('div','min-height:28px;text-align:center;margin-top:8px;font-size:14px','',box);
+    function draw(){bs.forEach(function(b,i){b.style.height=(40+lv[i]*20)+'px';b.style.background='linear-gradient(to top,#7a1230 '+(lv[i]*20)+'%,rgba(255,255,255,.12) '+(lv[i]*20)+'%)';b.style.outline=sel===i?'3px solid #ffe9b0':'none';});}
+    function sorted(){return lv.every(function(v,i){return v===i+1;});}
+    for(var i=0;i<5;i++)(function(i){var b=el('button','width:48px;border-radius:14px 14px 8px 8px;border:2px solid rgba(255,255,255,.4);cursor:pointer;touch-action:manipulation;padding:0',null,row);bs.push(b);
+      b.onclick=function(){if(g.dead)return;C.sfx('pick');if(sel<0){sel=i;}else{var t=lv[sel];lv[sel]=lv[i];lv[i]=t;sel=-1;if(sorted()){draw();msg.textContent='כל הבקבוקים בשורה!';g.win('מיון בקבוקים');return;}}draw();};})(i);
+    draw();g.solve=function(){lv=[1,2,3,4,5];draw();g.win('test');};
+  },'cellar_bottle_sort_game');
+
+  /* 2. דוודים: ווסת הלחץ (שומרים את המחט באזור הירוק שלוש שניות) */
+  mix('b_boiler',function(box,g){
+    hd(box,'🌡️ ווסת הלחץ','לחצו שוב ושוב על "הוסיפו אש" כדי לשמור את המחט באזור הירוק במשך 4 שניות רצופות. הלחץ יורד מעצמו.');
+    var wrap=el('div','position:relative;width:60px;height:170px;margin:6px auto;border:2px solid rgba(255,255,255,.4);border-radius:10px;background:rgba(0,0,0,.35);overflow:hidden',null,box);
+    var zone=el('div','position:absolute;left:0;right:0;bottom:45%;height:20%;background:rgba(60,200,90,.45)',null,wrap);
+    var nd=el('div','position:absolute;left:0;right:0;height:6px;background:#ff5a3c;bottom:10%',null,wrap);
+    var bar=el('div','height:8px;width:0;background:#3ab04a;border-radius:4px;margin:6px auto;max-width:200px',null,box);
+    var btn=el('button',BT+'display:block;width:100%;height:56px;background:#b45309;font-size:18px','🔥 הוסיפו אש',box);
+    var p=20,ok=0;btn.onclick=function(){if(g.dead)return;p=Math.min(100,p+9);C.sfx('pick');};
+    var iv=setInterval(function(){if(!g.alive()){clearInterval(iv);return;}p=Math.max(0,p-1.6);nd.style.bottom=Math.min(94,p)+'%';
+      if(p>=45&&p<=65)ok++;else ok=0;bar.style.width=Math.min(100,ok/40*100)+'%';
+      if(ok>=40){clearInterval(iv);g.win('ווסת הלחץ');}},100);
+    g.solve=function(){clearInterval(iv);g.win('test');};
+  },'boiler_pressure_game');
+
+  /* 3. כביסה: זוגות בגדים (זיכרון) */
+  mix('b_laundry',function(box,g){
+    hd(box,'🧺 זוגות כביסה','הפכו שני כרטיסים כדי למצוא זוגות זהים. מצאו את כל ששת הזוגות.');
+    var E=['🧦','👕','👖','🧣','🧤','👗'],deck=shf(E.concat(E)),open=[],found=0,lock=false;
+    var grid=el('div','display:grid;grid-template-columns:repeat(4,60px);gap:6px;justify-content:center;direction:ltr',null,box);
+    var msg=el('div','min-height:28px;text-align:center;margin-top:8px;font-size:14px','זוגות: 0/6',box);
+    var cs=deck.map(function(v,i){var b=el('button',BT+'width:60px;height:60px;margin:0;font-size:28px;background:#4a5a6a','🧺',grid);
+      b.onclick=function(){if(g.dead||lock||b.disabled||open.indexOf(i)>=0)return;b.textContent=v;b.style.background='#6a7a8a';C.sfx('pick');open.push(i);
+        if(open.length===2){var a=open[0],c=open[1];if(deck[a]===deck[c]){cs[a].disabled=cs[c].disabled=true;cs[a].style.background=cs[c].style.background='#2f7a45';open=[];found++;msg.textContent='זוגות: '+found+'/6';if(found>=6){msg.textContent='כל הכביסה מקופלת!';g.win('זוגות כביסה');}}
+          else{lock=true;C.sfx('bad');setTimeout(function(){[a,c].forEach(function(k){cs[k].textContent='🧺';cs[k].style.background='#4a5a6a';});open=[];lock=false;},700);}}};return b;});
+    g.solve=function(){g.win('test');};
+  },'laundry_pairs_game');
+})();}catch(e){console.error('r11 games',e);}
+
+/* ================= ריצה 11 (basement): ששה פרטים חדשים ================= */
+try{(function(){
+  var F=function(k){(C.feats=C.feats||[]).push('r11:basement:'+k);};
+  var M={};function mt(h,r,m){var k=h+'_'+r+'_'+m;return M[k]||(M[k]=new T.MeshStandardMaterial({color:h,roughness:r,metalness:m||0}));}
+  var gb=new T.BoxGeometry(1,1,1),gc=new T.CylinderGeometry(1,1,1,10),gs=new T.SphereGeometry(1,8,6);
+  function ad(par,g,m,sx,sy,sz,x,y,z){var o=new T.Mesh(g,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);par.add(o);return o;}
+  function grp(x,y,z,ry){var g=new T.Group();g.position.set(x,FY+y,z);g.rotation.y=ry||0;scene.add(g);return g;}
+  var tn={};function say(k,a){tn[k]=(tn[k]||0)+1;C.toast(a[(tn[k]-1)%a.length]);}
+  function item(key,x,y,z,r,msgs,sfx){C.items[key]=function(){say(key,msgs);C.sfx(sfx||'pick');};ihit(key,x,y,z,r);}
+  function sign(w,h,tw,th,draw){return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:C.canvasTex(tw,th,draw)}));}
+  /* אנימציה רק כשהאובייקט בפריים: onBeforeRender מסמן שצויר */
+  function seen(mesh){var st={on:true};mesh.onBeforeRender=function(){st.on=true;};return function(){if(!st.on)return false;st.on=false;return true;};}
+
+  /* 1. מסדרון: מטף כיבוי אש תלוי על הקיר הצפוני עם שלט */
+  try{var ex=grp(-7.6,0,18.32,0);
+    ad(ex,gb,mt(0x8a8a90,.4,.5),.2,.5,.03,0,1.35,0);
+    ad(ex,gc,mt(0xb8201c,.35,.3),.09,.46,.09,0,1.32,.07);
+    ad(ex,gc,mt(0xb8201c,.35,.3),.055,.06,.055,0,1.58,.07);
+    ad(ex,gc,mt(0x222226,.5,.4),.02,.02,.1,.05,1.62,.07);
+    ad(ex,gb,mt(0x222226,.7,0),.03,.3,.015,.1,1.2,.07).rotation.z=-.5;
+    var sg=sign(.3,.18,128,80,function(c,w,h){c.fillStyle='#b8201c';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 22px sans-serif';c.textAlign='center';c.direction='rtl';c.fillText('מטף כיבוי',w/2,34);c.font='bold 22px sans-serif';c.fillText('אש',w/2,64);});
+    sg.position.set(0,1.82,.02);ex.add(sg);
+    item('r11ext',-7.6,1.35,18.5,.5,['מטף כיבוי אש מלפני שנים 🧯. הבדיקה האחרונה סומנה בגיר על הקיר.','לפידים, נרות, דוודים. מישהו כאן חושב קדימה.'],'ok');
+    F('hall_extinguisher');}catch(e){console.error('r11 ext',e);}
+
+  /* 2. יקב: כד חרס גדול עם ענפי גפן, עלים מתנועעים */
+  try{var vs=grp(-9.75,0,26.75,0);
+    var sv=seen(ad(vs,gc,mt(0x8a4a2a,.9,0),.26,.62,.26,0,.31,0));ad(vs,gc,mt(0x8a4a2a,.9,0),.17,.1,.17,0,.66,0);ad(vs,gc,mt(0x6a3418,.9,0),.2,.04,.2,0,.72,0);
+    var lv=[];for(var i=0;i<5;i++){var l=ad(vs,gs,mt(0x3f7a2f,.8,0),.13,.02,.09,Math.cos(i*1.26)*.12,.9+i*.09,Math.sin(i*1.26)*.12);l.rotation.z=(i%2?.4:-.4);lv.push(l);}
+    ad(vs,gc,mt(0x5a3c1c,.9,0),.012,.28,.012,0,.86,0);
+    for(var k=0;k<3;k++)ad(vs,gs,mt(0x4a1a5a,.4,0),.035,.035,.035,Math.cos(k*2.1)*.1,.76,Math.sin(k*2.1)*.1+.02);
+    C.winAnim.push(function(t){if(!sv())return;for(var i=0;i<5;i++)lv[i].rotation.x=Math.sin(t*1.7+i)*.18;});
+    item('r11vase',-9.75,.7,26.75,.5,['כד חרס עם גפן שצמחה בלי שאף אחד השקה. ביקב זה כנראה מובן מאליו 🍇','הענבים הקטנים עוד לא בשלים. נחכה לשנה הבאה.']);
+    F('cellar_vine_pot');}catch(e){console.error('r11 vase',e);}
+
+  /* 3. דוודים: ערימת בולי עץ וגרזן ליד החימום */
+  try{var lg=grp(-2.05,0,27.9,0);
+    for(var r=0;r<3;r++)for(var c=0;c<3-r;c++){var o=ad(lg,gc,mt(r%2?0x6a4a2a:0x7a5632,.95,0),.09,.5,.09,-.12*(2-r)+c*.24-.0,.09+r*.16,0);o.rotation.x=PI/2;ad(lg,gc,mt(0xc9a46a,.9,0),.075,.005,.075,-.12*(2-r)+c*.24,.09+r*.16,.26).rotation.x=PI/2;}
+    var ax=grp(-1.45,0,27.6,.5);ad(ax,gc,mt(0x7a5632,.9,0),.018,.5,.018,0,.25,0).rotation.z=.15;ad(ax,gb,mt(0x4a4a50,.4,.7),.12,.1,.025,-.07,.5,0);
+    item('r11logs',-1.9,.3,27.9,.6,['ערימת בולי עץ ליד הדוודים 🪵. הגיבוי, אם הפחם יגמר.','הגרזן נשען שם כבר שנים. אף אחד לא מעז לשאול למה.']);
+    F('boiler_log_pile');}catch(e){console.error('r11 logs',e);}
+
+  /* 4. מחסן חנוכה: מנורת שמן מהבהבת על שרפרף (בלי תאורה אמיתית: להבה זוהרת בלבד) */
+  try{var ol=grp(12.2,0,23.7,0);
+    var so=seen(ad(ol,gc,mt(0x5a3c1c,.9,0),.16,.4,.16,0,.2,0));ad(ol,gc,mt(0x4a3018,.9,0),.19,.03,.19,0,.41,0);
+    ad(ol,gc,mt(0xc79a3b,.35,.7),.07,.07,.07,0,.48,0);ad(ol,gs,mt(0xc79a3b,.35,.7),.1,.05,.1,0,.54,0);ad(ol,gc,mt(0xc79a3b,.35,.7),.015,.05,.015,.1,.54,0).rotation.z=PI/2;
+    var fl=ad(ol,gs,new T.MeshBasicMaterial({color:0xffb347}),.04,.09,.04,.14,.6,0);
+    var gl=ad(ol,gs,new T.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.22,depthWrite:false}),.09,.12,.09,.14,.6,0);
+    C.winAnim.push(function(t){if(!so())return;var s=1+.2*Math.sin(t*9)+.1*Math.sin(t*14.3);fl.scale.y=.09*s;fl.position.x=.14+Math.sin(t*5)*.004;gl.scale.setScalar(.09*(1+.08*Math.sin(t*7)));});
+    item('r11lamp',12.2,.55,23.7,.5,['מנורת שמן קטנה על שרפרף 🪔. הלהבה רוקדת, למרות שאין רוח.','שמן זית זך. בדיוק מה שצריך כאן בחנוכה.'],'ok');
+    F('storage_oil_lamp');}catch(e){console.error('r11 lamp',e);}
+
+  /* 5. כביסה: כיור אבן עם ברז מטפטף */
+  try{var sk=grp(-12.4,0,30.65,0);
+    var ss=seen(ad(sk,gb,mt(0x8c8a82,.9,0),.8,.12,.5,0,.85,0));ad(sk,gb,mt(0x6e6c66,.95,0),.7,.5,.4,0,.55,0);
+    ad(sk,gb,mt(0x3c4a52,.3,0),.56,.03,.34,0,.915,.0);
+    ad(sk,gb,mt(0x6e6c66,.95,0),.06,.6,.06,-.3,.3,.18);ad(sk,gb,mt(0x6e6c66,.95,0),.06,.6,.06,.3,.3,.18);
+    ad(sk,gb,mt(0x8c8a82,.9,0),.8,.3,.04,0,1.05,-.23);
+    ad(sk,gc,mt(0xb8863a,.4,.7),.02,.18,.02,0,1.04,-.12);ad(sk,gc,mt(0xb8863a,.4,.7),.02,.12,.02,0,1.13,-.04).rotation.x=PI/2;
+    var dp=ad(sk,gs,mt(0x9ad0f0,.1,0),.012,.02,.012,0,1.05,.0);
+    C.winAnim.push(function(t){if(!ss())return;var u=(t*1.1)%1;dp.position.y=1.06-u*u*.14;dp.visible=u<.9;});
+    item('r11sink',-12.4,.95,30.9,.55,['כיור אבן עם ברז שמטפטף 💧. שוטפים כאן כתמי שמן ורוטב סופגניות.','טיפ. טיפ. הקצב הזה כמעט מעוז צור.']);
+    F('laundry_stone_sink');}catch(e){console.error('r11 sink',e);}
+
+  /* 6. כספת: שטיח אדום עם מנורה ארוגה מתחת לשולחן */
+  try{var rg=grp(-1.1,.02,32.6,0);
+    var rt=C.canvasTex(256,160,function(c,w,h){c.fillStyle='#7a1620';c.fillRect(0,0,w,h);c.strokeStyle='#d9b45a';c.lineWidth=5;c.strokeRect(10,10,w-20,h-20);c.lineWidth=2;c.strokeRect(20,20,w-40,h-40);
+      c.fillStyle='#d9b45a';c.fillRect(w/2-3,70,6,50);c.fillRect(w/2-28,120,56,6);for(var i=-3;i<=3;i++){var cx=w/2+i*15;c.fillRect(cx-1.5,72+Math.abs(i)*2,3,34-Math.abs(i)*2);c.beginPath();c.arc(cx,68+Math.abs(i)*2,4,0,6.3);c.fillStyle='#ffd45a';c.fill();c.fillStyle='#d9b45a';}c.fillRect(w/2-45,104,90,3);
+      for(var k=0;k<60;k++){c.fillStyle='rgba(0,0,0,'+(Math.random()*.1)+')';c.fillRect(Math.random()*w,Math.random()*h,2,2);}});
+    var rm=new T.Mesh(new T.PlaneGeometry(1.7,1.06),new T.MeshStandardMaterial({map:rt,roughness:1}));rm.rotation.x=-PI/2;rg.add(rm);
+    item('r11rug',-1.1,.1,32.6,.8,['שטיח אדום עם מנורה ארוגה בזהב 🕎. חיכו לו כאן, מתחת לשולחן.','הקצה מקופל מעט. אולי מישהו כבר בדק מתחתיו.']);
+    F('vault_menorah_rug');}catch(e){console.error('r11 rug',e);}
+})();}catch(e){console.error('r11 objs',e);}
 });

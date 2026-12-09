@@ -630,8 +630,8 @@ function extras(){
     C.mkHit('fxGauge',x,y,z-.2,.45);var ok=0;C.items.fxGauge=function(){C.sfx('pick');if(pr>.3&&pr<.75){ok++;pr=.45;C.toast('✅ לחץ מושלם! ('+ok+'/3)');if(ok>=3){ok=0;fxOnce('fxGauge',5,'🛞 כל הצמיגים מנופחים בול! (+5)');}}else{pr=Math.min(1,pr+.35);C.toast(pr>.8?'💨 יותר מדי! הצמיג כמעט התפוצץ':'🛞 עוד קצת אוויר... נפחו שוב כשהמחוג בירוק');ok=0;}};
     FEAT('garage-gauge');})();
   /* 6. מוסך: גלגל חילוף על קיר + שלט */
-  (function(){var R=new T.Group();tire(R,10.95,1.95,10.5,.32,[PI/2,0,0]);bx(R,.7,.06,.12,WOOD(0x6a4424,.7),10.95,1.55,10.5);
-    var sg=new T.Mesh(UP,MB(label('חלפים: יום א׳–ה׳',256,80,'#1a2a4a','#f2e8a0','#f2e8a0',38)));sg.scale.set(1.0,.32,1);sg.position.set(10.0,2.7,10.54);sg.rotation.y=PI;scene.add(sg);flush(R);FEAT('garage-spare');})();
+  (function(){var R=new T.Group();tire(R,11.85,1.95,10.5,.32,[PI/2,0,0]);bx(R,.7,.06,.12,WOOD(0x6a4424,.7),11.85,1.55,10.5);
+    var sg=new T.Mesh(UP,MB(label('חלפים: יום א׳–ה׳',256,80,'#1a2a4a','#f2e8a0','#f2e8a0',38)));sg.scale.set(1.0,.32,1);sg.position.set(11.6,2.7,10.54);sg.rotation.y=PI;scene.add(sg);flush(R);FEAT('garage-spare');})();
   /* 7. ארכיון: עכבר ספרים ועציץ קטן */
   (function(){var a=C.putAnimal('mouse',-11.9,10.0,2.2,1.0);var hh=C.mkHit('decoy',-11.9,.15,10.0,.4);C.DECOYS.push({p:[-11.9,.15,10.0],m:['🐭 עכבר ספרים: כרסם עמוד שלם בספר "דיני נרות". הוא מתעקש שזה היה דף חמישי.','🐭 הוא נושא פירור סופגנייה. איך הוא הגיע לארכיון?']});hh.userData.di=C.DECOYS.length-1;FEAT('archive-mouse');})();
   (function(){if(C.plant){C.plant(-4.9,5.0,1.0);}FEAT('archive-plant');})();
@@ -1016,7 +1016,7 @@ var UB=new T.BoxGeometry(1,1,1);
 function bx(g,w,h,d,m,x,y,z){var o=new T.Mesh(UB,m);o.scale.set(w,h,d);o.position.set(x,y,z);g.add(o);return o;}
 function grp(x,y,z,ry){var o=new T.Group();o.position.set(x,y,z);o.rotation.y=ry||0;scene.add(o);return o;}
 function once(k,pts,msg){var m=C.me;if(!m)return;m.inv=m.inv||{};if(m.inv[k])return;m.inv[k]=1;m.pts=(m.pts||0)+pts;try{C.saveMe();C.refreshAll();}catch(e){}C.toast(msg);C.sfx('ok');}
-function lbl(txt,w,h,bg,fg){return C.canvasTex(w,h,function(g,W,H){g.fillStyle=bg;g.fillRect(0,0,W,H);g.strokeStyle=fg;g.lineWidth=4;g.strokeRect(5,5,W-10,H-10);g.fillStyle=fg;g.font='bold '+(H*.45|0)+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,W/2,H/2+2);});}
+function lbl(txt,w,h,bg,fg){return C.canvasTex(w,h,function(g,W,H){g.fillStyle=bg;g.fillRect(0,0,W,H);g.strokeStyle=fg;g.lineWidth=4;g.strokeRect(5,5,W-10,H-10);g.fillStyle=fg;var fs=H*.45|0;g.font='bold '+fs+'px Arial';g.textAlign='center';g.textBaseline='middle';while(g.measureText(txt).width>W-24&&fs>10){fs-=2;g.font='bold '+fs+'px Arial';}g.fillText(txt,W/2,H/2+2);});}
 function sign(g,txt,w,h,x,y,z,ry,bg,fg){var o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:lbl(txt,256,Math.round(256*h/w),bg,fg)}));o.position.set(x,y,z);o.rotation.y=ry||0;g.add(o);return o;}
 
 /* ---- משחקי חדר ---- */
@@ -1100,4 +1100,73 @@ try{[['exit_r',-10.2,PI/2,0xa8262c],['exit_b',10.2,-PI/2,0x1f4fa8]].forEach(func
   C.mkHit('r4Guest',q[1],1,-1.5,.55);});F('exit_guestbook');}catch(e){console.error('r4 guest',e);}
 if(A.length)C.winAnim.push(function(t){for(var i=0;i<A.length;i++)A[i](t);});
 })();}catch(e){console.error('furnish_r4',e);}
+});
+
+/* ================= סבב 5 קרקע (ריצה 2026-12-09): פריטים חדשים ================= */
+addWing('furnish_r5',function(C){
+try{(function(){
+var T=C.THREE,scene=C.scene,PI=Math.PI,MC={};
+function F(id){(C.feats=C.feats||[]).push('r5:ground:'+id);}
+function M(h,r,m){var k=h+'_'+r+'_'+m;return MC[k]||(MC[k]=new T.MeshStandardMaterial({color:h,roughness:r==null?.8:r,metalness:m||0}));}
+var UB=new T.BoxGeometry(1,1,1),UC=new T.CylinderGeometry(1,1,1,10);
+function bx(g,w,h,d,m,x,y,z){var o=new T.Mesh(UB,m);o.scale.set(w,h,d);o.position.set(x,y,z);g.add(o);return o;}
+function cyl(g,r,h,m,x,y,z){var o=new T.Mesh(UC,m);o.scale.set(r,h,r);o.position.set(x,y,z);g.add(o);return o;}
+function grp(x,y,z,ry){var o=new T.Group();o.position.set(x,y,z);o.rotation.y=ry||0;scene.add(o);return o;}
+function lbl(txt,w,h,bg,fg){return C.canvasTex(w,h,function(g,W,H){g.fillStyle=bg;g.fillRect(0,0,W,H);g.strokeStyle=fg;g.lineWidth=4;g.strokeRect(5,5,W-10,H-10);g.fillStyle=fg;var fs=H*.45|0;g.font='bold '+fs+'px Arial';g.textAlign='center';g.textBaseline='middle';while(g.measureText(txt).width>W-24&&fs>10){fs-=2;g.font='bold '+fs+'px Arial';}g.fillText(txt,W/2,H/2);});}
+function sign(g,txt,w,h,x,y,z,ry,bg,fg){var o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:lbl(txt,256,Math.round(256*h/w),bg,fg)}));o.position.set(x,y,z);o.rotation.y=ry||0;g.add(o);return o;}
+var A=[];
+/* 1. סלון: שולחן קטן עם לוח שחמט */
+try{var hx=2.15,hz=-1.1,hg=grp(hx,0,hz,PI/4),wd=M(0x4a2a14,.6);
+  cyl(hg,.04,.62,wd,0,.31,0);cyl(hg,.22,.04,wd,0,.04,0).scale.set(.22,.04,.22);
+  bx(hg,.5,.04,.5,wd,0,.64,0);
+  var bt=C.canvasTex(128,128,function(g){for(var i=0;i<8;i++)for(var j=0;j<8;j++){g.fillStyle=(i+j)%2?'#3a2412':'#e8d8b0';g.fillRect(i*16,j*16,16,16);}});
+  var bd=new T.Mesh(new T.PlaneGeometry(.42,.42),new T.MeshStandardMaterial({map:bt,roughness:.7}));bd.rotation.x=-PI/2;bd.position.y=.662;hg.add(bd);
+  var pw=M(0xf2ead0,.5),pb=M(0x1c1410,.5);
+  [[-.1,-.1,pw],[.06,-.06,pb],[-.02,.1,pw],[.12,.12,pb],[-.15,.04,pb]].forEach(function(q){cyl(hg,.022,.07,q[2],q[0],.7,q[1]);cyl(hg,.014,.03,q[2],q[0],.755,q[1]);});
+  C.items.r5Chess=function(){C.sfx('pick');C.toast(['♟️ מישהו הזיז את המלך באמצע המשחק. השחור טוען שזה לא הוא.','♟️ עשרים מהלכים לשח-מט, ואף אחד לא זוכר מי מנצח.'][Math.floor(Math.random()*2)]);};
+  C.mkHit('r5Chess',hx,.7,hz,.5);F('hall_chess');}catch(e){console.error('r5 chess',e);}
+/* 2. הפקה: מתלה תלבושות */
+try{var sx=3.1,sz=9.6,sg=grp(sx,0,sz,-PI/2);
+  var mt=M(0x9a9aa4,.35,.8);bx(sg,1.0,.03,.03,mt,0,1.55,0);bx(sg,.03,1.55,.03,mt,-.5,.78,0);bx(sg,.03,1.55,.03,mt,.5,.78,0);bx(sg,.06,.03,.5,mt,-.5,.02,0);bx(sg,.06,.03,.5,mt,.5,.02,0);
+  [0xa8262c,0x1f4fa8,0xd8a64a,0x2a7a4a,0x6a2a7a].forEach(function(c,i){var cl=bx(sg,.12,.9,.3,M(c,.9),-.38+i*.19,1.0,0);cl.rotation.y=.25*(i%2?1:-1);bx(sg,.02,.12,.02,mt,-.38+i*.19,1.5,0);});
+  sign(sg,'תלבושות',.5,.14,0,1.75,0,0,'#1a1a22','#ffd23a');
+  C.items.r5Rack=function(){C.sfx('pick');C.toast('👗 תלבושת שחקן סביבון, כתר של מכבי וגלימת אסתר. אף אחת לא נראית כמו כביסה נקייה.');};
+  C.mkHit('r5Rack',sx,1,sz,.6);F('studio_rack');}catch(e){console.error('r5 rack',e);}
+/* 3. מוסך: מגבה הידראולי על גלגלים */
+try{var jx=8.2,jz=9.3,jg=grp(jx,0,jz,.12),red=M(0xb0262c,.5,.2),stl=M(0x5a5a62,.4,.8);
+  bx(jg,.9,.1,.28,red,0,.12,0);bx(jg,.5,.12,.2,red,-.1,.22,0);cyl(jg,.05,.2,stl,.28,.26,0);
+  var ar=bx(jg,.05,.05,.6,stl,.28,.4,.22);ar.rotation.x=.9;bx(jg,.12,.03,.12,stl,.28,.5,.38);
+  var hd=bx(jg,.6,.03,.03,stl,-.5,.2,.08);hd.rotation.z=.4;bx(jg,.04,.05,.18,M(0x111111,.9),-.78,.31,.08);
+  [[-.35,.12],[.35,.12],[-.35,-.12],[.35,-.12]].forEach(function(w){var c=cyl(jg,.05,.04,M(0x111111,.9),w[0],.05,w[1]);c.rotation.x=PI/2;});
+  C.items.r5Jack=function(){C.sfx('pick');C.toast('🔧 מגבה הידראולי. עם שתי משיכות הוא מרים רכב, ועם שלוש מרים גבה של המכונאי.');};
+  C.mkHit('r5Jack',jx,.3,jz,.55);F('garage_jack');}catch(e){console.error('r5 jack',e);}
+/* 4. ארכיון: ארון קטלוג עם מגירות */
+try{var kx=-12.15,kz=5.3,kg=grp(kx,0,kz,PI/2),kw=M(0x6a3e1c,.6),brs=M(0xd8b04a,.3,.8),dr=[];
+  bx(kg,.9,1.1,.45,kw,0,.55,0);
+  for(var r=0;r<3;r++)for(var c=0;c<3;c++){var dw=bx(kg,.26,.3,.02,M(0x7a4a24,.6),-.3+c*.3,.2+r*.34,.23);bx(kg,.1,.02,.02,brs,-.3+c*.3,.23+r*.34,.245);dr.push(dw);}
+  sign(kg,'קטלוג תיקים',.6,.14,0,1.25,.23,0,'#2a1a10','#ffd23a');
+  var kopen=-9;
+  A.push(function(t){var j=t-kopen,o=j>=0&&j<1.2?Math.sin(j/1.2*PI)*.12:0;dr[4].position.z=.23+o;});
+  var now5=0;A.push(function(t){now5=t;});
+  C.items.r5Cat=function(){kopen=now5;C.sfx('pick');C.toast('🗄️ המגירה נפתחה: כרטיסיות מצהיבות, כולן באותיות קטנות ומילה אחת על כל כרטיס. אין כאן רמזים.');};
+  C.mkHit('r5Cat',kx,.7,kz,.6);F('archive_catalog');}catch(e){console.error('r5 cat',e);}
+/* 5. בריכות: כיסא מציל גבוה */
+try{[['pool_r',-8.4],['pool_b',7.0]].forEach(function(q){var lx=q[1],lz=-13.7,lg=grp(lx,0,lz,0),wh=M(0xf4f0e6,.6),rd=M(0xd03a3a,.6);
+  [[-.28,-.25],[.28,-.25],[-.28,.25],[.28,.25]].forEach(function(p){bx(lg,.06,1.5,.06,wh,p[0],.75,p[1]);});
+  bx(lg,.7,.06,.6,wh,0,1.12,0);bx(lg,.7,.4,.05,wh,0,1.4,-.28);bx(lg,.05,.5,.5,wh,-.3,1.4,0);bx(lg,.05,.5,.5,wh,.3,1.4,0);
+  for(var s=0;s<4;s++)bx(lg,.5,.04,.12,wh,0,.25+s*.28,.4-s*.06);
+  bx(lg,.05,.9,.05,wh,-.4,1.55,-.35);bx(lg,.05,.9,.05,wh,.4,1.55,-.35);var cn=bx(lg,1.0,.04,.9,rd,0,2.02,-.1);bx(lg,.6,.02,.6,rd,0,2.07,-.1);
+  C.items['r5Guard'+(q[1]<0?0:1)]=function(){C.sfx('pick');C.toast('🛟 כיסא המציל. המציל מבקש לציין שהוא רואה הכול, גם מי שמטביל סופגניה במים.');};
+  C.mkHit('r5Guard'+(q[1]<0?0:1),lx,1.1,lz,.65);});F('pool_lifeguard');}catch(e){console.error('r5 guard',e);}
+/* 6. יציאות: שעון קיר עם מחוג שניות */
+try{[['exit_r',-10.62,PI/2,0xa8262c],['exit_b',10.62,-PI/2,0x1f4fa8]].forEach(function(q,k){var cg=grp(q[1],2.5,.5,q[2]);
+  var cl=C.canvasTex(128,128,function(g){g.fillStyle='#f6f0e0';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.strokeStyle='#2a1a10';g.lineWidth=5;g.stroke();g.fillStyle='#2a1a10';for(var i=0;i<12;i++){var a=i*PI/6;g.fillRect(64+Math.sin(a)*50-2,64-Math.cos(a)*50-2,4,4);}});
+  var fc=new T.Mesh(new T.PlaneGeometry(.5,.5),new T.MeshBasicMaterial({map:cl,transparent:true}));fc.position.z=.03;cg.add(fc);cyl(cg,.27,.04,M(q[3],.5),0,0,0).rotation.x=PI/2;
+  var hand=bx(cg,.01,.2,.005,M(0xb0262c,.4),0,.1,.04);var hh=new T.Group();hh.position.z=.04;cg.add(hh);hh.add(hand);hand.position.set(0,.1,0);
+  bx(hh,.02,.14,.005,M(0x2a1a10,.4),0,.07,-.005);
+  A.push(function(t){hh.rotation.z=-(t%60)*PI/30;});
+  C.items['r5Clock'+k]=function(){C.sfx('pick');C.toast('🕰️ השעון מראה שעה אחת: "מאוחר מדי כדי להתחיל, מוקדם מדי כדי לוותר".');};
+  C.mkHit('r5Clock'+k,q[1]+(k?-.3:.3),2.5,.5,.5);});F('exit_wallclock');}catch(e){console.error('r5 clock',e);}
+if(A.length)C.winAnim.push(function(t){for(var i=0;i<A.length;i++)A[i](t);});
+})();}catch(e){console.error('furnish_r5',e);}
 });

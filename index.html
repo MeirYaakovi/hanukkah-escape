@@ -41,7 +41,7 @@ input{font:inherit}
 #toast.show{opacity:1}
 body.stage #toast{left:50%;transform:translateX(-50%);max-width:84%}
 #cross{position:absolute;top:50%;left:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.65)}
-#traitor{position:absolute;bottom:160px;left:0;right:0;text-align:center;font-size:13px;color:#ff8a7a;display:none}
+#traitor{position:absolute;bottom:184px;left:0;right:0;text-align:center;font-size:13px;color:#ff8a7a;display:none;text-shadow:0 1px 3px #000,0 0 6px #000;padding:0 8px}
 .joy{position:absolute;bottom:28px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);pointer-events:auto!important;touch-action:none}
 .knob{position:absolute;left:32px;top:32px;width:46px;height:46px;border-radius:50%;background:rgba(255,200,120,.45)}
 #joyL{left:22px}#joyR{right:22px}
@@ -55,6 +55,9 @@ body.stage #toast{left:50%;transform:translateX(-50%);max-width:84%}
 .emoF{position:fixed;left:50%;bottom:120px;font-size:64px;pointer-events:none;z-index:50;animation:emoF 1.6s ease-out forwards}
 @keyframes emoF{0%{transform:translate(-50%,0) scale(.6);opacity:0}15%{opacity:1;transform:translate(-50%,-30px) scale(1.2)}100%{transform:translate(-50%,-220px) scale(1);opacity:0}}
 #emotes button{background:none;border:0;font-size:24px;padding:2px 4px}
+#vbar[style*="flex"]~#traitor{bottom:250px}
+@media(max-width:380px){.joy{width:96px;height:96px}}
+@media(max-height:700px){#traitor{left:6px;right:120px;font-size:12px;text-align:right}}
 @media(max-width:380px){#emotes{max-width:72px}#emotes button{font-size:20px;padding:2px 1px}}
 #uvb{display:none}
 #uvb.on2{background:rgba(150,80,255,.55)}
@@ -69,7 +72,7 @@ body.stage #toast{left:50%;transform:translateX(-50%);max-width:84%}
 .fl.tm{color:#ffd36d}
 body.stage .fl{font-size:22px}
 @keyframes flup{0%{opacity:0;transform:translateY(8px)}4%{opacity:1;transform:none}65%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
-#sab{display:none;font-size:13px!important;border-color:rgba(255,100,80,.6)}
+#sab{display:none;font-size:13px!important;border-color:rgba(255,100,80,.6);max-width:108px;white-space:normal;line-height:1.15;text-align:center;padding:5px 8px}
 .errm{color:#ff9a8a;font-size:13px;min-height:18px;margin-top:6px}
 body.stage #top{right:0}
 body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage .jl{display:none}
@@ -99,7 +102,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
     <button class="ib" id="bHost" style="display:none">⚙ מארח</button>
   </div>
   <div id="toast"></div>
-  <div id="vbar" style="display:none;position:absolute;bottom:150px;left:0;right:0;justify-content:center;gap:8px;flex-wrap:wrap;pointer-events:auto"><span class="pill" id="vname"></span><button class="ib" id="vHelp">🎁 עזרה (+10)</button><button class="ib" id="vSteal" style="display:none;border-color:#ff8a7a">🕵️ גנוב 40</button><button class="ib" id="vExit">🚪 יציאה</button></div>
+  <div id="vbar" style="display:none;position:absolute;bottom:196px;left:0;right:0;justify-content:center;gap:8px;flex-wrap:wrap;pointer-events:auto"><span class="pill" id="vname"></span><button class="ib" id="vHelp">🎁 עזרה (+10)</button><button class="ib" id="vSteal" style="display:none;border-color:#ff8a7a">🕵️ גנוב 40</button><button class="ib" id="vExit">🚪 יציאה</button></div>
   <div id="cross"></div>
   <div id="traitor">😈 אתה המתייוון של הקבוצה שלך: אתה עובד בשביל הקבוצה השנייה. בקר בחדרים וגנוב נקודות, אבל כל כניסה נרשמת. אל תיתפס!</div>
   <div id="mid">
@@ -265,6 +268,8 @@ var HASH=location.hash||'';
 var STAGE_MODE=HASH.indexOf('stage')>=0, HOST_MODE=HASH.indexOf('host')>=0;
 if(STAGE_MODE)document.body.classList.add('stage');
 function $(id){return document.getElementById(id);}
+/* בידוד כיווניות לשמות שחקנים: שם עם אותיות לטיניות/ספרות/סימני פיסוק ("Dan (3)!") לא מתערבב עם הטקסט העברי שסביבו */
+function iso(x){return '\u2068'+String(x==null?'':x)+'\u2069';}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function h32(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
 function norm(s){return String(s||'').replace(/[֑-ׇ]/g,'').replace(/[\s"'׳״.,!?-]/g,'').replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ');}
@@ -447,6 +452,8 @@ function onMsg(t,s){
   if(a[0]==='ev'){
     var o2=s?JSON.parse(s):null;if(!o2)return;
     if(a[1]==='chat'){
+      /* המסך המשותף (טלוויזיה) לא מציג הודעות סודיות לצוות, כולל רמזים מטעים והודעות מזויפות של המתייוון */
+      if(STAGE_MODE&&o2.tm)return;
       chatLog.push(o2);if(chatLog.length>80)chatLog.shift();
       if(!(o2.tm&&me.id&&o2.t!==teamOf(me.id)))feedLine(o2);
       if(o2.i!==me.id&&!(o2.tm&&me.id&&o2.t!==teamOf(me.id))){if(!$('chat').classList.contains('open'))unread++;sfx('chat');}
@@ -1700,7 +1707,7 @@ function refreshAll(){
   var fbt=$('bFin'),fLab={donut:'🍩 לסופגניות',run:'🏃 לריצה',vote:'🗳️ להצבעה',reveal:'🏁 לחשיפה'}[fin.phase||'idle'];
   fbt.style.display=(started&&!STAGE_MODE&&fLab&&!$('fgame').classList.contains('open')&&!$('vote').classList.contains('open')&&!$('reveal').classList.contains('open'))?'':'none';if(fLab)fbt.textContent=fLab;
   $('vbar').style.display=(visiting&&!STAGE_MODE)?'flex':'none';
-  if(visiting){var vp=players[visiting];$('vname').textContent='🚪 אתם בחדר של '+(vp?vp.name:'?');var rc=(vlogs[visiting]||{})[me.id]||{};$('vHelp').disabled=!!rc.a;$('vHelp').textContent=rc.a?'🎁 כבר עזרת':'🎁 עזרה (+10)';$('vSteal').style.display=iAmTraitor()?'':'none';$('vSteal').disabled=!!rc.s;}
+  if(visiting){var vp=players[visiting];$('vname').textContent='🚪 אתם בחדר של '+(vp?iso(vp.name):'?');var rc=(vlogs[visiting]||{})[me.id]||{};$('vHelp').disabled=!!rc.a;$('vHelp').textContent=rc.a?'🎁 כבר עזרת':'🎁 עזרה (+10)';$('vSteal').style.display=iAmTraitor()?'':'none';$('vSteal').disabled=!!rc.s;}
   if(litAll===8&&!STAGE_MODE&&!window.__allLit){window.__allLit=1;burst();}
   $('cnt').textContent=fmtCount(finaleAt()-nowT());
   var on2=0,now=Date.now();Object.keys(posMap).forEach(function(i){if(now-posMap[i].t<6000)on2++;});
@@ -1732,7 +1739,7 @@ function renderLeader(){
     var c=el('div','tcol');c.style.borderColor=T[2];
     var h=el('div','tch',T[1]+': '+teamScore(T[0]));h.style.background=T[2];c.appendChild(h);
     var mem=bd.filter(function(x){return x.t===T[0];});
-    mem.forEach(function(x,i){var r=el('div','lrow'+(x.id===me.id?' me':''));r.appendChild(el('span','em',x.e));r.appendChild(el('span','nm',x.n));r.appendChild(el('b','',String(x.p)));c.appendChild(r);});
+    mem.forEach(function(x,i){var r=el('div','lrow'+(x.id===me.id?' me':''));r.appendChild(el('span','em',x.e));r.appendChild(el('span','nm',iso(x.n)));r.appendChild(el('b','',String(x.p)));c.appendChild(r);});
     if(!mem.length)c.appendChild(el('div','hint','אין שחקנים'));
     cols.appendChild(c);
   });
@@ -1742,7 +1749,7 @@ function renderSus(){
   var box=$('susList');box.textContent='';var marks=lsGet('marks')||{};
   var r=roster();Object.keys(r).forEach(function(id){
     if(id===me.id||teamOf(id)!==teamOf(me.id))return;
-    var row=el('div','lrow');row.appendChild(el('span','em',r[id].emoji||''));row.appendChild(el('span','nm',r[id].name));
+    var row=el('div','lrow');row.appendChild(el('span','em',r[id].emoji||''));row.appendChild(el('span','nm',iso(r[id].name)));
     var b=el('button','sm',marks[id]?'🚩 חשוד':'סמן');b.addEventListener('click',function(){marks[id]=!marks[id];lsSet('marks',marks);renderSus();});
     row.appendChild(b);box.appendChild(row);
   });
@@ -1982,7 +1989,7 @@ function renderVote(){
   var box=$('voteList');box.textContent='';var r=roster(),mine=votes[me.id]&&votes[me.id].t,t=teamOf(me.id);
   members(t).forEach(function(id){
     if(id===me.id)return;
-    var row=el('div','lrow');row.appendChild(el('span','em',r[id].emoji||''));row.appendChild(el('span','nm',r[id].name));
+    var row=el('div','lrow');row.appendChild(el('span','em',r[id].emoji||''));row.appendChild(el('span','nm',iso(r[id].name)));
     var b=el('button','sm',mine===id?'✓ הצבעתי':'הצבעה');b.addEventListener('click',function(){castVote(id);});row.appendChild(b);box.appendChild(row);
   });
   if(!box.firstChild)box.textContent='אין חברי קבוצה להצבעה.';
@@ -1995,7 +2002,7 @@ function revealBody(){
   ['r','b'].forEach(function(t){
     var tid=traitorId(t),p=tid&&roster()[tid];
     if(!tid){box.appendChild(el('p','',TE[t]+' אצל '+TN[t]+' לא נבחר מתייוון.'));return;}
-    box.appendChild(el('p','',TE[t]+' המתייוון של '+TN[t]+' היה '+(p?p.name:'?')+'. '+(teamCaught(t)?'נתפס! 🎉':'לא נתפס, והקבוצה השנייה קיבלה +300 😈')));
+    box.appendChild(el('p','',TE[t]+' המתייוון של '+TN[t]+' היה '+(p?iso(p.name):'?')+'. '+(teamCaught(t)?'נתפס! 🎉':'לא נתפס, והקבוצה השנייה קיבלה +300 😈')));
   });
   if(!STAGE_MODE&&!me.bonus){
     var t=teamOf(me.id),tid2=traitorId(t),add=0;
@@ -2004,7 +2011,7 @@ function revealBody(){
     box.appendChild(el('p','',add?('צדקת! +'+add+' נקודות'):'אין בונוס הצבעה הפעם'));
   }
   box.appendChild(el('p','','🥇🥈🥉 הכוכבים'));
-  sortedBoard().slice(0,3).forEach(function(x){box.appendChild(el('div','lrow',x.e+' '+x.n+' '+TE[x.t]+' · '+x.p));});
+  sortedBoard().slice(0,3).forEach(function(x){box.appendChild(el('div','lrow',x.e+' '+iso(x.n)+' '+TE[x.t]+' · '+x.p));});
 }
 $('revOk').addEventListener('click',function(){closeM('reveal');});
 var lastPhase='idle';
@@ -2046,15 +2053,15 @@ function renderStagePanel(){
   var title={vote:'🗳️ הצבעה בעיצומה!',donut:'🍩 תחרות הסופגניות',run:'🏃 ריצת 100 מטר',reveal:(sr===sb?'🤝 תיקו!':(sr>sb?'🔴 האדומים ניצחו!':'🔵 הכחולים ניצחו!')),idle:'🏆 דירוג'}[ph]||'🏆 דירוג';
   var hd=el('div','',title);hd.style.cssText='color:#ffb347;font-weight:700;margin-bottom:8px';stagePanel.appendChild(hd);
   var r=roster(),ids=Object.keys(r);
-  if(ph==='donut'){ids.filter(function(i){return r[i].fd!=null;}).sort(function(x,y){return r[y].fd-r[x].fd;}).forEach(function(i){var row=el('div','lrow');row.appendChild(el('span','em',r[i].emoji||''));row.appendChild(el('span','nm',r[i].name+' '+TE[teamOf(i)]));row.appendChild(el('b','','🍩 '+r[i].fd));stagePanel.appendChild(row);});
+  if(ph==='donut'){ids.filter(function(i){return r[i].fd!=null;}).sort(function(x,y){return r[y].fd-r[x].fd;}).forEach(function(i){var row=el('div','lrow');row.appendChild(el('span','em',r[i].emoji||''));row.appendChild(el('span','nm',iso(r[i].name)+' '+TE[teamOf(i)]));row.appendChild(el('b','','🍩 '+r[i].fd));stagePanel.appendChild(row);});
     if(!stagePanel.children[1])stagePanel.appendChild(el('div','','ממתינים לתוצאות…'));}
-  else if(ph==='run'){ids.filter(function(i){return r[i].fr!=null;}).sort(function(x,y){return r[x].fr-r[y].fr;}).forEach(function(i){var row=el('div','lrow');row.appendChild(el('span','em',r[i].emoji||''));row.appendChild(el('span','nm',r[i].name+' '+TE[teamOf(i)]));row.appendChild(el('b','',(r[i].fr/1000).toFixed(2)+'s'));stagePanel.appendChild(row);});
+  else if(ph==='run'){ids.filter(function(i){return r[i].fr!=null;}).sort(function(x,y){return r[x].fr-r[y].fr;}).forEach(function(i){var row=el('div','lrow');row.appendChild(el('span','em',r[i].emoji||''));row.appendChild(el('span','nm',iso(r[i].name)+' '+TE[teamOf(i)]));row.appendChild(el('b','',(r[i].fr/1000).toFixed(2)+'s'));stagePanel.appendChild(row);});
     if(!stagePanel.children[1])stagePanel.appendChild(el('div','','ממתינים לתוצאות…'));}
   else if(ph==='vote'){['r','b'].forEach(function(t){stagePanel.appendChild(el('div','',TE[t]+' '+TN[t]));members(t).forEach(function(id){var n=0;Object.keys(votes).forEach(function(v){if(votes[v]&&votes[v].t===id&&teamOf(v)===t)n++;});var row=el('div','lrow');row.appendChild(el('span','em',r[id].emoji||''));row.appendChild(el('span','nm',r[id].name+' · '+n));stagePanel.appendChild(row);var bar=el('div','bar');bar.style.width=(n*28)+'px';stagePanel.appendChild(bar);});});}
   else if(ph==='reveal'){
-    ['r','b'].forEach(function(t){var tid=traitorId(t),p=tid&&r[tid];var d=el('div','',TE[t]+' המתייוון: '+(p?p.name:'—')+(tid?(teamCaught(t)?' · נתפס!':' · חמק!'):''));d.style.margin='6px 0';stagePanel.appendChild(d);});
-    sortedBoard().slice(0,6).forEach(function(x,i){var row=el('div','lrow');row.appendChild(el('span','',(i+1)+'.'));row.appendChild(el('span','em',x.e));row.appendChild(el('span','nm',x.n+' '+TE[x.t]));row.appendChild(el('b','',String(x.p)));stagePanel.appendChild(row);});}
-  else{sortedBoard().slice(0,9).forEach(function(x,i){var row=el('div','lrow');row.appendChild(el('span','',(i+1)+'.'));row.appendChild(el('span','em',x.e));row.appendChild(el('span','nm',x.n+' '+TE[x.t]));row.appendChild(el('b','',String(x.p)));stagePanel.appendChild(row);});}
+    ['r','b'].forEach(function(t){var tid=traitorId(t),p=tid&&r[tid];var d=el('div','',TE[t]+' המתייוון: '+(p?iso(p.name):'—')+(tid?(teamCaught(t)?' · נתפס!':' · חמק!'):''));d.style.margin='6px 0';stagePanel.appendChild(d);});
+    sortedBoard().slice(0,6).forEach(function(x,i){var row=el('div','lrow');row.appendChild(el('span','',(i+1)+'.'));row.appendChild(el('span','em',x.e));row.appendChild(el('span','nm',iso(x.n)+' '+TE[x.t]));row.appendChild(el('b','',String(x.p)));stagePanel.appendChild(row);});}
+  else{sortedBoard().slice(0,9).forEach(function(x,i){var row=el('div','lrow');row.appendChild(el('span','',(i+1)+'.'));row.appendChild(el('span','em',x.e));row.appendChild(el('span','nm',iso(x.n)+' '+TE[x.t]));row.appendChild(el('b','',String(x.p)));stagePanel.appendChild(row);});}
   if(ph==='idle'){
     var own=candleOwners(),cr=0,cb2=0,cx2=0;for(var n=1;n<=8;n++){if(own[n]==='r')cr++;else if(own[n]==='b')cb2++;else if(own[n]==='x')cx2++;}
     var mn=el('div','','🕎 המנורה: 🔴 '+cr+' · 🔵 '+cb2+(cx2?' · ⚪ '+cx2:'')+' מתוך 8');mn.style.cssText='margin-top:10px;font-weight:700;color:#ffb347';stagePanel.appendChild(mn);
@@ -2071,7 +2078,7 @@ $('bVisit').addEventListener('click',function(){
   if(!me.inv.key){toast('הדלתות לחדרים האחרים נעולות 🔒. חפשו מפתח נחושת בחדר שלכם.');return;}
   var box=$('visitList');box.textContent='';var any=false;
   members(teamOf(me.id)).forEach(function(id){
-    if(id===me.id)return;any=true;var p=players[id]||{};var row=el('div','lrow');row.appendChild(el('span','em',p.emoji||'🙂'));row.appendChild(el('span','nm',(p.name||'?')+' · '+Object.keys(p.solved||{}).length+'/8 נרות'));
+    if(id===me.id)return;any=true;var p=players[id]||{};var row=el('div','lrow');row.appendChild(el('span','em',p.emoji||'🙂'));row.appendChild(el('span','nm',iso(p.name||'?')+' · '+Object.keys(p.solved||{}).length+'/8 נרות'));
     var b=el('button','sm','כניסה');b.addEventListener('click',function(){enterRoom(id);});row.appendChild(b);box.appendChild(row);
   });
   if(!any)box.textContent='עוד אין חברי קבוצה אחרים שאפשר לבקר אצלם.';
@@ -2099,7 +2106,7 @@ $('vSteal').addEventListener('click',function(){
 });
 $('bLog').addEventListener('click',function(){
   var box=$('logList');box.textContent='';var vs=vlogs[me.id]||{},ids=Object.keys(vs).sort(function(a,b){return (vs[b].ts||0)-(vs[a].ts||0);});
-  ids.forEach(function(v){var r=vs[v],row=el('div','lrow');row.appendChild(el('span','em',TE[r.tm]||'⚪'));row.appendChild(el('span','nm',r.n||'?'));var d=new Date(r.ts||0);row.appendChild(el('span','',('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)));box.appendChild(row);});
+  ids.forEach(function(v){var r=vs[v],row=el('div','lrow');row.appendChild(el('span','em',TE[r.tm]||'⚪'));row.appendChild(el('span','nm',iso(r.n||'?')));var d=new Date(r.ts||0);row.appendChild(el('span','',('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)));box.appendChild(row);});
   if(!ids.length)box.textContent='אף אחד עוד לא ביקר בחדר שלך.';
   $('logNote').textContent=ids.length?('סה״כ '+ids.length+' מבקרים. אם נעלמו לך נקודות, מישהו מהרשימה אחראי. ככל שפחות חברי קבוצה ביקרו, כך המתייוון חשוף יותר.'):'';
   openM('vlog');
@@ -2109,19 +2116,19 @@ $('bLog').addEventListener('click',function(){
 function feedLine(c){
   var f=$('chatFeed');if(!f){f=document.createElement('div');f.id='chatFeed';document.body.appendChild(f);}
   var d=document.createElement('div');d.className='fl'+(c.tm?' tm':'');
-  d.textContent=(c.tm?'🔒 ':'')+(TE[c.t]||'')+(c.e||'')+' '+(c.n||'')+': '+String(c.m||'').slice(0,100);
+  d.textContent=(c.tm?'🔒 ':'')+(TE[c.t]||'')+(c.e||'')+' '+iso(c.n||'')+': '+String(c.m||'').slice(0,100);
   f.appendChild(d);while(f.children.length>7)f.removeChild(f.firstChild);
   d.addEventListener('animationend',function(){if(d.parentNode)d.parentNode.removeChild(d);});
 }
 function renderChat(){
   var b=$('chatList');if(!b)return;b.textContent='';
   var myT=me.id?teamOf(me.id):'r';
-  chatLog.filter(function(c){return !c.tm||c.t===myT;}).slice(-60).forEach(function(c){var d=el('div','cm'+(c.i===me.id?' me':'')+(c.tm?' tm':''));d.appendChild(el('b','',(c.tm?'🔒 ':'')+(TE[c.t]||'')+(c.e||'')+' '+(c.n||'')+': '));d.appendChild(document.createTextNode(String(c.m||'').slice(0,140)));b.appendChild(d);});
+  chatLog.filter(function(c){return !c.tm||c.t===myT;}).slice(-60).forEach(function(c){var d=el('div','cm'+(c.i===me.id?' me':'')+(c.tm?' tm':''));d.appendChild(el('b','',(c.tm?'🔒 ':'')+(TE[c.t]||'')+(c.e||'')+' '+iso(c.n||'')+': '));d.appendChild(document.createTextNode(String(c.m||'').slice(0,140)));b.appendChild(d);});
   b.scrollTop=b.scrollHeight;
 }
 function renderStageChat(){
   if(!stagePanel)return;var box=el('div');box.style.cssText='position:absolute;left:12px;right:12px;bottom:10px;font-size:.8em;opacity:.9';
-  chatLog.slice(-4).forEach(function(c){var d=el('div','',(c.e||'')+' '+(c.n||'')+': '+String(c.m||'').slice(0,60));d.style.margin='2px 0';box.appendChild(d);});
+  chatLog.slice(-4).forEach(function(c){var d=el('div','',(c.e||'')+' '+iso(c.n||'')+': '+String(c.m||'').slice(0,60));d.style.margin='2px 0';box.appendChild(d);});
   stagePanel.appendChild(box);
 }
 var lastChat=0;
@@ -2215,7 +2222,7 @@ function renderAdm(){
   var hr=el('tr');['','שחקן','קבוצה','נק׳','כניסה אחרונה','פעילות אחרונה','כניסות'].forEach(function(h){var th=el('th','',h);th.style.cssText='padding:4px 3px;text-align:right;border-bottom:1px solid #6a5a7a;position:sticky;top:0;background:#1d1733';hr.appendChild(th);});tb.appendChild(hr);
   ids.sort(function(a,b){return (isOnline(b)?1:0)-(isOnline(a)?1:0)||((((players[b]||{}).seen)||0)-(((players[a]||{}).seen)||0));}).forEach(function(id){
     var pl=players[id]||{},lg=(id===me.id?me.lg:pl.lg)||[],tr=el('tr');tr.style.cursor='pointer';
-    var cells=[isOnline(id)?'🟢':'⚪',(R[id].emoji||'')+' '+R[id].name,TE[teamOf(id)]||'',String(effPts(id)),fmtT(lg[lg.length-1]),isOnline(id)?'עכשיו':fmtT(id===me.id?Date.now():pl.seen),String(lg.length)];
+    var cells=[isOnline(id)?'🟢':'⚪',(R[id].emoji||'')+' '+iso(R[id].name),TE[teamOf(id)]||'',String(effPts(id)),fmtT(lg[lg.length-1]),isOnline(id)?'עכשיו':fmtT(id===me.id?Date.now():pl.seen),String(lg.length)];
     cells.forEach(function(c){var td=el('td','',c);td.style.cssText='padding:4px 3px;border-bottom:1px solid #2a2340';tr.appendChild(td);});
     tb.appendChild(tr);
     tr.addEventListener('click',function(){var nx=tr.nextSibling;if(nx&&nx.className==='admH'){nx.remove();return;}var h=el('tr','admH'),td=el('td','','היסטוריית כניסות: '+(lg.length?lg.slice().reverse().map(fmtT).join(' · '):'אין נתונים'));td.colSpan=7;td.style.cssText='padding:6px;background:#241d44;font-size:12px';h.appendChild(td);tr.after(h);});
@@ -2507,7 +2514,7 @@ function userStep(){
   var lgA=(players[id]&&players[id].lg)||[],lgB=(loc&&loc.ph===ph&&loc.lg)||[];me.lg=(lgA.length>=lgB.length?lgA:lgB).concat(Date.now()).slice(-40);$('intro').style.display='none';started=true;dirty=true;saveMe();playBgm();ac();
   finReset();if(fin.phase&&fin.phase!=='idle'){lastPhase='idle';onFin();}
   if(!lsGet('howto_'+id)){lsSet('howto_'+id,1);setTimeout(function(){openM('howto');},900);}
-  toast(d?('ברוך שובך, '+n+'! ההתקדמות שלך נטענה.'):'ברוכים הבאים! מצאו את 8 הסימנים הזוהרים בחדר ופתרו אותם. מפתח נחושת מוסתר איפשהו בחדר 🔍');
+  toast(d?('ברוך שובך, '+iso(n)+'! ההתקדמות שלך נטענה.'):'ברוכים הבאים! מצאו את 8 הסימנים הזוהרים בחדר ופתרו אותם. מפתח נחושת מוסתר איפשהו בחדר 🔍');
 }
 (function(){
   try{
@@ -2526,6 +2533,6 @@ function userStep(){
 })();
 })();
 </script>
-<script src="wings/wing_basement.js"></script><script src="wings/wing_floor2.js"></script><script src="wings/wing_attic.js"></script><script src="wings/wing_garden.js"></script><script src="wings/wing_furnish.js"></script><script src="wings/wing_puzzles.js"></script><script src="wings/wing_minigames.js"></script><script src="wings/wing_minigames2.js"></script><script src="wings/wing_roles.js"></script><script src="wings/wing_mg_floor2.js"></script><script src="wings/wing_run4_ground.js"></script><script src="wings/wing_run4_garden.js"></script><script src="wings/wing_run4_attic.js"></script><script src="wings/wing_run4_floor2.js"></script><script src="wings/wing_run4_basement.js"></script><script src="wings/wing_run5_ground.js"></script><script src="wings/wing_run5_basement.js"></script><script src="wings/wing_run5_floor2.js"></script><script src="wings/wing_run5_attic.js"></script><script src="wings/wing_run5_garden.js"></script><script src="wings/wing_run5_roles.js"></script>
+<script src="wings/wing_basement.js"></script><script src="wings/wing_floor2.js"></script><script src="wings/wing_attic.js"></script><script src="wings/wing_garden.js"></script><script src="wings/wing_furnish.js"></script><script src="wings/wing_puzzles.js"></script><script src="wings/wing_minigames.js"></script><script src="wings/wing_minigames2.js"></script><script src="wings/wing_roles.js"></script><script src="wings/wing_mg_floor2.js"></script><script src="wings/wing_run4_ground.js"></script><script src="wings/wing_run4_garden.js"></script><script src="wings/wing_run4_attic.js"></script><script src="wings/wing_run4_floor2.js"></script><script src="wings/wing_run4_basement.js"></script><script src="wings/wing_r5_basement.js"></script><script src="wings/wing_r5_floor2.js"></script><script src="wings/wing_r5_attic.js"></script><script src="wings/wing_r5_garden.js"></script><script src="wings/wing_r5_ground.js"></script><script src="wings/wing_run5_ground.js"></script><script src="wings/wing_run5_basement.js"></script><script src="wings/wing_run5_floor2.js"></script><script src="wings/wing_run5_attic.js"></script><script src="wings/wing_run5_garden.js"></script><script src="wings/wing_run5_roles.js"></script>
 </body>
 </html>

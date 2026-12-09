@@ -44,7 +44,7 @@ async def main():
         throttle="window.requestAnimationFrame=function(f){return setTimeout(function(){f(performance.now())},200);};"
         async def mk(name,hash_=''):
             ctx=await b.new_context(viewport={'width':390,'height':780},has_touch=True)
-            pg=await ctx.new_page()
+            pg=await ctx.new_page();pg.set_default_navigation_timeout(300000);pg.set_default_timeout(120000)
             pg.on('pageerror',lambda e,n=name:errs.append(n+' PAGEERR '+str(e)))
             pg.on('console',lambda m,n=name:warns.append(n+' '+m.type+' '+m.text[:200]) if m.type in('warning','error') and not any(k in m.text for k in('Fetch API','GL Driver','GPU stall','WebGL')) else None)
             await pg.add_init_script(throttle)
@@ -412,6 +412,41 @@ async def main():
             feO=await E(B,"CASTLE.feats")
             for f in ['attic:mgo:attic_hall','attic:mgo:attic_main','attic:mgo:attic_loft','attic:mgo:attic_roof','attic:main-oil-lantern','attic:hall-cat-eyes','attic:loft-feathers','attic:roof-bat','garden:court-fireflies','garden:veg-sparrow','garden:stable-swallows']:
                 check('אגפים (חוץ): feat '+f,f in feO,len(feO))
+
+            # ---- ריצה 5: קרקע (תפקידים)
+            fe5=await E(B,"CASTLE.feats")
+            for f in ['hall-cat','hall-donuts','studio-onair','garage-worklamp','archive-owl','tower-banner','pool-duck','exit-coatrack','roles-creak','roles-announce']:
+                check('קרקע ר5: feat '+f,'r5:ground:'+f in fe5,len(fe5))
+            for k in ['roles_tk_creak','roles_host_announce']:
+                check('קרקע ר5: feat '+k,await E(B,f"!!CASTLE.feat['{k}']"))
+            for it in ['r5Cat','r5Donuts','r5OnAir','r5WorkLamp','r5Owl','r5Banner','r5Duck0','r5Duck1','r5Coat0','r5Coat1']:
+                check('קרקע ר5: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            check('קרקע ר5: הוקי evh creak/hann',await E(B,"typeof CASTLE.evh.creak==='function'&&typeof CASTLE.evh.hann==='function'"))
+            myt=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot='b' if myt=='r' else 'r'
+            check('קרקע ר5: חריקה מקבוצה יריבה לא זורקת',await E(B,f"(function(){{try{{CASTLE.evh.creak({{t:'{ot}',r:3}});CASTLE.evh.creak({{t:'{myt}',r:3}});return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"__dbg.forceTr()");await E(B,"window.__dbg.tkReset();document.getElementById('tkb').click()")
+            check('קרקע ר5: כפתור חריקה מזויפת במתייוון',await E(B,"!!document.getElementById('tkRoles5')&&document.querySelectorAll('#tkRoles5 button').length==1"))
+            await E(B,"document.querySelectorAll('#tkRoles5 button')[0].click()")
+            check('קרקע ר5: חריקה נצרכה (נשארו 1)',await E(B,"CASTLE.me.tk.creak")==1)
+            await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            await E(A,"document.getElementById('bHost').click()")
+            check('קרקע ר5: הכרזה מהירה של המארח בממשק',await E(A,"!!document.getElementById('hostRoles5')"))
+            await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            await E(B,"CASTLE.evh.hann({k:1})")
+            check('קרקע ר5: הכרזת מארח מציגה באנר',await E(B,"(document.getElementById('annBanner')||{textContent:''}).textContent.indexOf('סופגניות')>=0"))
+            # ---- ריצה 5 (בנאי שעתי): פריטים, feats ומשחקי חדר חדשים
+            fe5a=await E(B,"CASTLE.feats")
+            check('ריצה 5: כל סמני ה-feat החדשים רשומים',all(x in fe5a for x in ['r5:basement:game-socks', 'r5:basement:game-valves', 'r5:basement:game-slide', 'r5:basement:game-barrels', 'r5:basement:spider', 'r5:basement:gauge', 'r5:basement:basket', 'r5:basement:coins', 'r5:basement:garland', 'r5:basement:crystal', 'r5:basement:mousehole', 'r5:floor2:game:f2_hall', 'r5:floor2:master:musicbox', 'r5:floor2:bath:bucket', 'r5:floor2:work:spinningwheel', 'r5:floor2:music:drum', 'r5:floor2:games:bigdreidel', 'r5:floor2:balc:windchime', 'r5:floor2:lib:perchowl', 'r5:floor2:nurs:train', 'r5:floor2:hall:mouse', 'r5:attic:hall-clock', 'r5:attic:stairs-lantern', 'r5:attic:main-chandelier', 'r5:attic:store-parrot', 'r5:attic:genizah-pages', 'r5:attic:obs-moondial', 'r5:attic:loft-owl', 'r5:attic:roof-bat', 'r5:attic:roof-flowers', 'r5:attic:stairs-lamps-game', 'r5:garden:green-growth-game', 'r5:garden:stable-feeding-game', 'r5:garden:pond-duck-count-game', 'r5:garden:court-birdbath', 'r5:garden:rose-butterfly', 'r5:garden:veg-rabbit', 'r5:garden:pond-frog', 'r5:garden:green-cactus', 'r5:garden:orchard-lizard']),[x for x in ['r5:basement:game-socks', 'r5:basement:game-valves', 'r5:basement:game-slide', 'r5:basement:game-barrels', 'r5:basement:spider', 'r5:basement:gauge', 'r5:basement:basket', 'r5:basement:coins', 'r5:basement:garland', 'r5:basement:crystal', 'r5:basement:mousehole', 'r5:floor2:game:f2_hall', 'r5:floor2:master:musicbox', 'r5:floor2:bath:bucket', 'r5:floor2:work:spinningwheel', 'r5:floor2:music:drum', 'r5:floor2:games:bigdreidel', 'r5:floor2:balc:windchime', 'r5:floor2:lib:perchowl', 'r5:floor2:nurs:train', 'r5:floor2:hall:mouse', 'r5:attic:hall-clock', 'r5:attic:stairs-lantern', 'r5:attic:main-chandelier', 'r5:attic:store-parrot', 'r5:attic:genizah-pages', 'r5:attic:obs-moondial', 'r5:attic:loft-owl', 'r5:attic:roof-bat', 'r5:attic:roof-flowers', 'r5:attic:stairs-lamps-game', 'r5:garden:green-growth-game', 'r5:garden:stable-feeding-game', 'r5:garden:pond-duck-count-game', 'r5:garden:court-birdbath', 'r5:garden:rose-butterfly', 'r5:garden:veg-rabbit', 'r5:garden:pond-frog', 'r5:garden:green-cactus', 'r5:garden:orchard-lizard'] if x not in fe5a])
+            for it in ['bcoins', 'bgauge', 'bspider', 'bbasket', 'bgarland', 'bcrystal', 'bmousehole', 'f2musicbox', 'f2bubbles', 'f2spinwheel', 'f2drum', 'f2bigdreidel', 'f2windchime', 'f2perchowl', 'f2train', 'r5_clock', 'r5_lantern', 'r5_chandelier', 'r5_parrot', 'r5_pages', 'r5_moondial', 'r5_owl', 'r5_bat', 'r5_flowers', 'r5_bird', 'r5_butterfly', 'r5_rabbit', 'r5_frog', 'r5_cactus', 'r5_lizard']:
+                check('ריצה 5: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            for gid in ['b_laundry', 'b_boiler', 'b_vault', 'b_cellar', 'f2_hall', 'attic_stairs', 'g_green', 'g_stable', 'g_pond']:
+                check(f'ריצה 5: משחק {gid} נרשם',await E(B,f"typeof CASTLE.roomGames['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t5_{gid}';document.body.appendChild(b);window.__w5_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w5_{gid}=w||'ok';}});return 1;}})()")
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t5_{gid}'))")
+                try:await B.wait_for_function(f"window.__w5_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 5: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w5_{gid}")!=None)
+                await E(B,f"document.getElementById('t5_{gid}').remove()")
             # ---- ריצה 2026-12-08 ד: קומת הקרקע, תפקידים
             ft4=await E(B,"CASTLE.feat")
             for k in ['ground_aquarium','ground_coinbox','roles_tk_sight','roles_tk_fog','roles_host_countdown','roles_host_gather']:
@@ -586,6 +621,9 @@ async def main():
         n4=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net4.py')],capture_output=True,text=True,timeout=1800)
         n4f=[l for l in n4.stdout.splitlines() if l.startswith('FAIL ')]
         check('רשת: כל בדיקות regress_net4 עברו (זמן הצטרפות חוזר אחרי כניסה ממכשיר חדש עם רשומה מאוחרת)',n4.returncode==0 and not n4f,n4f[:6] or (n4.stdout[-300:]+n4.stderr[-300:]))
+        n5=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net5.py')],capture_output=True,text=True,timeout=1800)
+        n5f=[l for l in n5.stdout.splitlines() if l.startswith('FAIL ')]
+        check('רשת: כל בדיקות regress_net5 עברו (המסך המשותף לא מציג צ׳אט סודי של צוות)',n5.returncode==0 and not n5f,n5f[:6] or (n5.stdout[-300:]+n5.stderr[-300:]))
         # ---- חידות: נרמול תשובות, מספרים, תרגילי חישוב, קטלוג מארח, שחרור זיכרון (ציד #5)
         check('חידות: ״הפיל״ מתקבל כ״פיל״ וסימני פיסוק מתעלמים',await E(A,"__dbg.ansOK(['פיל'],'הפיל')&&__dbg.ansOK(['פיל'],'פִּיל!')&&__dbg.ansOK(['פיל'],' (פיל) ')"))
         check('חידות: מילה שונה או קצרה לא מתקבלת',not await E(A,"__dbg.ansOK(['פיל'],'פילים')||__dbg.ansOK(['פיל'],'ה')||__dbg.ansOK(['פיל'],'')"))
@@ -627,6 +665,24 @@ async def main():
         ov=await E(A,"(function(){var e=document.getElementById('emotes').getBoundingClientRect(),o=0;['joyL','joyR'].forEach(function(i){var j=document.getElementById(i).getBoundingClientRect();var ox=Math.min(e.right,j.right)-Math.max(e.left,j.left),oy=Math.min(e.bottom,j.bottom)-Math.max(e.top,j.top);if(ox>0&&oy>0)o=Math.max(o,ox);});return o;})()")
         check('פאנל אימוג׳י ב-360x640 לא חופף לג׳ויסטיקים',ov<=0,ov)
         await E(A,"document.getElementById('bEmo').click()");await A.set_viewport_size({'width':390,'height':780})
+        if WINGS:
+            import json
+            for t in json.load(open(os.path.join(REPO,'tools','regress_wings_run12.json'),encoding='utf8')):
+                try:ok=await E(A,"(function(){return !!("+t['expr']+");})()")
+                except Exception as ex:ok=False
+                check('ריצה 12: '+t['name'],ok,t['expr'][:80])
+        # ---- ציד #4 סבב 8: שמות שחקנים עם אותיות לטיניות/ספרות/פיסוק מבודדים כיווניות (בלי זה "Dan (3)!" מוצג "!Dan (3)")
+        await E(A,"__dbg.setP('rxbidi',{name:'Dan (3)!',emoji:'🦊',pts:3,seen:Date.now(),lg:[]});__dbg.refresh();document.getElementById('bLead').click()");await A.wait_for_timeout(500)
+        nm=await E(A,"(function(){var r=[].slice.call(document.querySelectorAll('#leadList .nm')).map(function(e){return e.textContent;}).filter(function(t){return t.indexOf('Dan (3)!')>=0;});return r[0]||''})()")
+        check('דירוג: שם עם פיסוק לטיני עטוף בבידוד כיווניות',nm.startswith('\u2068') and '\u2069' in nm,repr(nm))
+        await E(A,"document.querySelectorAll('.modal').forEach(function(m){m.classList.remove('open');})")
+        # ---- ציד #4 סבב 8: כפתורי מתייוון והודעת המתייוון לא חופפים לג'ויסטיקים ולעמודת הכפתורים (360x640 ו-390x780)
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))");await E(A,"__dbg.forceTr()")
+        for vw,vh in [(360,640),(390,780)]:
+            await A.set_viewport_size({'width':vw,'height':vh});await A.wait_for_timeout(500)
+            ov=await E(A,"""(function(){var o=[],ids=['sab','tkb','bEmo','traitor'],oth=['joyL','joyR','bLead','bMap','bSus','bNotes','bHow','bChat','bSnd','bHost','pts'];ids.forEach(function(a){var p=document.getElementById(a).getBoundingClientRect();if(!p.width)return;oth.forEach(function(b){var q=document.getElementById(b).getBoundingClientRect();if(!q.width)return;var ox=Math.min(p.right,q.right)-Math.max(p.left,q.left),oy=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(ox>1&&oy>1)o.push(a+'/'+b);});});var t=document.getElementById('traitor').getBoundingClientRect(),e=document.getElementById('bEmo').getBoundingClientRect();if(t.bottom>e.top)o.push('traitor/bEmo');return o;})()""")
+            check(f'UI: כפתורי מתייוון והודעתו לא חופפים לג׳ויסטיקים ולעמודת הכפתורים ב-{vw}x{vh}',len(ov)==0,ov)
+        await A.set_viewport_size({'width':390,'height':780})
         check('אין שגיאות JS',len(errs)==0,errs)
         check('אין אזהרות קונסול (למשל אטלס מלא: שלט שנעלם)',len(warns)==0,sorted(set(warns))[:6])
         await b.close()
