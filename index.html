@@ -41,6 +41,7 @@ input{font:inherit}
 #toast{position:absolute;top:196px;left:8px;width:max-content;max-width:calc(100% - 140px);box-sizing:border-box;pointer-events:none;text-align:center;background:rgba(10,8,20,.88);border:1px solid rgba(255,179,71,.5);padding:9px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .35s}
 #toast.show{opacity:1}
 body.stage #toast{left:50%;transform:translateX(-50%);max-width:84%}
+@media(max-height:520px){body:not(.stage) #toast{top:100px;left:204px;max-width:max(180px,calc(100% - 480px))}}
 #cross{position:absolute;top:50%;left:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.65)}
 #traitor{position:absolute;bottom:184px;left:0;right:124px;text-align:center;font-size:13px;color:#ff8a7a;display:none;text-shadow:0 1px 3px #000,0 0 6px #000;padding:0 8px}
 .joy{position:absolute;bottom:28px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);pointer-events:auto!important;touch-action:none}
@@ -226,9 +227,9 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 #prev{width:130px;height:160px;margin:0 auto;display:block}
 .lab{font-size:12px;opacity:.7;margin:8px 0 3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.chips button{background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:12px;padding:5px 9px;font-size:13px}
+.chips button{background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:12px;padding:5px 9px;font-size:13px;min-height:40px}
 .chips button.sel{border-color:var(--gold);background:rgba(255,179,71,.22)}
-.chips .sw{width:30px;height:30px;padding:0;border-radius:50%}
+.chips .sw{width:40px;height:40px;min-height:0;padding:0;border-radius:50%}
 .chips .em{font-size:22px;padding:2px 7px}
 #cstat{font-size:12px;opacity:.7;margin-top:8px;min-height:16px}
 </style>
@@ -1029,7 +1030,7 @@ function renderMap(force){
   var oldW=$('mapWrap'),keep=(!force&&mapLvSig===mapLevel&&oldW)?oldW.scrollLeft:null,keepT=(keep!==null)?oldW.scrollTop:0;
   mapSig=sig;mapLvSig=mapLevel;
   b.innerHTML='';while(tmp.firstChild)b.appendChild(tmp.firstChild);
-  var mw=$('mapWrap');if(mw){mw.scrollLeft=(keep!==null)?keep:(mw.scrollWidth-mw.clientWidth)/2;mw.scrollTop=keepT;}
+  var mw=$('mapWrap');if(mw){if(keep!==null){mw.scrollLeft=keep;mw.scrollTop=keepT;}else if($('map').classList.contains('open'))mapFocus();else mw.scrollLeft=(mw.scrollWidth-mw.clientWidth)/2;}
 }
 function mapFit(txt,w,fMax,fMin,maxL){
   txt=String(txt);var avail=w-0.4,out=null,f;
@@ -1731,7 +1732,16 @@ function fixSigns(n){
   for(var c=n.firstChild;c;c=c.nextSibling)fixSigns(c);
 }
 try{fixSigns(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')fixSigns(m.target);else m.addedNodes.forEach(fixSigns);});}).observe(document.body,{childList:true,characterData:true,subtree:true});}catch(e){}
-function openM(id){$(id).classList.add('open');}
+function mapFocus(){
+  var mw=$('mapWrap');if(!mw)return;var svg=mw.firstChild;if(!svg||!svg.getAttribute)return;
+  if(mapLevel==='all'){mw.scrollLeft=(mw.scrollWidth-mw.clientWidth)/2;return;}
+  var vb=String(svg.getAttribute('viewBox')||'').split(' ').map(Number);if(vb.length<4||!(vb[2]>0))return;
+  var sc=svg.getBoundingClientRect().width/vb[2];if(!(sc>0))return;
+  var here=ridx(roomOfPos(camera.position.x,camera.position.z)).floor===mapLevel;
+  var cx=here?camera.position.x:vb[0]+vb[2]/2,cz=here?camera.position.z:vb[1]+vb[3]/2;
+  mw.scrollLeft=(cx-vb[0])*sc-mw.clientWidth/2;mw.scrollTop=(cz-vb[1])*sc-mw.clientHeight/2;
+}
+function openM(id){$(id).classList.add('open');if(id==='map')mapFocus();}
 function closeM(id){$(id).classList.remove('open');if(id==='pz')clearT();else if(id==='fgame')fgClear();}
 /* סגירה יזומה בלבד: ESC או לחיצה מחוץ לחלון */
 function closeEmo(){var em=$('emotes');if(em&&em.classList.contains('open')){em.classList.remove('open');$('bEmo').classList.remove('on');return true;}return false;}

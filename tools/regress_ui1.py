@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""בדיקות ממשק בטלפון (צייד #4, ממשק/נייד/RTL): מגע אמיתי ב-360x640 וב-390x780.
+מכסה: כל החלונות נסגרים ב-ESC, בהקשה מחוץ לחלון ובכפתור ה-X; המפה נפתחת ממורכזת על מיקום השחקן
+(ולא צמודה לשמאל וחותכת חדרים); יעדי מגע של בחירת הדמות לא קטנים מדי; בטלפון אופקי ההודעה הקופצת לא מכסה את הג'ויסטיק.
+שימוש: python3 tools/regress_ui1.py  (קוד יציאה 0 = הכול עבר)"""
+import asyncio,os,sys
+from playwright.async_api import async_playwright
+REPO=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MOCK=open(os.path.join(REPO,'tools','mock_mqtt.js'),encoding='utf8').read()
+RES=[]
+def check(name,ok,info=''):
+    RES.append((name,bool(ok)));print(('PASS ' if ok else 'FAIL ')+name+((' | '+str(info)) if (info!='' and not ok) else ''),flush=True)
+async def mk(b,w,h):
+    ctx=await b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True)
+    pg=await ctx.new_page();pg.set_default_timeout(120000);errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e)))
+    await pg.add_init_script("window.requestAnimationFrame=function(f){return setTimeout(function(){f(performance.now())},200);};")
+    await pg.route('**/mqtt.min.js',lambda r:r.fulfill(body=MOCK,content_type='application/javascript'))
+    async def pub(src,t,m,retain):pass
+    async def sub(src,rs):pass
+    await pg.expose_binding('__brokerPub',pub);await pg.expose_binding('__brokerSub',sub)
+    await pg.goto('file://'+os.path.join(REPO,'index.html')+'#host',timeout=400000)
+    return pg,errs
+async def login(pg):
+    await pg.click('#tNew');await pg.fill('#gn','משפחה');await pg.fill('#gp','test-pass-1');await pg.click('#g1');await pg.wait_for_timeout(600)
+    await pg.fill('#nm','אמא');await pg.fill('#up','pw-a')
+    sm=await pg.evaluate("""()=>{var o=[];document.querySelectorAll('#intro .chips button').forEach(e=>{var r=e.getBoundingClientRect();if(r.width&&(r.height<38||r.width<38))o.push(e.textContent.slice(0,6)+' '+Math.round(r.width)+'x'+Math.round(r.height))});return o}""")
+    check('בחירת הדמות: אין יעד מגע קטן מ-38 פיקסלים',len(sm)==0,sm[:6])
+    await pg.locator('#chHat button').nth(3).tap();await pg.locator('#chCo button').nth(3).tap()
+    await pg.click('#go');await pg.wait_for_timeout(2500)
+    await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+OPEN=lambda:"[...document.querySelectorAll('.modal.open')].map(m=>m.id)"
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-webgl","--ignore-gpu-blocklist"])
+        for (w,h) in (((360,640),) if os.environ.get('UI1_FAST') else ((360,640),(390,780))):
+            pg,errs=await mk(b,w,h);await login(pg);tag=f' ({w}x{h})'
+            for bid in ([] if os.environ.get('UI1_FAST') else ['bLead','bMap','bSus','bNotes','bHow','bChat','bHost','bLog']):
+                bad=[]
+                await pg.tap('#'+bid);await pg.wait_for_timeout(300)
+                if not await pg.evaluate(OPEN()):bad.append('לא נפתח');check('חלון '+bid+' נפתח ונסגר בשלוש דרכים'+tag,False,bad);continue
+                await pg.keyboard.press('Escape');await pg.wait_for_timeout(150)
+                if await pg.evaluate(OPEN()):bad.append('ESC')
+                await pg.tap('#'+bid);await pg.wait_for_timeout(300)
+                await pg.touchscreen.tap(2,h-2);await pg.wait_for_timeout(250)
+                if await pg.evaluate(OPEN()):bad.append('הקשה מבחוץ')
+                await pg.tap('#'+bid);await pg.wait_for_timeout(300)
+                await pg.locator('.modal.open .x').first.tap();await pg.wait_for_timeout(250)
+                if await pg.evaluate(OPEN()):bad.append('X')
+                await pg.wait_for_timeout(1500)
+                await pg.tap('#'+bid);await pg.wait_for_timeout(2500)
+                if not await pg.evaluate(OPEN()):bad.append('נסגר לבד')
+                await pg.keyboard.press('Escape')
+                check('חלון '+bid+' נפתח ונסגר ב-ESC, בהקשה מבחוץ וב-X ולא נסגר לבד'+tag,not bad,bad)
+            # מפה: נקודת השחקן בתוך אזור הגלילה בכל הקומות
+            for lv in (None,0,1,2,3,-1):
+                await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+                await pg.tap('#bMap');await pg.wait_for_timeout(500)
+                if lv is not None:
+                    tabs=pg.locator('#mapBody .hostrow button');n=await tabs.count();lab={3:'גג',2:'קומה 2',0:'קרקע',1:'חוץ',-1:'מרתף'}[lv]
+                    found=False
+                    for i in range(n):
+                        if lab in (await tabs.nth(i).text_content()):await tabs.nth(i).tap();found=True;break
+                    if not found:check('טאב קומה '+str(lv)+' קיים במפה'+tag,False,n)
+                    await pg.wait_for_timeout(500)
+                    await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+                    await pg.tap('#bMap');await pg.wait_for_timeout(500)
+                r=await pg.evaluate("""()=>{var mw=document.getElementById('mapWrap');if(!mw)return null;var wr=mw.getBoundingClientRect();var svg=mw.firstChild;var cs=[...svg.querySelectorAll('circle')].filter(c=>c.getAttribute('fill')==='#ffb347'&&c.getAttribute('r')==='0.45');var me=cs.length?cs[cs.length-1].getBoundingClientRect():null;return {sl:mw.scrollLeft,sw:mw.scrollWidth,cw:mw.clientWidth,me:me&&[Math.round(me.left-wr.left),Math.round(me.right-wr.left),Math.round(me.top-wr.top),Math.round(me.bottom-wr.top)],wr:[Math.round(wr.width),Math.round(wr.height)]}}""")
+                if lv is None or lv==0:
+                    ok=r and r['me'] and r['me'][0]>=0 and r['me'][1]<=r['wr'][0] and r['me'][2]>=0 and r['me'][3]<=r['wr'][1]
+                    check('המפה נפתחת עם השחקן במרכז התצוגה ('+('הכול' if lv is None else 'קרקע')+')'+tag,ok,r)
+                else:
+                    check('המפה בקומה '+str(lv)+' (שהשחקן לא בה) נפתחת ממורכזת ולא צמודה לשמאל'+tag,r is not None and (r['sw']<=r['cw']+4 or abs(r['sl']-(r['sw']-r['cw'])/2)<=3),r)
+            await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            check('אין שגיאות JS'+tag,not errs,errs[:2])
+            await pg.context.close()
+        # טלפון אופקי: ההודעה הקופצת לא מכסה את הג'ויסטיק השמאלי
+        pg,errs=await mk(b,740,360);await login(pg)
+        await pg.evaluate("""(()=>{var t=document.getElementById('toast');t.textContent='הודעה ארוכה מאוד מאוד שצריכה לגלוש לכמה שורות כדי לבדוק חפיפה עם הג׳ויסטיק בטלפון אופקי';t.classList.add('show');})()""")
+        await pg.wait_for_timeout(300)
+        ov=await pg.evaluate("""(()=>{var a=document.getElementById('toast').getBoundingClientRect(),j=document.getElementById('joyL').getBoundingClientRect(),r=document.getElementById('right').getBoundingClientRect();var ox=Math.min(a.right,j.right)-Math.max(a.left,j.left),oy=Math.min(a.bottom,j.bottom)-Math.max(a.top,j.top);var rx=Math.min(a.right,r.right)-Math.max(a.left,r.left);return [ox>0&&oy>0,rx>0]})()""")
+        check('טלפון אופקי: ההודעה הקופצת לא מכסה את הג׳ויסטיק',ov[0]==False,ov)
+        await b.close()
+    bad=[n for n,o in RES if not o];print('\nסה״כ %d בדיקות, נכשלו %d'%(len(RES),len(bad)));sys.exit(1 if bad else 0)
+asyncio.run(main())
