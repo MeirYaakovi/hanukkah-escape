@@ -527,7 +527,7 @@ function onMsg(t,s){
     var hh=a[2],vv=a[3];if(hh&&vv){vlogs[hh]=vlogs[hh]||{};if(!s)delete vlogs[hh][vv];else vlogs[hh][vv]=JSON.parse(s);}
   }else if(a[1]==='cfg'){
     cfg=s?JSON.parse(s):{};cfgRecv++;if(cfg.gname&&gkey)lsSet('cfgbak_'+gkey,cfg);
-    if(cfg.epoch&&me.name&&lsGet('epoch_'+gkey)!==cfg.epoch){var had=me.pts>0||Object.keys(me.solved).length>0;lsSet('epoch_'+gkey,cfg.epoch);if(had){resetLocal();saveMe();}}
+    if(cfg.epoch&&me.name&&lsGet('epoch_'+gkey)!==cfg.epoch){if(cfg.rb){lsSet('epoch_'+gkey,cfg.epoch);dirty=true;return;}var had=me.pts>0||Object.keys(me.solved).length>0;lsSet('epoch_'+gkey,cfg.epoch);if(had){resetLocal();saveMe();}}
   }else if(a[1]==='fin'){
     fin=s?JSON.parse(s):{phase:'idle'};finRecv++;onFin();
   }
@@ -2543,7 +2543,7 @@ function groupStep(mode){
       else{
         /* השרת הציבורי מחק את ההודעה השמורה (קורה בשרתים חינמיים). אם השם והסיסמה נכונים, מאפשרים להקים את הקבוצה מחדש בלי לאבד התקדמות: עידן קבוע, כך שכל המכשירים מסכימים ושום דבר לא מתאפס */
         var rev=false;try{rev=confirm('הקבוצה לא נמצאה בשרת (ייתכן שהשרת הציבורי מחק אותה). אם השם והסיסמה נכונים, ללחוץ אישור כדי להקים אותה מחדש עם אותם פרטים. ההתקדמות לא תימחק.');}catch(e){}
-        if(rev){cfg={gname:gname,epoch:lsGet('epoch_'+gkey)||1};pub('s/cfg',cfg,true);gm.textContent='';}
+        if(rev){var le0=lsGet('epoch_'+gkey);cfg={gname:gname,epoch:le0||1};if(!le0)cfg.rb=1;/* rb: הקמה מחדש ממכשיר בלי עידן מקורי; שחקנים קיימים מאמצים את העידן בלי לאפס התקדמות */pub('s/cfg',cfg,true);gm.textContent='';}
         else{gm.textContent='הקבוצה לא נמצאה או שהסיסמה שגויה. אם הסיסמה נכונה, אשרו הקמה מחדש.';resetNet();return;}
       }
     }
@@ -2567,7 +2567,7 @@ function userStep(){
   var nn=norm(n),id='u'+h32(gkey+'|'+nn),ph=h32(pw+'|'+gkey+'|'+nn)+h32(nn+'|'+pw),d=players[id];
   if(d&&d.ph&&d.ph!==ph){um.textContent='השם הזה כבר תפוס בקבוצה, והסיסמה לא תואמת.';return;}
   var chosen={emoji:me.emoji,tier:me.tier,look:me.look},loc=lsGet('me_'+id),ep=lsGet('epoch_'+gkey);
-  if(cfg.epoch&&ep!==cfg.epoch){loc=null;lsSet('epoch_'+gkey,cfg.epoch);}
+  if(cfg.epoch&&ep!==cfg.epoch){if(!cfg.rb)loc=null;lsSet('epoch_'+gkey,cfg.epoch);}
   var maxJt=0;Object.keys(players).forEach(function(k){if(k!==id&&players[k]&&players[k].jt>maxJt)maxJt=players[k].jt;});
   me={id:id,name:n,emoji:chosen.emoji,tier:chosen.tier,look:chosen.look,pts:0,solved:{},w:0,h:0,bonus:false,inv:{},dig:{},sab:2,ph:ph,pw:pw,jt:Math.max(nowT(),maxJt+1),fd:null,fr:null};
   if(loc&&loc.ph===ph){me.pts=loc.pts||0;me.solved=loc.solved||{};me.w=loc.w||0;me.h=loc.h||0;me.bonus=!!loc.bonus;me.inv=loc.inv||{};me.dig=loc.dig||{};if(loc.sab!=null)me.sab=loc.sab;if(loc.tk)me.tk=loc.tk;me.jt=loc.jt||me.jt;if(loc.fd!=null)me.fd=loc.fd;if(loc.fr!=null)me.fr=loc.fr;}
