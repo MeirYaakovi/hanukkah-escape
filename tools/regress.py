@@ -13,7 +13,7 @@ HOOK=("window.__dbg={acState:function(){return AC?AC.state:'none';},hitsHidden:f
  "team:function(id){return teamOf(id);},candles:function(){return candleOwners();},"
  "solveN:function(n){openPuzzle(n);solve();},rc:function(id){openRoomChallenge(id);solveRoom();},rcCount:function(){return rcCount();},"
  "setup:function(){setupChallenges();},rcOpen:function(id){openRoomChallenge(id);},rcDone:function(){return Object.keys(me.inv.rc||{});},rooms:function(){return ROOMS.filter(function(r){return roomState(r).ok;}).map(function(r){return r.id;});},"
- "toast:function(t){toast(t);},fgs:function(){return fgT.length;},donut:function(){donutGame();},pzIdx:function(i){cur={n:1,st:POOL[i],t0:Date.now(),w:0,h:false,sh:null,i:0};$('pzt').textContent='x';$('pzi').textContent='';$('pzm').textContent='';renderFrag();renderAnswer();openM('pz');return 1;},"
+ "toast:function(t){toast(t);},chatPush:function(o){chatLog.push(o);renderChat();},fgs:function(){return fgT.length;},donut:function(){donutGame();},pzIdx:function(i){cur={n:1,st:POOL[i],t0:Date.now(),w:0,h:false,sh:null,i:0};$('pzt').textContent='x';$('pzi').textContent='';$('pzm').textContent='';renderFrag();renderAnswer();openM('pz');return 1;},"
  "setP:function(id,o){players[id]=o;dirty=true;},mapLv:function(l){mapLevel=l;mapTouched=true;renderMap(true);},"
  "setPhase:function(p){setPhase(p);},chat:function(){return chatLog.map(function(c){return c.m;});},traitor:function(t){return traitorId(t);},"
  "score:function(t){return teamScore(t,true);},move:function(x,z){camera.position.x=x;camera.position.z=z;posDirty=true;},roster:function(){return roster();},"
@@ -992,6 +992,12 @@ async def main():
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))");await E(A,"document.getElementById('bChat').click()");await A.wait_for_timeout(300)
         cm=await E(A,"(function(){var r=[].slice.call(document.querySelectorAll('#chatList .cm')).map(function(e){return e.textContent;}).filter(function(t){return t.indexOf('hello world!')>=0;});return r.length?r[r.length-1]:'';})()")
         check('צ׳אט: גוף הודעה לטינית עטוף בבידוד כיווניות',cm.endswith('\u2068hello world!\u2069'),repr(cm))
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        # ---- ציד #4 סבב 21: פתיחת הצ'אט גוללת לסוף (renderChat רץ לפני פתיחת החלון, כשגובהו 0, ולכן נראו ההודעות הישנות)
+        await E(A,"for(var i=0;i<40;i++)__dbg.chatPush({i:'zz',n:'בדיקה',e:'🦁',t:'r',m:'הודעה מספר '+i,ts:Date.now()+i})")
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))");await A.tap('#bChat');await A.wait_for_timeout(300)
+        _sc=await E(A,"(function(){var b=document.getElementById('chatList');return [b.scrollTop,b.clientHeight,b.scrollHeight];})()")
+        check('צ׳אט: פתיחת החלון מציגה את ההודעות האחרונות (גלילה לסוף)',_sc[2]>_sc[1] and _sc[0]+_sc[1]>=_sc[2]-3,_sc)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         # ---- ציד #4 סבב 15: אתגרי חדרים לא גולשים מהכרטיס ב-360x640 (שורת "כוכבים וירחים" במרפסת נחתכה בשני הצדדים)
         await A.set_viewport_size({'width':360,'height':640});await A.wait_for_timeout(300)
