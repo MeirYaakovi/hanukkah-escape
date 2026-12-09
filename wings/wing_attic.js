@@ -1009,7 +1009,7 @@ function furnishExtra(){
     feat('hall-clock');
   })();
   /* 2. אולם הכניסה: פנס רצפה ושטיח כניסה */
-  rug(0,-37.6,1.6,1.0,0,'#5a2a2a','#c9a24a');feat('hall-mat');
+  rug(0,-37.6,1.6,1.0,0,'#5a2a2a','#c9a24a').position.y=0.034;feat('hall-mat');
   /* 3. אולם חנוכה: חנוכיית נרות קטנה - לחצו על כל נר להדליק; כשכולם דולקים יש הפתעה */
   (function(){
     var x0=-2.2,z=-44.9,n=8,lit=[],cnt=0,done=false;
@@ -1311,6 +1311,7 @@ C.winAnim.push(function(t){
   var up=cam.position.y>4.5&&cam.position.y<15&&cam.position.z<-34.05;
   if(AT.visible!==up){AT.visible=up;SCENEOBJ.forEach(function(o){o.visible=up;});}
   if(!up)return;
+  if(MOON)MOON.visible=cam.position.y<10;
   LIGHTS.forEach(function(l,i){l.L.intensity=l.base*(1+Math.sin(t*9+l.ph)*0.04+Math.sin(t*23+l.ph*2)*0.03);});
   var a=DUST.geometry.attributes.position.array;for(var i=0;i<DN;i++){a[i*3+1]+=0.0009*(1+(i%3))+Math.sin(t*.5+i)*.0003;a[i*3]+=Math.sin(t*0.3+i)*0.0006;if(a[i*3+1]>3.5)a[i*3+1]=0.2;}
   DUST.geometry.attributes.position.needsUpdate=true;
