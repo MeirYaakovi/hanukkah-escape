@@ -521,7 +521,7 @@ function onMsg(t,s){
   }
   if(a[0]!=='s')return;
   if(a[1]==='p'){
-    if(!s)delete players[a[2]];else{var pd=JSON.parse(s);players[a[2]]=pd;if(a[2]===me.id&&started&&!STAGE_MODE)mergeOwn(pd);}
+    if(!s)delete players[a[2]];else{var pd=JSON.parse(s);players[a[2]]=pd;if(a[2]===me.id&&started&&!STAGE_MODE){if(pd.ph&&me.ph&&pd.ph!==me.ph)phConflict(pd);else mergeOwn(pd);}}
   }else if(a[1]==='v'){
     if(!s)delete votes[a[2]];else{var vv0=JSON.parse(s);if(voteStale(vv0))delete votes[a[2]];else votes[a[2]]=vv0;}
     if($('vote').classList.contains('open'))renderVote();
@@ -548,6 +548,16 @@ function purgeOldEpoch(){
   Object.keys(votes).forEach(function(id){if(!votes[id]||(votes[id].ts||0)<ep)delete votes[id];});
   Object.keys(vlogs).forEach(function(h){Object.keys(vlogs[h]).forEach(function(v){if(((vlogs[h][v]||{}).ts||0)<ep)delete vlogs[h][v];});if(!Object.keys(vlogs[h]).length)delete vlogs[h];});
   if(fin&&fin.phase&&fin.phase!=='idle'&&(fin.ts||0)<ep){fin={phase:'idle'};finMine=null;onFin();}
+}
+/* אותו שם בקבוצה עם שתי סיסמאות: מי שנכנס לפני שהרשומה השמורה של בעל השם הגיעה (שרת איטי) והקליד סיסמה שגויה יצר רשומה חדשה, דרס את הסיסמה של בעל השם ונעל אותו מחוץ לחשבונו. כשהרשומה הישנה מגיעה, הוותיק (זמן הצטרפות מוקדם) שומר את החשבון: התחזות מחזירה את הרשומה המקורית ומנותקת, ובעל החשבון מפרסם מחדש את שלו */
+function phConflict(pd){
+  var imp=(pd.jt||0)<(me.jt||0)||((pd.jt||0)===(me.jt||0)&&String(pd.ph)<String(me.ph));
+  if(!imp){saveMe();return;}
+  var id=me.id;pub('s/p/'+id,pd,true);
+  try{localStorage.removeItem(LS+'me_'+id);}catch(e){}
+  var ss=lsGet('sess')||{};delete ss.u;delete ss.w;lsSet('sess',ss);lsSet('kickmsg',1);
+  started=false;me.name='';me.id=null;toast('השם הזה כבר תפוס בקבוצה, והסיסמה לא תואמת. חוזרים למסך הכניסה…');
+  setTimeout(function(){location.reload();},1500);
 }
 /* אותו שחקן בשני מכשירים: מאחדים התקדמות כך שאף מכשיר לא דורס את השני (רק בתוך אותו epoch, כדי לא להחיות התקדמות אחרי איפוס) */
 function mergeOwn(d){
@@ -2610,7 +2620,8 @@ function groupStep(mode){
     gm.textContent='';$('step1').style.display='none';
     if(STAGE_MODE){$('intro').style.display='none';dirty=true;toast('המסך המשותף מחובר ✓');return;}
     $('step2').style.display='';rebuildPrev();
-    var ss=lsGet('sess');if(ss&&ss.u&&ss.w){$('nm').value=ss.u;$('up').value=ss.w;userStep();}
+    var ss=lsGet('sess');if(lsGet('kickmsg')){lsSet('kickmsg',0);$('umsg').textContent='השם הזה כבר תפוס בקבוצה, והסיסמה לא תואמת.';}
+    else if(ss&&ss.u&&ss.w){$('nm').value=ss.u;$('up').value=ss.w;userStep();}
   };
   onReady=ready;
   netConnect();
