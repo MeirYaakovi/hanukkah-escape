@@ -1016,7 +1016,7 @@ var UB=new T.BoxGeometry(1,1,1);
 function bx(g,w,h,d,m,x,y,z){var o=new T.Mesh(UB,m);o.scale.set(w,h,d);o.position.set(x,y,z);g.add(o);return o;}
 function grp(x,y,z,ry){var o=new T.Group();o.position.set(x,y,z);o.rotation.y=ry||0;scene.add(o);return o;}
 function once(k,pts,msg){var m=C.me;if(!m)return;m.inv=m.inv||{};if(m.inv[k])return;m.inv[k]=1;m.pts=(m.pts||0)+pts;try{C.saveMe();C.refreshAll();}catch(e){}C.toast(msg);C.sfx('ok');}
-function lbl(txt,w,h,bg,fg){return C.canvasTex(w,h,function(g,W,H){g.fillStyle=bg;g.fillRect(0,0,W,H);g.strokeStyle=fg;g.lineWidth=4;g.strokeRect(5,5,W-10,H-10);g.fillStyle=fg;g.font='bold '+(H*.45|0)+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,W/2,H/2+2);});}
+function lbl(txt,w,h,bg,fg){return C.canvasTex(w,h,function(g,W,H){g.fillStyle=bg;g.fillRect(0,0,W,H);g.strokeStyle=fg;g.lineWidth=4;g.strokeRect(5,5,W-10,H-10);g.fillStyle=fg;var fs=H*.45|0;g.font='bold '+fs+'px Arial';g.textAlign='center';g.textBaseline='middle';while(g.measureText(txt).width>W-24&&fs>10){fs-=2;g.font='bold '+fs+'px Arial';}g.fillText(txt,W/2,H/2+2);});}
 function sign(g,txt,w,h,x,y,z,ry,bg,fg){var o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:lbl(txt,256,Math.round(256*h/w),bg,fg)}));o.position.set(x,y,z);o.rotation.y=ry||0;g.add(o);return o;}
 
 /* ---- משחקי חדר ---- */

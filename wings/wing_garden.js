@@ -828,8 +828,8 @@ anim(function(t){var iv=C.me&&C.me.inv||{};var ok=!!iv.g_rose;if(aliveG&&dryG){a
   anim(function(t){bfs.forEach(function(b,i){var a=t*b.sp+b.p,x=18.5+Math.sin(a*1.3)*4.6,z=-4.6+Math.sin(a*.9+1)*3.3,y=1.1+Math.sin(a*2.1)*.5+.3;b.g.position.set(x,y,z);b.g.rotation.y=Math.atan2(Math.cos(a*1.3)*1.3*4.6,Math.cos(a*.9+1)*.9*3.3);
     var fl=Math.sin(t*14+i*2)*.9;b.wl.rotation.z=fl;b.wr.rotation.z=-fl;b.h.position.set(x,y,z);});});
   /* ד. חתול האסם על בייל החציר */
-  var cat=C.putAnimal('cat',27.2,18.2,2.2,1.5);root.add(cat.g);cat.g.position.set(27.2,1.1,18.2);
-  var ch=custom('g_cat',27.2,1.5,18.2,.55,{});
+  var cat=C.putAnimal('cat',26.7,18.7,2.2,1.0);root.add(cat.g);cat.g.position.set(26.7,1.1,18.7);
+  var ch=custom('g_cat',26.7,1.5,18.7,.55,{});
   var cn=0,CM=['חתול האסם 🐈 מקשקש בזנב. הוא תפס כבר 17 עכברים וכתב על זה ספר, בלי לפרסם.','"פררר". הוא מחכה שמישהו יתן לו חלב. בחנוכה אפשר גם לבנת גבינה.','החתול עוצם עין אחת: הוא רואה מי מסתכל על העכברים. אל תפריעו לו!'];
   C.items.g_cat=function(h){C.toast(CM[(cn++)%CM.length]);C.sfx('chat');};
   anim(function(t){cat.tail.rotation.y=Math.sin(t*2.2)*.6;cat.tail.rotation.x=Math.sin(t*1.1)*.15;cat.g.scale.y=1.5*(1+Math.sin(t*1.8)*.025);});
