@@ -931,7 +931,7 @@ function hasB(f,k){var iv=C.me&&C.me.inv||{};return !!((iv[f]||0)&(1<<k));}
   for(var i=0;i<4;i++){var lx=-.75+i*.5,lg=Gp(g,lx,.38,0);Cy(lg,.12,.14,.05,mIron,0,.025,0,8);Cy(lg,.02,.02,.4,mIron,0,.25,0,5);
     var bm=new T.MeshBasicMaterial({color:cols[i]});bm.color.multiplyScalar(.28);var bb=new T.Mesh(new T.BoxGeometry(.2,.26,.2),bm);bb.position.set(0,.55,0);bb.userData.keep=true;lg.add(bb);
     Cn(lg,.17,.12,mIron,0,.74,0,4);lan.push({m:bm,c:cols[i]});}
-  sign(r,X+.45,1.42,Z,PI/2,1.35,.26,'פנסי הזיכרון: חזרו על הסדר','#14223f','#ffe9b0','#d8a64a');Cy(r.g,.03,.03,.9,mWoodD,X+.4,.7,Z+.6,5);Cy(r.g,.03,.03,.9,mWoodD,X+.4,.7,Z-.6,5);
+  sign(r,X+.45,1.42,Z,PI/2,1.35,.26,'פנסי הזיכרון: חזרו על הסדר','#14223f','#ffe9b0','#d8a64a');Cy(r.g,.03,.03,1.2,mWoodD,X+.4,.8,Z+.6,5);Cy(r.g,.03,.03,1.2,mWoodD,X+.4,.8,Z-.6,5);
   block(X-.5,Z-1.3,X+.9,Z+1.3);
   var seq=[],pos=0,state=0,round=0,tms=[];/* 0 מנוחה, 1 הצגה, 2 קלט */
   function lit(k,on){var q=lan[k];q.m.color.setHex(q.c);if(!on)q.m.color.multiplyScalar(.28);}
@@ -1002,7 +1002,7 @@ function hasB(f,k){var iv=C.me&&C.me.inv||{};return !!((iv[f]||0)&(1<<k));}
   Bx(g,2.6,.12,.9,mWoodL,0,.06,0);Cy(g,.04,.05,1.0,B(0xe8e8f0),0,.62,0,6);Cy(g,.07,.07,.04,mIron,0,.12,0,8);
   Bx(g,.08,2.2,.08,mWoodD,-1.1,1.1,-.5);Bx(g,.08,2.2,.08,mWoodD,1.1,1.1,-.5);Bx(g,2.4,.08,.08,mWoodD,0,2.2,-.5);
   var rg=Gp(g,0,1.55,.1);rg.userData.keep=true;var hm=new T.Mesh(new T.TorusGeometry(.17,.035,6,14,5.2),B(0xe6e0c8));hm.rotation.z=PI/2+.9;rg.add(hm);Cy(g,.004,.004,.65,mIron,0,1.88,-.2,3);
-  sign(r,X,2.5,Z-.45,0,2.3,.3,'הטילו פרסה על הכלונס (3 פעמים)','#3a2a14','#ffe9b0');
+  sign(r,X,2.38,Z-.45,0,2.3,.3,'הטילו פרסה על הכלונס (3 פעמים)','#3a2a14','#ffe9b0');
   block(X-1.4,Z-.7,X+1.4,Z+.6);
   var W=.85,hit=custom('g_shoe',X,1.4,Z+.1,.6),HIT=['🧲 בול! הפרסה נצמדה לכלונס.','🧲 קלעתם! הסוסים מוחאים כפיים בפרסות.','🧲 שלישית! הפרסה הנוצצת בדיוק במקום.'],MISS=['הטבעת עברה ליד. נסו שוב ברגע שהיא מול הכלונס.','כמעט! חכו שהפרסה תתיישר מול הכלונס.','הפרסה פספסה. הסוס צוחק מאחור.'],mi=0;
   C.items.g_shoe=function(){var iv=inv(),n=iv.g_shoe||0,off=Math.sin(gt*1.9)*W;
@@ -1060,7 +1060,7 @@ function hasB(f,k){var iv=C.me&&C.me.inv||{};return !!((iv[f]||0)&(1<<k));}
     for(var i=0;i<6;i++)Bx(g,.28,.05,1.0,i%2?cw:cb,-.7+i*.28,1.92,0);
     Cy(g,.32,.32,.025,M(0xd8d0c0,.5,.2),0,.84,.05,16);
     for(i=0;i<7;i++){var a=i*.9,rr=i<6?.18:0;E(g,.075,.05,.075,cn,Math.cos(a)*rr,.89,.05+Math.sin(a)*rr);E(g,.05,.02,.05,cw,Math.cos(a)*rr,.93,.05+Math.sin(a)*rr);}
-    sign(rc,X+.5,1.62,Z,PI/2,1.1,.3,'סופגניות חמות','#7a2a1a','#ffe9b0');
+    sign(rc,X+.5,1.74,Z,PI/2,1.1,.3,'סופגניות חמות','#7a2a1a','#ffe9b0');
     block(X-.5,Z-.9,X+.5,Z+.9);
     var JK=['🍩 חמה וטעימה! "סופגנייה של חנוכה היא כמו נס: קטנה מבחוץ, גדולה בפנים".','🍩 ריבת תות, כמובן. מי שמעדיף ריבת חלב יסתדר גם עם קרם.','🍩 יש סוכר אבקה על האף שלכם. אל תתכחשו.','🍩 הסופגנייה מטוגנת בשמן, כמו הנס. שמן, שמן, ועוד שמן.','🍩 הסופגנייה החמישית: מכאן זה כבר לא נשנוש אלא אסטרטגיה.'];
     C.items.g_sufg=function(){var iv=inv(),n=(iv.g_sf||0)+1;if(n>5){C.toast('🍩 הדוכן ריק מסופגניות. המוכר מבטיח אפייה חדשה מחר.');C.sfx('chat');return;}
@@ -1302,7 +1302,7 @@ try{(function(){
   (function(){var r=mkR('g_court'),X=21.0,Z=10.3,g=Gp(r.g,X,0,Z),FX=18.6,FZ=7.6;
     Cy(g,.22,.28,.6,mStoneD,0,.3,0,10);Cy(g,.3,.2,.1,mStone,0,.65,0,12);var gold=M(0xe8c050,.3,.8);
     for(var i=0;i<5;i++)Cy(g,.05,.05,.015,gold,-.1+i*.05,.72+(i%2)*.01,.04*(i%3-1),8);
-    sign(r,X,1.35,Z+.36,0,1.3,.24,'משאלה? זרקו מטבע (3)','#14223f','#ffe9b0','#d8a64a');sign(r,X,1.35,Z+.33,PI,1.3,.24,'משאלה? זרקו מטבע (3)','#14223f','#ffe9b0','#d8a64a');Cy(r.g,.03,.03,.9,mWoodD,X,.55,Z+.35,5);
+    sign(r,X,1.1,Z+.36,0,1.3,.24,'משאלה? זרקו מטבע (3)','#14223f','#ffe9b0','#d8a64a');sign(r,X,1.1,Z+.33,PI,1.3,.24,'משאלה? זרקו מטבע (3)','#14223f','#ffe9b0','#d8a64a');Cy(r.g,.03,.03,.9,mWoodD,X,.55,Z+.35,5);
     block(X-.4,Z-.4,X+.4,Z+.4);mergeLocal(g);
     var coin=new T.Mesh(new T.CylinderGeometry(.06,.06,.015,8),gold);coin.userData.keep=true;coin.visible=false;r.g.add(coin);
     var rip=new T.Mesh(new T.RingGeometry(.1,.14,16),new T.MeshBasicMaterial({color:0xcfe8ff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));rip.rotation.x=-PI/2;rip.position.set(FX+1.15,.55,FZ+.85);rip.userData.keep=true;r.g.add(rip);
