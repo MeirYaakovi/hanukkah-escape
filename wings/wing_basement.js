@@ -1959,6 +1959,7 @@ try{(function(){
     C.winAnim.push(function(t){for(var j=0;j<4;j++){var u=((t*.5+j*.25)%1);pf[j].position.set(Math.sin(t+j)*.05*u,.95+u*.9,0);var s=.06+u*.16;pf[j].scale.set(s,s,s);}});
     C.items.r4steam=function(){say4('st',['שששש! קיטור בורח מהצינור 💨. הוא כבר שנים בורח, אף אחד לא רודף.','הצינור שורק מנגינה. זו כנראה "מעוז צור".']);C.sfx('bad');};
     var h2=C.mkHit("r4steam",4.3,.9,28.9,.6);h2.position.y+=FY;h2.material.visible=false;
+    sg.visible=false; /* ויזואלי: צינור כפול על אותו קיר (4.35,28.6 כבר קיים) */
     F4('boiler_steam_pipe');}catch(e){console.error('r4 steam',e);}
 
   /* 6. כספת: שעון חול זהב על כן */

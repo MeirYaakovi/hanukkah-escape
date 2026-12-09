@@ -98,7 +98,7 @@ game('attic_store','store-suitcase-weigh',function(box,g){
 
 /* 5. המצפה: שעון חול גדול; לחיצה הופכת אותו והחול זורם מחדש */
 (function(){
-  var g=grp(10.7,0,-43.1,0);
+  var g=grp(11.2,0,-42.8,0); /* ויזואלי: היה ב-10.7,-43.1 וחצובת הטלסקופ נכנסה בו */
   var wd=M(0x4a2c14,.7),gl=new T.MeshBasicMaterial({color:0xaad8ff,transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false}),sd=B(0xe8c070);
   mesh(g,new T.CylinderGeometry(.12,.16,.9,8),wd,0,.45,0);
   var h=new T.Group();h.position.set(0,1.25,0);g.add(h);
@@ -108,7 +108,7 @@ game('attic_store','store-suitcase-weigh',function(box,g){
   var top=mesh(h,new T.ConeGeometry(.12,.24,10),sd,0,.03,0,[Math.PI,0,0]),bot=mesh(h,new T.ConeGeometry(.12,.24,10),sd,0,-.28,0),str=mesh(h,new T.CylinderGeometry(.006,.006,.28,3),sd,0,-.14,0);
   var t0=now(),spin=0;
   C.items.r6_hourglass=function(){t0=now();spin=now()+900;C.sfx('pick');C.toast('⏳ שעון החול הופך והחול הזהוב מתחיל לזרום, גרגר אחרי גרגר, כמו כל השעות שחלפו כאן.');tone(1200,.08,'sine',.04);tone(900,.1,'sine',.04,.12);};
-  hit('r6_hourglass',10.7,1.3,-43.1,.5);
+  hit('r6_hourglass',11.2,1.3,-42.8,.5);
   ANI.push(function(t){var a=Math.min(1,(now()-t0)/30000),s=Math.max(.02,1-a);top.scale.set(s,s,s);top.position.y=.03+(1-s)*.12-.0;bot.scale.set(Math.max(.02,a),Math.max(.02,a),Math.max(.02,a));bot.position.y=-.28-(1-Math.max(.02,a))*.12+.0;str.visible=a<.99;
     var sp=Math.max(0,(spin-now())/900);h.rotation.y=sp*6.28;});
   F('obs-hourglass');
