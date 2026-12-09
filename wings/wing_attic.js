@@ -1632,6 +1632,154 @@ try{(function(){
   })();
   if(late)flush();
 })();}catch(e){console.warn('attic hourly block 2',e);}
+/* ===== ריצה 2026-12-08 (סוכן חוץ): 4 משחקי חדר ו-4 תוספות בעליית הגג ===== */
+try{(function(){
+  var hit=function(item,x,y,z,r){var h;C.atY(FY,function(){h=C.mkHit(item,x,y,z,r);});SCENEOBJ.push(h);return h;};
+  function ft(id){(C.feats=C.feats||[]).push('attic:'+id);}
+  function el(tag,css,txt,par){var e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
+  function rnd(n){return Math.floor(Math.random()*n);}
+  function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function snd(k){try{C.sfx(k);}catch(e){}}
+  var BTN='overflow:hidden;padding:0;min-height:48px;min-width:48px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer;touch-action:manipulation;';
+  function head(box,title,ins){box.textContent='';box.style.direction='rtl';el('div','font-size:18px;font-weight:bold;color:#ffe9b0;margin:4px 0 2px;text-align:center',title,box);el('div','font-size:14px;opacity:.85;margin-bottom:8px;text-align:center;line-height:1.4',ins,box);}
+  var lastG={};
+  function def(id,fn){
+    var f=function(box,done){var g={dead:false,won:false};if(lastG[id])lastG[id].dead=true;lastG[id]=g;
+      g.win=function(why){if(g.won)return;g.won=true;g.dead=true;done(why);};fn(box,g);};
+    f.roomId=id;f.solveForTest=function(){var g=lastG[id];if(g&&g.solve)g.solve();};
+    C.roomGames=C.roomGames||{};C.roomGames[id]=f;ft('mgo:'+id);
+  }
+
+  /* 1. אולם הכניסה: מבוך האבק - מובילים את הנר דרך מבוך 5x5 אל החנוכייה */
+  def('attic_hall',function(box,g){
+    head(box,'🕸️ מבוך האבק','הובילו את הנר 🕯️ דרך קורי העכביש אל החנוכייה 🕎. הקירות הכהים חוסמים.');
+    var N=5,open=[],seen=[],r,c,i;
+    for(i=0;i<N*N;i++){open.push([0,0,0,0]);seen.push(0);}
+    var DR=[-1,0,1,0],DC=[0,1,0,-1];
+    (function carve(r0,c0){seen[r0*N+c0]=1;shuf([0,1,2,3]).forEach(function(d){var rr=r0+DR[d],cc=c0+DC[d];if(rr<0||cc<0||rr>=N||cc>=N||seen[rr*N+cc])return;open[r0*N+c0][d]=1;open[rr*N+cc][(d+2)%4]=1;carve(rr,cc);});})(0,0);
+    var pos=0,cells=[];
+    var wrap=el('div','display:grid;grid-template-columns:repeat(5,48px);grid-auto-rows:48px;gap:0;margin:0 auto;width:240px;direction:ltr;background:#2a1c10;border:3px solid #6a4a2a',null,box);
+    for(i=0;i<N*N;i++){var cl=el('div','position:relative;font-size:26px;line-height:48px;text-align:center;box-sizing:border-box;background:#c8b48a;',null,wrap);var o=open[i],D='4px solid #2a1c10';
+      cl.style.borderTop=o[0]?'0':D;cl.style.borderRight=o[1]?'0':D;cl.style.borderBottom=o[2]?'0':D;cl.style.borderLeft=o[3]?'0':D;cells.push(cl);}
+    function draw(){cells.forEach(function(cl,k){cl.textContent=k===pos?'🕯️':(k===N*N-1?'🕎':'');});}
+    function mv(d){if(g.won)return;if(!open[pos][d]){snd('bad');return;}pos+=DR[d]*N+DC[d];snd('pick');draw();if(pos===N*N-1)setTimeout(function(){g.win('הנר עבר את מבוך הקורים והדליק את החנוכייה.');},250);}
+    var pad=el('div','display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:12px auto 0;direction:ltr',null,box);
+    [['',-1],['↑',0],['',-1],['←',3],['↓',2],['→',1]].forEach(function(a){if(a[1]<0){el('div',null,null,pad);return;}var b=el('button',BTN+'height:52px;font-size:24px',a[0],pad);b.onclick=function(){mv(a[1]);};});
+    draw();
+    g.solve=function(){var prev=[],q=[0],vis={0:1},par={};while(q.length){var u=q.shift();if(u===N*N-1)break;for(var d=0;d<4;d++)if(open[u][d]){var v=u+DR[d]*N+DC[d];if(!vis[v]){vis[v]=1;par[v]=[u,d];q.push(v);}}}
+      var path=[],cur=N*N-1;while(cur!==0){path.unshift(par[cur][1]);cur=par[cur][0];}path.forEach(mv);};
+  });
+
+  /* 2. אולם החנוכה: משחק הנרות - מי שלוקח את האחרון מפסיד */
+  def('attic_main',function(box,g){
+    head(box,'🕯️ הנר האחרון','בכל תור לוקחים 1 עד 3 נרות מהשורה. מי שנאלץ לקחת את הנר האחרון מפסיד. אתם מתחילים.');
+    var START=14,n=START,row=el('div','font-size:22px;text-align:center;line-height:1.5;min-height:70px;word-break:break-all;letter-spacing:2px',null,box);
+    var msg=el('div','text-align:center;min-height:42px;font-size:14px;margin:6px 0',null,box);
+    var bar=el('div','display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px',null,box),btns=[],lastC=0;
+    function draw(){row.textContent=n>0?new Array(n+1).join('🕯️'):'';btns.forEach(function(b,i){b.disabled=g.won||(i+1)>n;b.style.opacity=b.disabled?'.4':'1';});}
+    function take(k){if(g.won||k>n)return;n-=k;snd('pick');
+      if(n===0){msg.textContent='לקחתם את הנר האחרון. מפסידים! מתחילים מחדש.';snd('bad');n=START;draw();return;}
+      var c=(n-1)%4;if(c===0||c>n)c=1+rnd(Math.min(3,n));
+      n-=c;lastC=c;msg.textContent='החייט לקח '+c+'. נשארו '+n+'.';
+      if(n===0){draw();setTimeout(function(){g.win('החייט נאלץ לקחת את הנר האחרון. ניצחתם בחשבון חכם.');},250);return;}
+      draw();}
+    for(var k=1;k<=3;k++)(function(k){var b=el('button',BTN+'height:56px;font-size:17px','קחו '+k,bar);b.onclick=function(){take(k);};btns.push(b);})(k);
+    draw();
+    g.solve=function(){take(1);var guard=0;while(!g.won&&guard++<10){var need=(n-1)%4;take(need>0?need:1);}};
+  });
+
+  /* 3. הלול: מצאו את הביצה הכבדה בשני שקילות */
+  def('attic_loft',function(box,g){
+    head(box,'🥚 הביצה הכבדה','אחת מתשע הביצים כבדה יותר. הקישו על ביצה כדי לבחור כף: שמאל, ימין או בחוץ. מותר רק שני שקילות, ואז בחרו.');
+    var heavy=rnd(9),side=[0,0,0,0,0,0,0,0,0],left=2,eggs=[],i;
+    var grid=el('div','display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:300px;margin:0 auto',null,box);
+    var out=el('div','text-align:center;margin-top:10px;font-size:16px;min-height:44px;line-height:1.5',null,box);
+    function lab(k){return side[k]===1?'⬅️':side[k]===2?'➡️':'';}
+    function draw(){eggs.forEach(function(e,k){e.textContent='🥚'+lab(k);e.style.background=side[k]===1?'rgba(90,160,255,.35)':side[k]===2?'rgba(255,170,60,.35)':'rgba(255,255,255,.1)';});}
+    function reset(){heavy=rnd(9);side=[0,0,0,0,0,0,0,0,0];left=2;draw();}
+    for(i=0;i<9;i++)(function(k){var w=el('div','display:flex;flex-direction:column;gap:4px',null,grid);
+      var e=el('button',BTN+'height:52px;font-size:22px',null,w);eggs.push(e);e.onclick=function(){if(g.won)return;side[k]=(side[k]+1)%3;draw();};
+      var pk=el('button',BTN+'height:40px;font-size:13px;background:rgba(80,200,120,.2)','זו הכבדה',w);pk.onclick=function(){guess(k);};w.pk=pk;})(i);
+    var wb=el('button',BTN+'display:block;width:100%;margin-top:10px;height:52px;font-size:17px;background:#b45309',null,box);
+    function upd(){wb.textContent='⚖️ שקלו ('+left+' שקילות נשארו)';}
+    function weigh(){if(g.won)return;var L=[],R=[];side.forEach(function(s,k){if(s===1)L.push(k);if(s===2)R.push(k);});
+      if(left<=0){out.textContent='נגמרו השקילות. בחרו ביצה.';return;}
+      if(!L.length||L.length!==R.length){out.textContent='שימו מספר שווה של ביצים בכל כף.';snd('bad');return;}
+      left--;snd('pick');var h=L.indexOf(heavy)>=0?1:R.indexOf(heavy)>=0?2:0;
+      out.textContent=h===1?'⬅️ הכף השמאלית נמוכה יותר: הכבדה שם.':h===2?'➡️ הכף הימנית נמוכה יותר: הכבדה שם.':'⚖️ המאזניים מאוזנים: הכבדה נשארה בחוץ.';upd();}
+    wb.onclick=weigh;
+    function guess(k){if(g.won)return;if(k===heavy){out.textContent='נכון!';setTimeout(function(){g.win('מצאתם את הביצה הכבדה בעזרת חלוקה לשלשות.');},250);}else{out.textContent='לא הביצה הזאת. הביצים הוחלפו, נסו שוב.';snd('bad');reset();upd();}}
+    draw();upd();
+    g.solve=function(){guess(heavy);};
+  });
+
+  /* 4. הגג: חצים - סובבו את הרעפים כך שהחץ מוביל מהארובה אל הדגל */
+  def('attic_roof',function(box,g){
+    head(box,'🏠 רעפי הגג','הקישו על רעף כדי לסובב אותו. עקבו אחרי החצים מהארובה 🏠 עד הדגל 🚩.');
+    var N=4,GL=N*N-1,path=null,tries=0,DR=[-1,0,1,0],DC=[0,1,0,-1];
+    function gen(){var best=null;for(var t=0;t<200&&!best;t++){var seen={0:1},p=[0];(function dfs(u){if(best)return true;if(u===GL){best=p.slice();return true;}
+        var r=Math.floor(u/N),c=u%N;shuf([0,1,2,3]).some(function(d){var rr=r+DR[d],cc=c+DC[d];if(rr<0||cc<0||rr>=N||cc>=N)return false;var v=rr*N+cc;if(seen[v])return false;seen[v]=1;p.push(v);if(dfs(v))return true;p.pop();return false;});return !!best;})(0);}
+      return best;}
+    path=gen();
+    var need={},dir=[],i;
+    for(i=0;i<path.length-1;i++){var a=path[i],b=path[i+1],d=0;for(;d<4;d++)if(a+DR[d]*N+DC[d]===b&&Math.abs((b%N)-(a%N))<=1)break;need[a]=d;}
+    for(i=0;i<N*N;i++)dir.push(need[i]!=null?(need[i]+1+rnd(3))%4:rnd(4));
+    var cells=[],ARR=['↑','→','↓','←'];
+    var wrap=el('div','display:grid;grid-template-columns:repeat(4,64px);gap:4px;justify-content:center;direction:ltr',null,box);
+    function trace(){var on={0:1},u=0,steps=0;while(u!==GL&&steps++<20){var r=Math.floor(u/N),c=u%N,d=dir[u],rr=r+DR[d],cc=c+DC[d];if(rr<0||cc<0||rr>=N||cc>=N)break;u=rr*N+cc;if(on[u])break;on[u]=1;}return {on:on,ok:u===GL};}
+    function draw(){var t=trace();cells.forEach(function(b,k){b.textContent=k===GL?'🚩':ARR[dir[k]]+(k===0?'🏠':'');b.style.background=t.on[k]?'#c89a2a':'#5a3a28';b.style.color=t.on[k]?'#2a1a08':'#fff';});return t;}
+    for(i=0;i<N*N;i++)(function(k){var b=el('button',BTN+'height:64px;font-size:26px;border-radius:6px',null,wrap);cells.push(b);
+      b.onclick=function(){if(g.won||k===GL)return;dir[k]=(dir[k]+1)%4;snd('pick');var t=draw();if(t.ok)setTimeout(function(){g.win('החצים הובילו מהארובה אל הדגל.');},250);};})(i);
+    draw();
+    g.solve=function(){path.slice(0,-1).forEach(function(k){var guard=0;while(dir[k]!==need[k]&&guard++<4)cells[k].click();});};
+  });
+
+  /* 5. אולם החנוכה: פנס שמן תלוי מהקורה מתנדנד */
+  (function(){
+    var gp=new T.Group();gp.position.set(-1.5,4.1,-44.2);AT.add(gp);
+    var mi=new T.MeshStandardMaterial({color:0x2a2a2e,roughness:.5,metalness:.6});
+    var rope=new T.Mesh(new T.CylinderGeometry(.008,.008,.9,4),new T.MeshStandardMaterial({color:0x6a5236,roughness:1}));rope.position.y=-.45;gp.add(rope);
+    var lamp=new T.Group();lamp.position.y=-.9;gp.add(lamp);
+    var gl=new T.Mesh(new T.CylinderGeometry(.11,.09,.22,8),new T.MeshBasicMaterial({color:0xffc060,transparent:true,opacity:.85}));gl.position.y=-.12;lamp.add(gl);
+    var cap=new T.Mesh(new T.ConeGeometry(.14,.1,8),mi);cap.position.y=.04;lamp.add(cap);
+    var bs=new T.Mesh(new T.CylinderGeometry(.1,.1,.03,8),mi);bs.position.y=-.25;lamp.add(bs);
+    var fl=new T.Sprite(new T.SpriteMaterial({map:flameTexM,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));fl.scale.set(.2,.3,1);fl.position.y=-.12;lamp.add(fl);
+    var tk=-9,t0=0;hit('at_lantern',-1.5,2.9,-44.2,.55);
+    C.items.at_lantern=function(){tk=t0;snd('chat');C.toast('🏮 פנס השמן מתנדנד. הוא נשאר דולק כבר שמונה ימים, לפחות כך מספרים.');};
+    ANIMS.push(function(t){t0=t;var amp=.06+Math.max(0,1-(t-tk)/4)*.35*(t-tk<4?1:0);gp.rotation.z=Math.sin(t*1.6)*amp;gp.rotation.x=Math.sin(t*1.1)*amp*.5;var q=1+Math.sin(t*10)*.1;fl.scale.set(.2*q,.3*(2-q),1);});
+    ft('main-oil-lantern');
+  })();
+  /* 6. אולם הכניסה: זוג עיני חתול זוהרות בחושך ליד הרצפה */
+  (function(){
+    var em=new T.MeshBasicMaterial({color:0xd8ff60}),x=-1.0,z=-39.52,ey=2.5;
+    var e1=new T.Mesh(new T.SphereGeometry(.025,8,6),em),e2=new T.Mesh(new T.SphereGeometry(.025,8,6),em);e1.scale.set(1,1.4,.4);e2.scale.copy(e1.scale);
+    e1.position.set(x,ey,z);e2.position.set(x+.11,ey,z);AT.add(e1);AT.add(e2);
+    var tk=-9,t0=0;hit('at_cateyes',x+.05,ey,z+.1,.4);
+    C.items.at_cateyes=function(){tk=t0;snd('chat');C.toast('🐈 מיאו! זוג עיניים נעלם בחושך מעל הקורה. מישהו כאן מגן על המחסן מפני עכברים.');};
+    ANIMS.push(function(t){t0=t;var ph=t%6,bl=(ph>5.7||(t-tk<1.2))?.08:1;e1.scale.y=e2.scale.y=1.4*bl;});
+    ft('hall-cat-eyes');
+  })();
+  /* 7. הלול: נוצות יונים נופלות לאט */
+  (function(){
+    var m=new T.MeshStandardMaterial({color:0xf2eee4,roughness:1,side:T.DoubleSide}),fs=[];
+    for(var i=0;i<5;i++){var f=new T.Mesh(new T.PlaneGeometry(.05,.14),m);AT.add(f);fs.push({m:f,x:-1.6+i*.8,z:-49.5+((i*37)%10)/10*1.8,ph:i*1.7});}
+    var tk=-9,t0=0;hit('at_feather',0,1.2,-49,1.2);
+    C.items.at_feather=function(){tk=t0;snd('chat');C.toast('🪶 נוצה נוחתת לכם על הכתף. הלול מלא נוצות, וביניהן הרבה אהבה ליונים.');};
+    ANIMS.push(function(t){var sp=(t-tk<2)?2.4:1;fs.forEach(function(q){var u=((t*.12*sp+q.ph*.37)%1);q.m.position.set(q.x+Math.sin(t*1.3+q.ph)*.25,2.9-u*2.8,q.z+Math.cos(t*.9+q.ph)*.2);q.m.rotation.set(Math.sin(t*2+q.ph)*.8,q.ph,Math.cos(t*1.7+q.ph)*.8);});});
+    ft('loft-feathers');
+  })();
+  /* 8. הגג: עטלף חג מעל הגג, לחיצה מבהילה אותו */
+  (function(){
+    var m=new T.MeshBasicMaterial({color:0x14101c,side:T.DoubleSide}),g=new T.Group();AT.add(g);
+    var bd=new T.Mesh(new T.SphereGeometry(.06,6,5),m);bd.scale.set(1,.8,1.5);g.add(bd);
+    var w1=new T.Mesh(new T.PlaneGeometry(.3,.12),m),w2=new T.Mesh(new T.PlaneGeometry(.3,.12),m);w1.position.x=-.18;w2.position.x=.18;g.add(w1);g.add(w2);
+    var tk=-9,t0=0,h=hit('at_bat',8.8,6,-49,.7);
+    C.items.at_bat=function(){tk=t0;snd('chat');C.toast('🦇 עטלף! הוא מוצא את דרכו בחושך בלי נרות, אבל בחנוכה מעדיף את האור.');};
+    ANIMS.push(function(t){t0=t;var f=t-tk<2?2.5:1,a=t*.7*f,x=8.8+Math.cos(a)*1.9,z=-49+Math.sin(a*1.2)*1.5,y=5.6+Math.sin(a*2.3)*.5;
+      g.position.set(x,y,z);g.rotation.y=-a;var fw=Math.sin(t*16)*.8;w1.rotation.z=fw;w2.rotation.z=-fw;h.position.set(x,FY+y,z);});
+    ft('roof-bat');
+  })();
+})();}catch(e){console.warn('attic outer',e);}
 C.rebuildLocks();
 });
 

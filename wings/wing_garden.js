@@ -1353,6 +1353,53 @@ try{(function(){
     anim(function(t){var f=t-tk<2?Math.sin((t-tk)*3)*3:0;v.rotation.y=Math.sin(t*.5)*1.2+t*.1+f;});
     FT('garden_vane','g_stable','stable-vane');})();
 })();}catch(e){console.error('garden run-4',e);}
+
+/* ===== ריצה 2026-12-08 (סוכן חוץ): 3 תוספות בגן ===== */
+try{(function(){
+  function ft(id){(C.feats=C.feats||[]).push('garden:'+id);}
+  function cu(name,x,y,z,r){var h=C.mkHit(name,x,y,z,r);h.visible=false;hits.push(h);return h;}
+  var tkOut={};
+  /* 1. חצר הכניסה: גחליליות מעל הדשא, לחיצה מפזרת אותן */
+  (function(){
+    var r=mkR('g_court'),fl=[],tk=-9;
+    var tex=C.canvasTex(32,32,function(c,w,h){var g=c.createRadialGradient(16,16,1,16,16,15);g.addColorStop(0,'rgba(255,255,170,1)');g.addColorStop(1,'rgba(255,255,170,0)');c.fillStyle=g;c.fillRect(0,0,w,h);});
+    for(var i=0;i<7;i++){var s=new T.Sprite(new T.SpriteMaterial({map:tex,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.85}));s.scale.set(.16,.16,1);s.userData.keep=true;r.g.add(s);fl.push(s);}
+    var h=cu('g_firefly',14.2,1.2,3.2,.9);
+    C.items.g_firefly=function(){tk=gt;C.sfx('chat');C.toast('✨ גחליליות! הן מהבהבות בקצב של נרות החנוכה, אחת אחת.');};
+    anim(function(t){var f=t-tk<1.5?3:1;fl.forEach(function(s,i){var a=t*.5*f+i*.9;var x=14.4+Math.cos(a+i)*.9+Math.sin(a*.7)*.4,z=3.0+Math.sin(a*1.3+i)*1.0,y=.7+Math.sin(t*1.1+i*2)*.35+.3;s.position.set(x,y,z);s.material.opacity=.35+.6*Math.max(0,Math.sin(t*3+i*1.7));});h.position.set(14.4,1.0,3.0);});
+    ft('court-fireflies');
+  })();
+  /* 2. גינת הירק: דרור מקפץ על שביל החצץ ומנקר פירורים */
+  (function(){
+    var r=mkR('g_veg'),g=Gp(r.g,26.6,0,-4.0),tk=-9,mb=M(0x8a6a44,.9),mc=M(0x6a4a2a,.9),mw=M(0xd8c8a8,.9),my=M(0xe0a020,.5);
+    g.userData.keep=true;
+    var body=Gp(g,0,.08,0);
+    var b=new T.Mesh(new T.SphereGeometry(.07,8,6),mb);b.scale.set(1.3,1,.9);body.add(b);
+    var hd=new T.Mesh(new T.SphereGeometry(.045,8,6),mc);hd.position.set(.08,.05,0);body.add(hd);
+    var bk=new T.Mesh(new T.ConeGeometry(.012,.04,4),my);bk.rotation.z=-PI/2;bk.position.set(.13,.05,0);body.add(bk);
+    var tl=new T.Mesh(new T.BoxGeometry(.1,.01,.04),mc);tl.position.set(-.13,.02,0);tl.rotation.z=.3;body.add(tl);
+    Bx(g,.008,.05,.008,my,.01,.03,.02);Bx(g,.008,.05,.008,my,.01,.03,-.02);
+    var hh=cu('g_sparrow',26.6,.2,-4.0,.55);
+    C.items.g_sparrow=function(){tk=gt;C.sfx('chat');C.toast('🐦 דרור! "ציוץ-ציוץ" (תרגום: הפירורים כאן של הסופגניות, לא של הנרות).');};
+    anim(function(t){var f=t-tk<1.2;var ph=t*(f?9:2.2),x=27.4+Math.sin(t*.35)*1.7;var hop=Math.max(0,Math.sin(ph))*(f?.35:.06);
+      g.position.set(x,hop,-4.0+Math.sin(t*.5)*.12);g.rotation.y=Math.cos(t*.35)>0?0:PI;body.rotation.z=(Math.floor(t*2.2)%3===0&&!f)?-.5:0;hh.position.set(x,.2+hop,-4.0);});
+    ft('veg-sparrow');
+  })();
+  /* 3. האורווה: להקת סנוניות עוברת מעל החצר, לחיצה קוראת להן */
+  (function(){
+    var r=mkR('g_stable'),sw=[],tk=-9,mm=M(0x1a2438,.7,0,{side:T.DoubleSide}),mr=M(0xc86a3a,.7);
+    for(var i=0;i<3;i++){var g=Gp(r.g,0,0,0);g.userData.keep=true;
+      var bd=new T.Mesh(new T.SphereGeometry(.05,6,5),mm);bd.scale.set(1.8,.8,.8);g.add(bd);
+      var th=new T.Mesh(new T.SphereGeometry(.02,5,4),mr);th.position.set(.07,0,0);g.add(th);
+      var w1=new T.Mesh(new T.PlaneGeometry(.14,.05),mm),w2=new T.Mesh(new T.PlaneGeometry(.14,.05),mm);w1.position.set(0,.01,.07);w2.position.set(0,.01,-.07);w1.rotation.x=-PI/2;w2.rotation.x=-PI/2;g.add(w1);g.add(w2);
+      var tl=new T.Mesh(new T.BoxGeometry(.1,.005,.04),mm);tl.position.set(-.1,0,0);g.add(tl);
+      sw.push({g:g,w1:w1,w2:w2,ph:i*2.1});}
+    var hh=cu('g_swallows',38,3.2,22,1.4);
+    C.items.g_swallows=function(){tk=gt;C.sfx('chat');setTimeout(function(){C.sfx('chat');},180);C.toast('🪶 סנוניות! הן חוזרות כל שנה לאותה קורה באורווה, כמו מסורת של חג.');};
+    anim(function(t){var f=t-tk<2.5?2.2:1;sw.forEach(function(q,i){var a=t*.45*f+q.ph;var x=36+Math.cos(a)*5.5,z=22+Math.sin(a*1.3)*4,y=3.2+Math.sin(a*2)*.6;q.g.position.set(x,y,z);q.g.rotation.y=-a-PI/2;q.g.rotation.z=Math.cos(a*2)*.25;var fw=Math.sin(t*14+i)*.7;q.w1.rotation.z=fw;q.w2.rotation.z=-fw;if(i===0)hh.position.set(x,y,z);});});
+    ft('stable-swallows');
+  })();
+})();}catch(e){console.error('garden outer',e);}
 finalizeRoom(wo);
 root.traverse(function(o){if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
 });
