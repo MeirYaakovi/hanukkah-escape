@@ -202,7 +202,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
   <div class="msg" id="hostMsg"></div>
   <p style="margin-top:10px">כלי מארח:</p>
   <input class="in" id="hostAnn" maxlength="140" placeholder="הודעה לכל השחקנים" style="font-size:16px">
-  <div class="hostrow"><button class="sm" id="hostAnnBtn">📢 שדר הודעה לכולם</button><button class="sm" id="hostLights">💡 החזר חשמל לכולם</button><button class="sm" id="hostHint">🧠 שדר רמז מהמארח</button><button class="sm" id="hostFan">🎉 תרועת עידוד</button></div>
+  <div class="hostrow"><button class="sm" id="hostAnnBtn">📢 שדר הודעה לכולם</button><button class="sm" id="hostLights">💡 החזר חשמל לכולם</button><button class="sm" id="hostHint">🧠 שדר רמז מהמארח</button><button class="sm" id="hostFan">🎉 תרועת עידוד</button><button class="sm" id="hostGather">📣 כנס את כולם בסלון</button></div>
   <p style="margin-top:10px">שלבי הפינאלה:</p>
   <div class="hostrow"><button class="sm" id="hostVote">🗳️ פתח הצבעה</button><button class="sm" id="hostDonut">🍩 תחרות סופגניות</button><button class="sm" id="hostRun">🏃 ריצת 100 מ׳</button><button class="sm" id="hostReveal">🎆 הכרזת מנצחים</button><button class="sm" id="hostReset">↺ אפס פינאלה</button></div>
   <p style="margin-top:10px">איפוס מלא (נקודות, חפצים והמתייוון של כולם):</p>
@@ -376,6 +376,7 @@ function sfx(k){
   else if(k==='bad'){tone(150,0.25,'sawtooth',0.05,0);}
   else if(k==='chat'){tone(880,0.1,'sine',0.04,0);}
   else if(k==='zap'){tone(90,0.6,'sawtooth',0.06,0);tone(60,0.8,'square',0.04,0.1);}
+  else if(k==='door'){tone(110,0.12,'square',0.08,0);tone(70,0.35,'sawtooth',0.07,0.05);}
   else if(k==='steps'){for(var i=0;i<6;i++)tone(i%2?95:80,0.09,'square',0.035,i*0.32);}
   else if(k==='fan'){[523,659,784,1047,784,1047,1319].forEach(function(f,i){tone(f,i>5?0.5:0.16,'triangle',0.07,i*0.13);});}
 }
@@ -461,6 +462,7 @@ function onMsg(t,s){
       if(!STAGE_MODE&&started&&me.id&&teamOf(me.id)!==o2.t){
         if(o2.k==='room'){var rr=ROOMS[o2.r|0];if(rr){toast('👣 זוהתה כניסה ל'+rr.name+' '+rr.emoji);feedLine({e:'👣',n:'יומן הטירה',m:'מישהו נכנס ל'+rr.name,t:''});sfx('ok');}}
         else if(o2.k==='flick'){darkUntil=Date.now()+2500;sfx('zap');dirty=true;}
+        else if(o2.k==='door'){toast('🚪 דלת נטרקה אי שם בטירה… מי יצא?');sfx('door');}
         else if(o2.k==='steps'){toast('👂 נשמעו צעדים מאחוריכם… אבל אף אחד לא שם');sfx('steps');}
         else if(o2.k==='solve'){feedLine({e:'🧩',n:'יומן הטירה',m:'הקבוצה השנייה פתרה עוד חידה!',t:''});toast('🧩 הקבוצה השנייה פתרה עוד חידה!');sfx('ok');}
         else{toast('🔔 הקבוצה השנייה הדליקה עוד נר!');sfx('ok');}
@@ -469,6 +471,7 @@ function onMsg(t,s){
       if(STAGE_MODE||!started)return;
       if(o2.k==='fanfare'){toast('🎉 המארח מברך את כולם: כל הכבוד על ההתקדמות!');sfx('fan');return;}
       if(o2.k==='hint'&&o2.m){showAnn(String(o2.m).slice(0,140));var ab=$('annBanner');if(ab)ab.textContent='💡 רמז מהמארח: '+String(o2.m).slice(0,140);feedLine({e:'💡',n:'המארח',m:String(o2.m).slice(0,140),t:''});sfx('ok');return;}
+      if(o2.k==='gather'){if(!visiting&&roomById('hall')){travelTo('hall');toast('📣 המארח כינס את כולם בסלון!');sfx('fan');}return;}
       if(o2.k==='lights'){darkUntil=0;dirty=true;toast('💡 המארח החזיר את החשמל');sfx('ok');}
       else if(o2.m){window.__lastAnn=String(o2.m).slice(0,140);showAnn(window.__lastAnn);sfx('chat');}
     }else if(window.CASTLE&&window.CASTLE.evh&&window.CASTLE.evh[a[1]]){
@@ -2140,11 +2143,11 @@ $('sab').addEventListener('click',function(){
 
 /* ===== כלי המתייוון ===== */
 var lastTk=0,FRAMES=['אני חושד שמישהו מאיתנו עובד בשביל השניים. תבדקו את היומן.','מצאתי משהו מוזר בחדר שלי, מי היה כאן?','לא פתרתי כלום, מישהו יכול לעזור לי?','שימו לב למי שנכנס לחדרים בלי לפתור חידות…'];
-function tkc(){me.tk=me.tk||{spy:3,frame:2,fake:2};var c=me.tk;if(c.ent==null)c.ent=2;if(c.flick==null)c.flick=2;if(c.decoy==null)c.decoy=2;if(c.steps==null)c.steps=2;if(c.solve==null)c.solve=2;return c;}
+function tkc(){me.tk=me.tk||{spy:3,frame:2,fake:2};var c=me.tk;if(c.ent==null)c.ent=2;if(c.flick==null)c.flick=2;if(c.decoy==null)c.decoy=2;if(c.steps==null)c.steps=2;if(c.solve==null)c.solve=2;if(c.door==null)c.door=2;return c;}
 var DECOYS_TXT=['שמעתי שהמפתח מוסתר מתחת לשטיח בסלון.','נראה לי שהקוד קשור לתאריך של החנוכה הראשונה.','כדאי לבדוק קודם את הקומה העליונה, שם הכול מתחיל.','אל תסמכו על הרמזים של החדר הקודם.'];
 function showAnn(m){var b=$('annBanner');if(!b){b=el('div','');b.id='annBanner';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:60;text-align:center;direction:rtl;background:rgba(255,179,71,.95);color:#1a1020;font-weight:700;font-size:17px;padding:12px 16px;display:none';b.addEventListener('click',function(){b.style.display='none';});document.body.appendChild(b);}b.textContent='📢 '+m;b.style.display='block';clearTimeout(b._t);b._t=setTimeout(function(){b.style.display='none';},9000);}
 Object.assign(window.CASTLE,{evh:{},pub:function(r,o){pub(r,o,false);},nowT:nowT,iAmTraitor:function(){return iAmTraitor();},isHost:function(){return !!(me.id&&cfg.admin===me.id);},opp:function(t){return opp(t);},members:function(t){return members(t);},tkCool:function(){return tkCool();},feedLine:function(o){feedLine(o);},showAnn:function(m){showAnn(m);},roomName:function(i){var r=ROOMS[i|0];return r?r.name:'';},nRooms:function(){return ROOMS.length;}});
-window.CASTLE.feat.push('tk_enter','tk_flicker','tk_decoy','host_announce','host_lights','tk_steps','tk_solve','host_hint','host_fanfare');
+window.CASTLE.feat.push('tk_enter','tk_flicker','tk_decoy','host_announce','host_lights','tk_steps','tk_solve','host_hint','host_fanfare','tk_door','host_gather');
 function tkRender(){
   var box=$('tkList');box.textContent='';var c=tkc(),t=teamOf(me.id);
   function row(lbl,n,fn){var b=el('button','sm',lbl+' ('+n+')');b.style.display='block';b.style.margin='6px 0';b.disabled=n<=0;b.addEventListener('click',fn);box.appendChild(b);}
@@ -2155,6 +2158,7 @@ function tkRender(){
   row('🕯️ הבהוב חשיכה קצר אצל הקבוצה השנייה',c.flick,function(){if(tkCool(1))return;c.flick--;saveMe();pub('ev/fake',{t:t,k:'flick',ts:nowT()},false);$('tkMsg').textContent='🕯️ המסך של הקבוצה השנייה הבהב.';tkRender();});
   row('🧭 רמז מטעה בצ׳אט הקבוצה השנייה',c.decoy,function(){if(tkCool(1))return;c.decoy--;saveMe();pub('ev/chat',{i:'',n:'רמז אלמוני',e:'🕯️',t:opp(t),m:DECOYS_TXT[Math.floor(Math.random()*DECOYS_TXT.length)],ts:nowT(),tm:1},false);$('tkMsg').textContent='🧭 נשלח רמז מטעה לצ׳אט הקבוצה השנייה.';tkRender();});
   row('👻 צעדי רפאים אצל הקבוצה השנייה',c.steps,function(){if(tkCool(1))return;c.steps--;saveMe();pub('ev/fake',{t:t,k:'steps',ts:nowT()},false);$('tkMsg').textContent='👻 הקבוצה השנייה שמעה צעדים ריקים.';tkRender();});
+  row('🚪 דלת נטרקת אצל הקבוצה השנייה',c.door,function(){if(tkCool(1))return;c.door--;saveMe();pub('ev/fake',{t:t,k:'door',ts:nowT()},false);$('tkMsg').textContent='🚪 הקבוצה השנייה שמעה דלת נטרקת.';tkRender();});
   row('🧩 הודעת פתרון מזויפת לקבוצה השנייה',c.solve,function(){if(tkCool(1))return;c.solve--;saveMe();pub('ev/fake',{t:t,k:'solve',ts:nowT()},false);$('tkMsg').textContent='🧩 הקבוצה השנייה חושבת שפתרתם חידה.';tkRender();});
 }
 function tkCool(net){if(net&&!netOK){$('tkMsg').textContent='אין חיבור כרגע, הפעולה לא נשלחה ולא נוצלה. נסו שוב בעוד רגע.';return true;}if(Date.now()-lastTk<30000){$('tkMsg').textContent='חכו '+Math.ceil((30000-(Date.now()-lastTk))/1000)+' שניות.';return true;}lastTk=Date.now();return false;}
@@ -2235,6 +2239,7 @@ $('hostShuffle').addEventListener('click',function(){
 $('hostAnnBtn').addEventListener('click',function(){var m=$('hostAnn').value.trim();if(!m){hostMsg('כתבו הודעה');return;}pub('ev/ann',{m:m.slice(0,140),ts:nowT()},false);showAnn(m.slice(0,140));$('hostAnn').value='';hostMsg('ההודעה שודרה ✓');});
 $('hostHint').addEventListener('click',function(){var m=$('hostAnn').value.trim();if(!m){hostMsg('כתבו את הרמז בשדה ההודעה');return;}m=m.slice(0,140);pub('ev/ann',{k:'hint',m:m,ts:nowT()},false);showAnn(m);var ab=$('annBanner');if(ab)ab.textContent='💡 רמז מהמארח: '+m;$('hostAnn').value='';hostMsg('הרמז שודר ✓');});
 $('hostFan').addEventListener('click',function(){pub('ev/ann',{k:'fanfare',ts:nowT()},false);toast('🎉 תרועה נשלחה לכולם');sfx('fan');hostMsg('התרועה שודרה ✓');});
+$('hostGather').addEventListener('click',function(){pub('ev/ann',{k:'gather',ts:nowT()},false);hostMsg('כולם הוזעקו לסלון ✓');});
 $('hostLights').addEventListener('click',function(){pub('ev/ann',{k:'lights',ts:nowT()},false);darkUntil=0;dirty=true;hostMsg('החשמל הוחזר לכולם ✓');});
 function setPhase(ph,newRs){var prs=newRs||fin.rs;fin={phase:ph,ts:Date.now()};if(prs)fin.rs=prs;pub('s/fin',fin,true);onFin();hostMsg('שלב: '+ph);}
 $('hostDonut').addEventListener('click',function(){setPhase('donut');});
@@ -2521,6 +2526,6 @@ function userStep(){
 })();
 })();
 </script>
-<script src="wings/wing_basement.js"></script><script src="wings/wing_floor2.js"></script><script src="wings/wing_attic.js"></script><script src="wings/wing_garden.js"></script><script src="wings/wing_furnish.js"></script><script src="wings/wing_puzzles.js"></script><script src="wings/wing_minigames.js"></script><script src="wings/wing_minigames2.js"></script><script src="wings/wing_roles.js"></script><script src="wings/wing_mg_floor2.js"></script>
+<script src="wings/wing_basement.js"></script><script src="wings/wing_floor2.js"></script><script src="wings/wing_attic.js"></script><script src="wings/wing_garden.js"></script><script src="wings/wing_furnish.js"></script><script src="wings/wing_puzzles.js"></script><script src="wings/wing_minigames.js"></script><script src="wings/wing_minigames2.js"></script><script src="wings/wing_roles.js"></script><script src="wings/wing_mg_floor2.js"></script><script src="wings/wing_run4_ground.js"></script><script src="wings/wing_run4_garden.js"></script><script src="wings/wing_run4_attic.js"></script><script src="wings/wing_run4_floor2.js"></script><script src="wings/wing_run4_basement.js"></script>
 </body>
 </html>
