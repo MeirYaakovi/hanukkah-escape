@@ -437,6 +437,21 @@ async def main():
             for f in ['attic:mgo:attic_hall','attic:mgo:attic_main','attic:mgo:attic_loft','attic:mgo:attic_roof','attic:main-oil-lantern','attic:hall-cat-eyes','attic:loft-feathers','attic:roof-bat','garden:court-fireflies','garden:veg-sparrow','garden:stable-swallows']:
                 check('אגפים (חוץ): feat '+f,f in feO,len(feO))
 
+            # ---- ריצה 8: כל הפריטים/משחקים/יכולות החדשים
+            fe6=await E(B,"CASTLE.feats.filter(function(x){return x.indexOf('r8:')===0;})")
+            for f in ['basement:game-pressure','basement:game-square','basement:mushrooms','basement:toolbox','basement:robot','extra:hall-phone','extra:music-guitar','extra:basement-torch','floor2:game:f2_bath','floor2:game:f2_games','floor2:master:sleepycat','floor2:nurs:mobile','floor2:lib:bookcart','floor2:bath:hamper','floor2:music:gong','attic:obs-scope-game','attic:hall-mailbox','attic:store-spinningwheel','attic:roof-hanukkiah','garden:veg-carrot-queens-game','garden:orchard-oil-press-game','garden:court-leaves','garden:orchard-pinwheel','garden:stable-wheel','garden:green-hen','ground:tower-vitraj','ground:archive-cardcat','ground:game:tower_cipher','ground:roles-dimlight','ground:roles-song']:
+                check('ריצה 8: feat '+f,'r8:'+f in fe6,len(fe6))
+            for it in ['r8b_mushrooms','r8b_toolbox','r8b_robot','r8Phone','r8Guitar','r8Torch','r8f_cat','r8f_mobile','r8f_bookcart','r8f_hamper','r8f_gong','r8a_mail','r8a_wheel','r8a_roofhanuk','r8g_leaves','r8g_pinwheel','r8g_wheel','r8g_hen','r8r_vitraj','r8r_cardcat']:
+                check('ריצה 8: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            for gid in ['b_boiler','b_laundry','f2_bath','f2_games','attic_obs','g_veg','g_orchard','tower','tower_cipher']:
+                check(f'ריצה 8: משחק {gid} נרשם',await E(B,f"typeof CASTLE.roomGames['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t8_{gid}';document.body.appendChild(b);window.__w8_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w8_{gid}=w||'ok';}});return 1;}})()")
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t8_{gid}'))")
+                try:await B.wait_for_function(f"window.__w8_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 8: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w8_{gid}")!=None)
+                await E(B,f"document.getElementById('t8_{gid}').remove()")
+            check('ריצה 8: הוקי evh dimlight/hsong',await E(B,"typeof CASTLE.evh.dimlight==='function'&&typeof CASTLE.evh.hsong==='function'"))
             # ---- ריצה 5: קרקע (תפקידים)
             fe5=await E(B,"CASTLE.feats")
             for f in ['hall-cat','hall-donuts','studio-onair','garage-worklamp','archive-owl','tower-banner','pool-duck','exit-coatrack','roles-creak','roles-announce']:
