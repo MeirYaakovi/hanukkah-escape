@@ -21,6 +21,7 @@ HOOK=("window.__dbg={acState:function(){return AC?AC.state:'none';},hitsHidden:f
  "ansOK:function(list,v){return ansMatch(list,v);},numP:function(v){return parseNum(v);},poolAns:function(id,v){var p=POOL.filter(function(x){return x.id===id;})[0];return sealText(p,v);},"
  "disp:function(){var g=new THREE.Group(),n=0,geo=new THREE.BoxGeometry(1,1,1),tex=new THREE.Texture(),mt=new THREE.MeshBasicMaterial({map:tex});geo.dispose=function(){n++;};tex.dispose=function(){n++;};mt.dispose=function(){n++;};g.add(new THREE.Mesh(geo,mt));disposeObj(g);return n;},"
  "vis:function(v){visiting=v;dirty=true;refreshAll();return 1;},"
+ "fmt:function(ms){return fmtCount(ms);},"
  "ghostMoving:function(){ghostRebuild();var n=0;ghost.list.forEach(function(e){var p=e.m;while(p){if(p.userData&&p.userData.moving){n++;break;}p=p.parent;}});return n;}};")
 def build():
     s=open(os.path.join(REPO,'index.html'),encoding='utf8').read()
@@ -767,6 +768,8 @@ async def main():
         lat=await E(A,"[].filter.call(document.querySelectorAll('#catBody .hostrow button'),b=>/[a-z]/i.test(b.textContent)).length")
         check('UI: מסנני קטגוריה בעברית בלבד',lat==0,lat)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        _D=86400000;_f=[await E(A,f"__dbg.fmt({k}*{_D}+3600000)") for k in (1,2,3)]
+        check('UI: ספירה לאחור בעברית תקינה (יום / יומיים / 3 ימים, לא "1 ימים")',_f[0].startswith('פינאלה בעוד יום ') and _f[1].startswith('פינאלה בעוד יומיים ') and _f[2].startswith('פינאלה בעוד 3 ימים ') and '1 ימים' not in _f[0],_f)
         check('UI: כתובת #stage עטופה ב-bdi (סדר RTL)',await E(A,"document.querySelectorAll('#host bdi').length")>=1)
         # מפה: רענון לא בונה מחדש את ה-DOM ולא מאפס גלילה אופקית בתצוגת "הכול"
         await E(A,"document.getElementById('bMap').click()");await A.wait_for_timeout(300)

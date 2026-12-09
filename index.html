@@ -1739,7 +1739,7 @@ document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener
 function fmtCount(ms){
   if(ms<=0)return 'הפינאלה התחיל!';
   var s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
-  return 'פינאלה בעוד '+(d?d+' ימים ':'')+(h||d?h+' שע׳ ':'')+m+' דק׳';
+  return 'פינאלה בעוד '+(d?(d===1?'יום ':d===2?'יומיים ':d+' ימים ')+'':'')+(h||d?h+' שע׳ ':'')+m+' דק׳';
 }
 var uvOn=false;
 function setUV(v){uvOn=v;uvGroup.visible=v;uvLight.visible=v;$('uvb').classList.toggle('on2',v);}
