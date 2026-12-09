@@ -1359,7 +1359,7 @@ try{(function(){
 try{(function(){
   function ft(id){(C.feats=C.feats||[]).push('garden:'+id);}
   function cu(name,x,y,z,r){var h=C.mkHit(name,x,y,z,r);h.visible=false;hits.push(h);return h;}
-  var tkOut={};
+  var tkOut={},gt=0;anim(function(t){gt=t;});
   /* 1. חצר הכניסה: גחליליות מעל הדשא, לחיצה מפזרת אותן */
   (function(){
     var r=mkR('g_court'),fl=[],tk=-9;
