@@ -420,9 +420,12 @@ function netConnect(){
     var c0=cfgRecv,f0=finRecv;
     setTimeout(function(){if(mq!==cl||!netOK||!started)return;
       if(cfgRecv===c0&&cfg.gname)pub('s/cfg',cfg,true);
-      if(finRecv===f0&&fin.phase&&fin.phase!=='idle')pub('s/fin',fin,true);},3500);
+      if(finRecv===f0&&fin.phase&&fin.phase!=='idle')pub('s/fin',fin,true);
+      /* אחרי מעבר בין שרתים ההצבעה שלי יכולה להיעדר מהשרת החדש: מחזירים אותה (הצבעות ישנות מסומנות ב-rs ולכן נפסלות אצל כולם) */
+      var mv=me.id&&votes[me.id];if(mv&&!voteStale(mv)&&fin.phase==='vote')pub('s/v/'+me.id,mv,true);},3500);
     if(onReady){var f=onReady;onReady=null;setTimeout(f,2300);}
     if(me.name)saveMe();
+    homeProbe(cl);
   });
   cl.on('message',function(t,payload){try{onMsg(t,String(payload));}catch(e){}});
   function lost(){
@@ -435,6 +438,23 @@ function netConnect(){
     setTimeout(function(){if(mq===cl||!mq)netConnect();},wait);
   }
   cl.on('close',lost);cl.on('error',lost);cl.on('offline',lost);
+}
+/* אחרי נפילת שרת הבית עברנו לשרת חלופי. כשהבית חוזר, חברים שנטענו מחדש או הצטרפו נוחתים בו, ומי שנשאר בחלופי מפוצל מהם לתמיד (הקבוצה נשברת לשני "עולמות"). לכן, כשמחוברים לשרת שאינו הבית, בודקים כל 30 שניות בחיבור זמני אם הבית חזר, וחוזרים אליו */
+function homeProbe(cl){
+  if(homeBi==null||bi%BROKERS.length===homeBi)return;
+  setTimeout(function(){
+    if(mq!==cl||!netOK||cl.__lost||homeBi==null||bi%BROKERS.length===homeBi)return;
+    var pc,fin=false;
+    function done(ok){
+      if(fin)return;fin=true;try{pc.end(true);}catch(e){}
+      if(mq!==cl||cl.__lost)return;
+      if(!ok){homeProbe(cl);return;}
+      bi=homeBi;cl.__lost=true;netOK=false;try{cl.end(true);}catch(e){}
+      mq=null;netStatus('חוזר לשרת הקבוצה…');netConnect();
+    }
+    try{pc=mqtt.connect(BROKERS[homeBi],{clientId:'hp'+Math.random().toString(16).slice(2,10),reconnectPeriod:0,connectTimeout:6000,keepalive:30,clean:true});}catch(e){homeProbe(cl);return;}
+    pc.on('connect',function(){done(true);});pc.on('error',function(){done(false);});pc.on('close',function(){done(false);});
+  },30000);
 }
 function resetLocal(){
   me.pts=0;me.solved={};me.w=0;me.h=0;me.bonus=false;me.inv={};me.dig={};me.sab=2;me.tk=null;me.fd=null;me.fr=null;lsSet('me_'+me.id,me);
