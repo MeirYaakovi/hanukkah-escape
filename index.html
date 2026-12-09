@@ -452,6 +452,8 @@ function onMsg(t,s){
   if(a[0]==='ev'){
     var o2=s?JSON.parse(s):null;if(!o2)return;
     if(a[1]==='chat'){
+      /* המסך המשותף (טלוויזיה) לא מציג הודעות סודיות לצוות, כולל רמזים מטעים והודעות מזויפות של המתייוון */
+      if(STAGE_MODE&&o2.tm)return;
       chatLog.push(o2);if(chatLog.length>80)chatLog.shift();
       if(!(o2.tm&&me.id&&o2.t!==teamOf(me.id)))feedLine(o2);
       if(o2.i!==me.id&&!(o2.tm&&me.id&&o2.t!==teamOf(me.id))){if(!$('chat').classList.contains('open'))unread++;sfx('chat');}
