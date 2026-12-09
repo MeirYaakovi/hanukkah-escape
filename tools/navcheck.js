@@ -153,4 +153,12 @@ ROOMS.forEach(function(r){if(NOCHAL[r.id])return;var cx=(r.b[0]+r.b[1])/2,cz=(r.
     if(me.inv.esc)F('פיצול 4-4 פתח יציאה (צריך לפחות 5 נרות של הקבוצה)');else P('פיצול 4-4 עדיין לא פותח יציאה');
   }finally{candleOwners=oo;teamOf=ot;me.id=id0;me.inv={rc:{}};updateLocks();}
 })();
+// 14. רגרסיה: פנל תחתון (0.9 מ׳) לא חוצה את פתחי האולם (מגדל, יציאה אדום/כחול): נראה כמחסום בפתח
+(function(){var bad=[];scene.updateMatrixWorld(true);
+  scene.traverse(function(m){if(!m.isMesh||!m.geometry||m.geometry.type!=='BoxGeometry')return;var q=m.geometry.parameters;if(!q||Math.abs(q.height-0.9)>0.001)return;
+    var p=new THREE.Vector3();m.getWorldPosition(p);if(Math.abs(p.y-0.45)>0.01||Math.abs(p.x)>4.1||Math.abs(p.z)>4.1)return;
+    var hx=q.width/2,hz=q.depth/2;
+    CONNS.forEach(function(c){if(c.room!=='tower'&&c.room!=='exit_r'&&c.room!=='exit_b')return;var r=c.rect;
+      var cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2;if(Math.min(q.width,q.depth)<0.2&&r[1]-0.05>p.x-hx&&r[0]+0.05<p.x+hx&&r[3]-0.05>p.z-hz&&r[2]+0.05<p.z+hz)bad.push(c.room);});});
+  if(bad.length)F('פנל תחתון חוצה פתח האולם: '+bad.join(','));else P('אין פנל תחתון שחוצה את פתחי מגדל/יציאה');})();
 return {report:rep};
