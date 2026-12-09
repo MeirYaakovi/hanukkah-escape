@@ -92,6 +92,9 @@ async def main():
         # ---- חידות חתומות
         stj=open(os.path.join(REPO,'stages.sealed.js'),encoding='utf8').read()
         check('stages.js לא מכיל תשובות גלויות',('"ans":' not in stj) and ('"pairs":' not in stj))
+        import subprocess
+        tr=subprocess.run(['git','ls-files','stages.js','stages/'],cwd=REPO,capture_output=True,text=True).stdout.split()
+        check('אין קובץ חידות עם תשובות גלויות במעקב git (רק stages.sealed.js ו-SCHEMA.md)',all(x.endswith('SCHEMA.md') for x in tr))
         check('חדר הארכיון סגור לשחקנים',(await E(A,"__dbg.archOpen()"))==False)
         pdir='/home/claude/private_stages'
         if os.path.isdir(pdir):
