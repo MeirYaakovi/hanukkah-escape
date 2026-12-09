@@ -594,6 +594,8 @@ async def main():
             await B.evaluate("document.querySelector('#fgb button.go').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}))")
         ptsD=await E(B,"__dbg.me().pts")
         await B.wait_for_timeout(31500)
+        try:await B.wait_for_function("__dbg.me().fd!=null",timeout=40000)  # בעומס הטיימר של המשחק מתעכב
+        except Exception:pass
         fd=await E(B,"__dbg.me().fd");check('סופגניות: תוצאה נרשמה',fd==14,fd)
         ptsD2=await E(B,"__dbg.me().pts");check('סופגניות: 2 נקודות לכל סופגנייה',ptsD2-ptsD==28,(ptsD,ptsD2))
         await A.wait_for_timeout(1200)
@@ -720,6 +722,9 @@ async def main():
         n9=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net9.py')],capture_output=True,text=True,timeout=1800)
         n9f=[l for l in n9.stdout.splitlines() if l.startswith('FAIL')]
         check('רשת: כל בדיקות regress_net9 עברו (נוכחות בלשונית ברקע, יציאה מהדף, ניתוק offline/online)',n9.returncode==0 and not n9f,n9f[:6] or (n9.stdout[-300:]+n9.stderr[-300:]))
+        n10=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net10.py')],capture_output=True,text=True,timeout=1800)
+        n10f=[l for l in n10.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net10 עברו (פתרון חידה בזמן ניתוק רשת מגיע לשרת אחרי החזרה, בלי כפל נקודות)',n10.returncode==0 and not n10f,n10f[:6] or (n10.stdout[-300:]+n10.stderr[-300:]))
         # ---- חידות: נרמול תשובות, מספרים, תרגילי חישוב, קטלוג מארח, שחרור זיכרון (ציד #5)
         check('חידות: ״הפיל״ מתקבל כ״פיל״ וסימני פיסוק מתעלמים',await E(A,"__dbg.ansOK(['פיל'],'הפיל')&&__dbg.ansOK(['פיל'],'פִּיל!')&&__dbg.ansOK(['פיל'],' (פיל) ')"))
         check('חידות: מילה שונה או קצרה לא מתקבלת',not await E(A,"__dbg.ansOK(['פיל'],'פילים')||__dbg.ansOK(['פיל'],'ה')||__dbg.ansOK(['פיל'],'')"))
