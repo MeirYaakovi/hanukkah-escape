@@ -8,7 +8,7 @@ REPO=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOCK=open(os.path.join(REPO,'tools','mock_mqtt_multi.js'),encoding='utf8').read()
 URLS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081']
 HOOK=("window.__dbg={me:function(){return me;},pos:function(){return Object.keys(posMap);},av:function(){return Object.keys(avatars).filter(function(k){return avatars[k].g.visible;});},"
- "phase:function(){return fin.phase;},team:function(id){return teamOf(id);},candles:function(){return candleOwners();},solveN:function(n){openPuzzle(n);solve();},"
+ "phase:function(){return fin.phase;},visit:function(h){enterRoom(h);},eff:function(i){return effPts(i);},vlogs:function(){return vlogs;},team:function(id){return teamOf(id);},candles:function(){return candleOwners();},solveN:function(n){openPuzzle(n);solve();},"
  "move:function(x,z){camera.position.x=x;camera.position.z=z;posDirty=true;},setPhase:function(p){setPhase(p);},traitor:function(t){return traitorId(t);},"
  "th:function(){return [cfg.thr||null,cfg.thb||null];},isTr:function(){return iAmTraitor();},caught:function(t){return teamCaught(t);},score:function(t){return teamScore(t,true);},"
  "net:function(){return netOK;},bi:function(){return bi%BROKERS.length;},home:function(){return homeBi;},P:function(){return P;},vote:function(id){castVote(id);},"

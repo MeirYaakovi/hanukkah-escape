@@ -763,6 +763,9 @@ async def main():
         n11=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net11.py')],capture_output=True,text=True,timeout=1800)
         n11f=[l for l in n11.stdout.splitlines() if l.startswith('FAIL')]
         check('רשת: כל בדיקות regress_net11 עברו (איפוס מארח בזמן שחקן מנותק לא מחייה נרות ישנים)',n11.returncode==0 and not n11f,n11f[:6] or (n11.stdout[-300:]+n11.stderr[-300:]))
+        n12=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net12.py')],capture_output=True,text=True,timeout=1800)
+        n12f=[l for l in n12.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net12 עברו (יומן ביקורים שורד שרת שאיבד הודעות; שלב פינאלה של המארח לא נדרס בהודעה שמורה ישנה)',n12.returncode==0 and not n12f,n12f[:6] or (n12.stdout[-300:]+n12.stderr[-300:]))
         # ---- חידות: נרמול תשובות, מספרים, תרגילי חישוב, קטלוג מארח, שחרור זיכרון (ציד #5)
         check('חידות: ״הפיל״ מתקבל כ״פיל״ וסימני פיסוק מתעלמים',await E(A,"__dbg.ansOK(['פיל'],'הפיל')&&__dbg.ansOK(['פיל'],'פִּיל!')&&__dbg.ansOK(['פיל'],' (פיל) ')"))
         check('חידות: מילה שונה או קצרה לא מתקבלת',not await E(A,"__dbg.ansOK(['פיל'],'פילים')||__dbg.ansOK(['פיל'],'ה')||__dbg.ansOK(['פיל'],'')"))
