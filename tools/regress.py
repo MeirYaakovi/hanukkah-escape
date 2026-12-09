@@ -496,6 +496,12 @@ async def main():
         # ---- ציד #5 סבב 2: כל לחיצה על חפץ בטירה (238 אזורי לחיצה) לא זורקת חריגה (למשל משתנה gt שלא הוגדר בגן)
         bad_it=await E(A,"(function(){var bad=[],hs=[];CASTLE.scene.traverse(function(o){if(o.userData&&o.userData.item&&CASTLE.items[o.userData.item])hs.push(o);});hs.forEach(function(h){try{CASTLE.items[h.userData.item](h);}catch(e){bad.push(h.userData.item+': '+e);}});[].slice.call(document.body.children).forEach(function(d){if(d.style&&d.style.zIndex==='99999'&&d.parentNode)d.parentNode.removeChild(d);});return bad;})()")
         check('חפצים: אף לחיצה על חפץ בטירה לא זורקת חריגה',bad_it==[],bad_it[:5])
+        # ---- ציד #4 סבב 7: פאנל האימוג׳י לא נוגע בג׳ויסטיקים ב-360x640
+        await A.set_viewport_size({'width':360,'height':640});await A.wait_for_timeout(300)
+        await E(A,"document.getElementById('bEmo').click()");await A.wait_for_timeout(300)
+        ov=await E(A,"(function(){var e=document.getElementById('emotes').getBoundingClientRect(),o=0;['joyL','joyR'].forEach(function(i){var j=document.getElementById(i).getBoundingClientRect();var ox=Math.min(e.right,j.right)-Math.max(e.left,j.left),oy=Math.min(e.bottom,j.bottom)-Math.max(e.top,j.top);if(ox>0&&oy>0)o=Math.max(o,ox);});return o;})()")
+        check('פאנל אימוג׳י ב-360x640 לא חופף לג׳ויסטיקים',ov<=0,ov)
+        await E(A,"document.getElementById('bEmo').click()");await A.set_viewport_size({'width':390,'height':780})
         check('אין שגיאות JS',len(errs)==0,errs)
         check('אין אזהרות קונסול (למשל אטלס מלא: שלט שנעלם)',len(warns)==0,sorted(set(warns))[:6])
         await b.close()
