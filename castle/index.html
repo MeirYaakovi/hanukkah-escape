@@ -1083,7 +1083,7 @@ function mapBuild(b){
   /* שחקנים אחרים */
   Object.keys(posMap).forEach(function(i3){var o=posMap[i3];if(i3===me.id||typeof o.x!=='number')return;var tm=teamOf(i3);svg.appendChild(se('circle',{cx:o.x,cy:o.z,r:0.32,fill:tm==='r'?'#ff5a5a':'#5a9aff',stroke:'#fff','stroke-width':0.08}));});
   var mw=el('div','');mw.id='mapWrap';mw.style.cssText='overflow:auto;'+(mapLevel==='all'?'overflow-y:hidden;':'max-height:62vh;')+'border-radius:12px;direction:ltr';mw.appendChild(svg);b.appendChild(mw);
-  b.appendChild(el('p','hint','לחיצה על חדר מעבירה אליו אם הוא פתוח. 🟩 מסגרת ירוקה: פתוח · 🔒 נעול · 🟠 אתם · 🔴🔵 שחקנים'));
+  var dh=el('p','hint','👆 המפה רחבה? גררו אותה הצידה כדי לראות עוד חדרים.');dh.id='mapDragHint';b.appendChild(dh);b.appendChild(el('p','hint','לחיצה על חדר מעבירה אליו אם הוא פתוח. 🟩 מסגרת ירוקה: פתוח · 🔒 נעול · 🟠 אתם · 🔴🔵 שחקנים'));
 }
 $('bMap').addEventListener('click',function(){if(!mapTouched&&curRoom&&typeof curRoom.floor==='number'&&ROOMS.some(function(r){return r.floor===curRoom.floor;}))mapLevel=curRoom.floor;renderMap(true);openM('map');if($('mapWrap')&&mapLevel==='all')$('mapWrap').scrollLeft=($('mapWrap').scrollWidth-$('mapWrap').clientWidth)/2;});
 $('mapBody').addEventListener('pointerdown',function(){mapDown=true;});['pointerup','pointercancel','click'].forEach(function(ev){document.addEventListener(ev,function(){setTimeout(function(){mapDown=false;},50);},true);});
