@@ -471,6 +471,24 @@ async def main():
                 await E(B,f"document.getElementById('t9_{gid}').remove()")
             await E(B,"CASTLE.r9force=false")
             check('ריצה 9: הוקי evh r9flick/r9bell',await E(B,"['r9flick','r9bell'].every(function(k){return typeof CASTLE.evh[k]==='function';})"))
+            # ---- ריצה 20: 50 שדרוגים חדשים (wing_r20_*.js)
+            fe9=await E(B,"CASTLE.feats.filter(function(x){return x.indexOf('r20:')===0;})")
+            for pre,n in [('basement',8),('floor2',12),('attic',13),('garden',8),('ground',8)]:
+                c9=len([x for x in fe9 if x.startswith('r20:'+pre+':')])
+                check('ריצה 20: '+pre+' feats >= '+str(n),c9>=n,c9)
+            its9="r20a_bell r20a_broom r20a_chest r20a_doughnuts r20a_drum r20a_jar r20a_lantern r20a_planetarium r20a_seeds r20b_bell r20b_book r20b_cat r20b_furnace r20b_line r20b_tortoise r20f_bellpull r20f_candle r20f_globe r20f_jenga r20f_sewing r20f_shower r20f_soldier r20f_star r20f_trumpet r20g_bell r20g_boat r20g_bucket r20g_darts r20g_globe r20g_mic r20g_owl r20g_snail r20g_sundial r20g_swan".split()
+            for it in its9:
+                check('ריצה 20: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r8force=true")
+            for gid in ['b_storage','b_secret','f2_work','f2_balc','f2_master','attic_main','attic_store','attic_genizah','g_court','g_rose','garage','archive']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t20_{gid}';document.body.appendChild(b);window.__w20_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w20_{gid}=w||'ok';}});return 1;}})()")
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t20_{gid}'))")
+                try:await B.wait_for_function(f"window.__w20_{gid}!==null",timeout=20000)
+                except Exception:pass
+                check(f'ריצה 20: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w20_{gid}")!=None)
+                await E(B,f"document.getElementById('t20_{gid}').remove()")
+            await E(B,"CASTLE.r8force=false")
+            check('ריצה 20: יכולות מתייוון/מארח (עכברים, מצפן)',await E(B,"typeof CASTLE.roles15g==='object'&&typeof CASTLE.roles15g.sendMice==='function'&&typeof CASTLE.roles15g.sendCompass==='function'"))
             # ---- ריצה 5: קרקע (תפקידים)
             fe5=await E(B,"CASTLE.feats")
             for f in ['hall-cat','hall-donuts','studio-onair','garage-worklamp','archive-owl','tower-banner','pool-duck','exit-coatrack','roles-creak','roles-announce']:
