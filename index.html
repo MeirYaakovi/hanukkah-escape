@@ -1701,10 +1701,12 @@ function updateAvatars(dt,t){
     var lk=o.l&&o.l.length===3?{sk:o.l[0],co:o.l[1],h:o.l[2]}:{sk:0,co:0,h:0};
     var key=o.n+'|'+(o.e||'')+'|'+lk.sk+lk.co+lk.h,a=avatars[id];
     if(a&&a.key!==key){scene.remove(a.g);disposeObj(a.g);a=null;}
-    if(!a){var g=buildFigure(lk);var lab=labelSprite(String(o.e||'').slice(0,4)+' '+o.n.slice(0,14));lab.position.y=1.75;g.add(lab);g.position.set(o.x,0,o.z);scene.add(g);g.userData.moving=1;a=avatars[id]={g:g,key:key,px:o.x,pz:o.z,bub:null,bkey:''};}
+    if(!a){var g=buildFigure(lk);var lab=labelSprite(String(o.e||'').slice(0,4)+' '+o.n.slice(0,14));lab.position.y=1.75;g.add(lab);g.position.set(o.x,groundY(o.x,o.z),o.z);scene.add(g);g.userData.moving=1;a=avatars[id]={g:g,key:key,px:o.x,pz:o.z,bub:null,bkey:''};}
     var g2=a.g,dx=o.x-g2.position.x,dz=o.z-g2.position.z;
     if(Math.abs(dx)+Math.abs(dz)>8){g2.position.x=o.x;g2.position.z=o.z;dx=0;dz=0;}else{g2.position.x+=dx*Math.min(1,dt*8);g2.position.z+=dz*Math.min(1,dt*8);}
     g2.rotation.y=typeof o.q==='number'?o.q:0;
+    /* גובה הרצפה של החדר (מרתף, קומה שנייה, גג, גן): בלי זה חברים בקומות אחרות מצוירים בגובה 0, כלומר צפים מעל התקרה או שקועים ברצפה ולא נראים */
+    var gyA=groundY(g2.position.x,g2.position.z);g2.position.y=Math.abs(gyA-g2.position.y)>1.5?gyA:g2.position.y+(gyA-g2.position.y)*Math.min(1,dt*10);
     var ar=roomAtPos(g2.position.x,g2.position.z);g2.visible=!!ar&&ar===curRoom;
     var sp=Math.hypot(dx,dz)/Math.max(dt,0.001),amp=Math.min(1,sp/1.2)*0.7*Math.sin(t*9);
     g2.userData.legs[0].rotation.x=amp;g2.userData.legs[1].rotation.x=-amp;g2.userData.arms[0].rotation.x=-amp;g2.userData.arms[1].rotation.x=amp;
@@ -2627,6 +2629,16 @@ function groupStep(mode){
   onReady=ready;
   netConnect();
 }
+function foldProg(solved,w,h,inv,dig){
+  var gain=0;solved=solved||{};me.inv=me.inv||{};me.dig=me.dig||{};
+  Object.keys(solved).forEach(function(n){if(!me.solved[n]){me.solved[n]=solved[n];gain+=+solved[n]||0;}});
+  Object.keys(inv||{}).forEach(function(k){if(k==='fp'||k==='frs')return;var v=inv[k];
+    if(v&&typeof v==='object'){var mine=me.inv[k]=me.inv[k]||{};Object.keys(v).forEach(function(q){if(mine[q]==null){mine[q]=v[q];if(k==='rc'&&typeof v[q]==='number')gain+=v[q];if(k==='rep')gain+=20;}});}
+    else if(me.inv[k]==null)me.inv[k]=v;});
+  Object.keys(dig||{}).forEach(function(k){if(me.dig[k]==null)me.dig[k]=dig[k];});
+  if((w||0)>me.w)me.w=w;if((h||0)>me.h)me.h=h;
+  me.pts+=gain;
+}
 function userStep(){
   var n=$('nm').value.trim().slice(0,14),pw=$('up').value,um=$('umsg');
   if(!n||pw.length<3){um.textContent='הזינו שם וסיסמה אישית (לפחות 3 תווים).';return;}
@@ -2637,10 +2649,14 @@ function userStep(){
   var maxJt=0;Object.keys(players).forEach(function(k){if(k!==id&&players[k]&&players[k].jt>maxJt)maxJt=players[k].jt;});
   me={id:id,name:n,emoji:chosen.emoji,tier:chosen.tier,look:chosen.look,pts:0,solved:{},w:0,h:0,bonus:false,inv:{},dig:{},sab:2,ph:ph,pw:pw,jt:Math.max(nowT(),maxJt+1),fd:null,fr:null};
   if(loc&&loc.ph===ph){me.pts=loc.pts||0;me.solved=loc.solved||{};me.w=loc.w||0;me.h=loc.h||0;me.bonus=!!loc.bonus;me.inv=loc.inv||{};me.dig=loc.dig||{};if(loc.sab!=null)me.sab=loc.sab;if(loc.tk)me.tk=loc.tk;me.jt=loc.jt||me.jt;if(loc.fd!=null)me.fd=loc.fd;if(loc.fr!=null)me.fr=loc.fr;}
+  var tookD=false;
   if(d){
     me.jt=d.jt||me.jt;if(d.fd!=null)me.fd=d.fd;if(d.fr!=null)me.fr=d.fr;me.emoji=d.emoji||me.emoji;me.tier=d.tier||me.tier;me.look=d.look||me.look;
-    if(!loc||(d.pts||0)>=me.pts){me.pts=d.pts||0;me.solved=d.solved||{};me.w=d.w||0;me.h=d.h||0;me.bonus=!!d.bonus;var sc=d.sec?dec(d.sec,pw):null;if(sc){me.inv=sc.i||{};me.dig=sc.d||{};if(sc.s!=null)me.sab=sc.s;}}
+    if(!loc||(d.pts||0)>=me.pts){tookD=true;me.pts=d.pts||0;me.solved=d.solved||{};me.w=d.w||0;me.h=d.h||0;me.bonus=!!d.bonus;var sc=d.sec?dec(d.sec,pw):null;if(sc){me.inv=sc.i||{};me.dig=sc.d||{};if(sc.s!=null)me.sab=sc.s;}}
   }
+  /* שחקן שהתקדם במכשיר אחד בניתוק ובמכשיר שני בחיבור: הרשומה שבשרת והעותק המקומי מכילים חידות שונות. לא דורסים אחד את השני אלא מאחדים (אחרת חידות שנפתרו אך ורק בצד המפסיד נעלמות לתמיד) */
+  if(d&&loc&&loc.ph===ph&&tookD){foldProg(loc.solved,loc.w,loc.h,loc.inv,loc.dig);}
+  else if(d&&!tookD&&d.ep===cfg.epoch){var dsc=d.sec?dec(d.sec,pw):null;foldProg(d.solved,d.w,d.h,dsc&&dsc.i,dsc&&dsc.d);}
   lsSet('sess',Object.assign(lsGet('sess')||{},{u:n,w:pw}));
   if(!cfg.admin){cfg=Object.assign({},cfg,{admin:id});pub('s/cfg',cfg,true);}
   var lgA=(players[id]&&players[id].lg)||[],lgB=(loc&&loc.ph===ph&&loc.lg)||[];me.lg=(lgA.length>=lgB.length?lgA:lgB).concat(Date.now()).slice(-40);$('intro').style.display='none';started=true;dirty=true;saveMe();playBgm();ac();

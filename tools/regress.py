@@ -872,6 +872,12 @@ async def main():
         n16=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net16.py')],capture_output=True,text=True,timeout=1800)
         n16f=[l for l in n16.stdout.splitlines() if l.startswith('FAIL')]
         check('רשת: כל בדיקות regress_net16 עברו (מסך טלוויזיה שהיה מנותק באיפוס מארח לא מציג שחקנים ונרות ישנים)',n16.returncode==0 and not n16f,n16f[:6] or (n16.stdout[-300:]+n16.stderr[-300:]))
+        n17=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net17.py')],capture_output=True,text=True,timeout=1800)
+        n17f=[l for l in n17.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net17 עברו (כניסה מחדש במכשיר ששיחק בניתוק מאחדת התקדמות עם השרת ולא דורסת)',n17.returncode==0 and not n17f,n17f[:6] or (n17.stdout[-300:]+n17.stderr[-300:]))
+        n18=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net18.py')],capture_output=True,text=True,timeout=1800)
+        n18f=[l for l in n18.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net18 עברו (חבר בקומה אחרת מצויר בגובה הרצפה שלו)',n18.returncode==0 and not n18f,n18f[:6] or (n18.stdout[-300:]+n18.stderr[-300:]))
         # ---- חידות: נרמול תשובות, מספרים, תרגילי חישוב, קטלוג מארח, שחרור זיכרון (ציד #5)
         check('חידות: ״הפיל״ מתקבל כ״פיל״ וסימני פיסוק מתעלמים',await E(A,"__dbg.ansOK(['פיל'],'הפיל')&&__dbg.ansOK(['פיל'],'פִּיל!')&&__dbg.ansOK(['פיל'],' (פיל) ')"))
         check('חידות: מילה שונה או קצרה לא מתקבלת',not await E(A,"__dbg.ansOK(['פיל'],'פילים')||__dbg.ansOK(['פיל'],'ה')||__dbg.ansOK(['פיל'],'')"))
