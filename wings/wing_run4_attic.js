@@ -83,7 +83,7 @@ reg('roof_moon','attic_roof');
 
 /* ===== 4. אולם הכניסה: מראה עתיקה מכוסה בסדין ===== */
 (function(){
-  var x=-1.15,z=-39.58,y=FY;
+  var x=1.3,z=-39.58,y=FY;
   B(0x4a2e18,x,y+1.45,z+.03,.86,1.5,.06);B(0x6a4426,x,y+2.24,z+.04,.7,.12,.06);
   var gl=new T.Mesh(GP,new T.MeshStandardMaterial({map:C.canvasTex(128,256,function(c,w,h){var gr=c.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#7a8a96');gr.addColorStop(.5,'#c8d2d8');gr.addColorStop(1,'#5a6a76');c.fillStyle=gr;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,230,170,.25)';c.beginPath();c.arc(w*.7,h*.3,24,0,6.3);c.fill();}),roughness:.15,metalness:.6}));
   gl.scale.set(.7,1.3,1);gl.position.set(x,y+1.45,z+.07);G.add(gl);
@@ -161,7 +161,7 @@ reg('roof_moon','attic_roof');
 
 /* ===== 10. המצפה: מפת כוכבים על הקיר ===== */
 (function(){
-  var x=7.5,z=-45.58,y=FY;
+  var x=9.7,z=-45.58,y=FY;
   var tx=C.canvasTex(256,192,function(c,w,h){c.fillStyle='#0c1530';c.fillRect(0,0,w,h);c.strokeStyle='#d8a64a';c.lineWidth=6;c.strokeRect(4,4,w-8,h-8);
     for(var i=0;i<70;i++){c.fillStyle='rgba(255,255,230,'+(.4+Math.random()*.6)+')';c.fillRect(10+Math.random()*(w-20),10+Math.random()*(h-20),1+Math.random()*2,1+Math.random()*2);}
     c.strokeStyle='rgba(150,190,255,.6)';c.lineWidth=1.5;c.beginPath();c.moveTo(50,140);c.lineTo(85,100);c.lineTo(130,115);c.lineTo(160,70);c.lineTo(205,85);c.stroke();});
