@@ -496,6 +496,8 @@ function onMsg(t,s){
 function mergeOwn(d){
   if(d.ep!==cfg.epoch)return;
   var ch=false,gain=0,ds=d.solved||{};
+  /* כניסה ממכשיר חדש לפני שהרשומה הישנה הגיעה מהשרת נותנת זמן הצטרפות חדש (מאוחר), וזה מזיז את כל סדר הקבוצות (זוגי/אי-זוגי לפי זמן הצטרפות): חוזרים לזמן המקורי */
+  if(d.jt&&me.jt&&d.jt<me.jt){me.jt=d.jt;ch=true;}
   Object.keys(ds).forEach(function(n){if(!me.solved[n]){me.solved[n]=ds[n];gain+=ds[n]||0;ch=true;}});
   var sc=d.sec?dec(d.sec,me.pw||''):null;me.inv=me.inv||{};me.dig=me.dig||{};
   /* רשומה שנשמרה לפני "אפס פינאלה" והגיעה אחרי שהאיפוס כבר הוחל כאן (הודעה שמורה שנמסרה באיחור אחרי חיבור מחדש, או מכשיר שני) לא מחיה תוצאות וניקוד של הפינאלה */
