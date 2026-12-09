@@ -700,6 +700,22 @@ async def main():
                 await E(B,f"document.getElementById('t17_{gid}').remove()")
             await E(B,"CASTLE.r23force=false")
             check('ריצה 23: הוקי evh ותפקידים',await E(B,"['r23bugs','r23nes'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendBugs','sendNes','horn','lullaby'].every(function(f){return typeof CASTLE.roles23[f]=='function'})"))
+            # ---- ריצה 25 (בנאי שעתי): 42 שדרוגים
+            for f in ['basement_r25_game_candlerings', 'basement_r25_game_sockseries', 'basement_r25_parrot', 'basement_r25_anvil', 'basement_r25_ledger', 'basement_r25_rune', 'basement_r25_duck', 'floor2_r25_game_pitchsort', 'floor2_r25_game_mirrorstitch', 'floor2_r25_chimes', 'floor2_r25_rainbow', 'floor2_r25_bulbs', 'floor2_r25_lanterns', 'floor2_r25_birds', 'attic_r25_game_stairs-sudoku', 'attic_r25_game_genizah-flood', 'attic_r25_zapjar', 'attic_r25_hat', 'attic_r25_moth', 'attic_r25_samovar', 'attic_r25_wheel', 'garden_r25_game_applenim', 'garden_r25_game_troughs', 'garden_r25_dovecote', 'garden_r25_bench', 'garden_r25_lotus', 'garden_r25_sprinkler', 'garden_r25_rooster', 'ground_r25_game_cutscene', 'ground_r25_game_heavycandle', 'ground_r25_studio_clapper', 'ground_r25_hall_mouse', 'ground_r25_garage_toolbox', 'ground_r25_archive_hourglass', 'ground_r25_pool_b_fishjump', 'ground_r25_exit_b_mailbox', 'roles_r25_tk_shake', 'roles_r25_tk_haze', 'roles_r25_host_stars', 'roles_r25_host_clap', 'roles_r25_snd_chime', 'roles_r25_snd_drip']:
+                check('ריצה 25: feat '+f,await E(B,f"!!CASTLE.feat['{f}']"))
+            for it in ['b25_parrot', 'b25_anvil', 'b25_ledger', 'b25_rune', 'b25_duck', 'f25_chimes', 'f25_rainbow', 'f25_bulbs', 'f25_lanterns', 'f25_birds', 'a25_zapjar', 'a25_hat', 'a25_moth', 'a25_samovar', 'a25_wheel', 'g25_dovecote', 'g25_bench', 'g25_lotus', 'g25_sprinkler', 'g25_rooster', 'r25_clapper', 'r25_mouse', 'r25_toolbox', 'r25_hourglass', 'r25_fishjump', 'r25_mailbox']:
+                check('ריצה 25: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r25force=true")
+            for gid in ['basement_hall', 'b_laundry', 'f2_music', 'f2_work', 'attic_stairs', 'attic_genizah', 'g_orchard', 'g_stable', 'studio', 'hall']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t24_{gid}';document.body.appendChild(b);window.__w24_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w24_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t24_{gid}'))")
+                try:await B.wait_for_function(f"window.__w24_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 25: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w24_{gid}")!=None)
+                await E(B,f"document.getElementById('t24_{gid}').remove()")
+            await E(B,"CASTLE.r25force=false")
+            check('ריצה 25: הוקי evh ותפקידים',await E(B,"['r25shake','r25haze','r25stars','r25clap'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendShake','sendHaze','sendStars','sendClap','chime','drip'].every(function(f){return typeof CASTLE.roles25[f]=='function'})"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
             myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
             check('ריצה 6: נר כבה/מנגינה לא זורקים',await E(B,f"(function(){{try{{CASTLE.evh.candle6({{t:'{ot6}',r:3}});CASTLE.evh.candle6({{t:'{myt6}',r:3}});CASTLE.evh.hmusic6({{}});return true;}}catch(e){{return false;}}}})()"))
