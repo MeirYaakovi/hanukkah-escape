@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 REPO=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOCK=open(os.path.join(REPO,'tools','mock_mqtt.js'),encoding='utf8').read()
 WINGS='--wings' in sys.argv
-HOOK=("window.__dbg={hitsHidden:function(){return hitList.length>0&&itemHits.concat(hitList).every(function(h){return !h.layers.test(camera.layers)&&h.layers.test(ray.layers);});},me:function(){return me;},players:function(){return Object.keys(players);},pos:function(){return Object.keys(posMap);},"
+HOOK=("window.__dbg={acState:function(){return AC?AC.state:'none';},hitsHidden:function(){return hitList.length>0&&itemHits.concat(hitList).every(function(h){return !h.layers.test(camera.layers)&&h.layers.test(ray.layers);});},me:function(){return me;},players:function(){return Object.keys(players);},pos:function(){return Object.keys(posMap);},"
  "av:function(){return Object.keys(avatars).filter(function(k){return avatars[k].g.visible;});},phase:function(){return fin.phase;},"
  "team:function(id){return teamOf(id);},candles:function(){return candleOwners();},"
  "solveN:function(n){openPuzzle(n);solve();},rc:function(id){openRoomChallenge(id);solveRoom();},rcCount:function(){return rcCount();},"
@@ -852,6 +852,9 @@ async def main():
         check('UI: ב-780x390 כפתור "איך משחקים" לא מוסתר ופותח את החלון',_top=='bHow' and await E(A,"document.getElementById('howto').classList.contains('open')"),_top)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))");await A.set_viewport_size({'width':390,'height':780})
+        # ---- ציד #4 סבב 13: הקשה ראשונה פותחת/מחזירה את AudioContext (בלי זה צלילי צ'אט שמגיעים מהרשת לפני הקשה נשארים מושתקים ב-iOS)
+        await A.touchscreen.tap(195,300);await A.wait_for_timeout(300)
+        check('צליל: הקשה ראשונה יוצרת AudioContext פעיל',await E(A,"__dbg.acState()")=='running',await E(A,"__dbg.acState()"))
         # ---- ציד #4 סבב 11: גוף הודעת צ'אט באנגלית ("hello world!") עטוף בבידוד כיווניות, אחרת הסימן "!" קופץ לצד שמאל
         await B.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))");await B.evaluate("document.getElementById('bChat').click()");await B.fill('#chatIn','hello world!',timeout=120000);await B.evaluate("document.getElementById('chatSend').click()");await A.wait_for_timeout(1500)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))");await E(A,"document.getElementById('bChat').click()");await A.wait_for_timeout(300)

@@ -373,7 +373,7 @@ function finaleAt(){return cfg.finaleAt||Date.UTC(2026,11,10,18,30);}
 var bgm=$('bgm');bgm.volume=0.15;
 function muted(){return !!lsGet('mute');}
 function playBgm(){if(muted())return;try{var pr=bgm.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
-['pointerdown','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,function(){if(typeof started!=='undefined'&&started&&bgm.paused&&!muted())playBgm();},{passive:true});});
+['pointerdown','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,function(){if(typeof started!=='undefined'&&started&&!muted()){if(bgm.paused)playBgm();if(!AC||AC.state!=='running')ac();}},{passive:true});});
 function updSnd(){$('bSnd').textContent=muted()?'🔇':'🔊';}
 var AC=null;
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended'){try{AC.resume();}catch(e){}}return AC;}
