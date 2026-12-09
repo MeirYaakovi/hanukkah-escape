@@ -2596,6 +2596,7 @@ function groupStep(mode){
   resetNet();setGroup(g,pw);outbox={};homeBi=null;netFails=0;cfg={};players={};votes={};fin={phase:'idle'};chatLog=[];
   gm.textContent='מתחבר…';
   var tm=setTimeout(function(){if(onReady)gm.textContent='החיבור איטי, ממשיכים לנסות…';},9000);
+  var gsId=(window.__gsN=(window.__gsN||0)+1),newP=P,waitedNew=false;
   var tries=0,waitedMore=false,sbi=lsGet('bi_'+gkey);if(typeof sbi==='number')bi=sbi;
   var ready=function(){
     clearTimeout(tm);
@@ -2614,6 +2615,8 @@ function groupStep(mode){
         else{gm.textContent='הקבוצה לא נמצאה או שהסיסמה שגויה. אם הסיסמה נכונה, אשרו הקמה מחדש.';resetNet();return;}
       }
     }
+    /* יצירת קבוצה: שרת ציבורי איטי שלא מסר את ההודעה השמורה תוך 2.3 שניות גרם לכך ש"יצירה" בשם וסיסמה של קבוצה קיימת פרסמה הגדרות חדשות עם עידן חדש וחיסלה את ההתקדמות של כל החברים. לפני שמכריזים שהקבוצה לא קיימת ממתינים עוד קצת */
+    if(mode==='new'&&!cfg.gname&&!waitedNew&&netOK){waitedNew=true;gm.textContent='בודק שהקבוצה עוד לא קיימת…';setTimeout(function(){if(P===newP&&gsId===window.__gsN&&!started)ready();},4500);return;}
     lsSet('bi_'+gkey,bi%BROKERS.length);homeBi=bi%BROKERS.length;
     if(mode==='new'){
       if(cfg.gname){gm.textContent='כבר קיימת קבוצה כזו. עברו ל"הצטרפות לקבוצה".';resetNet();return;}
