@@ -353,6 +353,41 @@ async def main():
             feO=await E(B,"CASTLE.feats")
             for f in ['attic:mgo:attic_hall','attic:mgo:attic_main','attic:mgo:attic_loft','attic:mgo:attic_roof','attic:main-oil-lantern','attic:hall-cat-eyes','attic:loft-feathers','attic:roof-bat','garden:court-fireflies','garden:veg-sparrow','garden:stable-swallows']:
                 check('אגפים (חוץ): feat '+f,f in feO,len(feO))
+
+            # ---- ריצה 5: קרקע (תפקידים)
+            fe5=await E(B,"CASTLE.feats")
+            for f in ['hall-cat','hall-donuts','studio-onair','garage-worklamp','archive-owl','tower-banner','pool-duck','exit-coatrack','roles-creak','roles-announce']:
+                check('קרקע ר5: feat '+f,'r5:ground:'+f in fe5,len(fe5))
+            for k in ['roles_tk_creak','roles_host_announce']:
+                check('קרקע ר5: feat '+k,await E(B,f"!!CASTLE.feat['{k}']"))
+            for it in ['r5Cat','r5Donuts','r5OnAir','r5WorkLamp','r5Owl','r5Banner','r5Duck0','r5Duck1','r5Coat0','r5Coat1']:
+                check('קרקע ר5: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            check('קרקע ר5: הוקי evh creak/hann',await E(B,"typeof CASTLE.evh.creak==='function'&&typeof CASTLE.evh.hann==='function'"))
+            myt=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot='b' if myt=='r' else 'r'
+            check('קרקע ר5: חריקה מקבוצה יריבה לא זורקת',await E(B,f"(function(){{try{{CASTLE.evh.creak({{t:'{ot}',r:3}});CASTLE.evh.creak({{t:'{myt}',r:3}});return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"__dbg.forceTr()");await E(B,"window.__dbg.tkReset();document.getElementById('tkb').click()")
+            check('קרקע ר5: כפתור חריקה מזויפת במתייוון',await E(B,"!!document.getElementById('tkRoles5')&&document.querySelectorAll('#tkRoles5 button').length==1"))
+            await E(B,"document.querySelectorAll('#tkRoles5 button')[0].click()")
+            check('קרקע ר5: חריקה נצרכה (נשארו 1)',await E(B,"CASTLE.me.tk.creak")==1)
+            await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            await E(A,"document.getElementById('bHost').click()")
+            check('קרקע ר5: הכרזה מהירה של המארח בממשק',await E(A,"!!document.getElementById('hostRoles5')"))
+            await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            await E(B,"CASTLE.evh.hann({k:1})")
+            check('קרקע ר5: הכרזת מארח מציגה באנר',await E(B,"(document.getElementById('annBanner')||{textContent:''}).textContent.indexOf('סופגניות')>=0"))
+            # ---- ריצה 5 (בנאי שעתי): פריטים, feats ומשחקי חדר חדשים
+            fe5a=await E(B,"CASTLE.feats")
+            check('ריצה 5: כל סמני ה-feat החדשים רשומים',all(x in fe5a for x in ['r5:basement:game-socks', 'r5:basement:game-valves', 'r5:basement:game-slide', 'r5:basement:game-barrels', 'r5:basement:spider', 'r5:basement:gauge', 'r5:basement:basket', 'r5:basement:coins', 'r5:basement:garland', 'r5:basement:crystal', 'r5:basement:mousehole', 'r5:floor2:game:f2_hall', 'r5:floor2:master:musicbox', 'r5:floor2:bath:bucket', 'r5:floor2:work:spinningwheel', 'r5:floor2:music:drum', 'r5:floor2:games:bigdreidel', 'r5:floor2:balc:windchime', 'r5:floor2:lib:perchowl', 'r5:floor2:nurs:train', 'r5:floor2:hall:mouse', 'r5:attic:hall-clock', 'r5:attic:stairs-lantern', 'r5:attic:main-chandelier', 'r5:attic:store-parrot', 'r5:attic:genizah-pages', 'r5:attic:obs-moondial', 'r5:attic:loft-owl', 'r5:attic:roof-bat', 'r5:attic:roof-flowers', 'r5:attic:stairs-lamps-game', 'r5:garden:green-growth-game', 'r5:garden:stable-feeding-game', 'r5:garden:pond-duck-count-game', 'r5:garden:court-birdbath', 'r5:garden:rose-butterfly', 'r5:garden:veg-rabbit', 'r5:garden:pond-frog', 'r5:garden:green-cactus', 'r5:garden:orchard-lizard']),[x for x in ['r5:basement:game-socks', 'r5:basement:game-valves', 'r5:basement:game-slide', 'r5:basement:game-barrels', 'r5:basement:spider', 'r5:basement:gauge', 'r5:basement:basket', 'r5:basement:coins', 'r5:basement:garland', 'r5:basement:crystal', 'r5:basement:mousehole', 'r5:floor2:game:f2_hall', 'r5:floor2:master:musicbox', 'r5:floor2:bath:bucket', 'r5:floor2:work:spinningwheel', 'r5:floor2:music:drum', 'r5:floor2:games:bigdreidel', 'r5:floor2:balc:windchime', 'r5:floor2:lib:perchowl', 'r5:floor2:nurs:train', 'r5:floor2:hall:mouse', 'r5:attic:hall-clock', 'r5:attic:stairs-lantern', 'r5:attic:main-chandelier', 'r5:attic:store-parrot', 'r5:attic:genizah-pages', 'r5:attic:obs-moondial', 'r5:attic:loft-owl', 'r5:attic:roof-bat', 'r5:attic:roof-flowers', 'r5:attic:stairs-lamps-game', 'r5:garden:green-growth-game', 'r5:garden:stable-feeding-game', 'r5:garden:pond-duck-count-game', 'r5:garden:court-birdbath', 'r5:garden:rose-butterfly', 'r5:garden:veg-rabbit', 'r5:garden:pond-frog', 'r5:garden:green-cactus', 'r5:garden:orchard-lizard'] if x not in fe5a])
+            for it in ['bcoins', 'bgauge', 'bspider', 'bbasket', 'bgarland', 'bcrystal', 'bmousehole', 'f2musicbox', 'f2bubbles', 'f2spinwheel', 'f2drum', 'f2bigdreidel', 'f2windchime', 'f2perchowl', 'f2train', 'r5_clock', 'r5_lantern', 'r5_chandelier', 'r5_parrot', 'r5_pages', 'r5_moondial', 'r5_owl', 'r5_bat', 'r5_flowers', 'r5_bird', 'r5_butterfly', 'r5_rabbit', 'r5_frog', 'r5_cactus', 'r5_lizard']:
+                check('ריצה 5: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            for gid in ['b_laundry', 'b_boiler', 'b_vault', 'b_cellar', 'f2_hall', 'attic_stairs', 'g_green', 'g_stable', 'g_pond']:
+                check(f'ריצה 5: משחק {gid} נרשם',await E(B,f"typeof CASTLE.roomGames['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t5_{gid}';document.body.appendChild(b);window.__w5_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w5_{gid}=w||'ok';}});return 1;}})()")
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t5_{gid}'))")
+                try:await B.wait_for_function(f"window.__w5_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 5: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w5_{gid}")!=None)
+                await E(B,f"document.getElementById('t5_{gid}').remove()")
             # ---- ריצה 2026-12-08 ד: קומת הקרקע, תפקידים
             ft4=await E(B,"CASTLE.feat")
             for k in ['ground_aquarium','ground_coinbox','roles_tk_sight','roles_tk_fog','roles_host_countdown','roles_host_gather']:
