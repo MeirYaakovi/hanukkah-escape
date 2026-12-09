@@ -490,6 +490,26 @@ async def main():
                 await E(B,f"document.getElementById('t20_{gid}').remove()")
             await E(B,"CASTLE.r8force=false")
             check('ריצה 20: יכולות מתייוון/מארח (עכברים, מצפן)',await E(B,"typeof CASTLE.roles15g==='object'&&typeof CASTLE.roles15g.sendMice==='function'&&typeof CASTLE.roles15g.sendCompass==='function'"))
+            # ---- ריצה 21: 44 שדרוגים חדשים (wing_r21_*.js)
+            fe21=await E(B,"CASTLE.feats.filter(function(x){return x.indexOf('r21:')===0;})")
+            for pre,n in [('basement',7),('floor2',7),('attic',7),('garden',7),('ground',10),('roles',6)]:
+                c21=len([x for x in fe21 if x.startswith('r21:'+pre+':')])
+                check('ריצה 21: '+pre+' feats >= '+str(n),c21>=n,c21)
+            its21="r21a_lava r21a_canary r21a_carousel r21a_washer r21a_crystal r21f_lava r21f_steam r21f_bubbles r21f_cuckoo r21f_jack r21t_lens r21t_crystal r21t_windbird r21t_kettle r21t_parochet r21g_frog r21g_hedgehog r21g_mushrooms r21g_chimes r21g_goat r21d_gelt r21d_disco r21d_cattire r21d_bookstack r21d_bat r21d_fish r21d_chime".split()
+            for it in its21:
+                check('ריצה 21: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r8force=true")
+            for gid in ['basement_hall','b_vault','f2_lib','f2_music','attic_hall','attic_obs','g_pond','g_green','hall','studio','tower']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t21_{gid}';document.body.appendChild(b);window.__w21_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w21_{gid}=w||'ok';}});return 1;}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t21_{gid}'))")
+                try:await B.wait_for_function(f"window.__w21_{gid}!==null",timeout=20000)
+                except Exception:pass
+                check(f'ריצה 21: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w21_{gid}")!=None)
+                await E(B,f"document.getElementById('t21_{gid}').remove()")
+            await E(B,"CASTLE.r8force=false")
+            check('ריצה 21: יכולות מתייוון/מארח',await E(B,"typeof CASTLE.roles21==='object'&&['sendShade','sendWhisper','sendGong','sendStar'].every(function(k){return typeof CASTLE.roles21[k]==='function';})"))
+            check('ריצה 21: הוקי evh',await E(B,"['r21shade','r21whisp','r21gong','r21star'].every(function(k){return typeof CASTLE.evh[k]==='function';})"))
             # ---- ריצה 5: קרקע (תפקידים)
             fe5=await E(B,"CASTLE.feats")
             for f in ['hall-cat','hall-donuts','studio-onair','garage-worklamp','archive-owl','tower-banner','pool-duck','exit-coatrack','roles-creak','roles-announce']:
