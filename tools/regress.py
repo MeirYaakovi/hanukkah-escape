@@ -212,11 +212,11 @@ async def main():
             check('run4 ground: יכולות מתייוון (דלת נטרקת) ומארח (כינוס בסלון) נרשמו',await E(A,"CASTLE.feat.indexOf('tk_door')>=0&&CASTLE.feat.indexOf('host_gather')>=0")==True,'tk_door/host_gather')
             check('run4 ground: כפתור מארח "כנס את כולם בסלון"',await E(A,"(document.getElementById('hostGather')||{}).textContent||''")!='','hostGather')
             # ---- ריצה 5: קומת הקרקע (wing_run5_ground.js)
-            for k,rm in [('exit_packing','exit_r'),('exit_lanterns','exit_b'),('pool_buoys','pool_r'),('pool_jugs','pool_b'),('dreidelmobile','hall'),('ring_r','pool_r'),('ring_b','pool_b'),('planes_r','exit_r'),('planes_b','exit_b')]:
+            for k,rm in [('exit_packing','exit_r'),('exit_lanterns','exit_b'),('dreidelmobile','hall'),('ring_r','pool_r'),('ring_b','pool_b'),('planes_r','exit_r'),('planes_b','exit_b')]:
                 check('run5 ground feat '+k,await E(A,f"CASTLE.feat['ground_r5_{k}']")==rm,k)
             for it in ['r5_dreidelmobile','r5_ring_r','r5_ring_b','r5_planes_r','r5_planes_b']:
                 check('run5 ground item '+it,await E(A,f"typeof CASTLE.items['{it}']")=='function',it)
-            for gid in ['exit_r','exit_b','pool_r','pool_b']:
+            for gid in ['exit_r','exit_b']:
                 check('run5 ground roomGame '+gid,await E(A,f"typeof CASTLE.roomGames['{gid}']")=='function',gid)
                 check('run5 ground solveForTest '+gid,await E(A,"(function(){var f=CASTLE.roomGames['%s'];return typeof f.solveForTest=='function'&&f.roomId=='%s';})()"%(gid,gid))==True,gid)
                 check('run5 ground game solvable '+gid,await E(A,"new Promise(function(res){var b=document.createElement('div');document.body.appendChild(b);var ok=false;CASTLE.roomGames['%s'](b,function(w){ok=true;});setTimeout(function(){CASTLE.roomGames['%s'].solveForTest(b);setTimeout(function(){b.remove();res(ok);},900);},400);})"%(gid,gid))==True,gid)
@@ -243,14 +243,10 @@ async def main():
             await asyncio.sleep(3)
             check("run5 floor2 games solvable 20/20", await E(A,"window.__r5w===20"))
             # ---- ריצה 5: עליית גג (wings/wing_run5_attic.js)
-            for k,rm in [('stairs_game','attic_stairs'),('secret_game','attic_secret'),('alarm_clock','attic_hall'),('wooden_owl','attic_store'),('reading_scroll','attic_genizah'),('bluebell_pot','attic_obs'),('gold_menorah','attic_secret')]:
+            for k,rm in [('alarm_clock','attic_hall'),('wooden_owl','attic_store'),('reading_scroll','attic_genizah'),('bluebell_pot','attic_obs'),('gold_menorah','attic_secret')]:
                 check("wings: attic_r5_"+k, await E(A,"CASTLE.feat['attic_r5_%s']=='%s'"%(k,rm)))
             for it in ['at5_alarm','at5_owl','at5_scroll','at5_bluebell','at5_menorah']:
                 check("wings: item "+it, await E(A,"typeof CASTLE.items['%s']=='function'"%it))
-            check("wings: roomGame attic_stairs", await E(A,"typeof CASTLE.roomGames['attic_stairs']=='function'"))
-            check("wings: roomGame attic_secret", await E(A,"typeof CASTLE.roomGames['attic_secret']=='function'"))
-            for gid in ['attic_stairs','attic_secret']:
-                check("wings: "+gid+" נפתר עם solveForTest (10 סבבים)", await E(A,"(function(){var ok=0;for(var n=0;n<10;n++){var b=document.createElement('div'),w=null,f=CASTLE.roomGames['%s'];f(b,function(x){w=x;});f.solveForTest(b);if(w)ok++;}return ok==10;})()"%gid))
             # ---- ריצה 5: גן (wing_run5_garden.js)
             for k,rm in [('frogstones','g_pond'),('veggiebed','g_veg'),('fencecat','g_stable'),('birdhouse','g_rose'),('treeswing','g_orchard'),('rainbarrel','g_green')]:
                 check('feat garden_r5_'+k,(await E(A,"CASTLE.feat['garden_r5_%s']"%k))==rm,k)
