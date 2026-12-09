@@ -773,6 +773,17 @@ async def main():
         await E(A,"document.getElementById('bEmo').click()");await A.wait_for_timeout(100)
         await A.tap('#bChat');await A.wait_for_timeout(300)
         check('UI: פתיחת חלון סוגרת את פאנל האימוג׳י ומנקה את מצב הכפתור',not await E(A,"document.getElementById('emotes').classList.contains('open')||document.getElementById('bEmo').classList.contains('on')"))
+        # ---- ציד #4 סבב 11: עמודת הכפתורים בנוף (780x390) ובמסך קצר לא חופפת לג׳ויסטיק וכל כפתור ניתן להקשה
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+        for _vw,_vh in ((780,390),(320,568)):
+            await A.set_viewport_size({'width':_vw,'height':_vh});await A.wait_for_timeout(300)
+            _ov=await E(A,"(function(){var o=[],bs=[].slice.call(document.querySelectorAll('#right .ib')).filter(function(b){return getComputedStyle(b).display!=='none';}),js=['joyL','joyR'].map(function(i){return document.getElementById(i).getBoundingClientRect();});bs.forEach(function(b){var r=b.getBoundingClientRect();if(r.bottom>innerHeight||r.left<0)o.push(b.id+' out');js.forEach(function(j){if(Math.min(r.right,j.right)-Math.max(r.left,j.left)>2&&Math.min(r.bottom,j.bottom)-Math.max(r.top,j.top)>2)o.push(b.id+' joy');});});return o;})()")
+            check('UI: עמודת הכפתורים ב-%dx%d לא חופפת לג׳ויסטיק ולא יוצאת מהמסך'%(_vw,_vh),_ov==[],_ov)
+        await A.set_viewport_size({'width':780,'height':390});await A.wait_for_timeout(300)
+        _top=await E(A,"(function(){var b=document.getElementById('bHow').getBoundingClientRect(),e=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return e&&e.id;})()")
+        await E(A,"document.getElementById('bHow').click()");await A.wait_for_timeout(200)
+        check('UI: ב-780x390 כפתור "איך משחקים" לא מוסתר ופותח את החלון',_top=='bHow' and await E(A,"document.getElementById('howto').classList.contains('open')"),_top)
+        await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))");await A.set_viewport_size({'width':390,'height':780})
         check('אין שגיאות JS',len(errs)==0,errs)
         check('אין אזהרות קונסול (למשל אטלס מלא: שלט שנעלם)',len(warns)==0,sorted(set(warns))[:6])

@@ -33,7 +33,8 @@ input{font:inherit}
 .cd.on{background:#ffd27a;box-shadow:0 0 12px 3px rgba(255,170,60,.8)}
 .pill{font-size:13px;background:rgba(10,8,20,.6);padding:4px 11px;border-radius:12px}
 #left{position:absolute;top:96px;left:8px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
-#right{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#right{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;flex-wrap:wrap-reverse;align-content:flex-start;max-height:calc(100% - 156px);gap:6px;align-items:flex-end}
+@media(max-height:520px){#right{gap:4px}#right .ib{min-height:30px;padding:3px 8px;font-size:12px}}
 .nd{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;box-shadow:0 0 6px #ff3b30;margin-inline-start:5px;vertical-align:middle}
 .ib{pointer-events:auto;background:rgba(10,8,20,.65);border:1px solid rgba(255,179,71,.4);border-radius:12px;padding:6px 10px;font-size:13px;min-height:32px}
 #bSnd{min-width:44px}
