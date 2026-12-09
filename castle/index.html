@@ -1315,7 +1315,7 @@ mkExitRoom(ridx('exit_b'),0x1f4fa8,0x3b82f6,'יציאת הכחולים',[{side:'
     [[-0.22,-0.22],[0.22,-0.22],[-0.22,0.22],[0.22,0.22]].forEach(function(p){box(0.05,0.42,0.05,mat(0x1a1a20,.5),cx+dx+p[0],0.29,cz+2.2+p[1]);});
   });
   var t=canvasTex(512,170,function(c,w,h){c.fillStyle='#220808';c.fillRect(0,0,w,h);c.strokeStyle='#ff3a3a';c.lineWidth=8;c.strokeRect(6,6,w-12,h-12);c.fillStyle='#ff3a3a';c.font='bold 90px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.shadowColor='#ff3a3a';c.shadowBlur=24;c.fillText('ON AIR',w/2,h/2);});
-  var sg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.8),new THREE.MeshBasicMaterial({map:t}));sg.position.set(cx,2.5,cz+3.26);sg.rotation.y=Math.PI;scene.add(sg);
+  var sg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.8),new THREE.MeshBasicMaterial({map:t}));sg.position.set(cx,2.5,cz+3.18);sg.rotation.y=Math.PI;scene.add(sg);
   /* מצלמה על חצובה, פונה דרומה אל הכיסאות */
   box(0.5,0.3,0.8,mat(0x1c1c22,.5,.3),cx,1.3,cz-0.6);var lens=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.14,0.3,16),mat(0x0a0a10,.3,.5));lens.rotation.x=Math.PI/2;lens.position.set(cx,1.3,cz-0.05);scene.add(lens);
   [[-0.3,-0.25],[0.3,-0.25],[0,0.35]].forEach(function(p){var l=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,1.3,8),mat(0x2a2a32,.5,.6));l.position.set(cx+p[0]*0.8,0.65,cz-0.6+p[1]);l.rotation.z=-p[0]*0.3;l.rotation.x=p[1]*0.2;scene.add(l);});
@@ -1329,7 +1329,7 @@ mkExitRoom(ridx('exit_b'),0x1f4fa8,0x3b82f6,'יציאת הכחולים',[{side:'
   DECOYS.push({p:[0,0,0],m:['לוח קלאקטה: "סצנה 7 · טייק 3 · במאי: אל תגעו". 🎬','הלוח נראה חשוב. מישהו כתב ליד: "המספרים לכספת, לא לשכוח!"']});
   var ckh=mkHit('decoy',cx+2.5,0.8,cz-1.4,0.7);ckh.userData.di=DECOYS.length-1;
   var mt=canvasTex(256,144,function(c,w,h){c.fillStyle='#08121c';c.fillRect(0,0,w,h);c.fillStyle='#3ad0ff';c.font='bold 38px Arial, sans-serif';c.textAlign='center';c.fillText('● LIVE',w/2,56);c.fillStyle='#9ad';c.font='20px Arial, sans-serif';c.fillText('הפך האחרון · שידור חי',w/2,100);});
-  var mon=new THREE.Mesh(new THREE.PlaneGeometry(0.8,0.45),new THREE.MeshBasicMaterial({map:mt}));mon.position.set(cx+3.0,1.6,cz+3.3);mon.rotation.y=Math.PI;scene.add(mon);
+  var mon=new THREE.Mesh(new THREE.PlaneGeometry(0.8,0.45),new THREE.MeshBasicMaterial({map:mt}));mon.position.set(cx+3.0,1.6,cz+3.22);mon.rotation.y=Math.PI;scene.add(mon);
   /* צוות ההפקה: צלם ובמאי */
   var cam=person(0x2a2a30,0x1a1a22,0xe0b48c,0x1a1208,function(K,o){ell(K,0.06,0.04,0.1,0x111,0.0,1.3,0.0,.4);o.armL.rotation.x=-1.3;o.armR.rotation.x=-1.3;ell(K,0.11,0.06,0.11,0x1a1a22,0,1.37,0.0);});
   cam.g.position.set(cx+0.45,0,cz-1.35);cam.g.rotation.y=0;

@@ -44,13 +44,13 @@ try{var st=R.studio,og=grp(st.cx+3.5,0,st.cz,-PI/2),onm=new T.MeshBasicMaterial(
   F('studio-onair');}catch(e){ERR('onair',e);}
 
 /* 4. מוסך: מנורת עבודה תלויה מהתקרה, מתנדנדת, לחיצה מנדנדת חזק */
-try{var ga=R.garage,lg=grp(ga.cx+.2,3.2,ga.cz-2.6,0),sw=0,swt=-9;
+try{var ga=R.garage,lg=grp(ga.cx+1.3,3.2,ga.cz-2.6,0),sw=0,swt=-9;
   var pend=new T.Group();lg.add(pend);
   cy(pend,.012,1.1,M(0x222222,.5),0,-.55,0);
   var shade=new T.Mesh(new T.ConeGeometry(.2,.18,12,1,true),new T.MeshStandardMaterial({color:0xd9b13a,roughness:.5,side:T.DoubleSide}));shade.position.y=-1.15;pend.add(shade);
   sp(pend,.06,.06,.06,MB(0xfff2b0),0,-1.2,0);
   A.push(function(t){var j=t-swt,amp=.05+(j>=0&&j<5?(1-j/5)*.45:0);pend.rotation.z=Math.sin(t*2.1)*amp;});
-  hit('r5WorkLamp',ga.cx+.2,2.1,ga.cz-2.6,.6,function(){swt=NOW;C.sfx('pick');tone(200,120,.3,'sine',.07);C.toast('💡 מנורת העבודה מתנדנדת וצללים רצים על הקיר. המכונאי: "סגרתי אותה בבוקר, אני נשבע."');});
+  hit('r5WorkLamp',ga.cx+1.3,2.1,ga.cz-2.6,.6,function(){swt=NOW;C.sfx('pick');tone(200,120,.3,'sine',.07);C.toast('💡 מנורת העבודה מתנדנדת וצללים רצים על הקיר. המכונאי: "סגרתי אותה בבוקר, אני נשבע."');});
   F('garage-worklamp');}catch(e){ERR('worklamp',e);}
 
 /* 5. ארכיון: ינשוף על ארגז ספרים, מסובב ראש, לחיצה משמיעה הו-הו */
