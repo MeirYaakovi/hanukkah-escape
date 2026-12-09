@@ -211,6 +211,65 @@ async def main():
                 check('run4 ground roomGame '+gid,await E(A,f"typeof CASTLE.roomGames['{gid}']")=='function',gid)
             check('run4 ground: יכולות מתייוון (דלת נטרקת) ומארח (כינוס בסלון) נרשמו',await E(A,"CASTLE.feat.indexOf('tk_door')>=0&&CASTLE.feat.indexOf('host_gather')>=0")==True,'tk_door/host_gather')
             check('run4 ground: כפתור מארח "כנס את כולם בסלון"',await E(A,"(document.getElementById('hostGather')||{}).textContent||''")!='','hostGather')
+            # ---- ריצה 5: קומת הקרקע (wing_run5_ground.js)
+            for k,rm in [('exit_packing','exit_r'),('exit_lanterns','exit_b'),('pool_buoys','pool_r'),('pool_jugs','pool_b'),('dreidelmobile','hall'),('ring_r','pool_r'),('ring_b','pool_b'),('planes_r','exit_r'),('planes_b','exit_b')]:
+                check('run5 ground feat '+k,await E(A,f"CASTLE.feat['ground_r5_{k}']")==rm,k)
+            for it in ['r5_dreidelmobile','r5_ring_r','r5_ring_b','r5_planes_r','r5_planes_b']:
+                check('run5 ground item '+it,await E(A,f"typeof CASTLE.items['{it}']")=='function',it)
+            for gid in ['exit_r','exit_b','pool_r','pool_b']:
+                check('run5 ground roomGame '+gid,await E(A,f"typeof CASTLE.roomGames['{gid}']")=='function',gid)
+                check('run5 ground solveForTest '+gid,await E(A,"(function(){var f=CASTLE.roomGames['%s'];return typeof f.solveForTest=='function'&&f.roomId=='%s';})()"%(gid,gid))==True,gid)
+                check('run5 ground game solvable '+gid,await E(A,"new Promise(function(res){var b=document.createElement('div');document.body.appendChild(b);var ok=false;CASTLE.roomGames['%s'](b,function(w){ok=true;});setTimeout(function(){CASTLE.roomGames['%s'].solveForTest(b);setTimeout(function(){b.remove();res(ok);},900);},400);})"%(gid,gid))==True,gid)
+            # ---- ריצה 5: מרתף (wing_run5_basement.js)
+            for k,rm in [('ironboard','b_laundry'),('portrait','b_vault'),('teastool','b_boiler'),('garland','b_storage'),('candelabra','b_cellar'),('windchime','basement_hall')]:
+                check('run5 basement feat '+k,await E(A,f"CASTLE.feat['basement_r5_{k}']")==rm,k)
+            for it in ['b5_ironboard','b5_portrait','b5_tea','b5_garland','b5_candelabra','b5_chime']:
+                check('run5 basement item '+it,await E(A,f"typeof CASTLE.items['{it}']")=='function',it)
+            for gk in ['ferry','chests']:
+                check('run5 basement bonus game '+gk+' solvable',await E(A,"(function(){var g=CASTLE.b5games['%s'];if(!g)return false;g.open();g.solveForTest();return g.wonFlag===true;})()"%gk)==True,gk)
+            check("run5 floor2 feat f2_r5_hall_lights", await E(A,"CASTLE.feat['f2_r5_hall_lights']==='f2_hall'"))
+            check("run5 floor2 feat f2_r5_bath_jugs", await E(A,"CASTLE.feat['f2_r5_bath_jugs']==='f2_bath'"))
+            check("run5 floor2 feat f2_r5_hall_clock", await E(A,"CASTLE.feat['f2_r5_hall_clock']==='f2_hall'"))
+            check("run5 floor2 feat f2_r5_bath_towel_warmer", await E(A,"CASTLE.feat['f2_r5_bath_towel_warmer']==='f2_bath'"))
+            check("run5 floor2 feat f2_r5_music_metronome", await E(A,"CASTLE.feat['f2_r5_music_metronome']==='f2_music'"))
+            check("run5 floor2 feat f2_r5_lib_owl", await E(A,"CASTLE.feat['f2_r5_lib_owl']==='f2_lib'"))
+            check("run5 floor2 item f2r5clock", await E(A,"typeof CASTLE.items['f2r5clock']==='function'"))
+            check("run5 floor2 item f2r5towel", await E(A,"typeof CASTLE.items['f2r5towel']==='function'"))
+            check("run5 floor2 item f2r5metro", await E(A,"typeof CASTLE.items['f2r5metro']==='function'"))
+            check("run5 floor2 item f2r5owl", await E(A,"typeof CASTLE.items['f2r5owl']==='function'"))
+            check("run5 floor2 game f2_hall", await E(A,"typeof CASTLE.roomGames['f2_hall']==='function'&&typeof CASTLE.roomGames['f2_hall'].solveForTest==='function'"))
+            check("run5 floor2 game f2_bath", await E(A,"typeof CASTLE.roomGames['f2_bath']==='function'&&typeof CASTLE.roomGames['f2_bath'].solveForTest==='function'"))
+            check("run5 floor2 games solvable", await E(A,"(function(){window.__r5w=0;['f2_hall','f2_bath'].forEach(function(id){for(var i=0;i<10;i++){var b=document.createElement('div');CASTLE.roomGames[id](b,function(){window.__r5w++;});CASTLE.roomGames[id].solveForTest(b);}});return 1})()"))
+            await asyncio.sleep(3)
+            check("run5 floor2 games solvable 20/20", await E(A,"window.__r5w===20"))
+            # ---- ריצה 5: עליית גג (wings/wing_run5_attic.js)
+            for k,rm in [('stairs_game','attic_stairs'),('secret_game','attic_secret'),('alarm_clock','attic_hall'),('wooden_owl','attic_store'),('reading_scroll','attic_genizah'),('bluebell_pot','attic_obs'),('gold_menorah','attic_secret')]:
+                check("wings: attic_r5_"+k, await E(A,"CASTLE.feat['attic_r5_%s']=='%s'"%(k,rm)))
+            for it in ['at5_alarm','at5_owl','at5_scroll','at5_bluebell','at5_menorah']:
+                check("wings: item "+it, await E(A,"typeof CASTLE.items['%s']=='function'"%it))
+            check("wings: roomGame attic_stairs", await E(A,"typeof CASTLE.roomGames['attic_stairs']=='function'"))
+            check("wings: roomGame attic_secret", await E(A,"typeof CASTLE.roomGames['attic_secret']=='function'"))
+            for gid in ['attic_stairs','attic_secret']:
+                check("wings: "+gid+" נפתר עם solveForTest (10 סבבים)", await E(A,"(function(){var ok=0;for(var n=0;n<10;n++){var b=document.createElement('div'),w=null,f=CASTLE.roomGames['%s'];f(b,function(x){w=x;});f.solveForTest(b);if(w)ok++;}return ok==10;})()"%gid))
+            # ---- ריצה 5: גן (wing_run5_garden.js)
+            for k,rm in [('frogstones','g_pond'),('veggiebed','g_veg'),('fencecat','g_stable'),('birdhouse','g_rose'),('treeswing','g_orchard'),('rainbarrel','g_green')]:
+                check('feat garden_r5_'+k,(await E(A,"CASTLE.feat['garden_r5_%s']"%k))==rm,k)
+            for it in ['g5_frogs','g5_veg','g5_cat','g5_birdhouse','g5_swing','g5_barrel']:
+                check('item '+it,(await E(A,"typeof CASTLE.items['%s']"%it))=='function',it)
+            check('ריצה 5 גן: צפרדעים על האבנים נפתר',await E(A,"CASTLE.r5garden.frogsSolve()")==True)
+            check('ריצה 5 גן: ערוגת שלושת הירקות נפתרה',await E(A,"CASTLE.r5garden.vegSolve()")==True)
+            check('ריצה 5 גן: 6 סמני run5:garden-*',await E(A,"(CASTLE.feats||[]).filter(function(x){return /^run5:garden-/.test(x)}).length")==6)
+            # ---- ריצה 5: יכולות מתייוון/מארח ואווירה (wing_run5_roles.js)
+            for k in ['tk_noise','tk_rumor','host_bonushint','host_freeze','amb_clock','amb_wind']:
+                check('run5 roles feat '+k,await E(A,f"CASTLE.feat['roles_r5_{k}']")=='ui',k)
+            check('run5 roles: feats רשומים (6)',await E(A,"CASTLE.feats.filter(function(x){return x.indexOf('run5:roles-')==0;}).length")==6,'feats')
+            for fn in ['sendNoise','sendRumor','sendBonusHint','sendFreeze','chime','wind']:
+                check('run5 roles api '+fn,await E(A,f"typeof CASTLE.roles5['{fn}']")=='function',fn)
+            for h in ['r5noise','r5rumor','r5hint','r5freeze']:
+                check('run5 roles evh '+h,await E(A,f"typeof CASTLE.evh['{h}']")=='function',h)
+            check('run5 roles: צלצול שעון מנגן 3 פעמים',await E(A,"CASTLE.roles5.chime(3)")==3,'chime')
+            check('run5 roles: רמז בונוס מחזיר טקסט',await E(A,"CASTLE.roles5.sendBonusHint(0).length>5")==True,'bonushint')
+            check('run5 roles: חגיגת הקפאה',await E(A,"CASTLE.roles5.sendFreeze()")==True,'freeze')
         check('מתייוון לא מוגרל כשאין 3 שחקנים בכל קבוצה',(await E(A,"__dbg.cfgTh()"))==False)
         # ---- שקיפות אובייקטים
         gl=await E(A,"__dbg.ghostInfo()");check('יש אובייקטים שיכולים להפוך שקופים',gl>20,gl)
