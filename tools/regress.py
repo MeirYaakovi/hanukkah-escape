@@ -563,6 +563,22 @@ async def main():
             for it in ['b14_keys', 'b14_grapes', 'b14_fan', 'b14_donuts', 'b14_tub', 'b14_ingots', 'b14_candle', 'f14_bust', 'f14_cat', 'f14_balloons', 'f14_chimes', 'f14_gong', 'f14_dominoes', 'f14_scale', 'a14_umbrella', 'a14_gelt', 'a14_birdbath', 'a14_orrery', 'a14_easel', 'a14_bookstack', 'a14_clothesline', 'g14_birdbath', 'g14_turtle', 'g14_watercan', 'g14_crow', 'g14_owl', 'g14_gnome', 'g14_apples', 'h14_cocoa', 'h14_books', 'h14_worklamp', 'h14_onair', 'h14_bell', 'h14_lifering']:
                 check('ריצה 14: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
             check('ריצה 14: הוקי evh ותפקידים',await E(B,"['r14mouse','r14balloons','r14fact'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendMouse','sendBalloons','sendFact'].every(function(f){return typeof CASTLE.roles14[f]=='function'})"))
+            # ---- ריצה 15 (בנאי שעתי): 35 שדרוגים
+            for f in ['basement_r15_spider', 'basement_r15_drip', 'basement_r15_shelf', 'basement_r15_socks', 'basement_r15_cam', 'basement_r15_game_barrels', 'basement_r15_game_sealpairs', 'floor2_r15_moth', 'floor2_r15_roses', 'floor2_r15_dollhouse', 'floor2_r15_dart', 'floor2_r15_metronome', 'floor2_r15_game_booksort', 'floor2_r15_game_missingstar', 'attic_r15_lantern', 'attic_r15_musicbox', 'attic_r15_owl', 'attic_r15_scroll', 'attic_r15_starball', 'attic_r15_game_lamps', 'attic_r15_game_crates', 'garden_r15_butterflies', 'garden_r15_paperboat', 'garden_r15_birdhouse', 'garden_r15_tireswing', 'garden_r15_sunflowers', 'garden_r15_game_pots', 'garden_r15_game_bells', 'ground_r15_game_alefbet', 'ground_r15_hall_aquarium', 'ground_r15_garage_bike', 'ground_r15_tower_brazier', 'ground_r15_exit_r_clock', 'roles_r15_tk_invert', 'roles_r15_host_fanfare']:
+                check('ריצה 15: feat '+f,await E(B,f"!!CASTLE.feat['{f}']"))
+            for it in ['b15_spider', 'b15_drip', 'b15_shelf', 'b15_socks', 'b15_cam', 'f15_moth', 'f15_roses', 'f15_dollhouse', 'f15_dart', 'f15_metronome', 'a15_lantern', 'a15_musicbox', 'a15_owl', 'a15_scroll', 'a15_starball', 'g15_butterflies', 'g15_paperboat', 'g15_birdhouse', 'g15_tireswing', 'g15_sunflowers', 'r15_aquarium', 'r15_bike', 'r15_brazier', 'r15_wallclock']:
+                check('ריצה 15: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r15force=true")
+            for gid in ['b_cellar', 'b_secret', 'f2_lib', 'f2_balc', 'attic_secret', 'attic_store', 'g_green', 'g_stable', 'archive']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t15_{gid}';document.body.appendChild(b);window.__w15_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w15_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t15_{gid}'))")
+                try:await B.wait_for_function(f"window.__w15_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 15: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w15_{gid}")!=None)
+                await E(B,f"document.getElementById('t15_{gid}').remove()")
+            await E(B,"CASTLE.r15force=false")
+            check('ריצה 15: הוקי evh ותפקידים',await E(B,"['r15invert','r15fanfare'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendInvert','sendFanfare'].every(function(f){return typeof CASTLE.roles15[f]=='function'})"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
             myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
             check('ריצה 6: נר כבה/מנגינה לא זורקים',await E(B,f"(function(){{try{{CASTLE.evh.candle6({{t:'{ot6}',r:3}});CASTLE.evh.candle6({{t:'{myt6}',r:3}});CASTLE.evh.hmusic6({{}});return true;}}catch(e){{return false;}}}})()"))
