@@ -1181,6 +1181,9 @@ async def main():
         n23=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net23.py')],capture_output=True,text=True,timeout=1800)
         n23f=[l for l in n23.stdout.splitlines() if l.startswith('FAIL')]
         check('רשת: כל בדיקות regress_net23 עברו (כלי מתייוון של אגפים בזמן ניתוק לא נצרכים; כפתורי ריצה 33 ו-35 לא מתנגשים)',n23.returncode==0 and not n23f,n23f[:6] or (n23.stdout[-300:]+n23.stderr[-300:]))
+        n24=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net24.py')],capture_output=True,text=True,timeout=1800)
+        n24f=[l for l in n24.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net24 עברו (מתייוון שהוגרל אוטומטית נשאר אותו אדם אחרי רענון שחקן, שחקן שביעי ורענון מארח)',n24.returncode==0 and not n24f,n24f[:6] or (n24.stdout[-300:]+n24.stderr[-300:]))
         u1=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_ui1.py')],capture_output=True,text=True,timeout=1800)
         u1f=[l for l in u1.stdout.splitlines() if l.startswith('FAIL')]
         check('ממשק: כל בדיקות regress_ui1 עברו (חלונות נסגרים, מפה ממורכזת, יעדי מגע, התנתקות עם אישור)',u1.returncode==0 and not u1f,u1f[:6] or (u1.stdout[-300:]+u1.stderr[-300:]))

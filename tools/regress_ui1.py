@@ -94,7 +94,7 @@ async def main():
             await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             # משחקי חדר: אף משחק לא גולש אופקית מחוץ לכרטיס (באג: שורת המטבעות בכספת נחתכה בשני הצדדים)
             ids=await pg.evaluate("Object.keys(CASTLE.roomGames)")
-            await pg.evaluate("['r35','r34','r33','r32','r31','r30','r29','r28','r27','r26','r25','r24'].forEach(function(k){CASTLE[k+'force']=true})")
+            await pg.evaluate("['r37','r36','r35','r34','r33','r32','r31','r30','r29','r28','r27','r26','r25','r24'].forEach(function(k){CASTLE[k+'force']=true})")
             ov=[]
             for gid in ids*3:
                 await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
@@ -103,7 +103,7 @@ async def main():
                 await pg.wait_for_timeout(250)
                 o=await pg.evaluate("""()=>{var q=document.getElementById('pza').getBoundingClientRect(),o=[];document.querySelectorAll('#pza *').forEach(e=>{var r=e.getBoundingClientRect();if(r.width&&e.textContent!=='🚂'&&(r.right>q.right+1||r.left<q.left-1))o.push((e.textContent||e.tagName).slice(0,8))});return o}""")
                 if o or m:ov.append(gid+':'+str(o[:2] or m))
-            await pg.evaluate("['r35','r34','r33','r32','r31','r30','r29','r28','r27','r26','r25','r24'].forEach(function(k){CASTLE[k+'force']=false});document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            await pg.evaluate("['r37','r36','r35','r34','r33','r32','r31','r30','r29','r28','r27','r26','r25','r24'].forEach(function(k){CASTLE[k+'force']=false});document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             check('משחקי חדר: אף משחק לא גולש מחוץ למסך'+tag,not ov,ov[:5])
             check('אין שגיאות JS'+tag,not errs,errs[:2])
             await pg.context.close()
