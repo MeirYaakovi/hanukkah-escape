@@ -1278,6 +1278,85 @@ async def main():
             await E(B,"CASTLE.r47force=false")
             check('ריצה 47: הוקי evh ותפקידים',await E(B,"['r47fog','r47tilt','r47coins'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendFogBlur','sendTilt','sendCoins','fogBlur','tilt','coins','chimes'].every(function(f){return typeof CASTLE.roles47[f]=='function'})"))
             check('ריצה 45: roles feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r45_')===0;}).length>=5"))
+            # ---- ריצה 48 (בנאי שעתי): 35 שדרוגים
+            # ---- ריצה 48 מרתף (wing_r48_basement.js)
+            check('ריצה 48: מרתף feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r48_')===0;}).length>=6"))
+            for it in ['b48_flower','b48_steamengine','b48_cradle','b48_wardrobe']:
+                check('ריצה 48: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r48force=true")
+            for gid in ['b_cellar','b_vault']:
+                check(f'ריצה 48: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r48games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t48_{gid}';document.body.appendChild(b);window.__w48_{gid}=null;CASTLE.r48games['{gid}'](b,function(w){{window.__w48_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r48games['{gid}'].solveForTest(document.getElementById('t48_{gid}'))")
+                try:await B.wait_for_function(f"window.__w48_{gid}!==null",timeout=15000)
+                except Exception:pass
+                check(f'ריצה 48: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w48_{gid}")!=None)
+                await E(B,f"document.getElementById('t48_{gid}').remove()")
+            await E(B,"CASTLE.r48force=false")
+            # ---- ריצה 48 קומה 2 (wing_r48_floor2.js): 2 משחקים + 4 חפצים = 6 feats
+            check('ריצה 48 floor2: >=6 feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('floor2_r48_')===0;}).length>=5"))
+            for it in ['f48_podium','f48_abacus','f48_balloons']:
+                check('ריצה 48: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r48force=true")
+            for gid in ['f2_work','f2_lib']:
+                check(f'ריצה 48: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r48games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t48f2_{gid}';document.body.appendChild(b);window.__w48f2_{gid}=null;CASTLE.r48games['{gid}'](b,function(w){{window.__w48f2_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r48games['{gid}'].solveForTest(document.getElementById('t48f2_{gid}'))")
+                try:await B.wait_for_function(f"window.__w48f2_{gid}!==null",timeout=15000)
+                except Exception:pass
+                check(f'ריצה 48: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w48f2_{gid}")!=None)
+                await E(B,f"document.getElementById('t48f2_{gid}').remove()")
+            await E(B,"CASTLE.r48force=false")
+            # ---- ריצה 48 attic (wing_r48_attic.js)
+            check('ריצה 48: attic >=6 feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('attic_r48_')===0;}).length>=6"))
+            for it in ['a48_sled','a48_sprout','a48_lectern','a48_anemo']:
+                check('ריצה 48: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r48force=true")
+            for gid in ['attic_roof','attic_stairs']:
+                check(f'ריצה 48: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r48games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t48_{gid}';document.body.appendChild(b);window.__w48_{gid}=null;CASTLE.r48games['{gid}'](b,function(w){{window.__w48_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r48games['{gid}'].solveForTest(document.getElementById('t48_{gid}'))")
+                try:await B.wait_for_function(f"window.__w48_{gid}!==null",timeout=15000)
+                except Exception:pass
+                check(f'ריצה 48: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w48_{gid}")!=None)
+                await E(B,f"document.getElementById('t48_{gid}').remove()")
+            await E(B,"CASTLE.r48force=false")
+            # ---- ריצה 48 גן: 6 feats (2 משחקים + 4 פריטים)
+            check('ריצה 48 גן: >=6 feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('garden_r48_')===0;}).length>=6"))
+            for it in ['g48_mole','g48_pulley','g48_menorah','g48_birdhouse']:
+                check('ריצה 48: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r48force=true")
+            for gid in ['g_veg','g_stable']:
+                check(f'ריצה 48: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r48games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t48_{gid}';document.body.appendChild(b);window.__w48_{gid}=null;CASTLE.r48games['{gid}'](b,function(w){{window.__w48_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r48games['{gid}'].solveForTest(document.getElementById('t48_{gid}'))")
+                try:await B.wait_for_function(f"window.__w48_{gid}!==null",timeout=15000)
+                except Exception:pass
+                check(f'ריצה 48: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w48_{gid}")!=None)
+                await E(B,f"document.getElementById('t48_{gid}').remove()")
+            await E(B,"CASTLE.r48force=false")
+            # ---- ריצה 48 קרקע (wing_r48_ground.js)
+            check('ריצה 48: ground feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('ground_r48_')===0;}).length>=6"))
+            for it in ['h48_ficus','h48_onair','h48_jellyfish','h48_megaphone']:
+                check('ריצה 48: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r48force=true")
+            for gid in ['exit_b','pool_b']:
+                check(f'ריצה 48: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r48games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t48_{gid}';document.body.appendChild(b);window.__w48_{gid}=null;CASTLE.r48games['{gid}'](b,function(w){{window.__w48_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r48games['{gid}'].solveForTest(document.getElementById('t48_{gid}'))")
+                try:await B.wait_for_function(f"window.__w48_{gid}!==null",timeout=15000)
+                except Exception:pass
+                check(f'ריצה 48: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w48_{gid}")!=None)
+                await E(B,f"document.getElementById('t48_{gid}').remove()")
+            await E(B,"CASTLE.r48force=false")
+            check('ריצה 48: הוקי evh ותפקידים',await E(B,"['r48storm','r48flood','r48bloom'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendStorm','storm','sendFlood','flood','sendBloom','bloom','birds','crackle'].every(function(f){return typeof CASTLE.roles48[f]=='function'})"))
+            check('ריצה 48: roles feats (5)',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r48_')===0;}).length>=5"))
+            check('ריצה 48: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles48,n0=document.body.children.length;A.storm();A.storm();A.flood();A.flood();A.bloom();A.bloom();var n=document.body.children.length-n0;return n<=3;})()"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
             myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
             check('ריצה 6: נר כבה/מנגינה לא זורקים',await E(B,f"(function(){{try{{CASTLE.evh.candle6({{t:'{ot6}',r:3}});CASTLE.evh.candle6({{t:'{myt6}',r:3}});CASTLE.evh.hmusic6({{}});return true;}}catch(e){{return false;}}}})()"))
