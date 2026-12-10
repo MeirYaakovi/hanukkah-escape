@@ -992,7 +992,7 @@ async def main():
         # דירוג: שמות ארוכים בלי רווחים לא דוחפים את הניקוד אל מחוץ לעמודה
         await E(A,"__dbg.setP('zz1',{name:'ChristopherAlex',emoji:'🦊',pts:70000,solved:{},look:{sk:0,co:1,h:1},jt:5,seen:Date.now()});__dbg.setP('zz2',{name:'דניאל_הגדול_מא',emoji:'🐼',pts:99999,solved:{},look:{sk:0,co:1,h:1},jt:6,seen:Date.now()})")
         await E(A,"document.getElementById('bLead').click()");await A.wait_for_timeout(300)
-        lo=await E(A,"(()=>{var o=[];document.querySelectorAll('#leadList .tcol').forEach(c=>{var cr=c.getBoundingClientRect();c.querySelectorAll('.lrow').forEach(r=>{r.querySelectorAll('.nm,b').forEach(e=>{var q=e.getBoundingClientRect();if(q.right>cr.right+1||q.left<cr.left-1||e.scrollWidth>e.clientWidth+1)o.push(e.textContent)})})});return o})()")
+        lo=await E(A,"(()=>{var o=[];document.querySelectorAll('#leadList .tcol').forEach(c=>{var cr=c.getBoundingClientRect();c.querySelectorAll('.lrow').forEach(r=>{r.querySelectorAll('.nm,b').forEach(e=>{var q=e.getBoundingClientRect();if(q.right>cr.right+1||q.left<cr.left-1||(e.tagName==='B'&&e.scrollWidth>e.clientWidth+1))o.push(e.textContent)})})});return o})()")
         check('UI: דירוג, שמות ארוכים וניקוד נשארים בתוך עמודת הקבוצה',len(lo)==0,lo)
         await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         lg=await E(A,"document.documentElement.innerHTML.indexOf('פתח פתוח')")

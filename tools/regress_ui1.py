@@ -72,6 +72,11 @@ async def main():
                 else:
                     check('המפה בקומה '+str(lv)+' (שהשחקן לא בה) נפתחת ממורכזת ולא צמודה לשמאל'+tag,r is not None and (r['sw']<=r['cw']+4 or abs(r['sl']-(r['sw']-r['cw'])/2)<=3),r)
             await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            # דירוג בשתי עמודות: שם ארוך/מעורב נחתך עם שלוש נקודות ולא נשבר לשתי שורות (ספרה בודדת בשורה שנייה)
+            await pg.tap('#bLead');await pg.wait_for_timeout(400)
+            hh=await pg.evaluate("""()=>{var r=document.querySelector('#leadList .tcol .lrow');if(!r)return null;var n=r.querySelector('.nm');n.textContent='\u05e0\u05d5\u05e2\u05d4 \U0001F600 Dana 12 Abcdefghij';var h=n.getBoundingClientRect().height,cs=getComputedStyle(n);return [Math.round(h),cs.whiteSpace,cs.textOverflow]}""")
+            check('דירוג: שם ארוך בעמודת קבוצה נשאר בשורה אחת'+tag,hh is not None and hh[0]<=22 and hh[1]=='nowrap',hh)
+            await pg.keyboard.press('Escape');await pg.wait_for_timeout(200)
             # התנתקות בפנקס דורשת אישור בלחיצה שנייה (טעות אגודל לא מוציאה מהמשחק)
             await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             await pg.tap('#bNotes');await pg.wait_for_timeout(400)
