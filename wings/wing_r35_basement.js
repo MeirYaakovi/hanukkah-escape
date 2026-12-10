@@ -43,7 +43,7 @@ addWing('r35_basement',function(C){
     function go(i,j){if(g.dead)return;var m=moves(s).filter(function(x){return x[0]===i&&x[1]===j;})[0];if(!m)return;s=mv(s,m);sel=-1;ref();C.sfx('pick');blip(350+j*50,0,.08);
       if(s.join('')===goal){info.textContent='הצדדים הוחלפו!';g.later(function(){g.win('הסביבונים הוחלפו.');},400);return;}
       if(!moves(s).length){info.textContent='נתקעתם. מתחילים מחדש.';C.sfx('bad');g.later(function(){s=[1,1,1,0,2,2,2];ref();info.textContent='';},900);}}
-    for(var i=0;i<7;i++)(function(i){var c=el('button',BTN+'width:46px;height:56px;font-size:22px',null,row);cs.push(c);c.onclick=function(){if(g.dead)return;if(s[i]){sel=i;ref();}else if(sel>=0)go(sel,i);};})(i);
+    for(var i=0;i<7;i++)(function(i){var c=el('button',BTN+'min-width:0;flex:1 1 0;max-width:46px;height:56px;font-size:22px',null,row);cs.push(c);c.onclick=function(){if(g.dead)return;if(s[i]){sel=i;ref();}else if(sel>=0)go(sel,i);};})(i);
     ref();
     g.solve=function(){var seen={},q=[[s,[]]],k=s.join('');seen[k]=1;var path=null;
       while(q.length){var c=q.shift();if(c[0].join('')===goal){path=c[1];break;}moves(c[0]).forEach(function(m){var t=mv(c[0],m),kk=t.join('');if(!seen[kk]){seen[kk]=1;q.push([t,c[1].concat([m])]);}});}
@@ -66,7 +66,7 @@ addWing('r35_basement',function(C){
     function hop(m){s=ap(s,m);sel=-1;ref();C.sfx('pick');blip(500+m[1]*40,0,.08);
       if(cnt(s)===1){info.textContent='נשאר מטבע אחד!';g.later(function(){g.win('המטבעות נאספו.');},400);}
       else if(!mvs(s).length){info.textContent='נתקעתם. מתחילים מחדש.';C.sfx('bad');g.later(rst,900);}}
-    for(var i=0;i<N;i++)(function(i){var c=el('button',BTN+'width:38px;height:52px;font-size:20px',null,row);cs.push(c);c.onclick=function(){if(g.dead)return;if(s[i]){sel=i;ref();return;}if(sel<0)return;var m=mvs(s).filter(function(x){return x[0]===sel&&x[1]===i;})[0];if(m)hop(m);};})(i);
+    for(var i=0;i<N;i++)(function(i){var c=el('button',BTN+'min-width:0;flex:1 1 0;max-width:44px;height:52px;font-size:20px',null,row);cs.push(c);c.onclick=function(){if(g.dead)return;if(s[i]){sel=i;ref();return;}if(sel<0)return;var m=mvs(s).filter(function(x){return x[0]===sel&&x[1]===i;})[0];if(m)hop(m);};})(i);
     rs.onclick=function(){if(!g.dead)rst();};
     start=pick();rst();
     g.solve=function(){var p=path(s);if(!p){rst();p=path(s);}(p||[]).forEach(function(m){if(!g.dead)hop(m);});};
