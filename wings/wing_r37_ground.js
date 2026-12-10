@@ -70,7 +70,7 @@ try{variant('pool_r','pool_frogs',function(box,g){
   head(box,'🐸 קפיצת הצפרדעים','האדומות צועדות ימינה והכחולות שמאלה. אפשר לצעוד למשבצת ריקה סמוכה או לקפוץ מעל צפרדע אחת אל משבצת ריקה. החליפו בין הצדדים. לחצו על צפרדע כדי להזיז אותה.');
   var A0='RRR_BBB',s=A0.split(''),mv=0,i;
   var st=el('div','text-align:center;font-size:15px;min-height:22px;margin-bottom:8px','',box);
-  var row=el('div','display:flex;gap:4px;justify-content:center;direction:ltr',null,box),cs=[];
+  var row=el('div','display:flex;gap:3px;justify-content:center;direction:ltr',null,box),cs=[];
   var rs=el('button',BTN+'font-size:15px;padding:0 14px;margin:10px auto 0;display:block','אתחול',box);
   function dest(a,n){var c=a[n];if(c==='_')return -1;var d=c==='R'?1:-1;
     if(a[n+d]==='_')return n+d;if(a[n+d]&&a[n+d]!=='_'&&a[n+d]!==c&&a[n+2*d]==='_')return n+2*d;return -1;}
@@ -78,7 +78,7 @@ try{variant('pool_r','pool_frogs',function(box,g){
   function go(n){if(g.won)return false;var d=dest(s,n);if(d<0){st.textContent='הצפרדע הזו תקועה כרגע.';sfx('bad');return false;}
     s[d]=s[n];s[n]='_';mv++;tone(400+d*50,500,.08,'triangle',.04);st.textContent='מהלכים: '+mv;paint();
     if(s.join('')==='BBB_RRR'){st.textContent='🎉 הצפרדעים החליפו צדדים ב-'+mv+' מהלכים!';sfx('ok');g.later(function(){g.win('החלפתם את הצפרדעים.');},450);}return true;}
-  for(i=0;i<7;i++)(function(n){var x=el('button',BTN+'width:44px;height:56px;font-size:22px;border-radius:10px','',row);cs.push(x);x.onclick=function(){sfx('pick');go(n);};})(i);
+  for(i=0;i<7;i++)(function(n){var x=el('button',BTN+'width:38px;min-width:0;height:56px;font-size:20px;border-radius:10px','',row);cs.push(x);x.onclick=function(){sfx('pick');go(n);};})(i);
   rs.onclick=function(){if(g.won)return;s=A0.split('');mv=0;st.textContent='אותחל.';paint();};
   paint();
   g.solve=function(){var start=s.join(''),goal='BBB_RRR',q=[start],prev={};prev[start]=null;

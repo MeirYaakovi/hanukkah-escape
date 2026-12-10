@@ -39,7 +39,7 @@ addWing('r37_floor2',function(C){
     var info=el('div','text-align:center;font-size:16px;min-height:22px;color:#bfe3ff;margin-bottom:6px',null,box);
     sh=el('button',BTN+'display:block;margin:6px auto;width:64px;height:56px;font-size:26px','🕯️',box);
     var row=el('div','display:flex;gap:4px;justify-content:center;margin:8px 0;direction:ltr',null,box);
-    for(var i=0;i<8;i++)(function(i){var b=el('button',BTN+'width:36px;height:56px;font-size:20px','',row);bs.push(b);
+    for(var i=0;i<8;i++)(function(i){var b=el('button',BTN+'width:36px;min-width:0;height:56px;font-size:20px','',row);bs.push(b);
       b.onclick=function(){if(g.dead||b.disabled)return;press(i);};})(i);
     sh.onclick=function(){if(g.dead)return;press(-1);};
     function paint(){var n=nights[r];info.textContent='לילה '+n+' (סבב '+(r+1)+' מתוך 3)';sh.textContent='🕯️';sh.style.background='rgba(255,255,255,.1)';
