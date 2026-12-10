@@ -44,7 +44,7 @@ addWing('r15_floor2',function(C){
     function tap(i){if(g.dead)return;if(pick<0){pick=i;C.sfx('pick');draw();return;}
       if(pick!==i){var t=h[pick];h[pick]=h[i];h[i]=t;sw++;C.sfx('pick');}pick=-1;draw();
       if(ok())g.later(function(){g.win('הספרים מסודרים אחרי '+sw+' החלפות.');},250);}
-    h.forEach(function(v,i){var b=el('button',BTN+'width:44px;color:#fff;font-weight:bold;border:2px solid rgba(255,255,255,.4)',null,row);b.onclick=function(){tap(i);};bs.push(b);});
+    h.forEach(function(v,i){var b=el('button',BTN+'flex:1 1 0;min-width:0;max-width:44px;padding:0;box-sizing:border-box;color:#fff;font-weight:bold;border:2px solid rgba(255,255,255,.4)',null,row);b.onclick=function(){tap(i);};bs.push(b);});
     draw();
     g.solve=function(){pick=-1;for(var i=0;i<6;i++){var j=h.indexOf(i+1);if(j!==i){bs[i].click();bs[j].click();}}};
   });
