@@ -47,16 +47,16 @@ addWing('r35_roles',function(C){try{
   reg('snd_bell','snd');reg('snd_frogs','snd');
 
   /* ---- ממשק ---- */
-  function renderTk(){try{var card=document.querySelector('#tkm .card');if(!card)return;var box=$('tkRoles33');
-    if(!box){box=el('div','margin-top:6px',null,card);box.id='tkRoles33';}
+  function renderTk(){try{var card=document.querySelector('#tkm .card');if(!card)return;var box=$('tkRoles35');
+    if(!box){box=el('div','margin-top:6px',null,card);box.id='tkRoles35';}
     box.textContent='';var c=tk();var msg=$('tkMsg')||el('div');
     var b=el('button','','🦇 עטלפים ('+c.r35bats+')',box);b.className='sm';b.style.cssText='display:block;margin:6px 0';b.disabled=c.r35bats<=0;
     b.addEventListener('click',function(){if(C.tkCool())return;c.r35bats--;C.saveMe();API.sendBats();msg.textContent='🦇 עטלפים נשלחו לקבוצה השנייה.';renderTk();});
   }catch(e){console.error('r35 renderTk',e);}}
   var last=0;
   function hcool(msg){if(Date.now()-last<8000){msg.textContent='חכו '+Math.ceil((8000-(Date.now()-last))/1000)+' שניות.';return true;}last=Date.now();return false;}
-  function renderHost(){try{var card=document.querySelector('#host .card');if(!card||$('hostRoles33'))return;
-    var box=el('div','margin-top:8px;border-top:1px solid #8a7a5a;padding-top:6px',null,card);box.id='hostRoles33';
+  function renderHost(){try{var card=document.querySelector('#host .card');if(!card||$('hostRoles35'))return;
+    var box=el('div','margin-top:8px;border-top:1px solid #8a7a5a;padding-top:6px',null,card);box.id='hostRoles35';
     var msg=el('div','min-height:18px;font-size:13px');
     var b=el('button','','🍩 גשם סופגניות',box);b.className='sm';b.style.cssText='display:block;margin:6px 0';
     b.addEventListener('click',function(){if(hcool(msg))return;API.sendDonuts();msg.textContent='🍩 הסופגניות יורדות ✓';});
