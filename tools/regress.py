@@ -900,6 +900,22 @@ async def main():
                 await E(B,f"document.getElementById('t36_{gid}').remove()")
             await E(B,"CASTLE.r36force=false")
             check('ריצה 36: הוקי evh ותפקידים',await E(B,"['r36lid','r36stamp','r36lan'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendLid','sendStamp','sendLanterns','wind','tick'].every(function(f){return typeof CASTLE.roles36[f]=='function'})"))
+            # ---- ריצה 37 (בנאי שעתי): 35 שדרוגים
+            for pre,n in [('basement',6),('floor2',6),('attic',6),('garden',6),('ground',7),('roles',4)]:
+                check('ריצה 37: '+pre+' feats',await E(B,f"Object.keys(CASTLE.feat).filter(function(k){{return k.indexOf('{pre}_r37_')===0;}}).length>={n}"))
+            check('ריצה 37: פריטים לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^(b37_|f37_|a37_|g37_|h37_)/.test(k);});if(ks.length<16)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r37force=true")
+            for gid in ['b_boiler','b_secret','f2_hall','f2_games','attic_secret','attic_obs','g_rose','g_court','archive','pool_r']:
+                check(f'ריצה 37: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r37games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t37_{gid}';document.body.appendChild(b);window.__w37_{gid}=null;CASTLE.r37games['{gid}'](b,function(w){{window.__w37_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r37games['{gid}'].solveForTest(document.getElementById('t37_{gid}'))")
+                try:await B.wait_for_function(f"window.__w37_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 37: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w37_{gid}")!=None)
+                await E(B,f"document.getElementById('t37_{gid}').remove()")
+            await E(B,"CASTLE.r37force=false")
+            check('ריצה 37: הוקי evh ותפקידים',await E(B,"['r37blur','r37snow'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendBlur','sendSnow','blur','snow','ambient','sweep'].every(function(f){return typeof CASTLE.roles37[f]=='function'})"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
             myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
             check('ריצה 6: נר כבה/מנגינה לא זורקים',await E(B,f"(function(){{try{{CASTLE.evh.candle6({{t:'{ot6}',r:3}});CASTLE.evh.candle6({{t:'{myt6}',r:3}});CASTLE.evh.hmusic6({{}});return true;}}catch(e){{return false;}}}})()"))
