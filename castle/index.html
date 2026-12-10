@@ -2310,6 +2310,8 @@ function tkRender(){
   row('🧩 הודעת פתרון מזויפת לקבוצה השנייה',c.solve,function(){if(tkCool(1))return;c.solve--;saveMe();pub('ev/fake',{t:t,k:'solve',ts:nowT()},false);$('tkMsg').textContent='🧩 הקבוצה השנייה חושבת שפתרתם חידה.';tkRender();});
 }
 function tkCool(net){if(net&&!netOK){$('tkMsg').textContent='אין חיבור כרגע, הפעולה לא נשלחה ולא נוצלה. נסו שוב בעוד רגע.';return true;}if(Date.now()-lastTk<30000){$('tkMsg').textContent='חכו '+Math.ceil((30000-(Date.now()-lastTk))/1000)+' שניות.';return true;}lastTk=Date.now();return false;}
+/* מארח בניתוק: כפתורי האירועים של האגפים (זיקוקים, סופגניות...) לא נשלחים לריק ולא מציגים "נשלח ✓" */
+document.addEventListener('click',function(ev){try{var t=ev.target;if(netOK||!t||!t.closest)return;var b=t.closest('button');if(!b||!b.closest('[id^="hostRoles"]'))return;ev.stopImmediatePropagation();ev.preventDefault();hostMsg('אין חיבור כרגע, האירוע לא נשלח לשאר השחקנים. נסו שוב בעוד רגע.');}catch(e){}},true);
 $('tkb').addEventListener('click',function(){if(!iAmTraitor())return;$('tkMsg').textContent='';tkRender();openM('tkm');});
 var logoutT=0;$('logout').addEventListener('click',function(){var b=this;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='לחצו שוב להתנתקות';b.style.borderColor='#ff6b6b';clearTimeout(logoutT);logoutT=setTimeout(function(){delete b.dataset.sure;b.textContent='התנתקות';b.style.borderColor='';},4000);return;}try{localStorage.removeItem(LS+'sess');document.cookie=LS+'sess=;max-age=0;path=/';}catch(e){}location.reload();});
 
