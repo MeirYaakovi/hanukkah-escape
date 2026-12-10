@@ -110,6 +110,18 @@ ROOMS.forEach(function(r){if(NOCHAL[r.id])return;var cx=(r.b[0]+r.b[1])/2,cz=(r.
   delete me.inv.key;updateLocks();var r2=flood(h.spawn[0],h.spawn[1]).rooms;if(r2.g_green||r2.g_court)F('הגינה נגישה מהמרתף ללא מפתח');else P('אין מעבר מהמרתף לגינה בלי מפתח');
   me.inv={rc:{}};updateLocks();
 })();
+// 12. חפצים מחוברים ברגל לאולם ואין איי הליכה מנותקים (מחמיר מסעיף 9)
+(function(){setAllOpen();var f=flood(h.spawn[0],h.spawn[1]);
+// A. hits connected-reachable
+var all=hitList.concat(itemHits),bad=[];
+all.forEach(function(hh){var x=hh.position.x,z=hh.position.z,ok=false;
+ for(var a=0;a<16&&!ok;a++)for(var r=0;r<=3.6&&!ok;r+=0.2){if(r===0&&a>0)continue;var px=x+Math.cos(a*Math.PI/8)*r,pz=z+Math.sin(a*Math.PI/8)*r;if(f.seen[key(Math.round(px/ST),Math.round(pz/ST))])ok=true;}
+ if(!ok)bad.push((hh.userData.item||hh.userData.stage)+'@'+x.toFixed(1)+','+z.toFixed(1)+' room '+(roomAtPos(x,z)||{}).id);});
+bad.length?F('חפצים שלא מחוברים לאולם ('+bad.length+'): '+bad.slice(0,20).join(' | ')):P('כל '+all.length+' החפצים מחוברים ברגל לאולם');
+// B. walkable islands
+var seenAll={},islands=[];ROOMS.forEach(function(r){for(var x=r.b[0]+0.3;x<r.b[1]-0.3;x+=0.2)for(var z=r.b[2]+0.3;z<r.b[3]-0.3;z+=0.2){if(!walkOK(x,z)||roomAtPos(x,z)!==r)continue;if(!f.seen[key(Math.round(x/ST),Math.round(z/ST))]){var k=r.id;seenAll[k]=(seenAll[k]||0)+1;}}});
+Object.keys(seenAll).length?F('איים הליכים מנותקים: '+JSON.stringify(seenAll)):P('אין איי הליכה מנותקים');
+me.inv={rc:{}};updateLocks();})();
 // 11. רגרסיה: חדר שהמפה מציגה כפתוח חייב להיות נגיש ברגל (בלי לעבור בחדר נעול) בכל ספירת אתגרים; גינה דורשת מפתח (טלפורט מהמפה לא עוקף את המוסך)
 (function(){
   var tsv=teamStages;teamStages=function(){return 8;};var bad=[];
