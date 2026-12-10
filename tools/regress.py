@@ -916,6 +916,24 @@ async def main():
                 await E(B,f"document.getElementById('t37_{gid}').remove()")
             await E(B,"CASTLE.r37force=false")
             check('ריצה 37: הוקי evh ותפקידים',await E(B,"['r37blur','r37snow'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendBlur','sendSnow','blur','snow','ambient','sweep'].every(function(f){return typeof CASTLE.roles37[f]=='function'})"))
+            # ---- ריצה 38 (בנאי שעתי): 34 שדרוגים
+            check('ריצה 38: >=34 feats רשומים',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return /_r38_/.test(k);}).length>=34"))
+            for pre,n in [('basement',6),('floor2',6),('attic',6),('garden',6),('ground',6),('roles',4)]:
+                check('ריצה 38: '+pre+' feats',await E(B,f"Object.keys(CASTLE.feat).filter(function(k){{return k.indexOf('{pre}_r38_')===0;}}).length>={n}"))
+            for it in ['b38_bat','b38_clock','b38_bucket','b38_cat','f38_windchime','f38_discoball','f38_cloudmobile','f38_kitten','a38_owl','a38_jackbox','a38_tinbird','a38_fireflies','g38_can','g38_squirrel','g38_fireflies','g38_frog','h38_owl','h38_toycar','h38_beachball','h38_flag']:
+                check('ריצה 38: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r38force=true")
+            for gid in ['b_laundry','b_boiler','f2_hall','f2_bath','attic_obs','attic_main','g_court','g_green','exit_r','studio']:
+                check(f'ריצה 38: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r38games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t38_{gid}';document.body.appendChild(b);window.__w38_{gid}=null;CASTLE.r38games['{gid}'](b,function(w){{window.__w38_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r38games['{gid}'].solveForTest(document.getElementById('t38_{gid}'))")
+                try:await B.wait_for_function(f"window.__w38_{gid}!==null",timeout=15000)
+                except Exception:pass
+                check(f'ריצה 38: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w38_{gid}")!=None)
+                await E(B,f"document.getElementById('t38_{gid}').remove()")
+            await E(B,"CASTLE.r38force=false")
+            check('ריצה 38: הוקי evh ותפקידים',await E(B,"['r38snow','r38fireworks'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendSnow','snow','sendFireworks','fireworks','crickets','tick'].every(function(f){return typeof CASTLE.roles38[f]=='function'})"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
             myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
             check('ריצה 6: נר כבה/מנגינה לא זורקים',await E(B,f"(function(){{try{{CASTLE.evh.candle6({{t:'{ot6}',r:3}});CASTLE.evh.candle6({{t:'{myt6}',r:3}});CASTLE.evh.hmusic6({{}});return true;}}catch(e){{return false;}}}})()"))
