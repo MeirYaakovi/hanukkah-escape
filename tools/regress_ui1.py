@@ -94,16 +94,16 @@ async def main():
             await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             # משחקי חדר: אף משחק לא גולש אופקית מחוץ לכרטיס (באג: שורת המטבעות בכספת נחתכה בשני הצדדים)
             ids=await pg.evaluate("Object.keys(CASTLE.roomGames)")
-            await pg.evaluate("['r40','r39','r38','r37','r36','r35','r34','r33','r32','r31','r30','r29','r28','r27','r26','r25','r24','r23','r22','r21','r20','r17','r16','r15'].forEach(function(k){CASTLE[k+'force']=true})")
+            await pg.evaluate("['r44','r43','r42','r41','r40','r39','r38','r37','r36','r35','r34','r33','r32','r31','r30','r29','r28','r27','r26','r25','r24','r23','r22','r21','r20','r17','r16','r15'].forEach(function(k){CASTLE[k+'force']=true})")
             ov=[]
             for gid in ids*5:
                 await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
-                m=await pg.evaluate("""(gid)=>{var bx=document.getElementById('pza');bx.textContent='';var g=(CASTLE.r35games&&CASTLE.r35games[gid])||CASTLE.roomGames[gid];try{g(bx,function(){});}catch(e){return 'ERR'}
+                m=await pg.evaluate("""(gid)=>{var bx=document.getElementById('pza');bx.textContent='';var g=(CASTLE.r44games&&CASTLE.r44games[gid])||(CASTLE.r35games&&CASTLE.r35games[gid])||CASTLE.roomGames[gid];try{g(bx,function(){});}catch(e){return 'ERR'}
                   document.getElementById('pz').classList.add('open');return ''}""",gid)
                 await pg.wait_for_timeout(250)
                 o=await pg.evaluate("""()=>{var q=document.getElementById('pza').getBoundingClientRect(),o=[];document.querySelectorAll('#pza *').forEach(e=>{var r=e.getBoundingClientRect();if(r.width&&e.textContent!=='🚂'&&(r.right>q.right+1||r.left<q.left-1))o.push((e.textContent||e.tagName).slice(0,8))});return o}""")
                 if o or m:ov.append(gid+':'+str(o[:2] or m))
-            await pg.evaluate("['r40','r39','r38','r37','r36','r35','r34','r33','r32','r31','r30','r29','r28','r27','r26','r25','r24','r23','r22','r21','r20','r17','r16','r15'].forEach(function(k){CASTLE[k+'force']=false});document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            await pg.evaluate("['r44','r43','r42','r41','r40','r39','r38','r37','r36','r35','r34','r33','r32','r31','r30','r29','r28','r27','r26','r25','r24','r23','r22','r21','r20','r17','r16','r15'].forEach(function(k){CASTLE[k+'force']=false});document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             check('משחקי חדר (כולל ריצות 15-40 בכוח, מיון הספרים): אף משחק לא גולש מחוץ למסך'+tag,not ov,ov[:5])
             # הודעה קופצת מעל חלון פתוח: הקשה על חדר נעול במפה, ושליחת צ'אט בלי חיבור, חייבות להראות הודעה שנראית לעין
             await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
