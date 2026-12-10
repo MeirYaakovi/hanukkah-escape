@@ -141,6 +141,9 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 .go{width:100%;margin-top:8px;background:var(--gold);color:#2a1606;border:0;border-radius:12px;padding:11px;font-size:16px;font-weight:700}
 .sm{background:none;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 10px;font-size:12px;min-height:34px}
 .msg{min-height:20px;font-size:13px;margin-top:6px;text-align:center}
+/* הודעות פעולה בחלונות ארוכים (כלי מתייוון, מארח) נדבקות לשולי הגלילה כדי שייראו גם אחרי לחיצה על כפתור רחוק מהן */
+#tkMsg,#hostMsg{position:sticky;top:0;bottom:0;z-index:4;background:#100c1c;border:1px solid rgba(255,179,71,.45);border-radius:10px;padding:6px 8px}
+#tkMsg:empty,#hostMsg:empty{display:none}
 .shake{animation:sh .35s}
 @keyframes sh{20%{transform:translateX(-8px)}50%{transform:translateX(8px)}80%{transform:translateX(-4px)}}
 .bigc{font-size:34px;text-align:center;letter-spacing:8px;color:var(--gold);margin:6px 0 10px}
