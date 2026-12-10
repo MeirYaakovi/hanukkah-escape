@@ -39,7 +39,7 @@ addWing('r21_basement', function(C){
       if(a[i+d]&&a[i+d]!==v&&a[i+2*d]===0){b[i+2*d]=v;b[i]=0;return b;}return null;}
     function tap(i){if(g.dead)return;var b=step(s,i);if(!b){C.sfx('bad');return;}s=b;moves++;C.sfx('pick');draw();
       if(s.join('')==='2220111')g.win('כל הצפרדעים החליפו צדדים ב-'+moves+' מהלכים.');}
-    for(var j=0;j<7;j++)(function(i){var c=el('div','width:42px;height:48px;line-height:48px;text-align:center;font-size:26px;border-radius:10px;border:2px solid rgba(255,255,255,.25);cursor:pointer;touch-action:manipulation',null,row);c.onclick=function(){tap(i);};cells.push(c);})(j);
+    for(var j=0;j<7;j++)(function(i){var c=el('div','flex:1 1 0;min-width:0;max-width:42px;height:48px;line-height:48px;text-align:center;font-size:26px;border-radius:10px;border:2px solid rgba(255,255,255,.25);cursor:pointer;touch-action:manipulation',null,row);c.onclick=function(){tap(i);};cells.push(c);})(j);
     var rb=el('button',BTN+'display:block;margin:6px auto;padding:0 16px;font-size:15px','התחילו מחדש',box);rb.onclick=function(){if(g.dead)return;init();draw();};
     draw();
     g.solve=function(){init();draw();var q=[[s,[]]],vis={};vis[s.join('')]=1;
