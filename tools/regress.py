@@ -1172,6 +1172,111 @@ async def main():
                 await E(B,f"document.getElementById('t42_{gid}').remove()")
             await E(B,"CASTLE.r46force=false")
             check('ריצה 46: הוקי evh ותפקידים',await E(B,"typeof CASTLE.roles46.film=='function'&&typeof CASTLE.roles46.sendFilm=='function'&&typeof CASTLE.roles46.ambient=='function'&&typeof CASTLE.roles46.setAmbient=='function'&&typeof CASTLE.roles46.bless=='function'&&typeof CASTLE.evh.r46film=='function'&&typeof CASTLE.evh.r46bless=='function'"))
+            # ---- ריצה 47: 35 שדרוגים (r47) (מרתף 6, קומה 2 6, עליית גג 6, גן 6, קרקע 7, תפקידים 4)
+            check('ריצה 47: basement feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r47_')===0;}).length>=6"))
+            check('ריצה 47: floor2 feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('floor2_r47_')===0;}).length>=6"))
+            check('ריצה 47: attic feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('attic_r47_')===0;}).length>=6"))
+            check('ריצה 47: garden feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('garden_r47_')===0;}).length>=6"))
+            check('ריצה 47: ground feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('ground_r47_')===0;}).length>=7"))
+            check('ריצה 47: roles feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r47_')===0;}).length>=4"))
+            check('ריצה 47: פריטים b47_ לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^b47_/.test(k);});if(ks.length<4)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            check('ריצה 47: פריטים f47_ לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^f47_/.test(k);});if(ks.length<4)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            check('ריצה 47: פריטים a47_ לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^a47_/.test(k);});if(ks.length<4)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            check('ריצה 47: פריטים g47_ לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^g47_/.test(k);});if(ks.length<4)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            check('ריצה 47: פריטים h47_ לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^h47_/.test(k);});if(ks.length<5)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r47force=true")
+            for gid in ['b_storage']:
+                check(f'ריצה 47: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r47games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t46_{gid}';document.body.appendChild(b);window.__w46_{gid}=null;CASTLE.r47games['{gid}'](b,function(w){{window.__w46_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r47games['{gid}'].solveForTest(document.getElementById('t46_{gid}'))")
+                try:await B.wait_for_function(f"window.__w46_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 47: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w46_{gid}")!=None)
+                await E(B,f"document.getElementById('t46_{gid}').remove()")
+            for gid in ['b_vault']:
+                check(f'ריצה 47: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r47games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t46_{gid}';document.body.appendChild(b);window.__w46_{gid}=null;CASTLE.r47games['{gid}'](b,function(w){{window.__w46_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r47games['{gid}'].solveForTest(document.getElementById('t46_{gid}'))")
+                try:await B.wait_for_function(f"window.__w46_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 47: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w46_{gid}")!=None)
+                await E(B,f"document.getElementById('t46_{gid}').remove()")
+            for gid in ['f2_hall']:
+                check(f'ריצה 47: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r47games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t46_{gid}';document.body.appendChild(b);window.__w46_{gid}=null;CASTLE.r47games['{gid}'](b,function(w){{window.__w46_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r47games['{gid}'].solveForTest(document.getElementById('t46_{gid}'))")
+                try:await B.wait_for_function(f"window.__w46_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 47: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w46_{gid}")!=None)
+                await E(B,f"document.getElementById('t46_{gid}').remove()")
+            for gid in ['f2_balc']:
+                check(f'ריצה 47: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r47games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t46_{gid}';document.body.appendChild(b);window.__w46_{gid}=null;CASTLE.r47games['{gid}'](b,function(w){{window.__w46_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r47games['{gid}'].solveForTest(document.getElementById('t46_{gid}'))")
+                try:await B.wait_for_function(f"window.__w46_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 47: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w46_{gid}")!=None)
+                await E(B,f"document.getElementById('t46_{gid}').remove()")
+            for gid in ['attic_stairs']:
+                check(f'ריצה 47: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r47games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t46_{gid}';document.body.appendChild(b);window.__w46_{gid}=null;CASTLE.r47games['{gid}'](b,function(w){{window.__w46_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r47games['{gid}'].solveForTest(document.getElementById('t46_{gid}'))")
+                try:await B.wait_for_function(f"window.__w46_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 47: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w46_{gid}")!=None)
+                await E(B,f"document.getElementById('t46_{gid}').remove()")
+            for gid in ['attic_obs']:
+                check(f'ריצה 47: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r47games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t46_{gid}';document.body.appendChild(b);window.__w46_{gid}=null;CASTLE.r47games['{gid}'](b,function(w){{window.__w46_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r47games['{gid}'].solveForTest(document.getElementById('t46_{gid}'))")
+                try:await B.wait_for_function(f"window.__w46_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 47: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w46_{gid}")!=None)
+                await E(B,f"document.getElementById('t46_{gid}').remove()")
+            for gid in ['g_veg']:
+                check(f'ריצה 47: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r47games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t46_{gid}';document.body.appendChild(b);window.__w46_{gid}=null;CASTLE.r47games['{gid}'](b,function(w){{window.__w46_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r47games['{gid}'].solveForTest(document.getElementById('t46_{gid}'))")
+                try:await B.wait_for_function(f"window.__w46_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 47: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w46_{gid}")!=None)
+                await E(B,f"document.getElementById('t46_{gid}').remove()")
+            for gid in ['g_green']:
+                check(f'ריצה 47: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r47games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t46_{gid}';document.body.appendChild(b);window.__w46_{gid}=null;CASTLE.r47games['{gid}'](b,function(w){{window.__w46_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r47games['{gid}'].solveForTest(document.getElementById('t46_{gid}'))")
+                try:await B.wait_for_function(f"window.__w46_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 47: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w46_{gid}")!=None)
+                await E(B,f"document.getElementById('t46_{gid}').remove()")
+            for gid in ['pool_r']:
+                check(f'ריצה 47: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r47games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t46_{gid}';document.body.appendChild(b);window.__w46_{gid}=null;CASTLE.r47games['{gid}'](b,function(w){{window.__w46_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r47games['{gid}'].solveForTest(document.getElementById('t46_{gid}'))")
+                try:await B.wait_for_function(f"window.__w46_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 47: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w46_{gid}")!=None)
+                await E(B,f"document.getElementById('t46_{gid}').remove()")
+            for gid in ['exit_r']:
+                check(f'ריצה 47: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r47games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t46_{gid}';document.body.appendChild(b);window.__w46_{gid}=null;CASTLE.r47games['{gid}'](b,function(w){{window.__w46_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r47games['{gid}'].solveForTest(document.getElementById('t46_{gid}'))")
+                try:await B.wait_for_function(f"window.__w46_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 47: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w46_{gid}")!=None)
+                await E(B,f"document.getElementById('t46_{gid}').remove()")
+            await E(B,"CASTLE.r47force=false")
+            check('ריצה 47: הוקי evh ותפקידים',await E(B,"['r47fog','r47tilt','r47coins'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendFogBlur','sendTilt','sendCoins','fogBlur','tilt','coins','chimes'].every(function(f){return typeof CASTLE.roles47[f]=='function'})"))
             check('ריצה 45: roles feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r45_')===0;}).length>=5"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
             myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
