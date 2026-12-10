@@ -178,7 +178,7 @@ var BOUND={x0:12.62,x1:44.9,z0:-9.9,z1:34.9};
 var mBark=TM(texWood,.95,{color:0x6a5e50});
 var GREENS=[0x3e7a2c,0x4a8a34,0x356a28,0x568f3a,0x2f6024];
 wo=mkR('world');
-Pl(wo.g,BOUND.x1-BOUND.x0+8,BOUND.z1-BOUND.z0+8,mGrass,(BOUND.x0+BOUND.x1)/2+3,0,(BOUND.z0+BOUND.z1)/2,(BOUND.x1-BOUND.x0+8)/3.2,(BOUND.z1-BOUND.z0+8)/3.2);
+Pl(wo.g,BOUND.x1-BOUND.x0+8,BOUND.z1-BOUND.z0+8,mGrass,(BOUND.x0+BOUND.x1)/2+3,-0.03,(BOUND.z0+BOUND.z1)/2,(BOUND.x1-BOUND.x0+8)/3.2,(BOUND.z1-BOUND.z0+8)/3.2);
 function glowSpr(r,x,y,z,s,col,op){var m=new T.Sprite(new T.SpriteMaterial({map:texGlow,color:col,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:op==null?.85:op}));m.scale.set(s,s,1);m.position.set(x,y,z);m.userData.keep=true;r.g.add(m);return m;}
 var BLK=[];/* אזורים בלי דשא/פרחים */
 function block(x0,z0,x1,z1){BLK.push([x0,z0,x1,z1]);}

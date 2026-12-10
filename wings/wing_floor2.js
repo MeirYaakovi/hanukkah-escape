@@ -291,7 +291,7 @@ function armchair(x,z,ry,m,leg){F(x,0,z,ry,function(){B(m,.9,.3,.85,0,.15,0);Sp(
   [-1,1].forEach(function(s){B(m,.16,.38,.82,s*.38,.2,0);Cy(m,.08,.82,s*.38,.55,0,8,PI/2,0);Sp(m,.08,.08,.08,s*.38,.57,.4);});
   [[-.35,-.33],[.35,-.33],[-.35,.33],[.35,.33]].forEach(function(p){Cy(leg||mWalnut,.03,.15,p[0],0,p[1],6);});});}
 function tableR(x,z,w,d,h,m,ry){F(x,0,z,ry||0,function(){B(m,w,.05,d,0,h-.05,0);B(mBrass,w+.01,.012,d+.01,0,h-.05,0);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(s){Cy(m,.035,h-.05,s[0]*(w/2-.08),0,s[1]*(d/2-.08),8);});B(m,w-.2,.06,.04,0,h-.12,d/2-.08);B(m,w-.2,.06,.04,0,h-.12,-d/2+.08);});}
-function rug(x,z,w,d,ry,pal,y){var t=rugTex(256,Math.round(256*d/w),pal),m=new T.MeshStandardMaterial({map:t,roughness:1});F(x,y||0.012,z,ry||0,function(){Pl(m,w,d,0,0,0,0,-PI/2);B(col(0x0a0a0a,1),w,.004,d,0,-.004,0);});}
+function rug(x,z,w,d,ry,pal,y){var t=rugTex(256,Math.round(256*d/w),pal),m=new T.MeshStandardMaterial({map:t,roughness:1});F(x,y||0.012,z,ry||0,function(){Pl(m,w,d,0,.003,0,0,-PI/2);B(col(0x0a0a0a,1),w,.004,d,0,-.004,0);});}
 function hang(x,y,z,ry,w,h,drawFn,tw,th,fm){fm=fm||mBrass;var t=C.canvasTex(tw||256,th||Math.round((tw||256)*h/w),drawFn);var m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,color:0xd8d4cc}));
   var g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;m.position.z=.035;g.add(m);S.add(g);
   F(x,y,z,ry,function(){var fw=.07;B(fm,w+fw*2,fw,.07,0,h/2,0);B(fm,w+fw*2,fw,.07,0,-h/2-fw,0);B(fm,fw,h,.07,-w/2-fw/2,-h/2,0);B(fm,fw,h,.07,w/2+fw/2,-h/2,0);B(mBlack,w,h,.02,0,-h/2,.0);});
@@ -418,7 +418,7 @@ plaque(0,2.9,-16.23,PI,1.3,'⬇ מדרגות למגדל');plaque(0,2.9,-33.77,0,
 /* קשת בכניסה לעליית הגג */
 [-1,1].forEach(function(s){Cy(mWhiteWood,.13,2.6,s*1.12,0,-33.6,12);Cy(mBrass,.16,.08,s*1.12,0,-33.6,12);Cy(mBrass,.16,.08,s*1.12,2.52,-33.6,12);});B(mWhiteWood,2.6,.2,.3,0,2.6,-33.65);
 /* שטיחים: שטיח קטן בכניסה ושטיח בקצה הצפוני */
-rug(0,-17.3,1.7,1.0,0,['#2a1a3e','#4a2a5a','#d8b25a','#7a4a8a']);
+rug(0,-17.3,1.7,1.0,0,['#2a1a3e','#4a2a5a','#d8b25a','#7a4a8a'],0.024);
 /* כורסאות וספסלים */
 function bench(x,z,ry){F(x,0,z,ry,function(){B(mWalnut,1.3,.07,.42,0,.42,0);B(col(0x6a1428,.9),1.2,.1,.36,0,.49,0);Sp(col(0x6a1428,.9),.6,.07,.18,0,.6,0);[-1,1].forEach(function(s){Cy(mWalnut,.035,.42,s*.55,0,.17,8);Cy(mWalnut,.035,.42,s*.55,0,-.17,8);});});}
 /* שריון אביר בפינה */
