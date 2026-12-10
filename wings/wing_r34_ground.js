@@ -57,7 +57,7 @@ try{variant('tower','tower_hanoi',function(box,g){
   var st=el('div','text-align:center;font-size:15px;min-height:22px;margin-bottom:6px','',box);
   var row=el('div','display:flex;gap:10px;justify-content:center;direction:ltr',null,box),cols=[];
   function paint(){cols.forEach(function(c,k){c.style.outline=sel===k?'3px solid #ffe9b0':'none';c.textContent='';
-    for(var j=P[k].length-1;j>=0;j--)el('div','height:20px;border-radius:8px;margin:2px 0;width:'+(26+P[k][j]*24)+'px;background:hsl('+(P[k][j]*70)+',65%,55%)','',c);});}
+    for(var j=P[k].length-1;j>=0;j--)el('div','height:20px;border-radius:8px;margin:2px 0;width:'+(20+P[k][j]*17)+'px;max-width:90%;background:hsl('+(P[k][j]*70)+',65%,55%)','',c);});}
   function moveTo(a,b){if(g.won||a===b)return false;var s=P[a],d=P[b];if(!s.length)return false;var t=s[s.length-1];if(d.length&&d[d.length-1]<t){st.textContent='אי אפשר להניח גדולה על קטנה.';sfx('bad');return false;}
     s.pop();d.push(t);mv++;tone(300+t*80,350,.07,'triangle',.04);st.textContent='מהלכים: '+mv;paint();
     if(P[2].length===3){st.textContent='🎉 המגדל הועבר ב-'+mv+' מהלכים!';sfx('ok');g.later(function(){g.win('העברתם את מגדל הנוי.');},450);}return true;}

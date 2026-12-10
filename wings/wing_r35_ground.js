@@ -96,7 +96,7 @@ try{variant('exit_b','geltflip',function(box,done,g){
   do{c=[0,0,0,0,0,0];pre=[];var idx=[0,1,2,3,4,5].sort(function(){return Math.random()-.5;}).slice(0,3+rnd(2));idx.forEach(function(j){flip(j);pre.push(j);});}while(c.every(function(v){return !v;}));
   function press(i){if(g.won||g.dead)return;flip(i);moves++;tone(600+i*60,600+i*60,.08,'triangle',.05);draw();
     if(c.every(function(v){return !v;})){g.won=true;st.textContent='🎉 כל המטבעות הוזהבו';sfx('ok');g.later(function(){g.dead=true;done('הפכתם את כל מטבעות הגלט.');},500);}}
-  for(i=0;i<6;i++)(function(i){var b=el('button',BTN+'width:46px;height:60px;font-size:26px',null,row);bs.push(b);b.setAttribute('aria-label','מטבע '+(i+1));b.onclick=function(){press(i);};})(i);
+  for(i=0;i<6;i++)(function(i){var b=el('button',BTN+'min-width:0;flex:1 1 0;max-width:46px;height:60px;font-size:26px',null,row);bs.push(b);b.setAttribute('aria-label','מטבע '+(i+1));b.onclick=function(){press(i);};})(i);
   draw();
   g.solve=function(){pre.forEach(function(j){press(j);});};
 });}catch(e){ERR('geltflip',e);}

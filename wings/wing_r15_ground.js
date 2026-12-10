@@ -44,7 +44,7 @@ var nf=function(box,done){var g={dead:false,won:false,tm:[]};if(last){last.dead=
     if(pick===k){pick=-1;draw();return;}
     var t=arr[pick];arr[pick]=arr[k];arr[k]=t;pick=-1;moves++;draw();
     if(ok())g.later(function(){g.win('האלף-בית מסודר ב-'+moves+' החלפות.');},300);}
-  for(var q=0;q<n;q++)(function(k){var b=el('button',BTN+'height:84px;width:48px;flex:1;max-width:56px','',row);b.onclick=function(){tap(k);};bs.push(b);})(q);
+  for(var q=0;q<n;q++)(function(k){var b=el('button',BTN+'min-width:0;height:84px;flex:1;max-width:56px','',row);b.onclick=function(){tap(k);};bs.push(b);})(q);
   draw();
   g.solve=function(){pick=-1;for(var p=0;p<n;p++){var at=arr.indexOf(want[p]);if(at!==p){bs[p].click();bs[at].click();}}};
 };
