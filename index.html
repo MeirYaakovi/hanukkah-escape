@@ -38,9 +38,11 @@ input{font:inherit}
 .nd{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;box-shadow:0 0 6px #ff3b30;margin-inline-start:5px;vertical-align:middle}
 .ib{pointer-events:auto;background:rgba(10,8,20,.65);border:1px solid rgba(255,179,71,.4);border-radius:12px;padding:6px 10px;font-size:13px;min-height:32px}
 #bSnd{min-width:44px}
-#toast{position:absolute;top:196px;left:8px;width:max-content;max-width:calc(100% - 140px);box-sizing:border-box;pointer-events:none;text-align:center;background:rgba(10,8,20,.88);border:1px solid rgba(255,179,71,.5);padding:9px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .35s}
+#toast{position:fixed;z-index:40;top:196px;left:8px;width:max-content;max-width:calc(100% - 140px);box-sizing:border-box;pointer-events:none;text-align:center;background:rgba(10,8,20,.88);border:1px solid rgba(255,179,71,.5);padding:9px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .35s}
 #toast.show{opacity:1}
 body.stage #toast{left:50%;transform:translateX(-50%);max-width:84%}
+/* הודעה קופצת מעל חלונות פתוחים (ולא מאחוריהם): בחלון פתוח היא יושבת בתחתית המסך, כדי לא לכסות את הכותרת וכפתור הסגירה */
+body:has(.modal.open) #toast{top:auto;bottom:18px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px)}
 @media(max-height:520px){body:not(.stage) #toast{top:100px;left:204px;max-width:max(180px,calc(100% - 480px))}}
 #cross{position:absolute;top:50%;left:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.65)}
 #traitor{position:absolute;bottom:184px;left:0;right:124px;text-align:center;font-size:13px;color:#ff8a7a;display:none;text-shadow:0 1px 3px #000,0 0 6px #000;padding:0 8px}
@@ -105,7 +107,6 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
     <button class="ib" id="bSnd">🔊</button>
     <button class="ib" id="bHost" style="display:none">⚙ מארח</button>
   </div>
-  <div id="toast"></div>
   <div id="vbar" style="display:none;position:absolute;bottom:196px;left:0;right:124px;justify-content:center;gap:8px;flex-wrap:wrap;pointer-events:auto"><span class="pill" id="vname"></span><button class="ib" id="vHelp">🎁 עזרה (+10)</button><button class="ib" id="vSteal" style="display:none;border-color:#ff8a7a">🕵️ גנוב 40</button><button class="ib" id="vExit">🚪 יציאה</button></div>
   <div id="cross"></div>
   <div id="traitor">😈 אתה המתייוון של הקבוצה שלך: אתה עובד בשביל הקבוצה השנייה. בקר בחדרים וגנוב נקודות, אבל כל כניסה נרשמת. אל תיתפס!</div>
@@ -120,6 +121,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
   <div class="joy" id="joyL"><div class="knob"></div></div>
   <div class="joy" id="joyR"><div class="knob"></div></div>
 </div>
+<div id="toast"></div>
 
 <style>
 .modal{position:fixed;inset:0;z-index:20;background:rgba(5,4,12,.74);display:none;align-items:center;justify-content:center;padding:14px}

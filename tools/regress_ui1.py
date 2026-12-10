@@ -96,7 +96,7 @@ async def main():
             ids=await pg.evaluate("Object.keys(CASTLE.roomGames)")
             await pg.evaluate("['r37','r36','r35','r34','r33','r32','r31','r30','r29','r28','r27','r26','r25','r24'].forEach(function(k){CASTLE[k+'force']=true})")
             ov=[]
-            for gid in ids*3:
+            for gid in ids*5:
                 await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
                 m=await pg.evaluate("""(gid)=>{var bx=document.getElementById('pza');bx.textContent='';var g=(CASTLE.r35games&&CASTLE.r35games[gid])||CASTLE.roomGames[gid];try{g(bx,function(){});}catch(e){return 'ERR'}
                   document.getElementById('pz').classList.add('open');return ''}""",gid)
@@ -105,6 +105,14 @@ async def main():
                 if o or m:ov.append(gid+':'+str(o[:2] or m))
             await pg.evaluate("['r37','r36','r35','r34','r33','r32','r31','r30','r29','r28','r27','r26','r25','r24'].forEach(function(k){CASTLE[k+'force']=false});document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             check('משחקי חדר: אף משחק לא גולש מחוץ למסך'+tag,not ov,ov[:5])
+            # הודעה קופצת מעל חלון פתוח: הקשה על חדר נעול במפה, ושליחת צ'אט בלי חיבור, חייבות להראות הודעה שנראית לעין
+            await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            await pg.tap('#bMap');await pg.wait_for_timeout(500)
+            await pg.evaluate("""(()=>{var g=[...document.querySelectorAll('#mapWrap svg g')].filter(x=>/🔒/.test(x.textContent)&&x.querySelector('rect'))[0];g.dispatchEvent(new MouseEvent('click',{bubbles:true}))})()""")
+            await pg.wait_for_timeout(500)
+            tv=await pg.evaluate("""(()=>{var t=document.getElementById('toast'),m=document.querySelector('.modal.open'),r=t.getBoundingClientRect(),cs=getComputedStyle(t);return {txt:t.textContent.slice(0,12),show:t.classList.contains('show'),op:cs.opacity,parent:t.parentNode.tagName,zt:+cs.zIndex,zm:m?+getComputedStyle(m).zIndex:0,inView:r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.top>=0,open:!!m}})()""")
+            check('הודעה קופצת מעל חלון פתוח (מפה, חדר נעול): בראש הערימה ובתוך המסך'+tag,tv['open'] and tv['show'] and tv['txt'] and tv['parent']=='BODY' and tv['zt']>tv['zm'] and tv['inView'],tv)
+            await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             check('אין שגיאות JS'+tag,not errs,errs[:2])
             await pg.context.close()
         # טלפון אופקי: ההודעה הקופצת לא מכסה את הג'ויסטיק השמאלי
