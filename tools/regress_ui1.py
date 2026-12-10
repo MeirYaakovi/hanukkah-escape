@@ -113,6 +113,14 @@ async def main():
             tv=await pg.evaluate("""(()=>{var t=document.getElementById('toast'),m=document.querySelector('.modal.open'),r=t.getBoundingClientRect(),cs=getComputedStyle(t);return {txt:t.textContent.slice(0,12),show:t.classList.contains('show'),op:cs.opacity,parent:t.parentNode.tagName,zt:+cs.zIndex,zm:m?+getComputedStyle(m).zIndex:0,inView:r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.top>=0,open:!!m}})()""")
             check('הודעה קופצת מעל חלון פתוח (מפה, חדר נעול): בראש הערימה ובתוך המסך'+tag,tv['open'] and tv['show'] and tv['txt'] and tv['parent']=='BODY' and tv['zt']>tv['zm'] and tv['inView'],tv)
             await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            # RTL: סימן + או - לפני מספר בטקסט עברי מוצג משמאל למספר ("+150" ולא "150+"), גם בטקסט סטטי וגם בטקסט שנכתב אחר כך
+            await pg.evaluate("var d=document.createElement('p');d.id='bidiT';d.style.cssText='position:fixed;top:5px;right:5px';document.body.appendChild(d);document.getElementById('bidiT').textContent='הפסד -30 נקודות וגם (+20)'")
+            await pg.wait_for_timeout(300)
+            await pg.evaluate("document.getElementById('vote').classList.add('open')");await pg.wait_for_timeout(200)
+            bd=await pg.evaluate("""()=>{function chk(t){var s=t.data,o=[];for(var i=0;i<s.length;i++){if(s[i]!=='+'&&s[i]!=='-')continue;if(!/\\d/.test(s[i+1]||''))continue;var a=document.createRange();a.setStart(t,i);a.setEnd(t,i+1);var b=document.createRange();b.setStart(t,i+1);b.setEnd(t,i+2);o.push(a.getBoundingClientRect().left<b.getBoundingClientRect().left)}return o}
+              var r=[],w=document.createTreeWalker(document.getElementById('bidiT'),4,null),n;while(n=w.nextNode())r=r.concat(chk(n));
+              var ps=document.querySelector('#vote p').firstChild;var sv=chk(ps);document.getElementById('vote').classList.remove('open');return {dyn:r,stat:sv}}""")
+            check('RTL: סימן + או - מוצג משמאל למספר (טקסט דינמי וסטטי)'+tag,len(bd['dyn'])==2 and all(bd['dyn']) and len(bd['stat'])==1 and all(bd['stat']),bd)
             check('אין שגיאות JS'+tag,not errs,errs[:2])
             await pg.context.close()
         # טלפון אופקי: ההודעה הקופצת לא מכסה את הג'ויסטיק השמאלי
