@@ -950,6 +950,22 @@ async def main():
                 await E(B,f"document.getElementById('t39_{gid}').remove()")
             await E(B,"CASTLE.r39force=false")
             check('ריצה 39: הוקי evh ותפקידים',await E(B,"['r39snail','r39drops','r39doves'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendSnail','sendDrops','sendDoves','crickets','steps'].every(function(f){return typeof CASTLE.roles39[f]=='function'})"))
+            # ---- ריצה 40 (בנאי שעתי): 34 שדרוגים
+            for f in ['basement_r40_game_valvemod', 'basement_r40_game_sockbaskets', 'basement_r40_knight', 'basement_r40_mobile', 'basement_r40_gems', 'basement_r40_basket', 'floor2_r40_game_beadthread', 'floor2_r40_game_pairsum', 'floor2_r40_ball', 'floor2_r40_bankerlamp', 'floor2_r40_nest', 'floor2_r40_discoball', 'attic_r40_game_firefly-catch', 'attic_r40_game_chimney-sort', 'attic_r40_butterfly', 'attic_r40_floatcandles', 'attic_r40_paperplane', 'attic_r40_feeder', 'garden_r40_game_flower-memory', 'garden_r40_game_feed-code', 'garden_r40_scarecrow', 'garden_r40_orchlamp', 'garden_r40_caterpillar', 'garden_r40_rosearch', 'ground_r40_game_bells', 'ground_r40_game_scenes', 'ground_r40_archive_owl', 'ground_r40_tower_bell', 'ground_r40_pool_r_lights', 'ground_r40_garage_cat', 'roles_r40_tk_ink', 'roles_r40_host_balloons', 'roles_r40_snd_cuckoo', 'roles_r40_snd_squeak']:
+                check('ריצה 40: feat '+f,await E(B,f"!!CASTLE.feat['{f}']"))
+            for it in ['b40_knight', 'b40_mobile', 'b40_gems', 'b40_basket', 'f40_ball', 'f40_bankerlamp', 'f40_nest', 'f40_discoball', 'a40_butterfly', 'a40_floatcandles', 'a40_paperplane', 'a40_feeder', 'g40_scarecrow', 'g40_orchlamp', 'g40_caterpillar', 'g40_rosearch', 'h40_owl', 'h40_bell', 'h40_lights', 'h40_cat']:
+                check('ריצה 40: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r40force=true")
+            for gid in ['b_boiler', 'b_laundry', 'f2_work', 'f2_games', 'attic_secret', 'attic_roof', 'g_green', 'g_stable', 'tower', 'studio']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t40_{gid}';document.body.appendChild(b);window.__w40_{gid}=null;var g=(CASTLE.r40games&&CASTLE.r40games['{gid}'])||CASTLE.roomGames['{gid}'];g(b,function(w){{window.__w40_{gid}=w||'ok';}});window.__g40=g;}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g40.solveForTest(document.getElementById('t40_{gid}'))")
+                try:await B.wait_for_function(f"window.__w40_{gid}!==null",timeout=15000)
+                except Exception:pass
+                check(f'ריצה 40: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w40_{gid}")!=None)
+                await E(B,f"document.getElementById('t40_{gid}').remove()")
+            await E(B,"CASTLE.r40force=false")
+            check('ריצה 40: הוקי evh ותפקידים',await E(B,"['r40ink','r40bal'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendInk','sendBalloons','cuckoo','squeak'].every(function(f){return typeof CASTLE.roles40[f]=='function'})"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
             myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
             check('ריצה 6: נר כבה/מנגינה לא זורקים',await E(B,f"(function(){{try{{CASTLE.evh.candle6({{t:'{ot6}',r:3}});CASTLE.evh.candle6({{t:'{myt6}',r:3}});CASTLE.evh.hmusic6({{}});return true;}}catch(e){{return false;}}}})()"))
