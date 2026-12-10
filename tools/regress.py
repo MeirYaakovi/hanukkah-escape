@@ -821,6 +821,22 @@ async def main():
                 await E(B,f"document.getElementById('t31_{gid}').remove()")
             await E(B,"CASTLE.r31force=false")
             check('ריצה 31: הוקי evh ותפקידים',await E(B,"['r31ghost','r31owl'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendGhost','sendOwl','wind','drip'].every(function(f){return typeof CASTLE.roles31[f]=='function'})"))
+            # ---- ריצה 32 (בנאי שעתי): 34 שדרוגים
+            for f in ['basement_r32_game_stonesnim', 'basement_r32_game_jugs', 'basement_r32_chains', 'basement_r32_keys', 'basement_r32_cat', 'basement_r32_skull', 'floor2_r32_game_frames', 'floor2_r32_game_birdcount', 'floor2_r32_hangplant', 'floor2_r32_clock', 'floor2_r32_teddy', 'floor2_r32_hourglass', 'attic_r32_game_star-nim', 'attic_r32_game_flag-order', 'attic_r32_bats', 'attic_r32_trunk', 'attic_r32_globe', 'attic_r32_web', 'garden_r32_game_pumpkin-tower', 'garden_r32_game_pot-scale', 'garden_r32_raingauge', 'garden_r32_butterflies', 'garden_r32_bell', 'garden_r32_boat', 'ground_r32_game_drawers', 'ground_r32_game_fuelfill', 'ground_r32_hall_gifts', 'ground_r32_tower_hangmenorah', 'ground_r32_pool_r_lounger', 'ground_r32_studio_filmstrip', 'roles_r32_tk_fog', 'roles_r32_host_stars', 'roles_r32_snd_drip', 'roles_r32_snd_creak']:
+                check('ריצה 32: feat '+f,await E(B,f"!!CASTLE.feat['{f}']"))
+            for it in ['b32_chains', 'b32_keys', 'b32_cat', 'b32_skull', 'f32_hangplant', 'f32_clock', 'f32_teddy', 'f32_hourglass', 'a32_bats', 'a32_trunk', 'a32_globe', 'a32_web', 'g32_gauge', 'g32_butterflies', 'g32_bell', 'g32_boat', 'h32_gifts', 'h32_hangmenorah', 'h32_lounger', 'h32_filmstrip']:
+                check('ריצה 32: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r32force=CASTLE.r31force=CASTLE.r30force=CASTLE.r29force=CASTLE.r28force=CASTLE.r27force=CASTLE.r26force=CASTLE.r25force=CASTLE.r24force=true")
+            for gid in ['basement_hall', 'b_cellar', 'f2_hall', 'f2_balc', 'attic_obs', 'attic_roof', 'g_veg', 'g_green', 'archive', 'garage']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t32_{gid}';document.body.appendChild(b);window.__w32_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w32_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t32_{gid}'))")
+                try:await B.wait_for_function(f"window.__w32_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 32: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w32_{gid}")!=None)
+                await E(B,f"document.getElementById('t32_{gid}').remove()")
+            await E(B,"CASTLE.r32force=CASTLE.r31force=CASTLE.r30force=CASTLE.r29force=CASTLE.r28force=CASTLE.r27force=CASTLE.r26force=CASTLE.r25force=CASTLE.r24force=false")
+            check('ריצה 32: הוקי evh ותפקידים',await E(B,"['r32fog','r32stars'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendFog','sendStars','drip','creak'].every(function(f){return typeof CASTLE.roles32[f]=='function'})"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
             myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
             check('ריצה 6: נר כבה/מנגינה לא זורקים',await E(B,f"(function(){{try{{CASTLE.evh.candle6({{t:'{ot6}',r:3}});CASTLE.evh.candle6({{t:'{myt6}',r:3}});CASTLE.evh.hmusic6({{}});return true;}}catch(e){{return false;}}}})()"))
