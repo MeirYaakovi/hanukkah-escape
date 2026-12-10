@@ -183,7 +183,7 @@ function glowSpr(r,x,y,z,s,col,op){var m=new T.Sprite(new T.SpriteMaterial({map:
 var BLK=[];/* אזורים בלי דשא/פרחים */
 function block(x0,z0,x1,z1){BLK.push([x0,z0,x1,z1]);}
 function blocked(x,z){for(var i=0;i<BLK.length;i++){var b=BLK[i];if(x>b[0]&&x<b[2]&&z>b[1]&&z<b[3])return true;}return false;}
-function path(r,x0,z0,x1,z1,m,rep){var w=x1-x0,d=z1-z0;Pl(r.g,w,d,m||mFlag,(x0+x1)/2,0.014,(z0+z1)/2,w/(rep||3),d/(rep||3));block(x0-.1,z0-.1,x1+.1,z1+.1);}
+var _pathN=0;function path(r,x0,z0,x1,z1,m,rep){var w=x1-x0,d=z1-z0;Pl(r.g,w,d,m||mFlag,(x0+x1)/2,0.014+(_pathN++%8)*0.0004,(z0+z1)/2,w/(rep||3),d/(rep||3));block(x0-.1,z0-.1,x1+.1,z1+.1);}
 function circ(r,cx,cz,rad,m,y,rep){Disc(r.g,rad,m||mFlag,cx,y||0.014,cz,40,rad*2/(rep||3));block(cx-rad,cz-rad,cx+rad,cz+rad);}
 /* גדר חיה: ערימת גושי עלווה, עם פתחים לשערים */
 function hedge(r,x0,z0,x1,z1,h,gaps,cols,fl){
