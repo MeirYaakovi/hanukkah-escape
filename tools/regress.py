@@ -769,6 +769,8 @@ async def main():
                 check(f'ריצה 28: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w28_{gid}")!=None)
                 await E(B,f"document.getElementById('t28_{gid}').remove()")
             await E(B,"CASTLE.r28force=false")
+            # צייד 5 (2026-12-10): tone/muted/curRoom חייבים להיות נגישים לאגפים (היו מוסתרים בסגור: צלילים וטיימרי חדר לא עבדו)
+            check('צייד5: tone/muted/curRoom נגישים לאגפים',await E(B,"typeof window.tone==='function'&&typeof window.muted==='function'&&!!window.curRoom&&typeof window.curRoom.id==='string'"))
             check('ריצה 28: הוקי evh ותפקידים',await E(B,"['r28web','r28rainbow'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendWeb','sendRainbow','crickets','rustle'].every(function(f){return typeof CASTLE.roles28[f]=='function'})"))
             check('שמע: כל ה-new AudioContext מחזירים מופע יחיד (מגבלת iOS)',await E(B,"(function(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),b=new window.AudioContext(),c=new window.webkitAudioContext();return a===b&&b===c;}catch(e){return false;}})()"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
