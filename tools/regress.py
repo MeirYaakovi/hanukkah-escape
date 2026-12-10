@@ -770,6 +770,7 @@ async def main():
                 await E(B,f"document.getElementById('t28_{gid}').remove()")
             await E(B,"CASTLE.r28force=false")
             check('ריצה 28: הוקי evh ותפקידים',await E(B,"['r28web','r28rainbow'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendWeb','sendRainbow','crickets','rustle'].every(function(f){return typeof CASTLE.roles28[f]=='function'})"))
+            check('שמע: כל ה-new AudioContext מחזירים מופע יחיד (מגבלת iOS)',await E(B,"(function(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),b=new window.AudioContext(),c=new window.webkitAudioContext();return a===b&&b===c;}catch(e){return false;}})()"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
             myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
             check('ריצה 6: נר כבה/מנגינה לא זורקים',await E(B,f"(function(){{try{{CASTLE.evh.candle6({{t:'{ot6}',r:3}});CASTLE.evh.candle6({{t:'{myt6}',r:3}});CASTLE.evh.hmusic6({{}});return true;}}catch(e){{return false;}}}})()"))

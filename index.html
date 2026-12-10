@@ -262,6 +262,7 @@ body.stage .joy,body.stage #cross,body.stage #traitor,body.stage #mid,body.stage
 </div></div>
 
 <audio id="bgm" src="bgm.mp3" loop preload="none"></audio>
+<script>/* הקשר שמע יחיד: עשרות קבצי אגף יוצרים AudioContext משלהם, ובטלפונים (iOS ~4) היצירות המאוחרות נכשלות ונשארות אילמות. כולם מקבלים את אותו מופע. */(function(){var O=window.AudioContext||window.webkitAudioContext;if(!O||O.__shared)return;var inst=null;function S(o){if(!inst||inst.state==="closed")inst=new O(o);try{if(inst.state==="suspended")inst.resume();}catch(e){}return inst;}S.prototype=O.prototype;S.__shared=1;window.AudioContext=S;window.webkitAudioContext=S;})();</script>
 <script src="stages.sealed.js"></script>
 <script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
