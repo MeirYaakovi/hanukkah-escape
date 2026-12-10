@@ -773,6 +773,22 @@ async def main():
             check('צייד5: tone/muted/curRoom נגישים לאגפים',await E(B,"typeof window.tone==='function'&&typeof window.muted==='function'&&!!window.curRoom&&typeof window.curRoom.id==='string'"))
             check('ריצה 28: הוקי evh ותפקידים',await E(B,"['r28web','r28rainbow'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendWeb','sendRainbow','crickets','rustle'].every(function(f){return typeof CASTLE.roles28[f]=='function'})"))
             check('שמע: כל ה-new AudioContext מחזירים מופע יחיד (מגבלת iOS)',await E(B,"(function(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),b=new window.AudioContext(),c=new window.webkitAudioContext();return a===b&&b===c;}catch(e){return false;}})()"))
+            # ---- ריצה 29 (בנאי שעתי): 40 שדרוגים
+            for f in ['basement_r29_gramophone', 'basement_r29_hourglass', 'basement_r29_bellows', 'basement_r29_chest', 'basement_r29_sewing', 'basement_r29_game_nimcandles', 'basement_r29_game_gemsimon', 'floor2_r29_game_donutpile', 'floor2_r29_game_lightsout', 'floor2_r29_pennants', 'floor2_r29_suncatcher', 'floor2_r29_spoolmobile', 'floor2_r29_shell', 'floor2_r29_cradle', 'attic_r29_game_hall-sweep', 'attic_r29_game_secret-pancakes', 'attic_r29_bubbles', 'attic_r29_typewriter', 'attic_r29_lava', 'attic_r29_ladder', 'attic_r29_firebarrel', 'garden_r29_game_heavykoi', 'garden_r29_game_chomp', 'garden_r29_gnome', 'garden_r29_wheelbarrow', 'garden_r29_fishrod', 'garden_r29_chimes', 'garden_r29_telescope', 'ground_r29_game_nonogram', 'ground_r29_game_crossing', 'ground_r29_studio_popcorn', 'ground_r29_exit_r_balloons', 'ground_r29_tower_hamsa', 'ground_r29_hall_cardhouse', 'ground_r29_garage_tire', 'ground_r29_pool_r_crab', 'roles_r29_tk_hue', 'roles_r29_tk_shadow', 'roles_r29_host_snow', 'roles_r29_snd_crickets']:
+                check('ריצה 29: feat '+f,await E(B,f"!!CASTLE.feat['{f}']"))
+            for it in ['b29_gramophone', 'b29_hourglass', 'b29_bellows', 'b29_chest', 'b29_sewing', 'f29_pennants', 'f29_suncatcher', 'f29_spoolmobile', 'f29_shell', 'f29_cradle', 'a29_bubbles', 'a29_typewriter', 'a29_lava', 'a29_ladder', 'a29_firebarrel', 'g29_gnome', 'g29_wheelbarrow', 'g29_fishrod', 'g29_chimes', 'g29_telescope', 'r29_popcorn', 'r29_balloons', 'r29_hamsa', 'r29_cardhouse', 'r29_tire', 'r29_crab']:
+                check('ריצה 29: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r29force=true")
+            for gid in ['b_storage', 'b_secret', 'f2_games', 'f2_master', 'attic_hall', 'attic_secret', 'g_pond', 'g_green', 'tower', 'garage']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t29_{gid}';document.body.appendChild(b);window.__w29_{gid}=null;CASTLE.roomGames['{gid}'](b,function(w){{window.__w29_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.roomGames['{gid}'].solveForTest(document.getElementById('t29_{gid}'))")
+                try:await B.wait_for_function(f"window.__w29_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 29: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w29_{gid}")!=None)
+                await E(B,f"document.getElementById('t29_{gid}').remove()")
+            await E(B,"CASTLE.r29force=false")
+            check('ריצה 29: הוקי evh ותפקידים',await E(B,"['r29hue','r29shadow','r29snow'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendHue','sendShadow','sendSnow','crickets'].every(function(f){return typeof CASTLE.roles29[f]=='function'})"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
             myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
             check('ריצה 6: נר כבה/מנגינה לא זורקים',await E(B,f"(function(){{try{{CASTLE.evh.candle6({{t:'{ot6}',r:3}});CASTLE.evh.candle6({{t:'{myt6}',r:3}});CASTLE.evh.hmusic6({{}});return true;}}catch(e){{return false;}}}})()"))
