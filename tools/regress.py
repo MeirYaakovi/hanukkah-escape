@@ -869,6 +869,22 @@ async def main():
                 await E(B,f"document.getElementById('t34_{gid}').remove()")
             await E(B,"CASTLE.r34force=false")
             check('ריצה 34: הוקי evh ותפקידים',await E(B,"['r34gray','r34dreidels'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendGray','sendDreidels','drip','hoot'].every(function(f){return typeof CASTLE.roles34[f]=='function'})"))
+            # ---- ריצה 35 (בנאי שעתי): 35 שדרוגים
+            for f in ['basement_r35_game_dreidelswap', 'basement_r35_game_coinhop', 'basement_r35_raven', 'basement_r35_lantern', 'basement_r35_valve', 'basement_r35_book', 'floor2_r35_game_hotcold', 'floor2_r35_game_trainstop', 'floor2_r35_canary', 'floor2_r35_goldfish', 'floor2_r35_scentcandle', 'floor2_r35_sunflower', 'attic_r35_game_coop-dials', 'attic_r35_game_lantern-hunt', 'attic_r35_dreidel-carousel', 'attic_r35_goldfish', 'attic_r35_weathervane', 'attic_r35_lighthouse', 'garden_r35_game_rose-square', 'garden_r35_game_fruit-pairs', 'garden_r35_vane', 'garden_r35_candles', 'garden_r35_tap', 'garden_r35_mouse', 'ground_r35_game_hanoi', 'ground_r35_game_cups', 'ground_r35_game_geltflip', 'ground_r35_exit_r_parrot', 'ground_r35_pool_b_duck', 'ground_r35_studio_mic', 'ground_r35_garage_beacon', 'roles_r35_tk_bats', 'roles_r35_host_donuts', 'roles_r35_snd_bell', 'roles_r35_snd_frogs']:
+                check('ריצה 35: feat '+f,await E(B,f"!!CASTLE.feat['{f}']"))
+            for it in ['b35_raven', 'b35_lantern', 'b35_valve', 'b35_book', 'f35_canary', 'f35_goldfish', 'f35_scentcandle', 'f35_sunflower', 'a35_dreidel', 'a35_fish', 'a35_vane', 'a35_lighthouse', 'g35_vane', 'g35_candles', 'g35_tap', 'g35_mouse', 'h35_parrot', 'h35_duck', 'h35_mic', 'h35_beacon']:
+                check('ריצה 35: פריט '+it+' קיים ולחיץ',await E(B,f"(function(){{try{{CASTLE.items['{it}']();return true;}}catch(e){{return false;}}}})()"))
+            await E(B,"CASTLE.r35force=CASTLE.r34force=CASTLE.r33force=CASTLE.r32force=CASTLE.r31force=CASTLE.r30force=CASTLE.r29force=CASTLE.r28force=CASTLE.r27force=CASTLE.r26force=CASTLE.r25force=CASTLE.r24force=true")
+            for gid in ['b_storage', 'b_vault', 'f2_lib', 'f2_nurs', 'attic_loft', 'attic_store', 'g_rose', 'g_orchard', 'hall', 'pool_r', 'exit_b']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t35_{gid}';document.body.appendChild(b);window.__w35_{gid}=null;var g=(CASTLE.r35games&&CASTLE.r35games['{gid}'])||CASTLE.roomGames['{gid}'];g(b,function(w){{window.__w35_{gid}=w||'ok';}});window.__g35=g;}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g35.solveForTest(document.getElementById('t35_{gid}'))")
+                try:await B.wait_for_function(f"window.__w35_{gid}!==null",timeout=15000)
+                except Exception:pass
+                check(f'ריצה 35: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w35_{gid}")!=None)
+                await E(B,f"document.getElementById('t35_{gid}').remove()")
+            await E(B,"CASTLE.r35force=CASTLE.r34force=CASTLE.r33force=CASTLE.r32force=CASTLE.r31force=CASTLE.r30force=CASTLE.r29force=CASTLE.r28force=CASTLE.r27force=CASTLE.r26force=CASTLE.r25force=CASTLE.r24force=false")
+            check('ריצה 35: הוקי evh ותפקידים',await E(B,"['r35bats','r35donuts'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendBats','sendDonuts','bell','frogs'].every(function(f){return typeof CASTLE.roles35[f]=='function'})"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
             myt6=await E(B,"CASTLE.teamOf(__dbg.me().id)");ot6='b' if myt6=='r' else 'r'
             check('ריצה 6: נר כבה/מנגינה לא זורקים',await E(B,f"(function(){{try{{CASTLE.evh.candle6({{t:'{ot6}',r:3}});CASTLE.evh.candle6({{t:'{myt6}',r:3}});CASTLE.evh.hmusic6({{}});return true;}}catch(e){{return false;}}}})()"))
