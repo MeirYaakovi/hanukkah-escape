@@ -77,6 +77,11 @@ async def main():
             hh=await pg.evaluate("""()=>{var r=document.querySelector('#leadList .tcol .lrow');if(!r)return null;var n=r.querySelector('.nm');n.textContent='\u05e0\u05d5\u05e2\u05d4 \U0001F600 Dana 12 Abcdefghij';var h=n.getBoundingClientRect().height,cs=getComputedStyle(n);return [Math.round(h),cs.whiteSpace,cs.textOverflow]}""")
             check('דירוג: שם ארוך בעמודת קבוצה נשאר בשורה אחת'+tag,hh is not None and hh[0]<=22 and hh[1]=='nowrap',hh)
             await pg.keyboard.press('Escape');await pg.wait_for_timeout(200)
+            # הודעות פעולה בחלונות ארוכים (כלי מתייוון, מארח) נשארות גלויות כשהחלון נגלל לכפתורים רחוקים מהן
+            for mid,msgid in (('tkm','tkMsg'),('host','hostMsg')):
+                await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+                vv=await pg.evaluate("""([mid,msgid])=>{var m=document.getElementById(mid),c=m.querySelector('.card');m.classList.add('open');var f=document.createElement('div');f.style.cssText='height:1800px';c.appendChild(f);var g=document.getElementById(msgid);g.textContent='חכו 20 שניות.';c.scrollTop=c.scrollHeight;var r=g.getBoundingClientRect(),cr=c.getBoundingClientRect();var o=r.height>0&&r.top>=cr.top-1&&r.bottom<=cr.bottom+1;f.remove();m.classList.remove('open');g.textContent='';return [o,Math.round(r.top-cr.top),Math.round(r.height)]}""",[mid,msgid])
+                check('הודעת פעולה ב-'+mid+' נראית גם כשהחלון נגלל מטה'+tag,vv[0],vv)
             # התנתקות בפנקס דורשת אישור בלחיצה שנייה (טעות אגודל לא מוציאה מהמשחק)
             await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             await pg.tap('#bNotes');await pg.wait_for_timeout(400)
