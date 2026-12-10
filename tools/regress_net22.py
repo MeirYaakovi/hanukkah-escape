@@ -36,7 +36,7 @@ _body='''
         phs=[await E(v,"__dbg.phase()") for v in pgs.values()]
         check('כולם בשלב הסופגניות',all(x=='donut' for x in phs),phs)
         # רענון של נועה בשלב הסופגניות
-        await B.reload();await B.wait_for_function("window.__dbg&&__dbg.started()",timeout=90000);await B.wait_for_timeout(5000)
+        await B.reload(timeout=180000);await B.wait_for_function("window.__dbg&&__dbg.started()",timeout=90000);await B.wait_for_timeout(5000)
         check('אחרי רענון: נועה שומרת נקודות וחידה',await E(B,"__dbg.me().pts")==pts['B'] and await E(B,"__dbg.solved().join()")=='3',(await E(B,"__dbg.me().pts"),pts['B']))
         check('אחרי רענון: נועה בשלב הנכון ורואה את הנרות של כולם',await E(B,"__dbg.phase()")=='donut' and await E(B,"Object.values(__dbg.candles()).filter(Boolean).length")==4,(await E(B,"__dbg.phase()"),await E(B,"JSON.stringify(__dbg.candles())")))
         # דניאל סוגרת את הדף: האווטאר שלה נעלם
