@@ -21,6 +21,11 @@ _body='''
         await E(A,"window.dispatchEvent(new Event('pagehide'));0")
         ok=await until(B,"__dbg.pos().length===0",3000)
         check('סגירת הדף מסירה את האווטאר מיד אצל החבר',ok,await E(B,"__dbg.pos()"))
+        await A.wait_for_timeout(7000)
+        check('אחרי סגירת הדף טיימר הרקע לא מחייה את האווטאר (רפאים)',await E(B,"__dbg.pos().length")==0,await E(B,"__dbg.pos()"))
+        await E(A,"window.dispatchEvent(new Event('pageshow'));0")
+        ok=await until(B,"__dbg.pos().length===1",6000)
+        check('חזרה מ-bfcache (pageshow) מחזירה את הנוכחות',ok,await E(B,"__dbg.pos()"))
         # ניתוק אינטרנט: המארח משדר שלב בזמן ניתוק, והוא נשלח מיד כשהרשת חוזרת
         await E(A,"Object.defineProperty(document,'hidden',{get:function(){return false;},configurable:true});0")
         await E(A,"window.dispatchEvent(new Event('offline'));0")

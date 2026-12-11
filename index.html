@@ -2560,15 +2560,18 @@ function unstick(){
   return false;
 }
 /* נוכחות: נשלחת מהלולאה הראשית, ובנוסף כל 3 שניות כשהלשונית ברקע (נעילת מסך, מעבר לאפליקציה אחרת: שם requestAnimationFrame נעצר והשחקן נעלם לאחרים ולטבלת המארח אחרי 7 שניות) */
+var leaving=false;
 function pubPos(){
-  if(!me.id||!me.name||!netOK)return;
+  if(!me.id||!me.name||!netOK||leaving)return;
   var m={x:Math.round(camera.position.x*100)/100,z:Math.round(camera.position.z*100)/100,q:Math.round(yaw*100)/100,n:me.name,e:me.emoji,l:[me.look.sk,me.look.co,me.look.h]};
   if(myEmote&&Date.now()-myEmote.rt<4200){m.r=myEmote.r;m.rt=myEmote.rt;}
   pub('pos/'+me.id,m,false);
 }
 setInterval(function(){if(document.hidden&&started&&!STAGE_MODE)pubPos();},3000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)posDirty=true;});
-window.addEventListener('pagehide',function(){try{if(started&&!STAGE_MODE&&netOK&&me.id)rawPub('pos/'+me.id,null,false);}catch(e){}});
+/* אחרי pagehide לא מפרסמים נוכחות (אחרת טיימר הרקע מחייה אווטאר רפאים עד 7 שניות); חזרה מ-bfcache (pageshow) מחזירה אותה */
+window.addEventListener('pagehide',function(){try{leaving=true;if(started&&!STAGE_MODE&&netOK&&me.id)rawPub('pos/'+me.id,null,false);}catch(e){}});
+window.addEventListener('pageshow',function(){if(leaving){leaving=false;posDirty=true;}});
 /* ניתוק אינטרנט שהדפדפן מדווח עליו: מפסיקים לשלוח מיד (פרסומים שמורים נכנסים לתור) וכשהרשת חוזרת מתחברים מחדש מיד, בלי לחכות 30-45 שניות לזיהוי שקע תקוע */
 window.addEventListener('offline',function(){if(P&&mq&&netOK){netOK=false;netStatus('אין אינטרנט…');}});
 window.addEventListener('online',function(){
