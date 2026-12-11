@@ -2023,6 +2023,22 @@ async def main():
             check('ריצה 63: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles63,n0=document.body.children.length;A.qmarks();A.qmarks();A.gifts();A.gifts();return document.body.children.length-n0<=3;})()"))
             check('ריצה 63: הקצבת אנימציות טהורות עוטפת ומדלגת',await E(B,"(function(){var A=CASTLE.roles63;A.scan();var b=A.bench(100);return A.stats().wrapped>0&&b.skipped>0&&b.after_ms<=b.before_ms*1.5;})()"))
             check('ריצה 63: scan אידמפוטנטי',await E(B,"CASTLE.roles63.scan()===0"))
+            # ---- ריצה 65
+            for pre,nm,mn in [('basement','basement',2),('floor2','floor2',4),('attic','attic',4),('garden','garden',4),('ground','ground',2),('roles','roles',4)]:
+                check(f'ריצה 65: {nm} feats',await E(B,f"Object.keys(CASTLE.feat).filter(function(k){{return k.indexOf('{pre}_r65_')===0;}}).length>={mn}"))
+            check('ריצה 65: פריטים לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^[bfagh]65_/.test(k);});if(ks.length<12)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r65force=true")
+            for gid in ['b_boiler', 'tower', 'f2_hall', 'f2_master', 'attic_main', 'attic_genizah', 'g_veg', 'g_court']:
+                check(f'ריצה 65: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r65games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t65_{gid}';document.body.appendChild(b);window.__w65_{gid}=null;CASTLE.r65games['{gid}'](b,function(w){{window.__w65_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r65games['{gid}'].solveForTest(document.getElementById('t65_{gid}'))")
+                try:await B.wait_for_function(f"window.__w65_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 65: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w65_{gid}")!=None)
+                await E(B,f"document.getElementById('t65_{gid}').remove()")
+            await E(B,"CASTLE.r65force=false")
+            check('ריצה 65: roles API ואירועים',await E(B,"['r65note','r65scrib','r65sheep'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&typeof CASTLE.roles65=='object'"))
             check('ריצה 48: roles feats (5)',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r48_')===0;}).length>=5"))
             check('ריצה 48: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles48,n0=document.body.children.length;A.storm();A.storm();A.flood();A.flood();A.bloom();A.bloom();var n=document.body.children.length-n0;return n<=3;})()"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
