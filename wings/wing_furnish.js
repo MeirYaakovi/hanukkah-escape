@@ -579,7 +579,7 @@ function exitPools(){
   [['exit_r',0xd8302c,-1],['exit_b',0x1d6fd6,1]].forEach(function(a){
     var r=C.ridx(a[0]),R=new T.Group(),cx=r.cx,cz=r.cz;
     var tx=ct(256,128,function(g,w,h){g.fillStyle='#'+('000000'+a[1].toString(16)).slice(-6);g.fillRect(0,0,w,h);g.strokeStyle='#ffe9b0';g.lineWidth=5;g.strokeRect(8,8,w-16,h-16);g.fillStyle='#ffe9b0';g.font='bold 34px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('ברוכים השבים',w/2,h/2);});
-    pln(R,1.6,.8,MT(tx,0xffffff,.95,0),cx+a[2]*(-2.4),.012,cz+0,[-PI/2,0,0]);
+    pln(R,1.6,.8,MT(tx,0xffffff,.95,0),cx+a[2]*(-2.4),.02,cz+0,[-PI/2,0,0]);
     flush(R);
   });
   ['pool_r','pool_b'].forEach(function(id,k){
