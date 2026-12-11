@@ -155,6 +155,11 @@ async def main():
         cv=await pg.evaluate("(()=>{var c=document.querySelector('#chat .card').getBoundingClientRect(),s=document.getElementById('chatSend').getBoundingClientRect(),i=document.getElementById('chatIn').getBoundingClientRect();return [s.bottom<=c.bottom+1,i.bottom<=c.bottom+1,i.top>=c.top,Math.round(c.bottom),Math.round(s.bottom)]})()")
         check('טלפון אופקי: שדה הצ׳אט וכפתור שלח נראים בלי גלילה',cv[0] and cv[1] and cv[2],cv)
         await pg.keyboard.press('Escape')
+        # טלפון קטן לאורך (360x640): כל כרטיס הצ'אט, כולל ההערה התחתונה, נכנס בלי גלילה
+        pg,errs=await mk(b,360,640);await login(pg)
+        await pg.tap('#bChat');await pg.wait_for_timeout(500)
+        cv=await pg.evaluate("(()=>{var c=document.querySelector('#chat .card');return [c.scrollHeight,c.clientHeight]})()")
+        check('טלפון 360x640: כרטיס הצ׳אט נכנס כולו בלי גלילה',cv[0]<=cv[1]+1,cv)
         await b.close()
     bad=[n for n,o in RES if not o];print('\nסה״כ %d בדיקות, נכשלו %d'%(len(RES),len(bad)));sys.exit(1 if bad else 0)
 asyncio.run(main())
