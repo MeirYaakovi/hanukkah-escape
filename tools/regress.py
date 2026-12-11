@@ -1662,6 +1662,22 @@ async def main():
             await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             await E(A,"document.getElementById('bHost').click()")
             check('ריצה 56: כפתור זרקור למארח',await E(A,"!!document.getElementById('hostRoles56')"))
+            # ---- ריצה 57 (בנאי שעתי): 60 שדרוגים
+            for pre,n in [('basement',6),('floor2',6),('attic',6),('garden',6),('ground',6),('roles',6)]:
+                check('ריצה 57: '+pre+' feats',await E(B,f"Object.keys(CASTLE.feat).filter(function(k){{return k.indexOf('{pre}_r57_')===0;}}).length>={n}"))
+            check('ריצה 57: פריטים לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^(b57_|f57_|a57_|g57_|h57_)/.test(k);});if(ks.length<20)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r57force=true")
+            for gid in ['b_laundry','b_boiler','f2_music','f2_balc','attic_stairs','attic_loft','g_veg','g_court','hall','garage']:
+                check(f'ריצה 57: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r57games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t57_{gid}';document.body.appendChild(b);window.__w57_{gid}=null;CASTLE.r57games['{gid}'](b,function(w){{window.__w57_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r57games['{gid}'].solveForTest(document.getElementById('t57_{gid}'))")
+                try:await B.wait_for_function(f"window.__w57_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 57: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w57_{gid}")!=None)
+                await E(B,f"document.getElementById('t57_{gid}').remove()")
+            await E(B,"CASTLE.r57force=false")
+            check('ריצה 57: הוקי evh ותפקידים',await E(B,"['r57glare','r57crack','r57meteors'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendGlare','sendCrack','sendMeteors','brook','keys','setIdleThrottle','frameStats'].every(function(f){return typeof CASTLE.roles57[f]=='function'})"))
             check('ריצה 48: roles feats (5)',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r48_')===0;}).length>=5"))
             check('ריצה 48: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles48,n0=document.body.children.length;A.storm();A.storm();A.flood();A.flood();A.bloom();A.bloom();var n=document.body.children.length-n0;return n<=3;})()"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
