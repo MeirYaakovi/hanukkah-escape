@@ -1791,6 +1791,82 @@ async def main():
             await E(B,"CASTLE.r59force=false")
             check('ריצה 59: הוקי evh ותפקידים',await E(B,"['r59blinds','r59spots'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendBlinds','sendSpots','pipes','rooster'].every(function(f){return typeof CASTLE.roles59[f]=='function'})"))
             check('ריצה 59: אירועי תפקידים לא זורקים',await E(B,"(function(){try{CASTLE.evh.r59blinds({t:'r'});CASTLE.evh.r59spots({});CASTLE.roles59.pipes();CASTLE.roles59.rooster();return true;}catch(e){return false;}})()"))
+            # ---- ריצה 62: מרתף
+            check('ריצה 62: basement feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r62_')===0;}).length>=5"))
+            check('ריצה 62: פריטי מרתף לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^b62_/.test(k);});if(ks.length<3)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r62force=true")
+            for gid in ['b_cellar', 'b_boiler']:
+                check(f'ריצה 62: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r62games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t62_{gid}';document.body.appendChild(b);window.__w62_{gid}=null;CASTLE.r62games['{gid}'](b,function(w){{window.__w62_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r62games['{gid}'].solveForTest(document.getElementById('t62_{gid}'))")
+                try:await B.wait_for_function(f"window.__w62_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 62: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w62_{gid}")!=None)
+                await E(B,f"document.getElementById('t62_{gid}').remove()")
+            await E(B,"CASTLE.r62force=false")
+            # ---- ריצה 62: קומה שנייה
+            check('ריצה 62: floor2 feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('floor2_r62_')===0;}).length>=5"))
+            check('ריצה 62: floor2 פריטים לחיצים',await E(B,"(function(){var ks=['f62_giraffe','f62_flamingo','f62_desklamp'];try{ks.forEach(function(k){if(typeof CASTLE.items[k]!=='function')throw 1;CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r62force=true")
+            for gid in ['f2_hall','f2_master']:
+                check(f'ריצה 62: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r62games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t62_{gid}';document.body.appendChild(b);window.__w62_{gid}=null;CASTLE.r62games['{gid}'](b,function(w){{window.__w62_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r62games['{gid}'].solveForTest(document.getElementById('t62_{gid}'))")
+                try:await B.wait_for_function(f"window.__w62_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 62: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w62_{gid}")!=None)
+                await E(B,f"document.getElementById('t62_{gid}').remove()")
+            await E(B,"CASTLE.r62force=false")
+            # ---- ריצה 62 (עליית גג): 2 משחקים + 4 עצמים
+            check('ריצה 62: attic feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('attic_r62_')===0;}).length>=5"))
+            check('ריצה 62: פריטי עליית גג לחיצים',await E(B,"(function(){var ks=['a62_xylophone','a62_penny','a62_beehive'];try{ks.forEach(function(k){if(typeof CASTLE.items[k]!=='function')throw 1;CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r62force=true")
+            for gid in ['attic_hall','attic_obs']:
+                check(f'ריצה 62: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r62games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t52_{gid}';document.body.appendChild(b);window.__w52_{gid}=null;CASTLE.r62games['{gid}'](b,function(w){{window.__w52_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r62games['{gid}'].solveForTest(document.getElementById('t52_{gid}'))")
+                try:await B.wait_for_function(f"window.__w52_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 62: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w52_{gid}")!=None)
+                await E(B,f"document.getElementById('t52_{gid}').remove()")
+            await E(B,"CASTLE.r62force=false")
+            # ---- ריצה 62: גן
+            await E(B,"CASTLE.r62force=false")
+            check('ריצה 62: garden feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('garden_r62_')===0;}).length>=5"))
+            check('ריצה 62: פריטי גן לחיצים',await E(B,"(function(){var ks=['g62_topiary','g62_kitten','g62_watermelon'];try{ks.forEach(function(k){if(typeof CASTLE.items[k]!=='function')throw 1;CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r62force=true")
+            for gid in ['g_pond','g_veg']:
+                check(f'ריצה 62: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r62games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t62_{gid}';document.body.appendChild(b);window.__w62_{gid}=null;CASTLE.r62games['{gid}'](b,function(w){{window.__w62_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r62games['{gid}'].solveForTest(document.getElementById('t62_{gid}'))")
+                try:await B.wait_for_function(f"window.__w62_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 62: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w62_{gid}")!=None)
+                await E(B,f"document.getElementById('t62_{gid}').remove()")
+            await E(B,"CASTLE.r62force=false")
+            # ---- ריצה 62: קומת קרקע
+            check('ריצה 62: ground feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('ground_r62_')===0;}).length>=6"))
+            check('ריצה 62: פריטי קרקע לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^h62_/.test(k);});if(ks.length<4)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r62force=true")
+            for gid in ['studio','tower']:
+                check(f'ריצה 62: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r62games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t62_{gid}';document.body.appendChild(b);window.__w62_{gid}=null;CASTLE.r62games['{gid}'](b,function(w){{window.__w62_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r62games['{gid}'].solveForTest(document.getElementById('t62_{gid}'))")
+                try:await B.wait_for_function(f"window.__w62_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 62: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w62_{gid}")!=None)
+                await E(B,f"document.getElementById('t62_{gid}').remove()")
+            await E(B,"CASTLE.r62force=false")
+            # ---- ריצה 62: תפקידים
+            check('ריצה 62: roles feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r62_')===0;}).length>=6"))
+            check('ריצה 62: הוקי evh ותפקידים',await E(B,"typeof CASTLE.roles62.cine=='function'&&typeof CASTLE.roles62.sendCine=='function'&&typeof CASTLE.roles62.grid=='function'&&typeof CASTLE.roles62.sendGrid=='function'&&typeof CASTLE.roles62.owl=='function'&&typeof CASTLE.roles62.sendOwl=='function'&&typeof CASTLE.roles62.bubble=='function'&&typeof CASTLE.roles62.scurry=='function'&&typeof CASTLE.roles62.ambient=='function'&&typeof CASTLE.roles62.shadowThrottle=='function'&&typeof CASTLE.evh.r62cine=='function'&&typeof CASTLE.evh.r62grid=='function'&&typeof CASTLE.evh.r62owl=='function'"))
+            check('ריצה 62: אירועי תפקידים לא זורקים',await E(B,"(function(){try{CASTLE.evh.r62cine({t:'r'});CASTLE.evh.r62cine({t:'b'});CASTLE.evh.r62grid({t:'r'});CASTLE.evh.r62grid({t:'b'});CASTLE.evh.r62owl({});CASTLE.roles62.bubble();CASTLE.roles62.scurry();return CASTLE.roles62.ambient('b_boiler')==='bubble'&&CASTLE.roles62.ambient('attic_loft')==='scurry'&&CASTLE.roles62.ambient('hall')==='';}catch(e){return false;}})()"))
+            check('ריצה 62: האטת צללים פעילה וניתנת לכיבוי',await E(B,"(function(){var A=CASTLE.roles62;if(!A.shadowThrottle(false))return window.renderer==null;var a=A.perfState().on===false;A.shadowThrottle(true);return a&&A.perfState().on===true;})()"))
             # ---- ריצה 61 (בנאי שעתי)
             # ---- ריצה 61: מרתף
             check('ריצה 61: basement feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r61_')===0;}).length>=6"))
