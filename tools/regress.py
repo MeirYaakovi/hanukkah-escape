@@ -2011,6 +2011,88 @@ async def main():
             check('ריצה 67: dawn+fly',await E(B,"CASTLE.roles67.dawn()===true&&CASTLE.roles67.fly()===true"))
             check('ריצה 67: cicada ambient',await E(B,"CASTLE.roles67.ambient('g_pool')==='cicada'&&CASTLE.roles67.ambient('b_boiler')===''&&CASTLE.roles67.ambient('g_stable')===''"))
             check('ריצה 67: תיקון שלט ההפקה',await E(B,"CASTLE.feat['ground_r67_studio_signfix']==='studio'||!!CASTLE.feat['ground_r67_studio_signfix']"))
+            # ---- ריצה 70: מרתף
+            check('ריצה 70: basement feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r70_')===0;}).length>=3"))
+            check('ריצה 70: פריטי basement לחיצים',await E(B,"(function(){var ks=['b70_gecko'];try{ks.forEach(function(k){if(typeof CASTLE.items[k]!=='function')throw 1;CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r70force=true")
+            for gid in ['b_storage','b_secret']:
+                check(f'ריצה 70: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r70games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;CASTLE.r70games['{gid}'](b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r70games['{gid}'].solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 70: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r70force=false")
+            # ---- ריצה 70: קומה שנייה
+            check('ריצה 70: floor2 feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('floor2_r70_')===0;}).length>=4"))
+            check('ריצה 70: פריטי floor2 לחיצים',await E(B,"(function(){var ks=['f70_magnifier','f70_anthill'];try{ks.forEach(function(k){if(typeof CASTLE.items[k]!=='function')throw 1;CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r70force=true")
+            for gid in ['f2_hall','f2_games']:
+                check(f'ריצה 70: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r70games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;CASTLE.r70games['{gid}'](b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r70games['{gid}'].solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 70: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r70force=false")
+            # ---- ריצה 70: עליית גג
+            check('ריצה 70: attic feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('attic_r70_')===0;}).length>=3"))
+            check('ריצה 70: פריטי attic לחיצים',await E(B,"(function(){var ks=['a70_stove','a70_balloon'];try{ks.forEach(function(k){if(typeof CASTLE.items[k]!=='function')throw 1;CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r70force=true")
+            for gid in ['attic_roof']:
+                check(f'ריצה 70: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r70games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;CASTLE.r70games['{gid}'](b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r70games['{gid}'].solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 70: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r70force=false")
+            # ---- ריצה 70: גן
+            check('ריצה 70: garden feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('garden_r70_')===0;}).length>=3"))
+            check('ריצה 70: פריטי garden לחיצים',await E(B,"(function(){var ks=['g70_cocoon'];try{ks.forEach(function(k){if(typeof CASTLE.items[k]!=='function')throw 1;CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r70force=true")
+            for gid in ['g_veg','g_orchard']:
+                check(f'ריצה 70: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r70games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;CASTLE.r70games['{gid}'](b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r70games['{gid}'].solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 70: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r70force=false")
+            # ---- ריצה 70: קרקע (בלי משחקים)
+            check('ריצה 70: ground feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('ground_r70_')===0;}).length>=4"))
+            check('ריצה 70: פריטי ground לחיצים',await E(B,"(function(){var ks=['h70_synth','h70_mattress','h70_checkers','h70_icecart'];try{ks.forEach(function(k){if(typeof CASTLE.items[k]!=='function')throw 1;CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            # ---- ריצה 70: תפקידים
+            check('ריצה 70: roles feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r70_')===0;}).length>=2"))
+            check('ריצה 70: הוקי evh ותפקידים',await E(B,"['r70gum','r70spin'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['gum','sendGum','spin','sendSpin'].every(function(f){return typeof CASTLE.roles70[f]=='function'})"))
+            check('ריצה 70: אירועי תפקידים לא זורקים',await E(B,"(function(){try{CASTLE.evh.r70gum({t:'r'});CASTLE.evh.r70gum({t:'b'});CASTLE.evh.r70spin({t:'r'});CASTLE.evh.r70spin({t:'b'});return true;}catch(e){return false;}})()"))
+            check('ריצה 70: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles70,n0=document.body.children.length;A.gum();A.gum();A.spin();A.spin();return document.body.children.length-n0<=3;})()"))
+            await E(B,"__dbg.forceTr()");await E(B,"window.__dbg.tkReset();document.getElementById('tkb').click()")
+            check('ריצה 70: כפתורי מסטיק וסחרור במתייוון',await E(B,"!!document.getElementById('tkRoles70')&&document.querySelectorAll('#tkRoles70 button').length==2"))
+            await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            await E(A,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            # ---- ריצה 70 (תוספות): wing_r70_extra.js
+            check('ריצה 70: extra feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('extra_r70_')===0;}).length>=10"))
+            check('ריצה 70: extra פריטים לחיצים',await E(B,"(function(){var ks=['x70_galton','x70_zoetrope','x70_tether','x70_gyro','x70_screw','x70_sandpend','x70_lectern','x70_chimes'];try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r70force=true")
+            for gid in ['f2_music','b_laundry']:
+                check(f'ריצה 70: משחק extra {gid} נרשם',await E(B,f"typeof CASTLE.r70games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60x_{gid}';document.body.appendChild(b);window.__w60x_{gid}=null;CASTLE.r70games['{gid}'](b,function(w){{window.__w60x_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r70games['{gid}'].solveForTest(document.getElementById('t60x_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60x_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 70: משחק extra {gid} נפתר ב-solveForTest',await E(B,f"window.__w60x_{gid}")!=None)
+                await E(B,f"document.getElementById('t60x_{gid}').remove()")
+            await E(B,"CASTLE.r70force=false")
             # ---- ריצה 61 (בנאי שעתי)
             # ---- ריצה 61: מרתף
             check('ריצה 61: basement feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r61_')===0;}).length>=6"))
