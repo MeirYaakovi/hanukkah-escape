@@ -1753,6 +1753,28 @@ async def main():
                 await E(B,f"document.getElementById('t57_{gid}').remove()")
             await E(B,"CASTLE.r57force=false")
             check('ריצה 57: הוקי evh ותפקידים',await E(B,"['r57glare','r57crack','r57meteors'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendGlare','sendCrack','sendMeteors','brook','keys','setIdleThrottle','frameStats'].every(function(f){return typeof CASTLE.roles57[f]=='function'})"))
+            # ---- ריצה 60
+            check('ריצה 60: basement feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r60_')===0;}).length>=5"))
+            check('ריצה 60: floor2 feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('floor2_r60_')===0;}).length>=6"))
+            check('ריצה 60: attic feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('attic_r60_')===0;}).length>=5"))
+            check('ריצה 60: garden feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('garden_r60_')===0;}).length>=6"))
+            check('ריצה 60: ground feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('ground_r60_')===0;}).length>=6"))
+            check('ריצה 60: roles feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r60_')===0;}).length>=4"))
+            check('ריצה 60: פריטים לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^[bfagh]60_/.test(k);});if(ks.length<16)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r60force=true")
+            for gid in ['b_vault', 'b_secret', 'f2_balc', 'f2_master', 'attic_hall', 'attic_stairs', 'g_orchard', 'g_pond', 'garage', 'archive']:
+                check(f'ריצה 60: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r60games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;CASTLE.r60games['{gid}'](b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r60games['{gid}'].solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 60: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r60force=false")
+            check('ריצה 60: roles API ואירועים',await E(B,"['r60ants','r60candy','r60moon'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['ants','sendAnts','candy','sendCandy','moon','sendMoon','kettle'].every(function(f){return typeof CASTLE.roles60[f]=='function'})"))
+            check('ריצה 60: אירועי תפקידים לא זורקים',await E(B,"(function(){try{CASTLE.evh.r60ants({t:'r'});CASTLE.evh.r60ants({t:'b'});CASTLE.evh.r60candy({});CASTLE.evh.r60moon({});CASTLE.roles60.kettle();return true;}catch(e){return false;}})()"))
+            check('ריצה 60: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles60,n0=document.body.children.length;A.ants();A.ants();A.candy();A.candy();A.moon();A.moon();return document.body.children.length<=n0+3;})()"))
             # ---- ריצה 59 (בנאי שעתי): 32 שדרוגים
             for pre,n in [('basement',6),('floor2',5),('attic',6),('garden',6),('ground',4),('roles',5)]:
                 check('ריצה 59: '+pre+' feats',await E(B,f"Object.keys(CASTLE.feat).filter(function(k){{return k.indexOf('{pre}_r59_')===0;}}).length>={n}"))
