@@ -49,10 +49,10 @@ variant('g_rose','roserows',function(box,g){
   sol=[];for(var q=0;q<N*N;q++)sol.push(-1);fill(sol,0);
   var gv=shuf(sol.map(function(_,i){return i;})).slice(0,13);
   for(q=0;q<N*N;q++){var l=gv.indexOf(q)>=0;lock.push(l);st.push(l?sol[q]:-1);}
-  var grid=el('div','display:grid;grid-template-columns:repeat('+N+',48px);gap:4px;justify-content:center;direction:ltr;margin:10px 0',null,box);
+  var grid=el('div','display:grid;grid-template-columns:repeat('+N+',44px);gap:3px;justify-content:center;direction:ltr;margin:10px 0',null,box);
   msg=el('div','text-align:center;font-size:14px;min-height:20px;margin:4px 0',null,box);
   function draw(){cells.forEach(function(b,i){var v=st[i];b.textContent=v<0?'':(v===0?'🌹':'🌼');b.style.background=v<0?'#3a2a1a':(v===0?'#a82a30':'#c8a020');b.style.borderColor=lock[i]?'#fff':'rgba(255,255,255,.3)';b.style.borderWidth=lock[i]?'3px':'2px';});}
-  for(q=0;q<N*N;q++)(function(i){var b=el('button',BT+'width:48px;height:48px;font-size:22px',null,grid);cells.push(b);
+  for(q=0;q<N*N;q++)(function(i){var b=el('button',BT+'width:44px;height:44px;font-size:22px',null,grid);cells.push(b);
     b.onclick=function(){if(g.won||lock[i])return;st[i]=st[i]>=1?-1:st[i]+1;C.sfx('pick');msg.textContent='';draw();};})(q);
   var ck=el('button',BT+'display:block;margin:8px auto;min-width:140px;height:48px;font-size:17px;font-weight:bold;background:#2a6a4a','🔍 בדקו',box);
   ck.onclick=function(){if(g.won)return;var i,k,r,c,e='';
@@ -93,7 +93,7 @@ variant('g_orchard','tents',function(box,g){
   while(!P)P=gen();
   tr=P.trees;rc=P.rc;cc=P.cc;sol=P.ts;
   head(box,'⛺ אוהלי הפרדס','ליד כל עץ מוצב אוהל אחד, מימין, משמאל, מעל או מתחת לעץ. אוהלים לא נוגעים זה בזה, אפילו באלכסון. המספרים בשוליים הם מספר האוהלים בכל שורה ועמודה. לחיצה: אוהל, סימון דשא, ריק.');
-  var grid=el('div','display:grid;grid-template-columns:24px repeat('+N+',44px);gap:3px;justify-content:center;direction:ltr;margin:10px 0',null,box);
+  var grid=el('div','display:grid;grid-template-columns:20px repeat('+N+',44px);gap:2px;justify-content:center;direction:ltr;margin:10px 0',null,box);
   el('div','',null,grid);cc.forEach(function(n){el('div','text-align:center;font-size:15px;font-weight:bold;color:#ffe9b0',String(n),grid);});
   var ix=0;for(var r=0;r<N;r++){el('div','text-align:center;font-size:15px;font-weight:bold;color:#ffe9b0;line-height:44px',String(rc[r]),grid);
     for(var c=0;c<N;c++)(function(i){st.push(0);var b=el('button',BT+'width:44px;height:44px;font-size:20px',tr[i]?'🌳':'',grid);cells.push(b);

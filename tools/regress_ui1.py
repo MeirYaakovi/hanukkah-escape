@@ -114,7 +114,7 @@ async def main():
             await pg.evaluate("['r44','r43','r42','r41','r40','r39','r38','r37','r36','r35','r34','r33','r32','r31','r30','r29','r28','r27','r26','r25','r24','r23','r22','r21','r20','r17','r16','r15'].forEach(function(k){CASTLE[k+'force']=false});document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             check('משחקי חדר (כולל ריצות 15-40 בכוח, מיון הספרים): אף משחק לא גולש מחוץ למסך'+tag,not ov,ov[:5])
             # משחקי ריצות 45-55 (כל וריאנט במפת ה-rNNgames שלו, 3 הגרלות): אף כפתור/מספר לא גולש מחוץ לכרטיס (באג: נונוגרם הערוגה, סידור הנרות וחשבון הקטקומבות גלשו ב-360px)
-            await pg.evaluate("for(var i=45;i<=55;i++)CASTLE['r'+i+'force']=true")
+            await pg.evaluate("for(var i=45;i<=60;i++)CASTLE['r'+i+'force']=true")
             ov2=[]
             for mk_ in await pg.evaluate("Object.keys(CASTLE).filter(k=>/^r\\d+games$/.test(k)&&+k.slice(1,-5)>=45)"):
                 for gid in await pg.evaluate("k=>Object.keys(CASTLE[k])",mk_):
@@ -124,8 +124,8 @@ async def main():
                         await pg.wait_for_timeout(120)
                         o=await pg.evaluate("""()=>{var q=document.getElementById('pza').getBoundingClientRect(),o=[];document.querySelectorAll('#pza *').forEach(e=>{var r=e.getBoundingClientRect();if(r.width&&(r.right>q.right+1||r.left<q.left-1))o.push((e.textContent||e.tagName).slice(0,8))});return o}""")
                         if o or m:ov2.append(mk_+':'+gid+':'+str(o[:2] or m));break
-            await pg.evaluate("for(var i=45;i<=55;i++)CASTLE['r'+i+'force']=false;document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
-            check('משחקי ריצות 45-55: אף משחק לא גולש מחוץ לכרטיס'+tag,not ov2,ov2[:5])
+            await pg.evaluate("for(var i=45;i<=60;i++)CASTLE['r'+i+'force']=false;document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            check('משחקי ריצות 45-60: אף משחק לא גולש מחוץ לכרטיס'+tag,not ov2,ov2[:5])
             # הודעה קופצת מעל חלון פתוח: הקשה על חדר נעול במפה, ושליחת צ'אט בלי חיבור, חייבות להראות הודעה שנראית לעין
             await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             await pg.tap('#bMap');await pg.wait_for_timeout(500)
@@ -150,6 +150,11 @@ async def main():
         await pg.wait_for_timeout(300)
         ov=await pg.evaluate("""(()=>{var a=document.getElementById('toast').getBoundingClientRect(),j=document.getElementById('joyL').getBoundingClientRect(),r=document.getElementById('right').getBoundingClientRect();var ox=Math.min(a.right,j.right)-Math.max(a.left,j.left),oy=Math.min(a.bottom,j.bottom)-Math.max(a.top,j.top);var rx=Math.min(a.right,r.right)-Math.max(a.left,r.left);return [ox>0&&oy>0,rx>0]})()""")
         check('טלפון אופקי: ההודעה הקופצת לא מכסה את הג׳ויסטיק',ov[0]==False,ov)
+        # טלפון אופקי: שדה ההקלדה וכפתור השליחה בצ'אט נראים בלי גלילה
+        await pg.tap('#bChat');await pg.wait_for_timeout(500)
+        cv=await pg.evaluate("(()=>{var c=document.querySelector('#chat .card').getBoundingClientRect(),s=document.getElementById('chatSend').getBoundingClientRect(),i=document.getElementById('chatIn').getBoundingClientRect();return [s.bottom<=c.bottom+1,i.bottom<=c.bottom+1,i.top>=c.top,Math.round(c.bottom),Math.round(s.bottom)]})()")
+        check('טלפון אופקי: שדה הצ׳אט וכפתור שלח נראים בלי גלילה',cv[0] and cv[1] and cv[2],cv)
+        await pg.keyboard.press('Escape')
         await b.close()
     bad=[n for n,o in RES if not o];print('\nסה״כ %d בדיקות, נכשלו %d'%(len(RES),len(bad)));sys.exit(1 if bad else 0)
 asyncio.run(main())

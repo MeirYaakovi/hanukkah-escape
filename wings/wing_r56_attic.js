@@ -41,7 +41,7 @@ game('attic_store','pipes',function(box,g){
   head(box,'🚰 צנרת המים','לחצו על אריח כדי לסובב אותו. חברו את הברז בצד שמאל לדלי בצד ימין, כך שהמים הכחולים יזרמו כל הדרך. צריך 2 לוחות.');
   var stat=el('div','text-align:center;font-size:14px;color:#bfe3ff;min-height:20px',null,box);
   var N=4,S=60,lvl=0,mask=[],need=[],onp=[],tiles=[],row0=0,row1=0,moves=0;
-  var gr=el('div','direction:ltr;position:relative;margin:8px auto;width:'+(N*S+60)+'px;height:'+(N*S)+'px;touch-action:manipulation',null,box);
+  var gr=el('div','direction:ltr;position:relative;margin:8px auto;width:'+(N*S+56)+'px;height:'+(N*S)+'px;touch-action:manipulation',null,box);
   var DIRS=[[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]];
   function rot(m){return((m<<1)|(m>>3))&15;}
   function gen(){
@@ -74,7 +74,7 @@ game('attic_store','pipes',function(box,g){
   function build(){
     tiles.forEach(function(t){gr.removeChild(t.e);});tiles=[];
     for(var i=0;i<N*N;i++)(function(i){
-      var e=el('button',BT+'position:absolute;left:'+(30+(i%N)*S)+'px;top:'+Math.floor(i/N)*S+'px;width:'+(S-2)+'px;height:'+(S-2)+'px;background:#1a2238;overflow:hidden',null,gr);
+      var e=el('button',BT+'position:absolute;left:'+(28+(i%N)*S)+'px;top:'+Math.floor(i/N)*S+'px;width:'+(S-2)+'px;height:'+(S-2)+'px;background:#1a2238;overflow:hidden',null,gr);
       var arms=[];
       [[22,0,16,30],[30,22,30,16],[22,30,16,30],[0,22,30,16]].forEach(function(a,k){arms.push(el('div','position:absolute;left:'+a[0]+'px;top:'+a[1]+'px;width:'+a[2]+'px;height:'+a[3]+'px',null,e));});
       var hub=el('div','position:absolute;left:20px;top:20px;width:20px;height:20px;border-radius:50%',null,e);
