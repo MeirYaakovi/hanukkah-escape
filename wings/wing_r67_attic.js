@@ -45,7 +45,7 @@ game('attic_loft','nuts',function(box,g){
   head(box,'🐿️ קערות האגוזים','לחצו על קערה בשורה התחתונה: האגוזים מתחלקים נגד כיוון השעון, אחד בכל קערה. נחתם במחסן שלכם (ימין) - תור נוסף. נחתם בקערה ריקה שלכם - לוקחים גם את מול. מי שיש לו יותר אגוזים בסוף מנצח את הסנאי.');
   var stat=el('div','text-align:center;font-size:15px;color:#ffe9b0;min-height:22px;margin-bottom:4px',null,box);
   var b,over=false,lock=false,pits=[];
-  var grid=el('div','direction:ltr;display:grid;grid-template-columns:42px repeat(6,40px) 42px;grid-template-rows:44px 44px;gap:4px;margin:6px auto;width:fit-content;padding:8px;border-radius:14px;background:#4a3018',null,box);
+  var grid=el('div','direction:ltr;display:grid;grid-template-columns:minmax(0,1.1fr) repeat(6,minmax(0,1fr)) minmax(0,1.1fr);grid-template-rows:44px 44px;gap:4px;margin:6px auto;width:100%;max-width:380px;box-sizing:border-box;padding:8px;border-radius:14px;background:#4a3018',null,box);
   function cell(i,col,row,span,bgc){var c=el('button',BT+'font-size:14px;line-height:1.1;background:'+bgc+';grid-column:'+col+';grid-row:'+row+(span?'/span 2':'')+';',null,grid);pits[i]=c;return c;}
   cell(13,1,1,true,'#3a2a5a');
   var k;
