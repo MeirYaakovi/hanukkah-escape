@@ -275,7 +275,7 @@ function hanukkiah(x,y,z,s,lit,ry){s=s||1;var ord=[4,3,5,2,6,1,7,0,8];F(x,y,z,ry
   for(var k=0;k<Math.min(9,lit+1);k++){var j=ord[k],sh2=(j===4);Sp(mFlameGlow,.011*s,.025*s,.011*s,(j-4)*.052*s,(sh2?.3:.265)*s+.11*s,0);}
   Sp(mBrass,.03*s,.03*s,.03*s,0,.34*s,0);});}
 function clockTexF(){return C.canvasTex(128,128,function(c,w,h){c.fillStyle='#f4ecd8';c.beginPath();c.arc(64,64,62,0,6.3);c.fill();c.strokeStyle='#3a2a14';c.lineWidth=3;c.stroke();c.fillStyle='#2a1a0a';c.font='bold 16px serif';c.textAlign='center';c.textBaseline='middle';for(var i=1;i<=12;i++){var a=i*Math.PI/6;c.fillText(String(i),64+Math.sin(a)*48,64-Math.cos(a)*48);}c.fillStyle='#c0392b';c.beginPath();c.arc(64,64,4,0,6.3);c.fill();});}
-var mClockFace=new T.MeshBasicMaterial({map:clockTexF()});
+var mClockFace=new T.MeshBasicMaterial({map:clockTexF(),transparent:true,alphaTest:.5});
 var hands=[];
 function wallClock(x,y,z,ry,r){F(x,y,z,ry,function(){CyZ(mWalnut,r+.04,.06,0,0,0,20);CyZ(mBrass,r+.05,.02,0,0,.03,20);Pl(mClockFace,r*2,r*2,0,0,.062,0);
   B(mBlack,.012,r*.7,.01,0,0,.07,0,.0);B(mBlack,r*.5,.012,.01,r*.25,-.006,.072,0);});}
@@ -717,7 +717,7 @@ var libIn={};
   F(4.1,0,-24.9,0,function(){Cy(mBrass,.1,.03,0,0,0,10);Cy(mBrass,.015,1.5,0,.03,0,6);Cn(mShade,.2,.12,.22,0,1.45,0,12);});glow(4.1,1.55,-24.9,.7,false);
   /* מפה ושעון ותעודות */
   hang(3.46,1.9,-22.15,PI/2,1.1,.8,function(c,W,H){c.fillStyle='#e8d8a8';c.fillRect(0,0,W,H);c.fillStyle='#9ac0d8';c.fillRect(W*.05,H*.1,W*.28,H*.8);c.fillStyle='#c8b070';c.beginPath();c.moveTo(W*.33,H*.12);c.lineTo(W*.52,H*.15);c.lineTo(W*.58,H*.4);c.lineTo(W*.48,H*.7);c.lineTo(W*.4,H*.9);c.lineTo(W*.34,H*.7);c.lineTo(W*.36,H*.4);c.fill();c.fillStyle='#8a6a3a';c.font='bold 18px Arial, sans-serif';c.textAlign='center';c.fillText('מפת הארץ',W*.72,H*.2);c.strokeStyle='#8a3a2a';c.setLineDash([6,4]);c.lineWidth=2;c.beginPath();c.moveTo(W*.45,H*.7);c.lineTo(W*.42,H*.52);c.lineTo(W*.46,H*.38);c.stroke();c.setLineDash([]);c.fillStyle='#8a3a2a';['מודיעין','ירושלים','אילת'].forEach(function(t,i){c.font='13px Arial, sans-serif';c.fillText(t,W*.72,H*(.4+i*.2));});paintFinish(c,W,H);},330,240,mWalnut);
-  wallClock(3.48,2.6,-23.7,PI/2,.2);
+  wallClock(3.48,2.88,-23.7,PI/2,.18);
   hang(3.46,1.8,-25.3,PI/2,.7,.9,LAND(2),200,256,mWalnut);
   plantB(11.2,-21.6,.9,'ficus');
   PL(7.5,2.5,-23.7,0xffc47a,1.0,10);
@@ -762,7 +762,7 @@ var libIn={};
   hang(3.47,1.9,-26.9,PI/2,.7,.9,LAND(1),200,256,mMaho);
   hang(7.0,2.1,-26.65,PI,.9,.6,LAND(0),240,160,mMaho);
   plantB(11.2,-26.9,1.0,'ficus');plantB(4.0,-30.0,.8,'fern');
-  wallClock(3.48,2.55,-28.4,PI/2,.14);
+  wallClock(3.48,2.86,-28.4,PI/2,.14);
   PL(7.6,2.5,-30.4,0xffd08a,1.0,10);
 })();
 /* ===================== חדר המשחקים ===================== */
@@ -807,7 +807,7 @@ var dreidelSeq=[],dreidelObjs=[];
   plaque(8.2,2.35,-30.64,PI,1.25,'ארבעה סביבונים','סדרו אותם כך שיספרו את הסיפור');
   decoy(8.2,2.35,-30.7,.5,['"ארבעה סביבונים מחכים לסדר. מישהו תלה בבית משפט של ארבע מילים, האות הראשונה של כל מילה עומדת על סביבון." (בחדר התפירה, מישהו רקם אותו) 🪡']);
   C.winAnim.push(function(t){dreidelObjs.forEach(function(d){if(!d)return;if(d.spin>0){d.spin-=0.016;d.g.rotation.y+=.5;}else if(d.lift>0){d.g.position.y=d.baseY+.1;d.lift-=0.016;}else{d.g.position.y=d.baseY;d.g.rotation.y*=.9;}});});
-  wallClock(3.48,2.4,-32.2,PI/2,.13);
+  wallClock(3.48,2.84,-32.2,PI/2,.13);
   hang(3.46,1.85,-33.2,PI/2,.5,.6,LAND(2),160,190,mWalnut);
   plantB(11.2,-33.4,1.0,'ficus');plantB(4.0,-30.9,.7,'cactus');
   F(11.25,.98,-32.2,0,function(){});hanukkiah(11.58,.98,-32.2,.7,1,-PI/2);
