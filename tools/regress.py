@@ -1909,6 +1909,18 @@ async def main():
                 check(f'ריצה 61: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w61_{gid}")!=None)
                 await E(B,f"document.getElementById('t52_{gid}').remove()")
             await E(B,"CASTLE.r61force=false")
+            # באג צייד 5: בנעילה אחרי 13 הרמות אסור להמשיך להרים (מונה שלילי / ניצחון אחרי כישלון)
+            await E(B,"CASTLE.r61force=true")
+            okl=False
+            for _try in range(6):
+                await E(B,"(function(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var o=document.getElementById('t61_lock');if(o)o.remove();var b=document.createElement('div');b.id='t61_lock';document.body.appendChild(b);window.__w61_lock=null;CASTLE.r61games['attic_hall'](b,function(w){window.__w61_lock=w||'ok';});})()")
+                await B.wait_for_timeout(300)
+                r=await E(B,"(function(){var b=document.querySelectorAll('#t61_lock button');var n=0;for(var i=0;i<b.length;i++){if(b[i].textContent===''){b[i].click();n++;}if(window.__w61_lock)return 'won';}var rv=0;for(var j=0;j<b.length;j++)if(b[j].textContent!=='')rv++;return rv===13&&n===25?'ok':('bad '+n+' '+rv);})()")
+                await E(B,"document.getElementById('t61_lock').remove()")
+                if r=='won':continue
+                okl=(r=='ok');break
+            check('ריצה 61: עכברים מתחת לשטיח, נעילה אחרי 13 הרמות',okl)
+            await E(B,"CASTLE.r61force=false")
             # ---- ריצה 61: גן
             await E(B,"CASTLE.r61force=false")
             check('ריצה 61: garden feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('garden_r61_')===0;}).length>=6"))

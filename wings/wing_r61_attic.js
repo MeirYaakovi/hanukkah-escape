@@ -81,7 +81,7 @@ game('attic_hall','mice',function(box,g){
     paint();}
   function paint(){cells.forEach(function(b,k){b.textContent=state[k]===0?'':(mice[k]?'🐭':'·');b.style.background=state[k]===0?'#6a4a2a':(mice[k]?'#2f6a3a':'#2a3150');});
     stat.textContent='עכברים: '+found+'/5 · הרמות שנותרו: '+(13-shots);}
-  function tap(k){if(g.won||state[k])return;state[k]=1;shots++;if(mice[k]){found++;C.sfx('ok');tone(700,.08,'square',.04);}else{tone(200,.06,'sine',.04);}
+  function tap(k){if(g.won||g.dead||state[k]||shots>=13)return;state[k]=1;shots++;if(mice[k]){found++;C.sfx('ok');tone(700,.08,'square',.04);}else{tone(200,.06,'sine',.04);}
     paint();if(found>=5){g.win('שני העכברים נמצאו! השטיח מתקפל והדרך פנויה.');return;}
     if(shots>=13){C.sfx('bad');stat.textContent='נגמרו ההרמות, העכברים התחבאו במקום אחר...';g.tm.push(setTimeout(function(){if(!g.dead)init();},1200));}}
   init();
