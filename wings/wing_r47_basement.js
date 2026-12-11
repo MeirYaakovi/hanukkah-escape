@@ -40,11 +40,11 @@ addWing('r47_basement',function(C){
     function sorted(){for(var j=0;j<n-1;j++)if(a[j]>a[j+1])return false;return true;}
     if(sorted()){a[0]=2;a[1]=1;}
     var cnt=el('div','text-align:center;font-size:15px;color:#ffd9a0;margin:4px',null,box);
-    var row=el('div','display:flex;justify-content:center;align-items:flex-end;gap:6px;height:150px;margin:8px 0;direction:ltr',null,box),bt=[];
+    var row=el('div','display:flex;justify-content:center;align-items:flex-end;gap:4px;height:150px;margin:8px 0;direction:ltr',null,box),bt=[];
     function draw(){cnt.textContent='מהלכים: '+mv;for(var j=0;j<n;j++){bt[j].style.height=(30+a[j]*18)+'px';bt[j].textContent=a[j];bt[j].style.background=(j>0&&a[j-1]<a[j])||(j<n-1&&a[j+1]>a[j])?'rgba(255,200,90,.35)':'rgba(255,255,255,.1)';}}
     function swap(j){if(g.dead||j>=n-1)return;var t=a[j];a[j]=a[j+1];a[j+1]=t;mv++;blip(260+a[j]*40,0,.06);draw();
       if(sorted())g.later(function(){C.sfx('pick');g.win('הנרות עומדים בשורה מסודרת. המחסן מואר.');},350);}
-    for(k=0;k<n;k++)(function(j){bt.push(el('button',BTN+'width:46px;align-self:flex-end;font-size:20px;font-weight:bold;color:#ffe9b0',null,row));bt[j].onclick=function(){swap(j);};})(k);
+    for(k=0;k<n;k++)(function(j){bt.push(el('button',BTN+'width:44px;min-width:44px;align-self:flex-end;font-size:20px;font-weight:bold;color:#ffe9b0',null,row));bt[j].onclick=function(){swap(j);};})(k);
     draw();
     g.solve=function(){a=[1,2,3,4,5,6];draw();g.later(function(){g.win('הנרות עומדים בשורה מסודרת. המחסן מואר.');},200);};
   });}catch(e){ERR('candlesort',e);}
