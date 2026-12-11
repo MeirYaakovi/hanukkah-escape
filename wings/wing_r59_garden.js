@@ -46,8 +46,8 @@ variant('g_veg','tomato-carrot',function(box,g){
   ks.slice(0,11).forEach(function(k){var r=Math.floor(k/N),c=k%N;val[r][c]=sol[r][c];lock[r][c]=1;});
   head(box,'🍅 עגבניות וגזרים','מלאו את הערוגה: בכל שורה ובכל עמודה בדיוק שלוש עגבניות ושלושה גזרים, ואף סוג לא יופיע שלוש פעמים ברצף. לחיצה מחליפה: ריק, עגבנייה, גזר. הנעולים כבר במקומם.');
   var st=el('div','text-align:center;font-size:15px;color:#ffe9b0;min-height:22px;direction:rtl',null,box);
-  var gr=el('div','display:grid;grid-template-columns:repeat(6,48px);gap:3px;justify-content:center;direction:ltr;margin:8px 0',null,box),cells=[];
-  for(var r=0;r<N;r++){cells.push([]);for(var c=0;c<N;c++)(function(r,c){var b=el('button',BT+'width:48px;height:48px;font-size:24px;background:'+(lock[r][c]?'#5a4a2a':'#2a5a3a'),null,gr);b.onclick=function(){tap(r,c);};cells[r].push(b);})(r,c);}
+  var gr=el('div','display:grid;grid-template-columns:repeat(6,44px);gap:3px;justify-content:center;direction:ltr;margin:8px 0',null,box),cells=[];
+  for(var r=0;r<N;r++){cells.push([]);for(var c=0;c<N;c++)(function(r,c){var b=el('button',BT+'width:44px;height:44px;font-size:24px;background:'+(lock[r][c]?'#5a4a2a':'#2a5a3a'),null,gr);b.onclick=function(){tap(r,c);};cells[r].push(b);})(r,c);}
   function paint(){for(var r=0;r<N;r++)for(var c=0;c<N;c++){var v=val[r][c];cells[r][c].textContent=v===1?'🍅':v===0?'🥕':'';}}
   function valid(){for(var i=0;i<N;i++){var a=[],b=[];for(var j=0;j<N;j++){if(val[i][j]<0||val[j][i]<0)return false;a.push(val[i][j]);b.push(val[j][i]);}
     if(!okRow(a,N)||!okRow(b,N))return false;var sa=0,sb=0;for(var j=0;j<N;j++){sa+=a[j];sb+=b[j];}if(sa!==3||sb!==3)return false;}return true;}
@@ -68,10 +68,10 @@ variant('g_rose','flower-mosaic',function(box,g){
   mk();val=[];for(var r=0;r<N;r++)val.push([0,0,0,0,0]);
   head(box,'🌺 פסיפס פרחים','המספרים מראים כמה משבצות פרחים רצופות יש בכל שורה (מימין למספרים) ובכל עמודה (למעלה), לפי הסדר. צבעו משבצות עד שכל המספרים מתאימים. לחיצה נוספת מוחקת.');
   var st=el('div','text-align:center;font-size:15px;color:#ffe9b0;min-height:22px;direction:rtl',null,box);
-  var gr=el('div','display:grid;grid-template-columns:64px repeat(5,48px);gap:3px;justify-content:center;align-items:center;direction:ltr;margin:8px 0',null,box),cells=[];
+  var gr=el('div','display:grid;grid-template-columns:54px repeat(5,44px);gap:3px;justify-content:center;align-items:center;direction:ltr;margin:8px 0',null,box),cells=[];
   el('div','',null,gr);for(var c=0;c<N;c++)el('div','text-align:center;font-size:14px;color:#ffe9b0;line-height:15px;white-space:pre',cc[c].join('\n'),gr);
   for(var r=0;r<N;r++){cells.push([]);el('div','text-align:right;font-size:15px;color:#ffe9b0;padding-right:6px',rc[r].join(' '),gr);
-    for(var c=0;c<N;c++)(function(r,c){var b=el('button',BT+'width:48px;height:48px;font-size:24px;background:#2a5a3a',null,gr);b.onclick=function(){tap(r,c);};cells[r].push(b);})(r,c);}
+    for(var c=0;c<N;c++)(function(r,c){var b=el('button',BT+'width:44px;height:44px;font-size:24px;background:#2a5a3a',null,gr);b.onclick=function(){tap(r,c);};cells[r].push(b);})(r,c);}
   function same(a,b){return a.length===b.length&&a.every(function(v,i){return v===b[i];});}
   function ok(){for(var i=0;i<N;i++){var col=[];for(var j=0;j<N;j++)col.push(val[j][i]);if(!same(runs(val[i]),rc[i])||!same(runs(col),cc[i]))return false;}return true;}
   function paint(){for(var r=0;r<N;r++)for(var c=0;c<N;c++){cells[r][c].textContent=val[r][c]?'🌸':'';cells[r][c].style.background=val[r][c]?'#8a3a6a':'#2a5a3a';}}
