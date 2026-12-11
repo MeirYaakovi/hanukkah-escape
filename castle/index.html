@@ -1847,7 +1847,7 @@ function renderLeader(){
     var c=el('div','tcol');c.style.borderColor=T[2];
     var h=el('div','tch',T[1]+': '+teamScore(T[0]));h.style.background=T[2];c.appendChild(h);
     var mem=bd.filter(function(x){return x.t===T[0];});
-    mem.forEach(function(x,i){var r=el('div','lrow'+(x.id===me.id?' me':''));r.appendChild(el('span','em',x.e));var nmE=el('span','nm',iso(x.n));/* שם לטיני ארוך: כיוון הקופסה לפי האות הראשונה, אחרת הקיצור בשלוש נקודות חותך את תחילת השם ומשאיר את סופו */nmE.dir=/^[^A-Za-z\u0590-\u05ff]*[A-Za-z]/.test(String(x.n||''))?'ltr':'rtl';r.appendChild(nmE);r.appendChild(el('b','',String(x.p)));c.appendChild(r);});
+    mem.forEach(function(x,i){var r=el('div','lrow'+(x.id===me.id?' me':''));r.appendChild(el('span','em',x.e));var nmE=el('span','nm',iso(x.n));nmE.setAttribute('data-full',String(x.n==null?'':x.n));/* שם לטיני ארוך: כיוון הקופסה לפי האות הראשונה, אחרת הקיצור בשלוש נקודות חותך את תחילת השם ומשאיר את סופו */nmE.dir=/^[^A-Za-z\u0590-\u05ff]*[A-Za-z]/.test(String(x.n||''))?'ltr':'rtl';r.appendChild(nmE);r.appendChild(el('b','',String(x.p)));c.appendChild(r);});
     if(!mem.length)c.appendChild(el('div','hint','אין שחקנים'));
     cols.appendChild(c);
   });
@@ -1873,7 +1873,9 @@ function renderNotes(){
   if(me.inv&&me.inv.esc)b.appendChild(el('p','','🚪 יצאתם מהטירה!'));
   b.appendChild(el('p','hint','איך משחקים: פותרים את 8 החידות בחדר שלכם (הסימנים הזוהרים) ומדליקים את החנוכייה. עם מפתח הנחושת אפשר לבקר בחדרים של חברי הקבוצה ולעזור להם. אבל זהירות: בכל קבוצה מסתתר מתייוון שמנסה לגנוב נקודות לטובת הקבוצה השנייה. כל כניסה לחדר נרשמת ביומן.'));
 }
-$('bLead').addEventListener('click',function(){renderLeader();openM('lead');});
+/* שם ארוך בעמודת קבוצה: מקצרים את סוף השם הלוגי ומוסיפים … (קיצור CSS בשם מעורב עברית+לטינית/ספרות חותך את הצד השמאלי הוויזואלי, כלומר את אמצע השם, ומשאיר "12 …" או "6…") */
+function fitLeadNames(){document.querySelectorAll('#leadList .tcol .nm[data-full]').forEach(function(n){var full=n.getAttribute('data-full');n.textContent=iso(full);if(n.scrollWidth<=n.clientWidth+1)return;var ch=Array.from(full),lo=1,hi=ch.length-1,cut=function(k){return ch.slice(0,k).join('').replace(/\s+$/,'')+'\u2026\u200e';};while(lo<hi){var m=(lo+hi+1)>>1;n.textContent=iso(cut(m));if(n.scrollWidth<=n.clientWidth+1)lo=m;else hi=m-1;}n.textContent=iso(cut(lo));n.title=full;});}
+$('bLead').addEventListener('click',function(){renderLeader();openM('lead');fitLeadNames();});
 $('bSus').addEventListener('click',function(){renderSus();openM('sus');});
 $('bFin').addEventListener('click',function(){lastPhase='idle';onFin();$('bFin').style.display='none';});
 $('bHow').addEventListener('click',function(){openM('howto');});
