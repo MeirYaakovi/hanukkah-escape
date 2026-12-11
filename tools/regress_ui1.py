@@ -84,6 +84,13 @@ async def main():
             await pg.tap('#bLead');await pg.wait_for_timeout(500)
             lv=await pg.evaluate("""()=>{var n=[...document.querySelectorAll('#leadList .nm')].filter(e=>e.textContent.indexOf('Dana')>=0)[0];if(!n)return null;var t=n.firstChild,r=document.createRange();r.setStart(t,1);r.setEnd(t,2);var a=r.getBoundingClientRect(),b=n.getBoundingClientRect();return {dir:n.dir,cut:n.scrollWidth>n.clientWidth,firstVisible:a.left>=b.left-1&&a.right<=b.right+1}}""")
             check('דירוג: שם לטיני ארוך נחתך בסופו ותחילת השם נראית'+tag,lv is not None and lv['dir']=='ltr' and lv['firstVisible'],lv)
+            # דירוג: שם מעורב עברית+לטינית/ספרות שארוך מדי מקוצר בסוף השם הלוגי (באג: קיצור CSS חתך את האמצע והשאיר "12 …" או "6…")
+            for i_,nm_ in enumerate(['\u05e9\u05d9\u05e8\u05d4 Shira Abcdefghijk 12','\u05ea\u05de\u05e8 \u2721 2026 \u05d0\u05e8\u05d5\u05da \u05de\u05d0\u05d5\u05d3 \u05d1\u05d9\u05d5\u05ea\u05e8']):
+                await pg.evaluate("([t,m])=>window.__deliver(t,m)",[PRE[0]+'/s/p/idmix%d'%i_,json.dumps({'name':nm_,'emoji':'\U0001F984','pts':50+i_,'solved':{},'look':{'sk':0,'co':1,'h':1},'jt':5,'ep':0})])
+            await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            await pg.tap('#bLead');await pg.wait_for_timeout(500)
+            mv=await pg.evaluate("""()=>[...document.querySelectorAll('#leadList .nm[data-full]')].filter(e=>/Shira|2026/.test(e.getAttribute('data-full'))).map(e=>{var t=e.textContent.replace(/[\u2066-\u2069\u200e]/g,'');return {full:e.getAttribute('data-full').slice(0,6),t:t,fits:e.scrollWidth<=e.clientWidth+1,title:e.title===e.getAttribute('data-full')}})""")
+            check('דירוג: שם מעורב ארוך מתקצר בסופו הלוגי עם … ונכנס בשורה'+tag,len(mv)==2 and all(m['fits'] and m['t'].endswith('\u2026') and m['t'].startswith(m['full'][:3]) and m['title'] for m in mv),mv)
             await pg.keyboard.press('Escape');await pg.wait_for_timeout(200)
             # הודעות פעולה בחלונות ארוכים (כלי מתייוון, מארח) נשארות גלויות כשהחלון נגלל לכפתורים רחוקים מהן
             for mid,msgid in (('tkm','tkMsg'),('host','hostMsg')):
