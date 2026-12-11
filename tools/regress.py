@@ -2354,6 +2354,23 @@ async def main():
             await E(B,"CASTLE.r66force=false")
             check('ריצה 66: roles API ואירועים',await E(B,"['r66batt','r66notif','r66notes'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&typeof CASTLE.roles66=='object'"))
             check('ריצה 66: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles66,n0=document.body.children.length;A.batt();A.batt();A.notif();A.notif();A.notes();A.notes();return document.body.children.length-n0<=4;})()"))
+            # ---- ריצה 72
+            for pre,nm,mn in [('basement','basement',6),('floor2','floor2',6),('attic','attic',6),('garden','garden',6),('ground','ground',6),('roles','roles',6)]:
+                check(f'ריצה 72: {nm} feats',await E(B,f"Object.keys(CASTLE.feat).filter(function(k){{return k.indexOf('{pre}_r72_')===0;}}).length>={mn}"))
+            check('ריצה 72: פריטים לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^[bfagh]72_/.test(k);});if(ks.length<20)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r72force=true")
+            for gid in ['basement_hall', 'b_vault', 'f2_nurs', 'f2_games', 'attic_obs', 'attic_main', 'g_orchard', 'g_stable', 'hall', 'pool_b']:
+                check(f'ריצה 72: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r72games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t72_{gid}';document.body.appendChild(b);window.__w72_{gid}=null;CASTLE.r72games['{gid}'](b,function(w){{window.__w72_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r72games['{gid}'].solveForTest(document.getElementById('t72_{gid}'))")
+                try:await B.wait_for_function(f"window.__w72_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 72: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w72_{gid}")!=None)
+                await E(B,f"document.getElementById('t72_{gid}').remove()")
+            await E(B,"CASTLE.r72force=false")
+            check('ריצה 72: roles API ואירועים',await E(B,"['r72laser','r72pigeon','r72cuckoo'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&typeof CASTLE.roles72=='object'"))
+            check('ריצה 72: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles72,n0=document.body.children.length;A.laser();A.laser();A.pigeon();A.pigeon();A.cuckoo();A.cuckoo();return document.body.children.length-n0<=3;})()"))
             check('ריצה 48: roles feats (5)',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r48_')===0;}).length>=5"))
             check('ריצה 48: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles48,n0=document.body.children.length;A.storm();A.storm();A.flood();A.flood();A.bloom();A.bloom();var n=document.body.children.length-n0;return n<=3;})()"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
