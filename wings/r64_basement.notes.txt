@@ -1,0 +1,25 @@
+(א) ריצה 64, מרתף: שישה שדרוגים (wings/wing_r64_basement.js)
+1. מחסן חנוכה (b_storage): משחק "תפזורת החג", מוצאים ארבע מילים מהחג ברשת 6x6 (b_storage, basement_r64_game_wordsearch)
+2. חדר הכביסה (b_laundry): משחק "צופן התווית", מסובבים גלגל אותיות עד שהמילה המוצפנת נקראת (b_laundry, basement_r64_game_cipher)
+3. מסדרון הקטקומבות (basement_hall): חייל פח מתופף על ארגז, זרועות מתופפות (b64_drummer, basement_r64_obj_drummer)
+4. יקב היין (b_cellar): ארבע כוסות קריסטל עם יין, לחיצה מצלצלת בצליל אחר ומרעידה כוס (b64_glasses, basement_r64_obj_glasses)
+5. חדר הדוודים (b_boiler): מתג סכין חשמלי עם נורה וניצוץ, לחיצה מדליקה או מכבה (b64_switch, basement_r64_obj_switch)
+6. הכספת (b_vault): מגן מכבים עם חרבות מוצלבות, מנורה ובוהק שעובר (b64_shield, basement_r64_obj_shield)
+משחקים מתחלפים 50/50 מול הקיים; CASTLE.r64force=true כופה; CASTLE.r64games[id].
+
+(ב) שורות לבדיקות regress.py (בסגנון בלוק "ריצה 60", לשים לפני בלוק ריצה 60):
+            # ---- ריצה 64
+            check('ריצה 64: basement feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r64_')===0;}).length>=6"))
+            check('ריצה 64: פריטים לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^b64_/.test(k);});if(ks.length<4)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r64force=true")
+            for gid in ['b_storage', 'b_laundry']:
+                check(f'ריצה 64: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r64games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t64_{gid}';document.body.appendChild(b);window.__w64_{gid}=null;CASTLE.r64games['{gid}'](b,function(w){{window.__w64_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r64games['{gid}'].solveForTest(document.getElementById('t64_{gid}'))")
+                try:await B.wait_for_function(f"window.__w64_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 64: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w64_{gid}")!=None)
+                await E(B,f"document.getElementById('t64_{gid}').remove()")
+            await E(B,"CASTLE.r64force=false")
+תג סקריפט להוספה ל-index.html אחרי תג r60_basement: <script src="wings/wing_r64_basement.js"></script>

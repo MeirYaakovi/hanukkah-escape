@@ -1,0 +1,22 @@
+(א) רשימת 6 השדרוגים בגן (ריצה 64, wings/wing_r64_garden.js)
+1. g_court: משחק "זהרורי הגן" - הדלקת פנסים על לוח 5x5: כל משבצת צריכה להיות מוארת, שני פנסים לא רואים זה את זה, ומספר על אבן קובע כמה פנסים צמודים אליה (game_lamps)
+2. g_rose: משחק "כיסוי הפרחים" - היטורי 5x5: מכסים בעלה מספרים כפולים בשורה/עמודה, בלי כיסויים צמודים והגלויים מחוברים (game_hitori)
+3. g_pond: קורמורן על יתד שפורש כנפיים לייבוש; בלחיצה מנפנף ומטה את הראש (g64_cormorant, r64:garden:pond-cormorant)
+4. g_stable: אופניים של האיכר נשענים על הקיר; בלחיצה הגלגלים מסתובבים והפעמון מצלצל (g64_bike, r64:garden:stable-bike)
+5. g_green: אצטרובל על כן שקשקשיו נפתחים ונסגרים לפי הלחות; בלחיצה מהר יותר (g64_pinecone, r64:garden:green-pinecone)
+6. g_veg: דמן סלעים על סלע שמזדקף ושורק בלחיצה (g64_hyrax, r64:garden:veg-hyrax)
+
+(ב) שורות לרגרסיה (להוסיף ל-tools/regress.py אחרי בלוק "ריצה 60", בתוך --wings; ולהוסיף את תג ה-script אחרי תגי r60 ב-index.html)
+            check('ריצה 64: garden feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('garden_r64_')===0;}).length>=6"))
+            check('ריצה 64: פריטי גן לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^g64_/.test(k);});if(ks.length<4)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r64force=true")
+            for gid in ['g_court', 'g_rose']:
+                check(f'ריצה 64: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r64games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t64_{gid}';document.body.appendChild(b);window.__w64_{gid}=null;CASTLE.r64games['{gid}'](b,function(w){{window.__w64_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r64games['{gid}'].solveForTest(document.getElementById('t64_{gid}'))")
+                try:await B.wait_for_function(f"window.__w64_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 64: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w64_{gid}")!=None)
+                await E(B,f"document.getElementById('t64_{gid}').remove()")
+            await E(B,"CASTLE.r64force=false")

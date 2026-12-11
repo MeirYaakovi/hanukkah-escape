@@ -1,0 +1,12 @@
+(א) ריצה 64, תפקידים וצלילים (wings/wing_r64_roles.js, CASTLE.roles64):
+1. מתייוון: "🔋 סוללה חלשה" (ev/r64bat, 2 שימושים) - פס אזהרה אדום מהבהב "הסוללה חלשה (3%)" בראש המסך של הקבוצה השנייה, 5.5 שניות. feat: roles_r64_tk_bat
+2. מתייוון: "🦎 לטאה" (ev/r64liz, 2 שימושים) - לטאה זוחלת לרוחב המסך של הקבוצה השנייה, 7 שניות. feat: roles_r64_tk_liz
+3. מארח: "🐠 דגי זהב" (ev/r64fish) - להקת דגים שוחה לרוחב המסך אצל כולם. feat: roles_r64_host_fish
+4. מארח: "🥁 תיפוף חג" (ev/r64drum) - הילה זהובה פועמת בקצב תופים אצל כולם, 5 שניות. feat: roles_r64_host_drum
+5. סאונד: נקישות מקל הליכה רחוקות על אבן, אקראי כל כ-13 שניות (roles64.cane, roles64.setAmbient). feat: roles_r64_snd_cane
+
+(ב) שורות regress (טקסט בלבד, להוסיף אחרי בלוק ריצה 60):
+            check('ריצה 64: roles feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r64_')===0;}).length>=4"))
+            check('ריצה 64: roles hooks',await E(B,"(function(){var A=CASTLE.roles64;if(!A)return false;try{A.battery();A.lizard();A.fish();A.drum();A.cane();CASTLE.evh.r64fish();CASTLE.evh.r64drum();CASTLE.evh.r64bat({t:'zz'});CASTLE.evh.r64liz({});return typeof CASTLE.evh.r64bat==='function'&&typeof CASTLE.evh.r64liz==='function';}catch(e){return false;}})()"))
+
+(ג) תג לאינדקס: <script src="wings/wing_r64_roles.js"></script> אחרי wing_r60_roles.js

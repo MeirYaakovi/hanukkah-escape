@@ -1,0 +1,25 @@
+(א) רשימת שדרוגי קומת הקרקע, ריצה 64 (wings/wing_r64_ground.js; CASTLE.r64force=true כופה משחקים, CASTLE.r64games[id]; פריטים h64_; feat: ground_r64_<key>)
+1. חדר ההפקה: משחק חדר חדש "תפזורת הסטודיו", מוצאים 4 מילים מוסתרות בלוח אותיות 7x7 (לחיצה על האות הראשונה ואז האחרונה; מימין לשמאל, מלמעלה למטה או באלכסון; הלוח אקראי בכל פתיחה), מתחלף 50/50 מול הקיים (studio_wordsearch)
+2. מרפסת הבריכה האדומה: משחק חדר חדש "צוללות בבריכה", לוח 6x6, שלוש צוללות (3,2,2), 20 ירי, פריסה אקראית, מתחלף 50/50 מול הקיים (pool_r_subs)
+3. הסלון: עריסת ניוטון תלויה מהתקרה, כדורי פלדה נוקשים בלחיצה (h64_cradle, hall_cradle)
+4. מבוא המגדל: עמוד עץ עם מפתח מורס ונורה מהבהבת, לחיצה מנגנת SOS בצליל ובאור (h64_morse, tower_morse)
+5. יציאת הכחולים: דלפק קבלה עם פעמון שולחני מצלצל ומתנדנד, הודעה סופרת את הצלצולים (h64_deskbell, exit_b_deskbell)
+6. מרפסת הבריכה הכחולה: מקלחת חוץ עם טיפות יורדות בלחיצה (h64_shower, pool_b_shower)
+
+(ב) שורות לרגרסיה, להוסיף ל-tools/regress.py אחרי בלוק 'ריצה 60' (באותו סגנון):
+            # ---- ריצה 64
+            check('ריצה 64: ground feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('ground_r64_')===0;}).length>=6"))
+            check('ריצה 64: פריטים לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^h64_/.test(k);});if(ks.length<4)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r64force=true")
+            for gid in ['studio', 'pool_r']:
+                check(f'ריצה 64: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r64games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t64_{gid}';document.body.appendChild(b);window.__w64_{gid}=null;CASTLE.r64games['{gid}'](b,function(w){{window.__w64_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r64games['{gid}'].solveForTest(document.getElementById('t64_{gid}'))")
+                try:await B.wait_for_function(f"window.__w64_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 64: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w64_{gid}")!=None)
+                await E(B,f"document.getElementById('t64_{gid}').remove()")
+            await E(B,"CASTLE.r64force=false")
+
+הערות: אין שינוי באורות; גאומטריות וחומרים משותפים; אנימציות רק כש-window.curRoom הוא החדר של החפץ. מיקומים נבדקו מול ריהוט לא-ממוזג ובצילומי מסך; ניתן לדרוס ב-window.R64POS (cradle, morse, bell, shower).

@@ -1,0 +1,25 @@
+(א) שישה שדרוגים בקומה שנייה (wings/wing_r64_floor2.js, CASTLE.r64force, CASTLE.r64games[id], פריטים f64_*):
+1. חדר המוזיקה (f2_music): משחק "משולש הצלילים", שישה מצלתיים 1 עד 6 על משולש, החלפה בהקשה על שניים עד שסכום כל צלע שווה ליעד (r64:floor2:game_triangle)
+2. חדר הילדים (f2_nurs): משחק "פירמידת הקוביות", כל קובייה היא סכום שתי הקוביות שמתחתיה, ממלאים את השורה התחתונה לפי יעדים מסומנים עם פתרון יחיד (r64:floor2:game_pyramid)
+3. המסדרון/גלריית האבות (f2_hall): טלפון חוגה שחור על שולחן צד, לחיצה מצלצלת, האוזנייה רועדת והחוגה מסתובבת (r64:floor2:phone, f64_phone)
+4. סדנת התפירה (f2_work): מראת חדר הלבשה עם נורות, לחיצה מחליפה תבנית: רודפות, מהבהבות, דולקות (r64:floor2:vanity, f64_vanity)
+5. הספרייה (f2_lib): סולם ספרייה על מסילת פליז, לחיצה מחליקה אותו לקצה השני של המדף (r64:floor2:ladder, f64_ladder)
+6. המרפסת (f2_balc): ערסל אדום בין שני עמודים, לחיצה מנדנדת אותו חזק והוא נרגע לאט (r64:floor2:hammock, f64_hammock)
+
+הערות: מראת החדר המקורית בחדר השינה (f2_master) כבר מלאה, לכן מראת הנורות הועברה לסדנת התפירה. הוספה שורת <script src="wings/wing_r64_floor2.js"></script> אחרי תגי r60.
+
+(ב) שורות לרגרסיה ב-tools/regress.py (בסגנון בלוק "ריצה 60"):
+            # ---- ריצה 64 (קומה שנייה)
+            check('ריצה 64: floor2 feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('floor2_r64_')===0;}).length>=6"))
+            check('ריצה 64: floor2 פריטים לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^f64_/.test(k);});if(ks.length<4)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r64force=true")
+            for gid in ['f2_music', 'f2_nurs']:
+                check(f'ריצה 64: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r64games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t64_{gid}';document.body.appendChild(b);window.__w64_{gid}=null;CASTLE.r64games['{gid}'](b,function(w){{window.__w64_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r64games['{gid}'].solveForTest(document.getElementById('t64_{gid}'))")
+                try:await B.wait_for_function(f"window.__w64_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 64: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w64_{gid}")!=None)
+                await E(B,f"document.getElementById('t64_{gid}').remove()")
+            await E(B,"CASTLE.r64force=false")
