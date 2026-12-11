@@ -1473,6 +1473,22 @@ async def main():
                 await E(B,f"document.getElementById('t52_{gid}').remove()")
             await E(B,"CASTLE.r52force=false")
             check('ריצה 52: הוקי evh ותפקידים',await E(B,"['r52leaves','r52static','r52aurora'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendLeaves','sendStatic','sendAurora','drum','harp'].every(function(f){return typeof CASTLE.roles52[f]=='function'})"))
+            # ---- ריצה 53 (בנאי שעתי): 33 שדרוגים
+            for pre,n in [('basement',5),('floor2',6),('attic',6),('garden',6),('ground',6),('roles',4)]:
+                check('ריצה 53: '+pre+' feats',await E(B,f"Object.keys(CASTLE.feat).filter(function(k){{return k.indexOf('{pre}_r53_')===0;}}).length>={n}"))
+            check('ריצה 53: פריטים לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^(b53_|f53_|a53_|g53_|h53_)/.test(k);});if(ks.length<14)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r53force=true")
+            for gid in ['b_cellar', 'b_boiler', 'f2_bath', 'f2_music', 'attic_secret', 'attic_main', 'g_court', 'g_pond', 'exit_b', 'pool_b']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t53_{gid}';document.body.appendChild(b);window.__w53_{gid}=null;window.__g53_{gid}=(CASTLE.r53games&&CASTLE.r53games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g53_{gid}(b,function(w){{window.__w53_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g53_{gid}.solveForTest(document.getElementById('t53_{gid}'))")
+                try:await B.wait_for_function(f"window.__w53_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 53: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w53_{gid}")!=None)
+                await E(B,f"document.getElementById('t53_{gid}').remove()")
+            await E(B,"CASTLE.r53force=false")
+            check('ריצה 53: הוקי evh ותפקידים',await E(B,"['r53ash','r53eyes','r53fairy'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendAsh','sendEyes','sendFairy','knock'].every(function(f){return typeof CASTLE.roles53[f]=='function'})"))
+            check('ריצה 53: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles53,n0=document.body.children.length;A.sendAsh&&0;try{CASTLE.evh.r53ash({t:'x',ts:0});CASTLE.evh.r53ash({t:'x',ts:0});CASTLE.evh.r53fairy({t:'x',ts:0});CASTLE.evh.r53fairy({t:'x',ts:0});}catch(e){}return document.body.children.length-n0<=4;})()"))
             check('ריצה 48: roles feats (5)',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r48_')===0;}).length>=5"))
             check('ריצה 48: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles48,n0=document.body.children.length;A.storm();A.storm();A.flood();A.flood();A.bloom();A.bloom();var n=document.body.children.length-n0;return n<=3;})()"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
