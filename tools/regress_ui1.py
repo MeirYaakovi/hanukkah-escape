@@ -7,7 +7,7 @@ import asyncio,os,sys
 from playwright.async_api import async_playwright
 REPO=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOCK=open(os.path.join(REPO,'tools','mock_mqtt.js'),encoding='utf8').read()
-RES=[]
+RES=[];PRE=[]
 def check(name,ok,info=''):
     RES.append((name,bool(ok)));print(('PASS ' if ok else 'FAIL ')+name+((' | '+str(info)) if (info!='' and not ok) else ''),flush=True)
 async def mk(b,w,h):
@@ -16,7 +16,8 @@ async def mk(b,w,h):
     pg.on('pageerror',lambda e:errs.append(str(e)))
     await pg.add_init_script("window.requestAnimationFrame=function(f){return setTimeout(function(){f(performance.now())},200);};")
     await pg.route('**/mqtt.min.js',lambda r:r.fulfill(body=MOCK,content_type='application/javascript'))
-    async def pub(src,t,m,retain):pass
+    async def pub(src,t,m,retain):
+        if not PRE and t.startswith('hnk26/g'):PRE.append('/'.join(t.split('/')[:2]))
     async def sub(src,rs):pass
     await pg.expose_binding('__brokerPub',pub);await pg.expose_binding('__brokerSub',sub)
     await pg.goto('file://'+os.path.join(REPO,'index.html')+'#host',timeout=400000)
@@ -76,6 +77,13 @@ async def main():
             await pg.tap('#bLead');await pg.wait_for_timeout(400)
             hh=await pg.evaluate("""()=>{var r=document.querySelector('#leadList .tcol .lrow');if(!r)return null;var n=r.querySelector('.nm');n.textContent='\u05e0\u05d5\u05e2\u05d4 \U0001F600 Dana 12 Abcdefghij';var h=n.getBoundingClientRect().height,cs=getComputedStyle(n);return [Math.round(h),cs.whiteSpace,cs.textOverflow]}""")
             check('דירוג: שם ארוך בעמודת קבוצה נשאר בשורה אחת'+tag,hh is not None and hh[0]<=22 and hh[1]=='nowrap',hh)
+            # דירוג: שם לטיני ארוך מתקצר בסופו (תחילת השם נראית), לא בתחילתו
+            import json
+            await pg.evaluate("([t,m])=>window.__deliver(t,m)",[PRE[0]+'/s/p/idlong',json.dumps({'name':'Dana Levi-Cohen 12345','emoji':'🦄','pts':77,'solved':{},'look':{'sk':0,'co':1,'h':1},'jt':5,'ep':0})])
+            await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            await pg.tap('#bLead');await pg.wait_for_timeout(500)
+            lv=await pg.evaluate("""()=>{var n=[...document.querySelectorAll('#leadList .nm')].filter(e=>e.textContent.indexOf('Dana')>=0)[0];if(!n)return null;var t=n.firstChild,r=document.createRange();r.setStart(t,1);r.setEnd(t,2);var a=r.getBoundingClientRect(),b=n.getBoundingClientRect();return {dir:n.dir,cut:n.scrollWidth>n.clientWidth,firstVisible:a.left>=b.left-1&&a.right<=b.right+1}}""")
+            check('דירוג: שם לטיני ארוך נחתך בסופו ותחילת השם נראית'+tag,lv is not None and lv['dir']=='ltr' and lv['firstVisible'],lv)
             await pg.keyboard.press('Escape');await pg.wait_for_timeout(200)
             # הודעות פעולה בחלונות ארוכים (כלי מתייוון, מארח) נשארות גלויות כשהחלון נגלל לכפתורים רחוקים מהן
             for mid,msgid in (('tkm','tkMsg'),('host','hostMsg')):

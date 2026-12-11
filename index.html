@@ -53,7 +53,7 @@ body:has(.modal.open) #toast{top:auto;bottom:18px;left:50%;transform:translateX(
 #mid{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center}
 #mid .ib{font-size:20px;padding:8px 14px}
 #emotes{display:none;gap:6px;background:rgba(10,8,20,.8);border-radius:14px;padding:6px;pointer-events:auto;flex-wrap:wrap;justify-content:center;max-width:104px}
-.tcols{display:flex;gap:8px;direction:rtl}.tcol{flex:1;min-width:0;border:2px solid;border-radius:10px;overflow:hidden}.tch{padding:6px;text-align:center;font-weight:700;font-size:14px}.tcol .lrow{padding:4px 6px;font-size:13px;gap:6px}.tcol .lrow .em{font-size:20px}.tcol .lrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcols{display:flex;gap:8px;direction:rtl}.tcol{flex:1;min-width:0;border:2px solid;border-radius:10px;overflow:hidden}.tch{padding:6px;text-align:center;font-weight:700;font-size:14px}.tcol .lrow{padding:4px 6px;font-size:13px;gap:6px}.tcol .lrow .em{font-size:20px}.tcol .lrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 #emotes.open{display:flex}
 #bEmo.on{background:rgba(255,179,71,.35);border-color:#ffb347}
 .emoF{position:fixed;left:50%;bottom:120px;font-size:64px;pointer-events:none;z-index:50;animation:emoF 1.6s ease-out forwards}
@@ -1844,7 +1844,7 @@ function renderLeader(){
     var c=el('div','tcol');c.style.borderColor=T[2];
     var h=el('div','tch',T[1]+': '+teamScore(T[0]));h.style.background=T[2];c.appendChild(h);
     var mem=bd.filter(function(x){return x.t===T[0];});
-    mem.forEach(function(x,i){var r=el('div','lrow'+(x.id===me.id?' me':''));r.appendChild(el('span','em',x.e));r.appendChild(el('span','nm',iso(x.n)));r.appendChild(el('b','',String(x.p)));c.appendChild(r);});
+    mem.forEach(function(x,i){var r=el('div','lrow'+(x.id===me.id?' me':''));r.appendChild(el('span','em',x.e));var nmE=el('span','nm',iso(x.n));/* שם לטיני ארוך: כיוון הקופסה לפי האות הראשונה, אחרת הקיצור בשלוש נקודות חותך את תחילת השם ומשאיר את סופו */nmE.dir=/^[^A-Za-z\u0590-\u05ff]*[A-Za-z]/.test(String(x.n||''))?'ltr':'rtl';r.appendChild(nmE);r.appendChild(el('b','',String(x.p)));c.appendChild(r);});
     if(!mem.length)c.appendChild(el('div','hint','אין שחקנים'));
     cols.appendChild(c);
   });
