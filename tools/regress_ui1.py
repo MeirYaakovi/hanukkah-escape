@@ -126,6 +126,11 @@ async def main():
                         if o or m:ov2.append(mk_+':'+gid+':'+str(o[:2] or m));break
             await pg.evaluate("for(var i=45;i<=60;i++)CASTLE['r'+i+'force']=false;document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             check('משחקי ריצות 45-60: אף משחק לא גולש מחוץ לכרטיס'+tag,not ov2,ov2[:5])
+            # קערות האגוזים (ריצה 67, עליית הגג): לוח המנקלה כולו בתוך הכרטיס, גם ב-360px (באג: רשת ברוחב קבוע של 340px גלשה)
+            await pg.evaluate("CASTLE.r67force=true;document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            nv=await pg.evaluate("""()=>{var bx=document.getElementById('pza');bx.textContent='';CASTLE.r67games.attic_loft(bx,function(){});document.getElementById('pz').classList.add('open');var q=bx.getBoundingClientRect(),bs=[...bx.querySelectorAll('button')].filter(e=>/\\d/.test(e.textContent)),bad=bs.filter(e=>{var r=e.getBoundingClientRect();return r.right>q.right+1||r.left<q.left-1||r.width<28}).length;CASTLE.r67force=false;return [bs.length,bad]}""")
+            check('קערות האגוזים: 14 קערות בתוך הכרטיס וביעד מגע של 28 פיקסלים לפחות'+tag,nv[0]==14 and nv[1]==0,nv)
+            await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             # הודעה קופצת מעל חלון פתוח: הקשה על חדר נעול במפה, ושליחת צ'אט בלי חיבור, חייבות להראות הודעה שנראית לעין
             await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             await pg.tap('#bMap');await pg.wait_for_timeout(500)
