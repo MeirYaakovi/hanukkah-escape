@@ -1662,6 +1662,81 @@ async def main():
             await E(B,"document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             await E(A,"document.getElementById('bHost').click()")
             check('ריצה 56: כפתור זרקור למארח',await E(A,"!!document.getElementById('hostRoles56')"))
+            # ---- ריצה 58: מרתף
+            check('ריצה 58: basement feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r58_')===0;}).length>=7"))
+            check('ריצה 58: פריטי מרתף לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^b58_/.test(k);});if(ks.length<5)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r58force=true")
+            for gid in ['basement_hall', 'b_vault']:
+                check(f'ריצה 58: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r58games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t52_{gid}';document.body.appendChild(b);window.__w52_{gid}=null;CASTLE.r58games['{gid}'](b,function(w){{window.__w52_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r58games['{gid}'].solveForTest(document.getElementById('t52_{gid}'))")
+                try:await B.wait_for_function(f"window.__w52_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 58: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w52_{gid}")!=None)
+                await E(B,f"document.getElementById('t52_{gid}').remove()")
+            await E(B,"CASTLE.r58force=false")
+            # ---- ריצה 58 (בנאי שעתי): קומה שנייה
+            check('ריצה 58: floor2 feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('floor2_r58_')===0;}).length>=7"))
+            check('ריצה 58: floor2 פריטים לחיצים',await E(B,"(function(){var ks=['f58_pinwheel','f58_crystal','f58_socks','f58_turtle','f58_parrot'];try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r58force=true")
+            for gid in ['f2_bath','f2_balc']:
+                check(f'ריצה 58: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r58games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t52_{gid}';document.body.appendChild(b);window.__w52_{gid}=null;CASTLE.r58games['{gid}'](b,function(w){{window.__w52_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r58games['{gid}'].solveForTest(document.getElementById('t52_{gid}'))")
+                try:await B.wait_for_function(f"window.__w52_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 58: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w52_{gid}")!=None)
+                await E(B,f"document.getElementById('t52_{gid}').remove()")
+            await E(B,"CASTLE.r58force=false")
+            # ---- ריצה 58 (עליית גג): 2 משחקים + 5 עצמים
+            check('ריצה 58: attic feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('attic_r58_')===0;}).length>=6"))
+            check('ריצה 58: פריטי עליית גג לחיצים',await E(B,"(function(){var ks=['a58_gramophone','a58_clothesline','a58_puppet','a58_hedgehog'];try{ks.forEach(function(k){if(typeof CASTLE.items[k]!=='function')throw 1;CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r58force=true")
+            for gid in ['attic_stairs','attic_main']:
+                check(f'ריצה 58: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r58games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t52_{gid}';document.body.appendChild(b);window.__w52_{gid}=null;CASTLE.r58games['{gid}'](b,function(w){{window.__w52_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r58games['{gid}'].solveForTest(document.getElementById('t52_{gid}'))")
+                try:await B.wait_for_function(f"window.__w52_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 58: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w52_{gid}")!=None)
+                await E(B,f"document.getElementById('t52_{gid}').remove()")
+            await E(B,"CASTLE.r58force=false")
+            # ---- ריצה 58: גן
+            await E(B,"CASTLE.r58force=false")
+            check('ריצה 58: garden feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('garden_r58_')===0;}).length>=6"))
+            check('ריצה 58: פריטי גן לחיצים',await E(B,"(function(){var ks=['g58_turtle','g58_windchime','g58_hedgehog','g58_sprinkler'];try{ks.forEach(function(k){if(typeof CASTLE.items[k]!=='function')throw 1;CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r58force=true")
+            for gid in ['g_court','g_orchard']:
+                check(f'ריצה 58: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r58games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t52_{gid}';document.body.appendChild(b);window.__w52_{gid}=null;CASTLE.r58games['{gid}'](b,function(w){{window.__w52_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r58games['{gid}'].solveForTest(document.getElementById('t52_{gid}'))")
+                try:await B.wait_for_function(f"window.__w52_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 58: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w52_{gid}")!=None)
+                await E(B,f"document.getElementById('t52_{gid}').remove()")
+            await E(B,"CASTLE.r58force=false")
+            # ---- ריצה 58: קומת קרקע
+            check('ריצה 58: ground feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('ground_r58_')===0;}).length>=4"))
+            check('ריצה 58: פריטי קרקע לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^h58_/.test(k);});if(ks.length<3)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r58force=true")
+            for gid in ['archive']:
+                check(f'ריצה 58: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r58games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t52_{gid}';document.body.appendChild(b);window.__w52_{gid}=null;CASTLE.r58games['{gid}'](b,function(w){{window.__w52_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r58games['{gid}'].solveForTest(document.getElementById('t52_{gid}'))")
+                try:await B.wait_for_function(f"window.__w52_{gid}!==null",timeout=8000)
+                except Exception:pass
+                check(f'ריצה 58: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w52_{gid}")!=None)
+                await E(B,f"document.getElementById('t52_{gid}').remove()")
+            await E(B,"CASTLE.r58force=false")
+            # ---- ריצה 58: תפקידים
+            check('ריצה 58: roles feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r58_')===0;}).length>=3"))
+            check('ריצה 58: הוקי evh ותפקידים',await E(B,"typeof CASTLE.roles58.mirror=='function'&&typeof CASTLE.roles58.sendMirror=='function'&&typeof CASTLE.roles58.bless=='function'&&typeof CASTLE.roles58.sendBless=='function'&&typeof CASTLE.roles58.crickets=='function'&&typeof CASTLE.roles58.drip=='function'&&typeof CASTLE.roles58.ambient=='function'&&typeof CASTLE.roles58.setAmbient=='function'&&typeof CASTLE.roles58.visAudio=='function'&&typeof CASTLE.evh.r58mirror=='function'&&typeof CASTLE.evh.r58bless=='function'"))
+            check('ריצה 58: אירועי תפקידים לא זורקים',await E(B,"(function(){try{CASTLE.evh.r58mirror({t:'r'});CASTLE.evh.r58mirror({t:'b'});CASTLE.evh.r58bless({});CASTLE.roles58.ambient('g_court');CASTLE.roles58.ambient('b_cellar',-1);CASTLE.roles58.visAudio();return CASTLE.roles58.ambient('hall',0)==='';}catch(e){return false;}})()"))
             # ---- ריצה 57 (בנאי שעתי): 60 שדרוגים
             for pre,n in [('basement',6),('floor2',6),('attic',6),('garden',6),('ground',6),('roles',6)]:
                 check('ריצה 57: '+pre+' feats',await E(B,f"Object.keys(CASTLE.feat).filter(function(k){{return k.indexOf('{pre}_r57_')===0;}}).length>={n}"))
