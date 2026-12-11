@@ -75,9 +75,9 @@ variant('g_veg','kakurasu-beds',function(box,g){
   mk();
   head(box,'🥕 ערוגות המשקל','בחרו ערוגות כך שבכל שורה, סכום מספרי העמודות של הערוגות הנבחרות יהיה המספר שבצד, ובכל עמודה סכום מספרי השורות יהיה המספר שבתחתית.');
   var st=el('div','text-align:center;font-size:15px;color:#ffe9b0;min-height:22px;direction:rtl',null,box);
-  var gr=el('div','display:grid;grid-template-columns:repeat(6,48px);gap:3px;justify-content:center;direction:ltr;margin:8px 0',null,box),cells=[],rl=[],cl=[];
+  var gr=el('div','display:grid;grid-template-columns:repeat(6,40px);gap:3px;justify-content:center;direction:ltr;margin:8px 0',null,box),cells=[],rl=[],cl=[];
   for(var c=0;c<N;c++)el('div','text-align:center;color:#9ac;font-size:13px;padding-top:2px',String(c+1),gr);el('div','',null,gr);
-  for(var r=0;r<N;r++){cells.push([]);for(var c=0;c<N;c++)(function(r,c){var b=el('button',BT+'width:48px;height:48px;font-size:24px;background:#3a2a1a',null,gr);b.onclick=function(){if(g.won)return;sel[r][c]^=1;paint();C.sfx('chat');chk();};cells[r].push(b);})(r,c);
+  for(var r=0;r<N;r++){cells.push([]);for(var c=0;c<N;c++)(function(r,c){var b=el('button',BT+'width:40px;height:40px;font-size:24px;background:#3a2a1a',null,gr);b.onclick=function(){if(g.won)return;sel[r][c]^=1;paint();C.sfx('chat');chk();};cells[r].push(b);})(r,c);
     rl.push(el('div','display:flex;align-items:center;justify-content:center;font-size:17px;color:#ffe9b0;font-weight:bold',null,gr));}
   for(var c=0;c<N;c++)cl.push(el('div','text-align:center;font-size:17px;color:#ffe9b0;font-weight:bold;padding-top:2px',null,gr));
   function sums(){var a=[],b=[];for(var r=0;r<N;r++){var s=0;for(var c=0;c<N;c++)s+=sel[r][c]*(c+1);a.push(s);}for(var c=0;c<N;c++){var s=0;for(var r=0;r<N;r++)s+=sel[r][c]*(r+1);b.push(s);}return [a,b];}
