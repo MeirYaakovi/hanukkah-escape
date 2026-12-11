@@ -43,7 +43,7 @@ addWing('r56_basement',function(C){
     for(c=0;c<N;c++)CC.push(runs(SOL.map(function(x){return +x[c];})));
     head(box,'🎨 ציור הקיר','צבעו משבצות כך שבכל שורה ובכל עמודה יופיעו קבוצות רצופות באורכים שבמספרים, לפי הסדר. הציור הנסתר הוא חנוכייה.');
     var st=[];for(r=0;r<N;r++)st.push([0,0,0,0,0]);
-    var tb=el('div','display:grid;grid-template-columns:70px repeat(5,48px);gap:3px;justify-content:center;direction:ltr;margin:6px auto',null,box);
+    var tb=el('div','display:grid;grid-template-columns:54px repeat(5,44px);gap:3px;justify-content:center;direction:ltr;margin:6px auto',null,box);
     el('div','',null,tb);
     for(c=0;c<N;c++)el('div','font-size:14px;color:#ffd9a0;text-align:center;line-height:1.1;display:flex;flex-direction:column;justify-content:flex-end',CC[c].join('\n'),tb).style.whiteSpace='pre';
     var msg=el('div','text-align:center;font-size:15px;color:#ffd9a0;min-height:22px;margin:4px',null,box);
@@ -51,7 +51,7 @@ addWing('r56_basement',function(C){
     function paint(){cell.forEach(function(b){b.style.background=st[b._r][b._c]?'#c9962a':'rgba(255,255,255,.1)';});}
     function chk(){paint();if(ok()){msg.textContent='הציור הושלם!';C.sfx('ok');g.later(function(){g.win('החנוכייה הופיעה על הקיר.');},500);}}
     for(r=0;r<N;r++){el('div','font-size:14px;color:#ffd9a0;display:flex;align-items:center;justify-content:flex-end;padding-right:4px',RC[r].join(' '),tb);
-      for(c=0;c<N;c++){(function(r,c){var b=el('button',BTN,null,tb);b._r=r;b._c=c;b.onclick=function(){if(g.dead)return;st[r][c]=1-st[r][c];C.sfx('pick');chk();};cell.push(b);})(r,c);}}
+      for(c=0;c<N;c++){(function(r,c){var b=el('button',BTN+'min-width:0;min-height:44px;',null,tb);b._r=r;b._c=c;b.onclick=function(){if(g.dead)return;st[r][c]=1-st[r][c];C.sfx('pick');chk();};cell.push(b);})(r,c);}}
     g.solve=function(){for(var i=0;i<N;i++)for(var j=0;j<N;j++)st[i][j]=+SOL[i][j];chk();};
   });}catch(e){ERR('wallnono',e);}
 

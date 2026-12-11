@@ -73,6 +73,7 @@ body:has(.modal.open) #toast{top:auto;bottom:18px;left:50%;transform:translateX(
 .tabs button{flex:1;background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:12px;padding:8px;font-size:14px}
 .tabs button.sel{border-color:var(--gold);background:rgba(255,179,71,.22)}
 #chatList{height:40vh;overflow:auto;font-size:14px;line-height:1.55;padding:4px 2px;background:rgba(255,255,255,.04);border-radius:10px;margin-bottom:8px}
+@media(max-height:520px){#chatList{height:64px;margin-bottom:6px}#chips2{flex-wrap:nowrap!important;overflow-x:auto}#chips2 button{flex:0 0 auto;white-space:nowrap}#chat .hint{display:none}}
 .cm{margin:3px 6px;overflow-wrap:anywhere}.cm b{color:var(--gold);font-weight:600}.cm.me b{color:#7fe0a0}.cm.tm{border-right:3px solid #ffb347;padding-right:6px}
 #chatFeed{position:fixed;left:50%;transform:translateX(-50%);bottom:190px;width:min(88vw,540px);height:150px;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none;z-index:6;overflow:hidden}
 .fl{overflow-wrap:anywhere;color:#6dff8a;text-shadow:0 0 6px #000,0 1px 3px #000,0 0 2px #000;font-size:15px;font-weight:600;text-align:center;padding:1px 0;animation:flup 9s linear forwards}
