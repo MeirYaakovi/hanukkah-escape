@@ -1489,6 +1489,22 @@ async def main():
             await E(B,"CASTLE.r53force=false")
             check('ריצה 53: הוקי evh ותפקידים',await E(B,"['r53ash','r53eyes','r53fairy'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendAsh','sendEyes','sendFairy','knock'].every(function(f){return typeof CASTLE.roles53[f]=='function'})"))
             check('ריצה 53: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles53,n0=document.body.children.length;A.sendAsh&&0;try{CASTLE.evh.r53ash({t:'x',ts:0});CASTLE.evh.r53ash({t:'x',ts:0});CASTLE.evh.r53fairy({t:'x',ts:0});CASTLE.evh.r53fairy({t:'x',ts:0});}catch(e){}return document.body.children.length-n0<=4;})()"))
+            # ---- ריצה 54 (בנאי שעתי): 30 שדרוגים
+            for pre,n in [('basement',6),('floor2',6),('attic',4),('garden',4),('ground',5),('roles',5)]:
+                check('ריצה 54: '+pre+' feats',await E(B,f"Object.keys(CASTLE.feat).filter(function(k){{return k.indexOf('{pre}_r54_')===0;}}).length>={n}"))
+            check('ריצה 54: פריטים לחיצים',await E(B,"(function(){var ks=['b54_still','b54_fuse','b54_gargoyle','b54_crown','f54_paperplane','f54_lantern','f54_ladybug','f54_cradle','a54_phone','a54_violin','g54_flamingo','g54_sufgan','h54_coffee','h54_cuckoo','h54_guitar','h54_sprinkler'];try{ks.forEach(function(k){if(typeof CASTLE.items[k]!=='function')throw 1;CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r54force=true")
+            for gid in ['b_boiler','b_laundry','f2_music','f2_bath','attic_secret','attic_obs','g_rose','g_stable','garage']:
+                check(f'ריצה 54: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r54games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t54_{gid}';document.body.appendChild(b);window.__w54_{gid}=null;CASTLE.r54games['{gid}'](b,function(w){{window.__w54_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r54games['{gid}'].solveForTest(document.getElementById('t54_{gid}'))")
+                try:await B.wait_for_function(f"window.__w54_{gid}!==null",timeout=15000)
+                except Exception:pass
+                check(f'ריצה 54: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w54_{gid}")!=None)
+                await E(B,f"document.getElementById('t54_{gid}').remove()")
+            await E(B,"CASTLE.r54force=false")
+            check('ריצה 54: תפקידים evh וסאונד',await E(B,"['r54balls','r54fly','r54hearts'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendBalls','sendFly','sendHearts','balls','fly','hearts','rain','bark'].every(function(f){return typeof CASTLE.roles54[f]=='function'})"))
             check('ריצה 48: roles feats (5)',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r48_')===0;}).length>=5"))
             check('ריצה 48: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles48,n0=document.body.children.length;A.storm();A.storm();A.flood();A.flood();A.bloom();A.bloom();var n=document.body.children.length-n0;return n<=3;})()"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
