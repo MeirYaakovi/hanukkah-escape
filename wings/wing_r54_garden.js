@@ -42,11 +42,11 @@ variant('g_rose','nonogram',function(box,g){
   var S=[];for(i=0;i<N*N;i++)S.push(0);
   head(box,'🌷 נונוגרם הערוגה','המספרים ליד כל שורה ועמודה אומרים כמה משבצות רצופות צריך למלא (🌷). בין קבוצות חייב להישאר רווח. לחיצה שנייה מסמנת ✕ (ריק), שלישית מנקה.');
   var st=el('div','text-align:center;font-size:15px;color:#ffe9b0;min-height:22px;direction:rtl',null,box);
-  var tb=el('div','display:grid;grid-template-columns:72px repeat(5,46px);gap:3px;justify-content:center;direction:ltr;margin:8px 0',null,box),bs=[];
+  var tb=el('div','display:grid;grid-template-columns:58px repeat(5,44px);gap:3px;justify-content:center;direction:ltr;margin:8px 0',null,box),bs=[];
   el('div','',null,tb);
   for(j=0;j<N;j++)el('div','font-size:13px;color:#ffe9b0;text-align:center;line-height:1.1;display:flex;flex-direction:column;justify-content:flex-end',CC[j].join('\n'),tb).style.whiteSpace='pre';
   for(i=0;i<N;i++){el('div','font-size:14px;color:#ffe9b0;text-align:right;align-self:center;padding-right:4px',RC[i].join(' '),tb);
-    for(j=0;j<N;j++)(function(k){var b=el('button',BT+'width:46px;height:46px;font-size:22px;background:#2a4a3a;',null,tb);bs.push(b);b.onclick=function(){if(g.won)return;S[k]=(S[k]+1)%3;paint();C.sfx('chat');check();};})(i*N+j);}
+    for(j=0;j<N;j++)(function(k){var b=el('button',BT+'width:44px;height:44px;font-size:22px;background:#2a4a3a;',null,tb);bs.push(b);b.onclick=function(){if(g.won)return;S[k]=(S[k]+1)%3;paint();C.sfx('chat');check();};})(i*N+j);}
   function paint(){bs.forEach(function(b,k){b.textContent=S[k]===1?'🌷':S[k]===2?'✕':'';b.style.background=S[k]===1?'#b04a7a':S[k]===2?'#3a3a3a':'#2a4a3a';});}
   function ok(){for(var r=0;r<N;r++){var a=[],c=[];for(var k=0;k<N;k++){a.push(S[r*N+k]===1?1:0);c.push(S[k*N+r]===1?1:0);}if(runs(a).join()!==RC[r].join()||runs(c).join()!==CC[r].join())return false;}return true;}
   function check(sync){if(ok()){var m='הערוגה מלאה בדיוק לפי המספרים! הוורדים מרגישים שלא נשאר להם על מה להתלונן.';if(sync)g.win(m);else g.tm.push(setTimeout(function(){g.win(m);},450));}}

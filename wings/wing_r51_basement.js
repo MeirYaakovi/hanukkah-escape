@@ -63,13 +63,13 @@ addWing('r51_basement',function(C){
     var ops=['+','-','*'],sym={'+':'➕','-':'➖','*':'✖️'},n=[],pr=[],t,i,tries=0;
     function ev(o){var v=n[0];for(var k=0;k<3;k++){var q=n[k+1];v=o[k]==='+'?v+q:o[k]==='-'?v-q:v*q;}return v;}
     do{n=[];pr=[];for(i=0;i<4;i++)n.push(2+Math.floor(Math.random()*8));for(i=0;i<3;i++)pr.push(ops[Math.floor(Math.random()*3)]);t=ev(pr);tries++;}while((t<5||t>90||(pr[0]===pr[1]&&pr[1]===pr[2]))&&tries<200);
-    var cur=['','',''],row=el('div','display:flex;justify-content:center;align-items:center;gap:6px;margin:12px 0;direction:ltr;font-size:24px',null,box),ob=[];
+    var cur=['','',''],row=el('div','display:flex;justify-content:center;align-items:center;gap:4px;margin:12px 0;direction:ltr;font-size:22px',null,box),ob=[];
     var msg=el('div','text-align:center;font-size:16px;color:#ffd9a0;margin:6px;min-height:22px',null,box);
     function chk(){if(cur.some(function(c){return !c;})){msg.textContent='יעד: '+t;return;}
       var v=ev(cur);if(v===t){msg.textContent='יעד '+t+' הושג!';C.sfx('ok');g.later(function(){g.win('החשבון מסתדר. הקיר נפתח.');},400);}else{msg.textContent='קיבלתם '+v+', היעד '+t+'.';C.sfx('bad');}}
-    for(i=0;i<4;i++){el('span','min-width:30px;text-align:center;font-weight:bold',String(n[i]),row);
-      if(i<3)(function(k){var b=el('button',BTN+'width:52px;font-size:22px','؟',row);ob.push(b);b.onclick=function(){if(g.dead)return;var j=ops.indexOf(cur[k]);cur[k]=ops[(j+1)%3];b.textContent=sym[cur[k]];C.sfx('pick');chk();};})(i);}
-    el('span','font-weight:bold',' = '+t,row);msg.textContent='יעד: '+t;
+    for(i=0;i<4;i++){el('span','min-width:22px;text-align:center;font-weight:bold',String(n[i]),row);
+      if(i<3)(function(k){var b=el('button',BTN+'width:44px;min-width:44px;font-size:22px','؟',row);ob.push(b);b.onclick=function(){if(g.dead)return;var j=ops.indexOf(cur[k]);cur[k]=ops[(j+1)%3];b.textContent=sym[cur[k]];C.sfx('pick');chk();};})(i);}
+    el('span','font-weight:bold;white-space:nowrap',' = '+t,row);msg.textContent='יעד: '+t;
     g.solve=function(){for(var k=0;k<3;k++){cur[k]=pr[k];ob[k].textContent=sym[pr[k]];}chk();};
   });}catch(e){ERR('opchain',e);}
 
