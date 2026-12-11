@@ -64,9 +64,9 @@ addWing('r62_basement',function(C){
     head(box,'🔥 גחלים בשורה','לחצו על עמודה כדי להפיל גחל כתום. חברו ארבע גחלים בשורה (אופקית, אנכית או באלכסון) לפני שהדוד יחבר ארבע כחולות.');
     var W=7,H=6,b,over=false,i,j,turn=1;
     var info=el('div','text-align:center;font-size:15px;color:#ffd9a0;margin:4px 0;min-height:22px','התור שלכם',box);
-    var area=el('div','display:grid;grid-template-columns:repeat('+W+',40px);gap:3px;justify-content:center;margin:6px auto;direction:ltr;background:#3a2a1a;padding:6px;border-radius:10px;width:fit-content',null,box),cells=[];
-    for(i=0;i<H;i++)for(j=0;j<W;j++)cells.push(el('div','width:40px;height:40px;border-radius:50%;background:#14100a',null,area));
-    var row=el('div','display:grid;grid-template-columns:repeat('+W+',40px);gap:3px;justify-content:center;direction:ltr;margin-bottom:4px',null,box);
+    var area=el('div','display:grid;grid-template-columns:repeat('+W+',38px);gap:3px;justify-content:center;margin:6px auto;direction:ltr;background:#3a2a1a;padding:6px;border-radius:10px;width:fit-content',null,box),cells=[];
+    for(i=0;i<H;i++)for(j=0;j<W;j++)cells.push(el('div','width:38px;height:38px;border-radius:50%;background:#14100a',null,area));
+    var row=el('div','display:grid;grid-template-columns:repeat('+W+',38px);gap:3px;justify-content:center;direction:ltr;margin-bottom:4px',null,box);
     function mkb(){b=[];for(i=0;i<H;i++){b[i]=[];for(j=0;j<W;j++)b[i][j]=0;}}mkb();
     function draw(){for(var r=0;r<H;r++)for(var c=0;c<W;c++){var v=b[r][c];cells[r*W+c].style.background=v===1?'#ff9a20':v===2?'#4a8ae0':'#14100a';}}
     function drop(c,p){for(var r=H-1;r>=0;r--)if(!b[r][c]){b[r][c]=p;return r;}return -1;}
@@ -87,7 +87,7 @@ addWing('r62_basement',function(C){
         if(four(2)){over=true;C.sfx('bad');info.textContent='הדוד ניצח. מתחילים מחדש.';g.later(restart,1100);return;}
         if(full()){over=true;info.textContent='תיקו. מתחילים מחדש.';g.later(restart,1000);return;}
         turn=1;info.textContent='התור שלכם';},450);}
-    for(j=0;j<W;j++)(function(c){var bt=el('button',BTN+'width:40px;min-width:40px;min-height:36px;font-size:16px','▼',row);bt.onclick=function(){play(c);};})(j);
+    for(j=0;j<W;j++)(function(c){var bt=el('button',BTN+'width:38px;min-width:38px;min-height:36px;font-size:16px','▼',row);bt.onclick=function(){play(c);};})(j);
     draw();
     g.solve=function(){over=true;g.win('הגחלים חוברו. הדוד נפתח.');};
   });}catch(e){ERR('connect4',e);}

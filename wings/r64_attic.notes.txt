@@ -1,0 +1,25 @@
+(א) רשימת השדרוגים (ריצה 64, wings/wing_r64_attic.js)
+1. attic_store: משחק חדר "חוטי החייט", חותכים חוט אחד לפי ארבעה כללים מסודרים, שלושה סיבובים ברצף, טעות מחזירה להתחלה (r64:attic:threads)
+2. attic_loft: משחק חדר "מי כיבה את הנר", חמישה עדים (ציפורים) ומספר קבוע של דוברי אמת, חקירה לוגית ייחודית, שלושה תיקים (r64:attic:witness)
+3. attic_genizah: סל נחש עם חליל, הנחש מתרומם ומתנדנד בלחיצה עם מנגינה (a64_snake, r64:attic:snake)
+4. attic_roof: צלחת מעופפת קטנה מרחפת עם אלומה, בלחיצה מזגזגת מהר עם אורות ושריקה (a64_ufo, r64:attic:ufo)
+5. attic_obs: מחשב ישן עם מסך ירוק, סמן מהבהב, בלחיצה שורות טקסט נכתבות עם צפצופים (a64_computer, r64:attic:computer)
+6. attic_secret: נר ענק נמס עם טיפות שעווה שזולגות ושלולית, בלחיצה הלהבה מתלקחת (a64_bigcandle, r64:attic:bigcandle)
+
+הערות: משחקים חדשים מתחלפים 50/50 מול הקיים (CASTLE.r64force=true כופה; CASTLE.r64games[id] חושף את המשחק החדש). קבצים: feats ב-C.feats כ-'r64:attic:<key>' וב-C.feat['attic_r64_<key>']=חדר. אין אורות חדשים; אנימציה רק כשהשחקן בעליית הגג.
+
+(ב) שורות לרגרסיה (לפי בלוק 'ריצה 60' ב-tools/regress.py)
+            # ---- ריצה 64: עליית גג
+            check('ריצה 64: attic feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('attic_r64_')===0;}).length>=6"))
+            check('ריצה 64: פריטי a64_ לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^a64_/.test(k);});if(ks.length<4)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r64force=true")
+            for gid in ['attic_store', 'attic_loft']:
+                check(f'ריצה 64: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r64games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t64_{gid}';document.body.appendChild(b);window.__w64_{gid}=null;CASTLE.r64games['{gid}'](b,function(w){{window.__w64_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"CASTLE.r64games['{gid}'].solveForTest(document.getElementById('t64_{gid}'))")
+                try:await B.wait_for_function(f"window.__w64_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 64: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w64_{gid}")!=None)
+                await E(B,f"document.getElementById('t64_{gid}').remove()")
+            await E(B,"CASTLE.r64force=false")
