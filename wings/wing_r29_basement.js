@@ -51,19 +51,19 @@ addWing('r29_basement',function(C){
   /* מעבר סודי: "אבני הזיכרון" - סיימון עם ארבע אבנים זוהרות, שלושה סבבים באורך 3,4,5 */
   variant('b_secret','gemsimon',function(box,g){
     head(box,'💎 אבני הזיכרון','האבנים מהבהבות בסדר מסוים. חזרו על הסדר בדיוק. שלושה סבבים, כל פעם ארוך יותר.');
-    var cols=['#e03a3a','#3ac85a','#3a7ae0','#e0c63a'],lens=[3,4,5],rd=0,seq=[],idx=0,showing=true;
+    var cols=['#e03a3a','#3ac85a','#3a7ae0','#e0c63a'],lens=[3,4,5],rd=0,seq=[],idx=0,showing=true,gap=false;
     var info=el('div','text-align:center;font-size:16px;margin:6px 0;color:#bfe3ff;min-height:22px',null,box);
     var row=el('div','display:flex;gap:10px;justify-content:center;direction:ltr;margin:8px 0',null,box),bs=[];
     function lit(i,on){bs[i].style.opacity=on?1:.4;bs[i].style.boxShadow=on?'0 0 18px '+cols[i]:'none';}
-    function play(){showing=true;idx=0;info.textContent='צפו...';seq=[];for(var i=0;i<lens[rd];i++)seq.push(Math.floor(Math.random()*4));
+    function play(){gap=false;showing=true;idx=0;info.textContent='צפו...';seq=[];for(var i=0;i<lens[rd];i++)seq.push(Math.floor(Math.random()*4));
       seq.forEach(function(v,i){g.later(function(){lit(v,1);blip(350+v*120,0,.15);},700+i*650);g.later(function(){lit(v,0);},1100+i*650);});
       g.later(function(){showing=false;info.textContent='עכשיו אתם ('+lens[rd]+' אבנים)';},700+seq.length*650);}
-    function press(i){if(g.dead||(showing&&!g.force))return;lit(i,1);g.later(function(){lit(i,0);},180);blip(350+i*120,0,.1);
+    function press(i){if(g.dead||gap||(showing&&!g.force))return;lit(i,1);g.later(function(){lit(i,0);},180);blip(350+i*120,0,.1);
       if(i!==seq[idx]){C.sfx('bad');info.textContent='טעות. הסבב מתחיל מחדש.';play();return;}
-      idx++;if(idx>=seq.length){rd++;if(rd>=3){g.later(function(){g.win('כל האבנים זהרו בסדר הנכון.');},300);return;}C.sfx('ok');info.textContent='יפה! סבב '+(rd+1)+'/3';g.later(play,700);}}
+      idx++;if(idx>=seq.length){gap=true;rd++;if(rd>=3){g.later(function(){g.win('כל האבנים זהרו בסדר הנכון.');},300);return;}C.sfx('ok');info.textContent='יפה! סבב '+(rd+1)+'/3';g.later(play,700);}}
     for(var i=0;i<4;i++)(function(i){var b=el('button','width:62px;height:62px;border-radius:14px;border:2px solid rgba(255,255,255,.4);cursor:pointer;touch-action:manipulation;background:'+cols[i],null,row);b.style.opacity=.4;bs.push(b);b.onclick=function(){press(i);};})(i);
     play();
-    g.solve=function(){g.force=true;function step(){if(g.dead)return;showing=false;seq.slice().forEach(function(v){bs[v].click();});g.later(step,900);}step();};
+    g.solve=function(){g.force=true;function step(){if(g.dead)return;if(!gap){showing=false;seq.slice().forEach(function(v){bs[v].click();});}g.later(step,900);}step();};
   });
 
   /* ===== חפצים ===== */
