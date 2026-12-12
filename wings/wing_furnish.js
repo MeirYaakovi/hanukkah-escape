@@ -122,7 +122,7 @@ function hall(){
   /* כורסה ליד האח */
   armchair(R,-2.05,-3.2,PI/4,0x7a1f2a,0x4a2a14);
   /* מנורת עמוד ליד האח */
-  cy(R,.13,.15,.03,BRASS,1.45,.015,-3.15);cy(R,.015,.015,1.45,BRASS,1.45,.75,-3.15);cy(R,.12,.2,.28,ME(0xf6e2b0,0xffc060,.8),1.45,1.55,-3.15,null,18);glowSprite(1.45,1.5,-3.15,.9,.9,0xffb060,.4);
+  cy(R,.13,.15,.03,BRASS,2.25,.015,-3.15);cy(R,.015,.015,1.45,BRASS,2.25,.75,-3.15);cy(R,.12,.2,.28,ME(0xf6e2b0,0xffc060,.8),2.25,1.55,-3.15,null,18);glowSprite(2.25,1.5,-3.15,.9,.9,0xffb060,.4);
   /* --- ספה, שולחן קפה, שטיח --- */
   var rug=new T.Mesh(UP,MT(rugTex('#6a1a22','#d8b45a','#1c2f66'),0xffffff,1,0));rug.scale.set(1.75,2.5,1);rug.rotation.x=-PI/2;rug.rotation.z=PI/2;rug.position.set(-2.7,.021,.65);R.add(rug);
   sofa(R,-3.3,.55,PI/2,1.7,0x2a4a6a,[0xd8a64a,0x7a1f2a]);

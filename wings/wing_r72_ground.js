@@ -126,13 +126,13 @@ try{var pg=grp(-1.6,0,1.9,.9),pb=new T.Group(),pw=0;pg.add(pb);
   hit('h72_penguin',-1.6,.45,1.9,.8,function(){pw=NOW+2;sfx('pick');tone(700,500,.12,'square',.03);tone(700,500,.12,'square',.03,.16);say(['🐧 פינגווין על גוש קרח באמצע הסלון. הקרח לא נמס, וגם אף אחד לא שואל למה.','🐧 הוא מסתובב, מנופף בכנפיים וממשיך להעמיד פנים שהכול רגיל.']);});
   reg('obj_hall_penguin','hall');}catch(e){ERR('penguin',e);}
 /* 2. מוסך: דגל משובצים על מוט */
-try{var fg=grp(5.3,0,5.35,0),fgeo=new T.PlaneGeometry(.5,.34,8,1),fp=fgeo.attributes.position,f0=[],fw=0;
+try{var fg=grp(6.5,0,5.35,0),fgeo=new T.PlaneGeometry(.5,.34,8,1),fp=fgeo.attributes.position,f0=[],fw=0;
   for(var q=0;q<fp.count;q++)f0.push(fp.getX(fp.count?q:0));
   var ftx=C.canvasTex(128,86,function(c,w,h){for(var a=0;a<6;a++)for(var b=0;b<4;b++){c.fillStyle=(a+b)%2?'#111':'#f4f4f4';c.fillRect(a*w/6,b*h/4,w/6+1,h/4+1);}});
   var fm=new T.Mesh(fgeo,new T.MeshBasicMaterial({map:ftx,side:T.DoubleSide}));fm.position.set(.26,1.62,0);fg.add(fm);
   cy(fg,.012,1.8,M(0xb8bcc2,.3,.8),0,.9,0);cy(fg,.12,.04,M(0x333333,.7,.3),0,.02,0);sp(fg,.025,.025,.025,M(0xd4af37,.3,.8),0,1.82,0);
   anim.fg=function(t){if(!inRoom('garage'))return;var k=fw>t?3:1,i2;for(i2=0;i2<fp.count;i2++){var x=f0[i2],u=(x+.25)/.5;fp.setZ(i2,Math.sin(t*4*k-u*6)*.05*u*k);}fp.needsUpdate=true;};
-  hit('h72_flag',5.3,1.2,5.35,.8,function(){fw=NOW+2.5;sfx('pick');tone(500,900,.15,'triangle',.04);tone(900,500,.15,'triangle',.04,.16);say(['🏁 דגל משובצים. מי שחוצה אותו ראשון מקבל סיבוב כבוד במוסך.','🏁 המכונאי מנופף בו לכל מי שנכנס. הוא עדיין מחכה שמישהו יתחרה.']);});
+  hit('h72_flag',6.5,1.2,5.35,.8,function(){fw=NOW+2.5;sfx('pick');tone(500,900,.15,'triangle',.04);tone(900,500,.15,'triangle',.04,.16);say(['🏁 דגל משובצים. מי שחוצה אותו ראשון מקבל סיבוב כבוד במוסך.','🏁 המכונאי מנופף בו לכל מי שנכנס. הוא עדיין מחכה שמישהו יתחרה.']);});
   reg('obj_garage_flag','garage');}catch(e){ERR('flag',e);}
 /* 3. יציאת הכחולים: אשנב עגול עם שחפים */
 try{var ph=grp(10.15,1.9,-3.04,0),gl=[],pq=0;
