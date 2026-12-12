@@ -3653,6 +3653,9 @@ async def main():
         n38=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net38.py')],capture_output=True,text=True,timeout=1800)
         n38f=[l for l in n38.stdout.splitlines() if l.startswith('FAIL')]
         check('רשת: כל בדיקות regress_net38 עברו (גמר 6 מכשירים: נפילת שרת בסופגניות, רענון בשרת החלופי וחזרה לבית)',n38.returncode==0 and not n38f,n38f[:6] or (n38.stdout[-300:]+n38.stderr[-300:]))
+        n39=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net39.py')],capture_output=True,text=True,timeout=1800)
+        n39f=[l for l in n39.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net39 עברו (גמר 8 מכשירים: מצביע מנותק, סגירת דף אחרי הצבעה, חזרה והצבעה)',n39.returncode==0 and not n39f,n39f[:6] or (n39.stdout[-300:]+n39.stderr[-300:]))
         u1=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_ui1.py')],capture_output=True,text=True,timeout=1800)
         u1f=[l for l in u1.stdout.splitlines() if l.startswith('FAIL')]
         check('ממשק: כל בדיקות regress_ui1 עברו (חלונות נסגרים, מפה ממורכזת, יעדי מגע, התנתקות עם אישור)',u1.returncode==0 and not u1f,u1f[:6] or (u1.stdout[-300:]+u1.stderr[-300:]))
