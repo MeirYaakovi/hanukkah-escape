@@ -85,14 +85,14 @@ game('attic_secret','game_dots',function(box,g){
   var H,V,own,turn,sc,busy,i,j,hb=[],vb=[],bx=[];
   head(box,'🐭 נקודות וקופסאות','לחצו על קו בין שתי נקודות. מי שסוגר קופסה (ארבעה קווים) לוקח אותה ומשחק שוב. מי שסגר יותר קופסאות מתוך תשע מנצח את העכבר.');
   var st=el('div','text-align:center;font-size:15px;min-height:24px;direction:rtl;color:#ffe9b0',null,box);
-  var gr=el('div','display:grid;grid-template-columns:22px 60px 22px 60px 22px 60px 22px;grid-auto-rows:auto;justify-content:center;direction:ltr;margin:8px 0',null,box);
+  var gr=el('div','display:grid;grid-template-columns:28px 54px 28px 54px 28px 54px 28px;grid-auto-rows:auto;justify-content:center;direction:ltr;margin:8px 0',null,box);
   function rowH(r){for(var c=0;c<4;c++){if(c===0||true){}}}
   for(i=0;i<7;i++)for(j=0;j<7;j++){
     var ri=i>>1,cj=j>>1,e;
-    if(i%2===0&&j%2===0){e=el('div','width:22px;height:22px;border-radius:50%;background:#ffe9b0;transform:scale(.45)',null,gr);}
-    else if(i%2===0){e=el('button','height:22px;border:none;background:rgba(255,255,255,.12);border-radius:6px;margin:0 1px;cursor:pointer;touch-action:manipulation',null,gr);(function(r,c,b){b.onclick=function(){mv(0,r,c);};hb[r*3+c]=b;})(ri,cj,e);}
-    else if(j%2===0){e=el('button','width:22px;border:none;background:rgba(255,255,255,.12);border-radius:6px;margin:1px 0;cursor:pointer;touch-action:manipulation',null,gr);(function(r,c,b){b.onclick=function(){mv(1,r,c);};vb[r*4+c]=b;})(ri,cj,e);}
-    else{e=el('div','height:60px;display:flex;align-items:center;justify-content:center;font-size:26px',null,gr);bx[ri*3+cj]=e;}
+    if(i%2===0&&j%2===0){e=el('div','width:28px;height:28px;border-radius:50%;background:#ffe9b0;transform:scale(.36)',null,gr);}
+    else if(i%2===0){e=el('button','height:28px;border:none;background:rgba(255,255,255,.12);border-radius:6px;margin:0 1px;cursor:pointer;touch-action:manipulation',null,gr);(function(r,c,b){b.onclick=function(){mv(0,r,c);};hb[r*3+c]=b;})(ri,cj,e);}
+    else if(j%2===0){e=el('button','width:28px;border:none;background:rgba(255,255,255,.12);border-radius:6px;margin:1px 0;cursor:pointer;touch-action:manipulation',null,gr);(function(r,c,b){b.onclick=function(){mv(1,r,c);};vb[r*4+c]=b;})(ri,cj,e);}
+    else{e=el('div','height:54px;display:flex;align-items:center;justify-content:center;font-size:26px',null,gr);bx[ri*3+cj]=e;}
   }
   var nb2=el('button',BT+'display:block;margin:6px auto;padding:8px 18px;background:#444;font-size:14px','משחק חדש',box);
   nb2.onclick=function(){if(!g.won)reset();};

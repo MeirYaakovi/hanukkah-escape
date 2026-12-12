@@ -71,6 +71,7 @@ addWing('r92_floor2',function(C){
     do{fx={};var s1=SL[ri(0,7)],s2=SL[ri(0,7)];if(s1===s2)continue;fx[s1]=ri(1,4);fx[s2]=ri(1,4);sols=perms(fx);tries++;}while((sols.length<1||sols.length>3)&&tries<400);
     var info=el('div','text-align:center;font-size:15px;min-height:22px;color:#bfe3ff;margin:2px 0','',box);
     var wrap=el('div','height:130px;position:relative;margin:8px auto 4px;width:320px;direction:ltr',null,box);
+    (function(){var aw=box.clientWidth||(innerWidth-60);if(aw<330)wrap.style.zoom=Math.max(.6,(aw-26)/320);})();
     var beam=el('div','position:absolute;left:0;top:34px;width:320px;height:58px;transition:transform .35s;transform-origin:50% 100%;display:flex;gap:2px;align-items:flex-end;padding:0 2px;box-sizing:border-box',null,wrap);
     var plank=el('div','position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(#9a6a3a,#6a4524);border-radius:3px',null,beam);
     var cells={};

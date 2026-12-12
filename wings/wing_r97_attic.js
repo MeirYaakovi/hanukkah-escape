@@ -67,12 +67,12 @@ game('attic_genizah','game_dots-owl',function(box,g){
   var E,own,busy=false,ids=[],btn={},bx=[];
   head(box,'🦉 לוח הנקודות','מקשרים שתי נקודות סמוכות בקו. מי שסוגר ריבוע מקבל אותו ומשחק שוב. סגרו לפחות חמישה מתוך תשעת הריבועים לפני הינשוף.');
   var st=el('div','text-align:center;font-size:15px;color:#ffe9b0;min-height:40px;direction:rtl;line-height:1.4',null,box);
-  var gr=el('div','display:grid;grid-template-columns:16px 48px 16px 48px 16px 48px 16px;grid-template-rows:16px 48px 16px 48px 16px 48px 16px;justify-content:center;direction:ltr;margin:10px 0',null,box);
+  var gr=el('div','display:grid;grid-template-columns:28px 48px 28px 48px 28px 48px 28px;grid-template-rows:28px 48px 28px 48px 28px 48px 28px;justify-content:center;direction:ltr;margin:10px 0',null,box);
   var r,c;
   for(r=0;r<7;r++)for(c=0;c<7;c++)(function(r,c){
     if(r%2===0&&c%2===0){el('div','width:16px;height:16px;border-radius:8px;background:#ffe9b0;place-self:center',null,gr);}
     else if(r%2===1&&c%2===1){var b=el('div','display:flex;align-items:center;justify-content:center;font-size:24px;border-radius:6px',null,gr);bx.push(b);}
-    else{var id=(r%2===0?'h':'v')+(r>>1)+'_'+(c>>1),e=el('button',BT+'border-radius:6px;background:rgba(255,255,255,.12);border-width:1px;'+(r%2===0?'width:48px;height:16px':'width:16px;height:48px'),null,gr);e.onclick=function(){play(id);};btn[id]=e;ids.push(id);}
+    else{var id=(r%2===0?'h':'v')+(r>>1)+'_'+(c>>1),e=el('button',BT+'border-radius:6px;background:rgba(255,255,255,.12);border-width:1px;'+(r%2===0?'width:48px;height:28px':'width:28px;height:48px'),null,gr);e.onclick=function(){play(id);};btn[id]=e;ids.push(id);}
   })(r,c);
   var rs=el('button',BT+'display:block;margin:6px auto;min-width:110px;height:40px;background:#3a3a6a;font-size:15px','התחל מחדש',box);
   function sides(q){var rr=Math.floor(q/3),cc=q%3;return ['h'+rr+'_'+cc,'h'+(rr+1)+'_'+cc,'v'+rr+'_'+cc,'v'+rr+'_'+(cc+1)];}

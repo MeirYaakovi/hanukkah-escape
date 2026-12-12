@@ -69,7 +69,7 @@ try{variant('exit_b','peg',function(box,done,g){
   el('div','font-size:18px;font-weight:bold;color:#ffe9b0;margin:4px 0 2px;text-align:center','🕯️ קפיצות הנרות',box);
   el('div','font-size:14px;opacity:.85;margin-bottom:8px;text-align:center;line-height:1.4','נרות עומדים בשורה של עשרה חורים. נר יכול לקפוץ מעל שכן ישיר אל חור ריק שמעבר לו, והנר שקפצו מעליו כבה ויוצא מהשורה. מטרה: שיישאר נר אחד בלבד. אם נתקעים, אפשר לבטל צעד או להתחיל מחדש.',box);
   var st=el('div','text-align:center;font-size:15px;min-height:22px;margin:4px 0',null,box);
-  var row=el('div','display:flex;gap:2px;justify-content:center;margin:12px 0;direction:ltr',null,box);
+  var row=el('div','display:flex;gap:2px;justify-content:center;margin:12px 0;direction:ltr;width:100%',null,box);
   var N=10,S0,S,hist=[],sel=-1,bs=[];
   function moves(s){var m=[];for(var i=0;i<N;i++){if(!s[i])continue;if(i+2<N&&s[i+1]&&!s[i+2])m.push([i,i+2]);if(i-2>=0&&s[i-1]&&!s[i-2])m.push([i,i-2]);}return m;}
   function cnt(s){var c=0;for(var i=0;i<N;i++)if(s[i])c++;return c;}
@@ -86,7 +86,7 @@ try{variant('exit_b','peg',function(box,done,g){
     if(cnt(S)===1){st.textContent='🎉 נשאר נר אחד';sfx('ok');g.later(function(){g.win('נשאר נר אחד בשורה.');},500);}
     else if(!moves(S).length){st.textContent='אין עוד קפיצות. מבטלים צעד או מתחילים מחדש.';tone(200,150,.15,'sawtooth',.04);}else info();}
   function tap(i){if(g.won||g.dead)return;if(sel>=0&&!S[i]&&Math.abs(sel-i)===2&&S[(sel+i)/2]){jump(sel,i);return;}sel=(S[i]&&sel!==i)?i:-1;paint();}
-  for(var i=0;i<N;i++)(function(i){var b=el('button',BTN+'width:34px;min-width:30px;height:52px;font-size:20px;padding:0',null,row);b.setAttribute('aria-label','חור '+(i+1));b.onclick=function(){tap(i);};bs.push(b);})(i);
+  for(var i=0;i<N;i++)(function(i){var b=el('button',BTN+'flex:1 1 0;width:auto;max-width:34px;min-width:0;box-sizing:border-box;height:52px;font-size:20px;padding:0',null,row);b.setAttribute('aria-label','חור '+(i+1));b.onclick=function(){tap(i);};bs.push(b);})(i);
   var r2=el('div','display:flex;gap:8px;justify-content:center;margin-top:6px',null,box);
   var un=el('button',BTN+'width:110px;height:44px;font-size:15px','בטלו צעד',r2),rs=el('button',BTN+'width:110px;height:44px;font-size:15px','מחדש',r2);
   un.onclick=function(){if(g.won)return;var h=hist.pop();if(h){S=h;sel=-1;paint();info();}};
