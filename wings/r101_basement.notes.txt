@@ -1,0 +1,26 @@
+ריצה 74, מרתף (קובץ: wings/wing_r101_basement.js, addWing 'r101_basement')
+
+(1) שדרוגים
+1. הכספת: משחק "מגדלי המטבעות", העברת ארבעה מטבעות בין שלושה עמודים בלי להניח גדול על קטן (b_vault, coinhanoi)
+2. היקב: משחק "קופסאות הארגזים", נקודות וקופסאות מול המחשב על רשת 4x4, צריך חמש קופסאות מתשע (b_cellar, dotsboxes)
+3. המסדרון: מטף כיבוי אש אדום על לוח עץ, ושלט "יציאה" ירוק עם חץ מעל המדרגות (basement_hall, b74_extinguisher)
+4. חדר הכביסה: חלון מרתף קטן עם סורגים, קרן אור משופעת ויונה שמהנהנת על האדן (b_laundry, b74_pigeon)
+5. חדר הדוודים: חתול שחור ישן על כרית ליד הדוד, נושם לאט (b_boiler, b74_blackcat)
+6. המעבר הסודי: פנס כורים מפליז תלוי בשרשרת מהקורה, מתנדנד ולהבתו מרצדת (b_secret, b74_minerlamp)
+
+(2) חלק לבדיקות אוטומטיות
+feat keys (CASTLE.feat[key] = room id):
+  basement_r101_game_coinhanoi -> b_vault
+  basement_r101_game_dotsboxes -> b_cellar
+  basement_r101_obj_extinguisher -> basement_hall
+  basement_r101_obj_pigeon -> b_laundry
+  basement_r101_obj_blackcat -> b_boiler
+  basement_r101_obj_minerlamp -> b_secret
+feats (CASTLE.feats): r101:basement-game_coinhanoi, r101:basement-game_dotsboxes, r101:basement-obj_extinguisher, r101:basement-obj_pigeon, r101:basement-obj_blackcat, r101:basement-obj_minerlamp
+item ids (CASTLE.items, לחיצים דרך mkHit):
+  b74_extinguisher, b74_pigeon, b74_blackcat, b74_minerlamp
+game ids:
+  CASTLE.r101games['b_vault'] (coinhanoi), CASTLE.r101games['b_cellar'] (dotsboxes)
+  כל אחד: f(box,done) ו-f.solveForTest(box); CASTLE.r101force=true כופה את המשחק החדש (אחרת 50/50 מול הקיים)
+globals: CASTLE.r101force, CASTLE.r101games, CASTLE.roomGames[b_vault|b_cellar]
+אומת: עם r101force, שני המשחקים נפתחים ונפתרים ב-solveForTest וקוראים ל-done (WON 1,1); ERRORS: none

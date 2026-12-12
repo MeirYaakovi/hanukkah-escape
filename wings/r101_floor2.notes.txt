@@ -1,0 +1,18 @@
+ריצה 74: קומה שנייה (wings/wing_r101_floor2.js)
+
+(1) שדרוגים
+גלריית האבות: 1. דקל קנטיה בעציץ נחושת עם עלים מתנדנדים ותגובה ללחיצה (f2_hall, f74_palm)
+חדר המשחקים: 2. מכונת טפרים עם תשע בובות; הטפרים נעים, יורדים, תופסים בובה ומחזירים אותה (f2_games, f74_claw)
+חדר האמבטיה: 3. גיגית פח לתינוק עם ספוג צף וטבעות מים בלחיצה (f2_bath, f74_tub)
+חדר המוזיקה: 4. קערת צלילים מפליז על כרית ושרפרף, מצלצלת עם טבעות קול (f2_music, f74_bowl)
+חדר האמבטיה: 5. משחק חדר חדש "צביעת האריחים" (צביעת שטח מהפינה בתוך מספר מהלכים; מתחלף 50/50 מול הקיים) (f2_bath, floodtiles)
+המרפסת: 6. משחק חדר חדש "כוכבי הלוח" (קפיצות על משולש של 15 חורים עד כוכב אחד, עם ביטול מהלך והתחלה מחדש; מתחלף 50/50 מול הקיים) (f2_balc, starpegs)
+
+(2) מידע לבדיקות (קריא למכונה)
+feat_keys: floor2_r101_game_floodtiles, floor2_r101_game_starpegs, floor2_r101_palm, floor2_r101_claw, floor2_r101_tub, floor2_r101_bowl
+feats_list_entries: r101:floor2-game_floodtiles, r101:floor2-game_starpegs, r101:floor2-palm, r101:floor2-claw, r101:floor2-tub, r101:floor2-bowl
+item_ids_mkHit: f74_palm, f74_claw, f74_tub, f74_bowl
+games: CASTLE.r101games['f2_bath'] (floodtiles), CASTLE.r101games['f2_balc'] (starpegs); כל אחד עם .solveForTest(box) ו-isR74=true
+globals: CASTLE.r101force=true (כופה משחקים חדשים), CASTLE.r101games, CASTLE.roomGames['f2_bath'|'f2_balc'].isR74
+script_tag: <script src="wings/wing_r101_floor2.js"></script> (אחרי wing_r68_roles.js או אחרי שאר קבצי r101)
+test_note: קוראים ל-CASTLE.r101games[id](box,done) ואז solveForTest(box); done נקרא כ-450ms אחרי הפתרון
