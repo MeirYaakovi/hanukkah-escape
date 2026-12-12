@@ -1,0 +1,13 @@
+A. תפקידים וצלילים:
+1. מתייוון: "📺 כתוביות מזויפות" (ev/r111a, 2 שימושים) · 2. מתייוון: "🧩 מסך מפוקסל" (ev/r111b, 2 שימושים) · 3. מארח: "🎠 קרוסלת חג" (ev/r111c) · 4. סאונד: קרקור צפרדע בבריכות, בחוץ ובגן (roles111.frog) · 5. סאונד: יונה גוהרת באולם ובמגדל (roles111.coo) · 6. תיקון: roles105.clearFx עטוף כך שינקה גם שכבות r111, וניקוי גם כשהלשונית מוסתרת (roles111.clearFx); ביצועים לא נמדדו.
+
+B. שמות לבדיקות regress (מודל "ריצה 105 roles"):
+- feats: CASTLE.feats עם קידומת 'r111:roles-' >= 6 (יש 6: tk_subs, tk_mosaic, host_carousel, snd_frog, snd_coo, fix_clearfx)
+- הוקי evh: r111a, r111b, r111c
+- פונקציות CASTLE.roles111: subs, mosaic, carouselFx, frog, coo, clearFx, layers (גם sendSubs, sendMosaic, sendCarousel, setAmbient)
+- לא זורקים: evh.r111a({t:'x'}), evh.r111b({t:'x'}), evh.r111c({}), roles111.frog(), roles111.coo()
+- הפעלה כפולה: אחרי run() ו-run() שוב, document.body.children.length ו-document.head.children.length זהים, #r111css יחיד, roles111.layers()===3; אחרי roles105.clearFx() (שעוטף גם את r111) layers()===0
+- שכבות: #r111subs, #r111mosaic, #r111carousel; tk.r111a / tk.r111b
+- יש להוסיף <script src="wings/wing_r111_roles.js"> אחרי wing_r105_roles.js (חייב לטעון אחריו כדי לעטוף את clearFx)
+
+C. בדיקות: הוכנה כלי בדיקה מינימלי (stub של CASTLE + r105 + r111) כי הטעינה המלאה של index.html בפלייווריט קרסה/פגה בזמן תחת עומס המכונה (load avg ~18). בטעינה מלאה אחת הצלחתי לצלם כתוביות ופסיפס ללא שגיאות עמוד. לא נמצאו תקלות ב-r105.

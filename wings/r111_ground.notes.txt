@@ -1,0 +1,18 @@
+ריצה 111 (ground) - wings/wing_r111_ground.js
+
+=== A. שורה ל-NEEDS_LOG ===
+קרקע: 1. משחק "ארבעה שומרים", גורדי שחקים 4x4 עם רמזי ראייה בשוליים (tower, ground_r111_game_guards) · 2. משחק "סופגניות פגומות", גלאי מוקשים 6x6 עם 7 סופגניות פגומות ופתרון יחיד (exit_b, ground_r111_game_donuts) · 3. מאוורר תקרה עם שרשרת משיכה, כבוי/איטי/מהיר (exit_b, h111_fan) · 4. כוורת תלויה עם דבורים מסתובבות (exit_r, h111_hive) · 5. פעמוני רוח תלויים שמצלצלים בסולם (exit_b, h111_chime) · 6. שלט ניאון תלוי "המוסך פתוח" שמהבהב ונכבה (garage, h111_neon) · 7. מובייל ציפורי נייר מסתובב ומנפנף (archive, h111_cranes)
+(CASTLE.r111force=true כופה משחקים, CASTLE.r111games[id] עם solveForTest; משחקים חדשים מתחלפים 50/50 מול הקיים. כל החדרים האלה מלאים לגמרי ברצפה (נבדק בסריקת תפוסה), לכן כל האביזרים תלויים מהתקרה במקומות שנבדקו כפנויים. בלי אורות חדשים, אנימציה רק כשהשחקן קרוב.)
+
+=== B. לאינטגרטור (regress.py, בלוק כמו 'ריצה 105 (ground)') ===
+// feats: ground_r111_* צפוי >= 7 (שניים במשחקים, חמישה באביזרים); מפתחות: game_guards, game_donuts, exitb_ceilfan, exitr_hive, exitb_chime, garage_neon, archive_cranes
+var R111_GAME_IDS = ['tower', 'exit_b'];   // CASTLE.r111games[id] + roomGames[id]; CASTLE.r111force=true
+var R111_ITEM_KEYS = ['h111_fan', 'h111_hive', 'h111_chime', 'h111_neon', 'h111_cranes'];
+// חובה להוסיף ל-index.html: <script src="wings/wing_r111_ground.js"></script> (אחרי wing_r105_ground.js)
+// מזהי feat: 'r111:ground-game_guards','r111:ground-game_donuts','r111:ground-exitb_ceilfan','r111:ground-exitr_hive','r111:ground-exitb_chime','r111:ground-garage_neon','r111:ground-archive_cranes'
+
+=== C. דברים שנראו בעייתיים/שימושיים ===
+- אין כרגע מקום פנוי ברצפה בחדרים tower, exit_b, exit_r, garage, archive (סריקת תפוסה: כמעט אפס משבצות 0.85 מטר פנויות). ריצות עתידיות בקרקע חייבות לתלות מהתקרה או לשלב בתוך ריהוט קיים.
+- tower: האזור הפנוי בתקרה הוא רק מעל המדרגות לקומה השנייה (x בין -1 ל-1), לכן לא תליתי שם כלום.
+- בסביבת העבודה עם כמה בונים במקביל הדפדפן קורס מדי פעם (Page crashed, חוסר זיכרון) וטעינת הטירה לוקחת 2-8 דקות; tools/vshot.py ממתין רק 180 שניות ב-goto ועשוי להיכשל, וגם לא ממתין לטעינת כל האגפים אחרי __rb.
+- הקבצים .vshot_tmp_*.html מתווספים לשורש הריפו כשהדפדפן קורס (os.remove לא רץ); כדאי לנקות לפני commit.

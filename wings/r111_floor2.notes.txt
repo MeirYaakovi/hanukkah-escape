@@ -1,0 +1,16 @@
+A. (פורמט NEEDS_LOG)
+קומה שנייה: 1. משחק "כתרי הגלריה", כתר אחד בכל שורה, עמודה ואזור צבע בלי נגיעה (f2_hall) · 2. משחק "הברווז החלקלק", החלקה על אריחים רטובים עד העצירה מעל הניקוז (f2_bath) · 3. שעון קוקיה על הקיר עם מטוטלת וציפור יוצאת (f2_work, f111_cuckoo) · 4. מובייל כוכבים תלוי מהתקרה (f2_music, f111_starmobile) · 5. קיפוד מרחרח על רצפת המרפסת (f2_balc, f111_hedgehog) · 6. מנורת לבה עם בועות עולות על דוכן עץ (f2_games, f111_lava) · 7. עציץ עכביש תלוי מהתקרה (f2_master, f111_spider)
+
+B. (בשביל בלוק regress.py)
+games = ['f2_hall','f2_bath']   // CASTLE.r111games[id], CASTLE.r111force=true כופה, solveForTest קיים
+items = ['f111_cuckoo','f111_starmobile','f111_hedgehog','f111_lava','f111_spider']
+feat keys (C.feat['floor2_r111_'+k]): game_crowns:f2_hall, game_slideduck:f2_bath, cuckoo:f2_work, starmobile:f2_music, hedgehog:f2_balc, lava:f2_games, spider:f2_master
+C.feats: 'r111:floor2-game_crowns','r111:floor2-game_slideduck','r111:floor2-cuckoo','r111:floor2-starmobile','r111:floor2-hedgehog','r111:floor2-lava','r111:floor2-spider'
+הוספת תג סקריפט: <script src="wings/wing_r111_floor2.js"></script> אחרי wing_r105_floor2.js ב-index.html (לא נוסף על ידי הבונה).
+בדיקות: 40/40 פתרונות solveForTest לכל משחק, רוחב כרטיס 330px בלי גלישה, ERRORS none; בדיקת חפיפה של תיבות גבולות מול כל רשת קטנה בסצנה: 0 פגיעות לכל 5 החפצים.
+
+C. (שמתי לב)
+- ריצת vshot בזמן 6 בונים מקבילים קורסת/נתקעת (זיכרון 8GB, 2 ליבות); צריך retry.
+- כלי vshot אינו טוען wings חדשים שלא ב-index.html; השתמשתי בעותק מקומי שמזריק את התג.
+- חדר המשחקים: על הרצפה מאחורי שולחן הפינג פונג אין מקום נראה לחפצים נמוכים (לכן מנורת הלבה על דוכן).
+- מחוץ לטווח: מיקום x=-8.8,z=-29.76 בסדנה תפוס בשעון קיר קיים (השעון שלי הוזז ל-x=-10.6).

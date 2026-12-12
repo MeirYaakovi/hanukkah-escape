@@ -1,0 +1,17 @@
+r111 attic notes (builder: attic)
+
+A. NEEDS_LOG line
+עליית גג: 1. משחק "חתולים וינשופים", החלפת שלושה חתולים בשלושה ינשופים בקפיצות סוס על לוח 3x4 (attic_roof) · 2. משחק "טבעות המעקה", חמש טבעות על מוט בסגנון בגנוד (attic_stairs) · 3. גלגל ריצה של אוגר שנרדם ומתעורר ורץ (attic_genizah, a111_hamsterwheel) · 4. מאוורר תקרה עם שרשרת משיכה ושלוש מהירויות (attic_genizah, a111_ceilingfan) · 5. טחנת רוח צעצוע על הגג עם משבי רוח (attic_roof, a111_windmill) · 6. לווייתן צעצוע תלוי שמתנדנד ומתיז מים (attic_obs, a111_whale)
+
+B. regress.py block data (like 'ריצה 105 (attic)'), file: wings/wing_r111_attic.js (must be added to index.html after wing_r105_attic.js)
+feat prefix: CASTLE.feat keys 'attic_r111_*' (6 entries; the check can use >=5)
+CASTLE.feats entries: r111:attic:game_cats-owls, r111:attic:game_rail-rings, r111:attic-hamsterwheel, r111:attic-ceilingfan, r111:attic-windmill, r111:attic-whale
+items = ['a111_hamsterwheel', 'a111_ceilingfan', 'a111_windmill', 'a111_whale']
+games = ['attic_roof', 'attic_stairs']
+Registry: CASTLE.r111games[id] (has solveForTest), CASTLE.r111force=true forces the new game (otherwise 50/50 vs the older one).
+Verified with a custom harness (vshot + script tag injected after r105): ERRORS none; both games played through legitimately via DOM clicks (rings 21 moves, knights 16 moves, win callback fired), 340px card, no horizontal overflow; all 4 items callable without throwing.
+
+C. Seen broken / notes
+- Nothing visibly broken in the attic rooms I photographed (hall, roof, genizah, obs).
+- The attic rooms are very crowded at floor level (hall, roof, store). Free floor spots are scarce; I used the door-lane pocket in genizah (x3.4-5.1, z-38.8..-37.5) and a roof pocket (9.8,-47.1).
+- tools/vshot.py temp html files (.vshot_tmp_*.html, .vshot_f2_tmp_*.html) are left behind in the repo root when a run crashes (page crashes under memory pressure with 6 parallel builders); the integrator should delete any stray .vshot_*.html before committing. I did not touch ones that are not mine (I deleted some .vshot_tmp_* early on by mistake, which may have made one other builder's run fail once).
