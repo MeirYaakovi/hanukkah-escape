@@ -2742,8 +2742,10 @@ function userStep(){
   if(!cfg.admin){cfg=Object.assign({},cfg,{admin:id});pub('s/cfg',cfg,true);}
   var lgA=(players[id]&&players[id].lg)||[],lgB=(loc&&loc.ph===ph&&loc.lg)||[];me.lg=(lgA.length>=lgB.length?lgA:lgB).concat(Date.now()).slice(-40);$('intro').style.display='none';started=true;dirty=true;saveMe();playBgm();ac();
   finReset();if(fin.phase&&fin.phase!=='idle'){lastPhase='idle';onFin();}
-  if(!lsGet('howto_'+id)){lsSet('howto_'+id,1);setTimeout(function(){openM('howto');},900);}
-  toast(d?('ברוך שובך, '+iso(n)+'! ההתקדמות שלך נטענה.'):'ברוכים הבאים! מצאו את 8 הסימנים הזוהרים בחדר ופתרו אותם. מפתח נחושת מוסתר איפשהו בחדר 🔍');
+  var firstHow=!lsGet('howto_'+id);
+  if(firstHow){lsSet('howto_'+id,1);setTimeout(function(){openM('howto');},900);}
+  /* בכניסה ראשונה נפתח חלון "איך משחקים" עם אותן הוראות; ההודעה הקופצת הייתה מכסה את כפתור "הבנתי" בתחתית החלון בטלפון */
+  if(d||!firstHow)toast(d?('ברוך שובך, '+iso(n)+'! ההתקדמות שלך נטענה.'):'ברוכים הבאים! מצאו את 8 הסימנים הזוהרים בחדר ופתרו אותם. מפתח נחושת מוסתר איפשהו בחדר 🔍');
 }
 (function(){
   try{

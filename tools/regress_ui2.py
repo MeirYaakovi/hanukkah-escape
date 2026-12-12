@@ -29,6 +29,10 @@ async def main():
         await pg.goto('file://'+os.path.join(REPO,'index.html')+'#host',timeout=400000)
         await pg.click('#tNew');await pg.fill('#gn','משפחה');await pg.fill('#gp','test-pass-1');await pg.click('#g1');await pg.wait_for_timeout(600)
         await pg.fill('#nm','אמא');await pg.fill('#up','pw-a');await pg.click('#go');await pg.wait_for_timeout(2500)
+        # צייד 4 סבב 104: בכניסה ראשונה ההודעה הקופצת לא מכסה את כפתור "הבנתי" של "איך משחקים"
+        st=await pg.evaluate("(()=>{var t=document.getElementById('toast');return [document.getElementById('howto').classList.contains('open'),t.classList.contains('show')]})()")
+        check('כניסה ראשונה: "איך משחקים" פתוח ואין הודעה קופצת שמכסה את תחתיתו',st[0] and not st[1],st)
+        await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
         for (k,gid,nm) in (('r101games','exit_b','קפיצות הנרות'),('r97games','attic_genizah','לוח הנקודות מול ינשוף'),('r92games','attic_secret','נקודות וקופסאות'),('r92games','f2_work','נדנדת הסדנה')):
             bad=[]
             for _ in range(4):
