@@ -3121,6 +3121,9 @@ async def main():
         gs=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_gemsimon.py')],capture_output=True,text=True,timeout=1800)
         gsf=[l for l in gs.stdout.splitlines() if l.startswith('FAIL')]
         check('חידות: אבני הזיכרון, לחיצה בין סבבים לא נחשבת טעות ויש ניצחון אחד (regress_gemsimon)',gs.returncode==0 and not gsf,gsf[:6] or (gs.stdout[-300:]+gs.stderr[-300:]))
+        n32=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net32.py')],capture_output=True,text=True,timeout=1800)
+        n32f=[l for l in n32.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net32 עברו (מצטרף מאוחר אחרי קיבוע הקבוצות נכנס לקבוצה הקטנה לפי הקבועים)',n32.returncode==0 and not n32f,n32f[:6] or (n32.stdout[-300:]+n32.stderr[-300:]))
         u1=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_ui1.py')],capture_output=True,text=True,timeout=1800)
         u1f=[l for l in u1.stdout.splitlines() if l.startswith('FAIL')]
         check('ממשק: כל בדיקות regress_ui1 עברו (חלונות נסגרים, מפה ממורכזת, יעדי מגע, התנתקות עם אישור)',u1.returncode==0 and not u1f,u1f[:6] or (u1.stdout[-300:]+u1.stderr[-300:]))
