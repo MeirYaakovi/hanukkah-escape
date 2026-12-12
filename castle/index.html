@@ -2366,6 +2366,7 @@ function openCat(filter){
 var admT=null;
 function fmtT(ts){if(!ts)return '—';var d=new Date(ts),p=function(n){return ('0'+n).slice(-2);};return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes());}
 function isOnline(id){if(id===me.id)return true;var o=posMap[id];return !!(o&&Date.now()-o.t<8000);}
+var admOpen={};
 function renderAdm(){
   var tb=$('admT');tb.textContent='';var R=roster(),ids=Object.keys(R);
   var on=ids.filter(isOnline).length;
@@ -2376,7 +2377,9 @@ function renderAdm(){
     var cells=[isOnline(id)?'🟢':'⚪',(R[id].emoji||'')+' '+iso(R[id].name),TE[teamOf(id)]||'',String(effPts(id)),fmtT(lg[lg.length-1]),isOnline(id)?'עכשיו':fmtT(id===me.id?Date.now():pl.seen),String(lg.length)];
     cells.forEach(function(c){var td=el('td','',c);td.style.cssText='border-bottom:1px solid #2a2340';tr.appendChild(td);});
     tb.appendChild(tr);
-    tr.addEventListener('click',function(){var nx=tr.nextSibling;if(nx&&nx.className==='admH'){nx.remove();return;}var h=el('tr','admH'),td=el('td','','היסטוריית כניסות: '+(lg.length?lg.slice().reverse().map(fmtT).join(' · '):'אין נתונים'));td.colSpan=7;td.style.cssText='padding:6px;background:#241d44;font-size:12px';h.appendChild(td);tr.after(h);});
+    function showH(){var h=el('tr','admH'),td=el('td','','היסטוריית כניסות: '+(lg.length?lg.slice().reverse().map(fmtT).join(' · '):'אין נתונים'));td.colSpan=7;td.style.cssText='padding:6px;background:#241d44;font-size:12px';h.appendChild(td);tr.after(h);}
+    if(admOpen[id])showH();
+    tr.addEventListener('click',function(){var nx=tr.nextSibling;if(nx&&nx.className==='admH'){nx.remove();delete admOpen[id];return;}admOpen[id]=1;showH();});
   });
 }
 $('hostAdm').addEventListener('click',function(){closeM('host');renderAdm();openM('adm');clearInterval(admT);admT=setInterval(function(){if(!$('adm').classList.contains('open')){clearInterval(admT);return;}renderAdm();},5000);});
