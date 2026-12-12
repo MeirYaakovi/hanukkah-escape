@@ -11,7 +11,7 @@ function inv(){var m=C.me;if(!m)return {};m.inv=m.inv||{};return m.inv;}
 /* ===== נרמול וגיבוב תשובות ===== */
 /*PZH-BEGIN*/
 function nz(s){
-  s=String(s==null?'':s).toLowerCase().replace(/[֑-ׇ]/g,'');
+  s=String(s==null?'':s).toLowerCase().replace(/[֑-ׇ]/g,'').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'');
   if(/^[\d\s:.,\-\/׳'״"]+$/.test(s)&&/\d/.test(s))return 'd'+s.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
   /* מספר עם יחידה במילים (״132 נרות״, ״6 פעולות״): מתעלמים מהאותיות */
   if(/\d/.test(s)&&/^[\d\s:.,\-\/׳'״"א-ת]+$/.test(s)&&!/\d[א-ת]+\d/.test(s.replace(/\s/g,'')))return 'd'+s.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
