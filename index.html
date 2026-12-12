@@ -2119,7 +2119,10 @@ function donutGame(){
     d.addEventListener('pointerdown',function(e){e.preventDefault();bite();});
     fgKey=function(e){if(e.code==='Space'||e.key==='Enter'){e.preventDefault();bite();}};
     fgT.push(setInterval(function(){left=30-(Date.now()-t0)/1000;tl.textContent='נשארו '+Math.max(0,Math.ceil(left))+' שניות';
-      if(left<=0){over=true;fgClear();me.fd=n;var pts=Math.min(n,100)*2;addFinPts(pts);saveMe();refreshAll();sfx('ok');burst();
+      if(left<=0){over=true;fgClear();
+        /* אותו שחקן במכשיר שני כבר סיים את התחרות בזמן שהמשחק כאן רץ: התוצאה שנרשמה קודם נשארת, ולא מוסיפים שוב נקודות */
+        if(me.fd!=null){box.textContent='';box.appendChild(el('div','bigc','🍩 '+me.fd));box.appendChild(el('p','','התוצאה שלך כבר נרשמה (ממכשיר אחר): '+me.fd+' סופגניות.'));return;}
+        me.fd=n;var pts=Math.min(n,100)*2;addFinPts(pts);saveMe();refreshAll();sfx('ok');burst();
         box.textContent='';box.appendChild(el('div','bigc','🍩 '+n));box.appendChild(el('p','','אכלת '+n+' סופגניות! +'+pts+' נקודות לקבוצה.'));}},100));
   });
 }
@@ -2139,7 +2142,7 @@ function startRun(box){
   var row=el('div');row.style.cssText='display:flex;gap:10px';var L=el('button','go','🦵 שמאל'),Rr=el('button','go','ימין 🦵');L.style.fontSize=Rr.style.fontSize='22px';L.style.padding=Rr.style.padding='28px 0';row.appendChild(L);row.appendChild(Rr);
   box.appendChild(info);box.appendChild(bar);box.appendChild(row);
   function step(side){if(over||side===last)return;last=side;dist+=1.25;sfx('pick');info.textContent=Math.min(100,Math.round(dist))+' מ׳';fill.style.width=Math.min(100,dist)+'%';
-    if(dist>=100){over=true;fgClear();var ms=Math.round(performance.now()-t0),sec=ms/1000,pts=runPts(ms);me.fr=ms;addFinPts(pts);saveMe();refreshAll();sfx('ok');burst();
+    if(dist>=100){over=true;fgClear();if(me.fr!=null){box.textContent='';box.appendChild(el('div','bigc',(me.fr/1000).toFixed(2)+'s'));box.appendChild(el('p','','זמן הריצה שלך כבר נרשם (ממכשיר אחר).'));return;}var ms=Math.round(performance.now()-t0),sec=ms/1000,pts=runPts(ms);me.fr=ms;addFinPts(pts);saveMe();refreshAll();sfx('ok');burst();
       box.textContent='';box.appendChild(el('div','bigc',sec.toFixed(2)+' שנ׳'));box.appendChild(el('p','','סיימתם 100 מטר! +'+pts+' נקודות לקבוצה.'));}}
   L.addEventListener('pointerdown',function(e){e.preventDefault();step('l');});Rr.addEventListener('pointerdown',function(e){e.preventDefault();step('r');});
   fgKey=function(e){var k=e.key.toLowerCase();if(k==='arrowleft'||k==='a'){e.preventDefault();step('l');}else if(k==='arrowright'||k==='l'){e.preventDefault();step('r');}};
