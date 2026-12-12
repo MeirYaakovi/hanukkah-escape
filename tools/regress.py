@@ -3417,6 +3417,9 @@ async def main():
         n34=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net34.py')],capture_output=True,text=True,timeout=1800)
         n34f=[l for l in n34.stdout.splitlines() if l.startswith('FAIL')]
         check('רשת: כל בדיקות regress_net34 עברו (אותו שחקן בשני מכשירים: סיום סופגניות/ריצה במכשיר אחד לא מכפיל נקודות במכשיר השני)',n34.returncode==0 and not n34f,n34f[:6] or (n34.stdout[-300:]+n34.stderr[-300:]))
+        n35=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net35.py')],capture_output=True,text=True,timeout=1800)
+        n35f=[l for l in n35.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net35 עברו (רענון כששרת הבית מושבת: השרת החלופי לא הופך לבית וחוזרים אליו)',n35.returncode==0 and not n35f,n35f[:6] or (n35.stdout[-300:]+n35.stderr[-300:]))
         u1=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_ui1.py')],capture_output=True,text=True,timeout=1800)
         u1f=[l for l in u1.stdout.splitlines() if l.startswith('FAIL')]
         check('ממשק: כל בדיקות regress_ui1 עברו (חלונות נסגרים, מפה ממורכזת, יעדי מגע, התנתקות עם אישור)',u1.returncode==0 and not u1f,u1f[:6] or (u1.stdout[-300:]+u1.stderr[-300:]))
