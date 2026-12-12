@@ -3112,6 +3112,9 @@ async def main():
         n29=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net29.py')],capture_output=True,text=True,timeout=1800)
         n29f=[l for l in n29.stdout.splitlines() if l.startswith('FAIL')]
         check('רשת: כל בדיקות regress_net29 עברו (קבוצות ומתייוונים נשארים יציבים כששחקן ותיק חוזר באיחור)',n29.returncode==0 and not n29f,n29f[:6] or (n29.stdout[-300:]+n29.stderr[-300:]))
+        n30=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net30.py')],capture_output=True,text=True,timeout=1800)
+        n30f=[l for l in n30.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net30 עברו (גמר עם 8 שחקנים: תיקו בהצבעה, קול רפאים וקול של הקבוצה השנייה לא נספרים)',n30.returncode==0 and not n30f,n30f[:6] or (n30.stdout[-300:]+n30.stderr[-300:]))
         u1=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_ui1.py')],capture_output=True,text=True,timeout=1800)
         u1f=[l for l in u1.stdout.splitlines() if l.startswith('FAIL')]
         check('ממשק: כל בדיקות regress_ui1 עברו (חלונות נסגרים, מפה ממורכזת, יעדי מגע, התנתקות עם אישור)',u1.returncode==0 and not u1f,u1f[:6] or (u1.stdout[-300:]+u1.stderr[-300:]))
