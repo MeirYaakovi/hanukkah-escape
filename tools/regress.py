@@ -3349,6 +3349,7 @@ async def main():
         check('חידות מספר: 12 / 1,000 / רווחים נקראים נכון',await E(A,"__dbg.numP(' 12 ')===12&&__dbg.numP('1,000')===1000&&__dbg.numP('-3')===-3"))
         check('חידות מספר: מספר עם יחידה, מספר במילים ושעה עגולה מתקבלים',await E(A,"__dbg.numP('8 ימים')===8&&__dbg.numP('7 נרות')===7&&__dbg.numP('12 ק״ג')===12&&__dbg.numP('שְׁמוֹנָה')===8&&__dbg.numP('ארבע')===4&&__dbg.numP('9:00')===9&&isNaN(__dbg.numP('חצי'))&&isNaN(__dbg.numP('4 ימים 5'))&&isNaN(__dbg.numP('1/2'))"))
         check('חידות טקסט: ״יום X״ / ״חודש X״ מתקבלים כמו X, אך לא מילה אחרת',await E(A,"__dbg.sealSyn('דוגמה','יום דוגמה')&&__dbg.sealSyn('דוגמה','חודש דוגמה')&&__dbg.sealSyn('דוגמה','דוגמה')&&!__dbg.sealSyn('דוגמה','יום אחר')&&!__dbg.sealSyn('דוגמה','יום')"))
+        check('חידות טקסט: קידומת ב׳ (״בדוגמה״, ״ביום דוגמה״) מתקבלת, אך לא ״בדו״ או מילה אחרת',await E(A,"__dbg.sealSyn('דוגמה','בדוגמה')&&__dbg.sealSyn('דוגמה','ביום דוגמה')&&!__dbg.sealSyn('דוגמה','בדו')&&!__dbg.sealSyn('דוגמה','באחר')"))
         ni=await E(A,"POOL.findIndex(function(p){return p.id==='p1_02';})")
         await E(A,f"__dbg.pzIdx({ni})");await A.wait_for_timeout(300)
         w0=await E(A,"__dbg.me().w")

@@ -2016,7 +2016,11 @@ function sealOK(st,canon){
 function sealText(st,v){var n=normAns(v);if(!n)return false;
   if(sealOK(st,n)||sealOK(st,stripHe(n))||sealOK(st,'ה'+n))return true;
   /* ״יום שבת״ / ״חודש טבת״ מתקבלים כמו ״שבת״ / ״טבת״ */
-  var m=/^(?:יומ|חודש)(.{2,})$/.exec(n);return !!m&&(sealOK(st,m[1])||sealOK(st,stripHe(m[1])));}
+  var m=/^(?:יומ|חודש)(.{2,})$/.exec(n);if(m&&(sealOK(st,m[1])||sealOK(st,stripHe(m[1]))))return true;
+  /* ״בכסלו״ / ״ביום רביעי״: קידומת ב׳ (רק כשנשארות 3 אותיות לפחות) */
+  var b=/^ב(.{3,})$/.exec(n);if(b){var r=b[1];if(sealOK(st,r)||sealOK(st,stripHe(r)))return true;
+    var m2=/^(?:יומ|חודש)(.{2,})$/.exec(r);return !!m2&&(sealOK(st,m2[1])||sealOK(st,stripHe(m2[1])));}
+  return false;}
 var R_TYPES={
  text:function(box,st){inputRow(box,'התשובה',false,function(v){if(sealText(st,v))solve();else{wrong();}});},
  num:function(box,st){inputRow(box,'מספר',true,function(v){var x=parseNum(v);if(!isNaN(x)&&sealOK(st,String(x)))solve();else wrong();});},
