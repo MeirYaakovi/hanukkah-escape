@@ -1,0 +1,14 @@
+            # ---- ריצה 113 (floor2)
+            check('ריצה 113: floor2 feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('floor2_r113_')===0;}).length>=6"))
+            check('ריצה 113: פריטי floor2 לחיצים',await E(B,"(function(){var ks=['f113_telegraph', 'f113_stag', 'f113_gumball', 'f113_mannequin'];if(!ks.every(function(k){return typeof CASTLE.items[k]==='function';}))return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            check('ריצה 113: משחקי floor2 רשומים',await E(B,"['f2_master', 'f2_balc'].every(function(g){var f=CASTLE.r113games&&CASTLE.r113games[g];return typeof f==='function'&&typeof f.solveForTest==='function';})"))
+            await E(B,"CASTLE.r113force=true")
+            for gid in ['f2_master', 'f2_balc']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t113_{gid}';document.body.appendChild(b);window.__w113_{gid}=null;window.__g113_{gid}=(CASTLE.r113games&&CASTLE.r113games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g113_{gid}(b,function(w){{window.__w113_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g113_{gid}.solveForTest(document.getElementById('t113_{gid}'))")
+                try:await B.wait_for_function(f"window.__w113_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 113: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w113_{gid}")!=None)
+                await E(B,f"document.getElementById('t113_{gid}').remove()")
+            await E(B,"CASTLE.r113force=false")
