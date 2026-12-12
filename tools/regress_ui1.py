@@ -154,6 +154,18 @@ async def main():
               var r=[],w=document.createTreeWalker(document.getElementById('bidiT'),4,null),n;while(n=w.nextNode())r=r.concat(chk(n));
               var ps=document.querySelector('#vote p').firstChild;var sv=chk(ps);document.getElementById('vote').classList.remove('open');return {dyn:r,stat:sv}}""")
             check('RTL: סימן + או - מוצג משמאל למספר (טקסט דינמי וסטטי)'+tag,len(bd['dyn'])==2 and all(bd['dyn']) and len(bd['stat'])==1 and all(bd['stat']),bd)
+            # פאנל המחוברים (מארח): שורת היסטוריית כניסות שנפתחה נשארת פתוחה בריענון הטבלה כל 5 שניות (באג: הטבלה נבנתה מחדש והשורה נסגרה לבד)
+            await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
+            await pg.evaluate("document.getElementById('bHost').click()");await pg.wait_for_timeout(300)
+            await pg.evaluate("document.getElementById('hostAdm').click()");await pg.wait_for_timeout(600)
+            await pg.locator('#admT tr').nth(1).tap();await pg.wait_for_timeout(300)
+            a0=await pg.evaluate("document.querySelectorAll('#admT .admH').length")
+            await pg.wait_for_timeout(5800)
+            a1=await pg.evaluate("document.querySelectorAll('#admT .admH').length")
+            await pg.locator('#admT tr').nth(1).tap();await pg.wait_for_timeout(200)
+            a2=await pg.evaluate("document.querySelectorAll('#admT .admH').length")
+            check('פאנל המחוברים: שורת היסטוריה פתוחה נשארת אחרי ריענון, ונסגרת בהקשה שנייה'+tag,a0==1 and a1==1 and a2==0,[a0,a1,a2])
+            await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")
             check('אין שגיאות JS'+tag,not errs,errs[:2])
             await pg.context.close()
         # טלפון אופקי: ההודעה הקופצת לא מכסה את הג'ויסטיק השמאלי
