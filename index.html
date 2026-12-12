@@ -1975,7 +1975,7 @@ function ansMatch(list,v){var n=normAns(v);if(!n)return false;var n2=stripHe(n);
 /* מספר: רק ספרות (עם רווחים/פסיקים בין אלפים); ״0.5״ או ״1/2״ אינם מתקבלים כ-5 או 12 */
 var NUMW={'אפס':0,'אחד':1,'אחת':1,'שניים':2,'שתיים':2,'שנים':2,'שתים':2,'שלושה':3,'שלוש':3,'ארבעה':4,'ארבע':4,'חמישה':5,'חמש':5,'שישה':6,'שש':6,'שבעה':7,'שבע':7,'שמונה':8,'תשעה':9,'תשע':9,'עשרה':10,'עשר':10,'עשרים':20};
 function parseNum(v){
-  var t=String(v).replace(/[\u0591-\u05c7\u200e\u200f]/g,'').trim();
+  var t=String(v).replace(/[\u0591-\u05c7\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-0x660;}).replace(/[\uff10-\uff19]/g,function(c){return c.charCodeAt(0)-0xff10;}).trim();
   var d=t.replace(/[\s,]/g,'');if(/^-?\d+$/.test(d))return parseInt(d,10);
   /* ״9:00״ = 9 · מספר עם יחידה (״8 ימים״, ״7 נרות״, ״12 ק״ג״) · מספר במילים (״שמונה״). עשרוני, שבר ואותיות בלבד שאינן מספר נשארים לא מתקבלים */
   var h=/^(-?\d{1,2}):00$/.exec(d);if(h)return parseInt(h[1],10);
