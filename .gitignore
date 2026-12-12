@@ -3,3 +3,5 @@
 __pycache__/
 stages/pack_*.json
 stages.js
+.regress_*_tmp_*.html
+.*_tmp*.html
