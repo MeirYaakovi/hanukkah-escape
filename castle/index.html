@@ -1968,7 +1968,17 @@ function renderAnswer(){
 function stripHe(x){return x.length>=4&&x.charAt(0)==='ה'?x.slice(1):x;}
 function ansMatch(list,v){var n=normAns(v);if(!n)return false;var n2=stripHe(n);return list.some(function(a){var k=normAns(a);return k===n||stripHe(k)===n2;});}
 /* מספר: רק ספרות (עם רווחים/פסיקים בין אלפים); ״0.5״ או ״1/2״ אינם מתקבלים כ-5 או 12 */
-function parseNum(v){var t=String(v).replace(/[\s,\u200e\u200f]/g,'');return /^-?\d+$/.test(t)?parseInt(t,10):NaN;}
+var NUMW={'אפס':0,'אחד':1,'אחת':1,'שניים':2,'שתיים':2,'שנים':2,'שתים':2,'שלושה':3,'שלוש':3,'ארבעה':4,'ארבע':4,'חמישה':5,'חמש':5,'שישה':6,'שש':6,'שבעה':7,'שבע':7,'שמונה':8,'תשעה':9,'תשע':9,'עשרה':10,'עשר':10,'עשרים':20};
+function parseNum(v){
+  var t=String(v).replace(/[\u0591-\u05c7\u200e\u200f]/g,'').trim();
+  var d=t.replace(/[\s,]/g,'');if(/^-?\d+$/.test(d))return parseInt(d,10);
+  /* ״9:00״ = 9 · מספר עם יחידה (״8 ימים״, ״7 נרות״, ״12 ק״ג״) · מספר במילים (״שמונה״). עשרוני, שבר ואותיות בלבד שאינן מספר נשארים לא מתקבלים */
+  var h=/^(-?\d{1,2}):00$/.exec(d);if(h)return parseInt(h[1],10);
+  var u=/^(-?\d[\d,\s]*?)\s*([א-ת][א-ת"'׳״.\s]*)$/.exec(t);if(u){var n=u[1].replace(/[\s,]/g,'');if(/^-?\d+$/.test(n))return parseInt(n,10);}
+  var w=t.replace(/[ךםןףץ]/g,function(c){return {'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c];}).replace(/[\s"'׳״.!]/g,'');
+  var k=Object.keys(NUMW);for(var i=0;i<k.length;i++){var kk=k[i].replace(/[ךםןףץ]/g,function(c){return {'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c];});if(kk===w)return NUMW[k[i]];}
+  return NaN;
+}
 function inputRow(box,ph,tel,check){
   var inp=el('input','in');inp.type=tel?'tel':'text';inp.setAttribute('dir','rtl');inp.autocomplete='off';inp.placeholder=ph;box.appendChild(inp);
   var g=el('button','go','בדיקה');box.appendChild(g);
@@ -2002,7 +2012,10 @@ function sealOK(st,canon){
   if(!st||!st.ah)return false;var i=st.ah.indexOf(sha256hex(st.s+'|'+canon));if(i<0)return false;
   if(st.wk&&st.wk[i]){var w=sealDec(st.wk[i],st.s+'|'+canon);if(w)st.why=w;}return true;
 }
-function sealText(st,v){var n=normAns(v);if(!n)return false;return sealOK(st,n)||sealOK(st,stripHe(n))||sealOK(st,'ה'+n);}
+function sealText(st,v){var n=normAns(v);if(!n)return false;
+  if(sealOK(st,n)||sealOK(st,stripHe(n))||sealOK(st,'ה'+n))return true;
+  /* ״יום שבת״ / ״חודש טבת״ מתקבלים כמו ״שבת״ / ״טבת״ */
+  var m=/^(?:יומ|חודש)(.{2,})$/.exec(n);return !!m&&(sealOK(st,m[1])||sealOK(st,stripHe(m[1])));}
 var R_TYPES={
  text:function(box,st){inputRow(box,'התשובה',false,function(v){if(sealText(st,v))solve();else{wrong();}});},
  num:function(box,st){inputRow(box,'מספר',true,function(v){var x=parseNum(v);if(!isNaN(x)&&sealOK(st,String(x)))solve();else wrong();});},
