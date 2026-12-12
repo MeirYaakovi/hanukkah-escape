@@ -545,7 +545,10 @@ function onMsg(t,s){
   }
   if(a[0]!=='s')return;
   if(a[1]==='p'){
-    if(!s)delete players[a[2]];else{var pd=JSON.parse(s);players[a[2]]=pd;if(a[2]===me.id&&started&&!STAGE_MODE){if(pd.ph&&me.ph&&pd.ph!==me.ph)phConflict(pd);else mergeOwn(pd);}}
+    if(!s)delete players[a[2]];else{var pd=JSON.parse(s),po=players[a[2]];
+    /* הודעה שמורה ישנה מהשרת (נמסרת באיחור, למשל אחרי חזרה לשרת הבית) של אותו שחקן לא דורסת רשומה חדשה ממנו: ההשוואה בחותמת seen של אותו מכשיר, ורק לאותה סיסמה ואותו עידן (התחזות והחלפת עידן עוברות) */
+    if(po&&a[2]!==me.id&&po.ph===pd.ph&&po.ep===pd.ep&&(pd.seen||0)<(po.seen||0)&&(pd.pts||0)<=(po.pts||0))return;
+    players[a[2]]=pd;if(a[2]===me.id&&started&&!STAGE_MODE){if(pd.ph&&me.ph&&pd.ph!==me.ph)phConflict(pd);else mergeOwn(pd);}}
   }else if(a[1]==='v'){
     if(!s)delete votes[a[2]];else{var vv0=JSON.parse(s);if(voteStale(vv0))delete votes[a[2]];else votes[a[2]]=vv0;}
     if($('vote').classList.contains('open'))renderVote();

@@ -13,7 +13,7 @@ HOOK=("window.__dbg={me:function(){return me;},pos:function(){return Object.keys
  "th:function(){return [cfg.thr||null,cfg.thb||null];},isTr:function(){return iAmTraitor();},caught:function(t){return teamCaught(t);},score:function(t){return teamScore(t,true);},"
  "net:function(){return netOK;},bi:function(){return bi%BROKERS.length;},home:function(){return homeBi;},P:function(){return P;},vote:function(id){castVote(id);},"
  "members:function(t){return members(t);},started:function(){return started;},cfg:function(){return cfg;},adm:function(){renderAdm();return document.getElementById('admSum').textContent;},"
- "lg:function(){return me.lg||[];},solved:function(){return Object.keys(me.solved).sort();},refresh:function(){dirty=true;refreshAll();return 1;}};")
+ "lg:function(){return me.lg||[];},solved:function(){return Object.keys(me.solved).sort();},refresh:function(){dirty=true;refreshAll();return 1;},save:function(){saveMe();return 1;},playerPts:function(i){var q=players[i];return q?q.pts:null;},rec:function(i){return players[i]||null;}};")
 def build():
     s=open(os.path.join(REPO,'index.html'),encoding='utf8').read()
     k=s.index('</script>',s.index('function frame(now)'));e=s.rindex('})();',0,k)
