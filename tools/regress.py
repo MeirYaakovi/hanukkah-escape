@@ -3918,6 +3918,9 @@ async def main():
         n43=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net43.py')],capture_output=True,text=True,timeout=1800)
         n43f=[l for l in n43.stdout.splitlines() if l.startswith('FAIL')]
         check('רשת: כל בדיקות regress_net43 עברו (פיצול שרתים כשהמארח בצד שנופל: שלב וניקוד מתכנסים אחרי החזרה)',n43.returncode==0 and not n43f,n43f[:6] or (n43.stdout[-300:]+n43.stderr[-300:]))
+        n44=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net44.py')],capture_output=True,text=True,timeout=1800)
+        n44f=[l for l in n44.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net44 עברו (אירועי תפקידים של ריצות 106 ו-108: רק ליריב, מארח פעם אחת, בלי הדהוד)',n44.returncode==0 and not n44f,n44f[:6] or (n44.stdout[-300:]+n44.stderr[-300:]))
         u1=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_ui1.py')],capture_output=True,text=True,timeout=1800)
         u1f=[l for l in u1.stdout.splitlines() if l.startswith('FAIL')]
         check('ממשק: כל בדיקות regress_ui1 עברו (חלונות נסגרים, מפה ממורכזת, יעדי מגע, התנתקות עם אישור)',u1.returncode==0 and not u1f,u1f[:6] or (u1.stdout[-300:]+u1.stderr[-300:]))
