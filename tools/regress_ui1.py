@@ -27,6 +27,8 @@ async def login(pg):
     await pg.fill('#nm','אמא');await pg.fill('#up','pw-a')
     sm=await pg.evaluate("""()=>{var o=[];document.querySelectorAll('#intro .chips button').forEach(e=>{var r=e.getBoundingClientRect();if(r.width&&(r.height<38||r.width<38))o.push(e.textContent.slice(0,6)+' '+Math.round(r.width)+'x'+Math.round(r.height))});return o}""")
     check('בחירת הדמות: אין יעד מגע קטן מ-38 פיקסלים',len(sm)==0,sm[:6])
+    rw=await pg.evaluate("(()=>{var ys={};document.querySelectorAll('#chCo button').forEach(b=>{var y=Math.round(b.getBoundingClientRect().top);ys[y]=(ys[y]||0)+1});return Object.values(ys)})()")
+    check('בחירת צבע בגדים: אין עיגול בודד בשורה נפרדת',len(rw)==1 or min(rw)>=2,rw)
     await pg.locator('#chHat button').nth(3).tap();await pg.locator('#chCo button').nth(3).tap()
     await pg.click('#go');await pg.wait_for_timeout(2500)
     await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))")

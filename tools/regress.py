@@ -3276,9 +3276,11 @@ async def main():
         # מפה: רענון לא בונה מחדש את ה-DOM ולא מאפס גלילה אופקית בתצוגת "הכול"
         await E(A,"document.getElementById('bMap').click()");await A.wait_for_timeout(300)
         await E(A,"[].filter.call(document.querySelectorAll('#mapBody button'),b=>/הכול/.test(b.textContent))[0].click()");await A.wait_for_timeout(300)
-        await E(A,"window.__mn=0;new MutationObserver(function(){window.__mn++}).observe(document.getElementById('mapBody'),{childList:true});var w=document.getElementById('mapWrap');w.scrollLeft=7;window.__sl=w.scrollLeft;__dbg.refresh();__dbg.refresh();__dbg.refresh()")
+        await E(A,"window.__h0=document.getElementById('mapBody').innerHTML;window.__mn=0;new MutationObserver(function(){window.__mn++}).observe(document.getElementById('mapBody'),{childList:true});var w=document.getElementById('mapWrap');w.scrollLeft=7;window.__sl=w.scrollLeft;__dbg.refresh();__dbg.refresh();__dbg.refresh()")
         await A.wait_for_timeout(1500)
         mp=await E(A,"[window.__mn,document.getElementById('mapWrap').scrollLeft,window.__sl]")
+        if mp[0]>1:
+            mp.append(await E(A,"(function(a,b){var i=0;while(i<a.length&&a[i]===b[i])i++;return [a.slice(Math.max(0,i-60),i+80),b.slice(Math.max(0,i-60),i+80)]})(window.__h0,document.getElementById('mapBody').innerHTML)"))
         check('UI: רענון המפה לא מאפס גלילה ולא בונה DOM מחדש',mp[1]==mp[2] and mp[0]<=1,mp)
         hw=await E(A,"Array.from(document.querySelectorAll('#howto p')).map(function(p){return p.textContent.trim().slice(0,3);})")
         nums=[x for x in hw if x[:1].isdigit()]
