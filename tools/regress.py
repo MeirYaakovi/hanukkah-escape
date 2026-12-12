@@ -2165,6 +2165,112 @@ async def main():
             check('ריצה 71: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles71,n0=document.body.children.length;A.eye();A.eye();A.bugs();A.bugs();A.sunrise();A.sunrise();return document.body.children.length-n0<=3;})()"))
             check('ריצה 71: הקצבת אנימציות ארוכות עוטפת',await E(B,"(function(){var A=CASTLE.roles71;A.scan();var b=A.bench(60);return A.stats().wrapped>0&&b.skipped>0&&b.after_ms<=b.before_ms*1.5;})()"))
             check('ריצה 71: scan אידמפוטנטי',await E(B,"CASTLE.roles71.scan()===0"))
+            # ---- ריצה 91 (בנאי שעתי): מרתף
+            check('ריצה 91: basement feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r91_')===0;}).length>=5"))
+            check('ריצה 91: פריטי מרתף לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^b91_/.test(k);});if(ks.length<4)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r91force=true")
+            for gid in ['b_laundry']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;window.__g60_{gid}=(CASTLE.r91games&&CASTLE.r91games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g60_{gid}(b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g60_{gid}.solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 91: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r91force=false")
+            # ---- ריצה 91 (בנאי שעתי): קומה שנייה
+            check('ריצה 91: floor2 feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('floor2_r91_')===0;}).length>=4"))
+            check('ריצה 91: פריטים לחיצים',await E(B,"(function(){var ks=['f91_duck','f91_stand','f91_starproj'];if(!ks.every(function(k){return typeof CASTLE.items[k]==='function';}))return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r91force=true")
+            for gid in ['f2_games']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;window.__g60_{gid}=(CASTLE.r91games&&CASTLE.r91games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g60_{gid}(b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g60_{gid}.solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 91: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r91force=false")
+            # ---- ריצה 91 (בנאי עליית גג): 2 משחקים + 3 עצמים
+            check('ריצה 91: attic feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('attic_r91_')===0;}).length>=4"))
+            check('ריצה 91: פריטים לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^a91_/.test(k);});if(ks.length<3)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r91force=true")
+            for gid in ['attic_store']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;window.__g60_{gid}=(CASTLE.r91games&&CASTLE.r91games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g60_{gid}(b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g60_{gid}.solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 91: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r91force=false")
+            # ---- ריצה 91 (בנאי גן): 2 משחקים + 3 עצמים
+            check('ריצה 91: garden feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('garden_r91_')===0;}).length>=4"))
+            check('ריצה 91: פריטי גן לחיצים',await E(B,"(function(){var ks=['g91_ladybug','g91_windsock','g91_lamb'];if(!ks.every(function(k){return typeof CASTLE.items[k]==='function';}))return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r91force=true")
+            for gid in ['g_pond']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t91_{gid}';document.body.appendChild(b);window.__w91_{gid}=null;window.__g91_{gid}=(CASTLE.r91games&&CASTLE.r91games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g91_{gid}(b,function(w){{window.__w91_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g91_{gid}.solveForTest(document.getElementById('t91_{gid}'))")
+                try:await B.wait_for_function(f"window.__w91_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 91: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w91_{gid}")!=None)
+                await E(B,f"document.getElementById('t91_{gid}').remove()")
+            await E(B,"CASTLE.r91force=false")
+            # ---- ריצה 91 (בנאי שעתי, קרקע): 2 משחקים + 3 אביזרים
+            check('ריצה 91: ground feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('ground_r91_')===0;}).length>=5"))
+            check('ריצה 91: פריטים לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^h91_/.test(k);});if(ks.length<3)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r91force=true")
+            for gid in ['studio','archive']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;window.__g60_{gid}=(CASTLE.r91games&&CASTLE.r91games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g60_{gid}(b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g60_{gid}.solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 91: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r91force=false")
+            # ---- ריצה 91 (תפקידים וצלילים): חלונות קופצים, כוונת צלפים, שרשרת אורות, מזלג כוונון תתי-עצים סטטיים
+            check('ריצה 91: roles feats (4)',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r91_')===0;}).length>=4"))
+            check('ריצה 91: הוקי evh ותפקידים',await E(B,"['r91pop','r91aim','r91lights'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendPop','sendAim','sendLights','fork','pops','aim','lights','bench','stats','pass','verify','setFreeze'].every(function(f){return typeof CASTLE.roles91[f]=='function'})"))
+            check('ריצה 91: אירועי תפקידים לא זורקים',await E(B,"(function(){try{CASTLE.evh.r91pop({t:'r'});CASTLE.evh.r91aim({t:'r'});CASTLE.evh.r91lights({});CASTLE.roles91.fork();CASTLE.roles91.pops();CASTLE.roles91.aim();CASTLE.roles91.lights();return true;}catch(e){return false;}})()"))
+            check('ריצה 91: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles91,n0=document.body.children.length;A.pops();A.pops();A.aim();A.aim();A.lights();A.lights();return document.body.children.length-n0<=3&&A.popCount()===5;})()"))
+            check('ריצה 91: חלון קופץ נסגר בלחיצה',await E(B,"(function(){var A=CASTLE.roles91;A.pops();var x=[].filter.call(document.querySelectorAll('button'),function(e){return e.textContent==='✕'});if(x.length<5)return false;x[0].click();return A.popCount()===4;})()"))
+            # ---- ריצה 91 (תוספת x1): באולינג העכבר (b_cellar) + פיל צעצוע (f2_nurs)
+            check('ריצה 91 x1: feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('extra_r91_x1_')===0;}).length>=2"))
+            check('ריצה 91 x1: פיל לחיץ',await E(B,"(function(){if(typeof CASTLE.items['x91_elephant']!=='function')return false;try{CASTLE.items['x91_elephant']();return true;}catch(e){return false;}})()"))
+            check('ריצה 91 x1: משחק רשום',await E(B,"(function(){var f=CASTLE.r91games&&CASTLE.r91games['b_cellar'];return typeof f==='function'&&typeof f.solveForTest==='function';})()"))
+            await E(B,"CASTLE.r91force=true")
+            for gid in ['b_cellar']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;window.__g60_{gid}=(CASTLE.r91games&&CASTLE.r91games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g60_{gid}(b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g60_{gid}.solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 91 x1: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r91force=false")
+            # ---- ריצה 91 (x2): משחק גשרי הקורות (attic_secret) + דוכיפת בגן (g_rose)
+            check('ריצה 91 x2: feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('extra_r91_x2_')===0;}).length>=2"))
+            check('ריצה 91 x2: דוכיפת לחיצה',await E(B,"(function(){if(typeof CASTLE.items.x91_hoopoe!=='function')return false;try{CASTLE.items.x91_hoopoe();return true;}catch(e){return false;}})()"))
+            check('ריצה 91 x2: משחק attic_secret רשום',await E(B,"(function(){var f=CASTLE.r91games&&CASTLE.r91games['attic_secret'];return typeof f==='function'&&typeof f.solveForTest==='function'&&CASTLE.roomGames['attic_secret']===f;})()"))
+            await E(B,"CASTLE.r91force=true")
+            for gid in ['attic_secret']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;window.__g60_{gid}=(CASTLE.r91games&&CASTLE.r91games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g60_{gid}(b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g60_{gid}.solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 91 x2: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r91force=false")
+            # ---- ריצה 91 (x3): בקבוק דואר (pool_r), עגבניות למתייוון, נקר רחוק
+            check('ריצה 91 x3: feats (3)',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('extra_r91_x3_')===0;}).length>=3"))
+            check('ריצה 91 x3: בקבוק לחיץ',await E(B,"(function(){if(typeof CASTLE.items.x91_bottle!=='function')return false;try{CASTLE.items.x91_bottle();return true;}catch(e){return false;}})()"))
+            check('ריצה 91 x3: הוק evh ותפקידים',await E(B,"typeof CASTLE.evh.r91x3tom==='function'&&['sendTomatoes','tomatoes','woodpecker'].every(function(f){return typeof CASTLE.r91x3[f]==='function'})"))
+            check('ריצה 91 x3: אירועים לא זורקים ולא מצטברים',await E(B,"(function(){try{var n0=document.body.children.length;CASTLE.evh.r91x3tom({t:'zz'});CASTLE.r91x3.tomatoes();CASTLE.r91x3.tomatoes();CASTLE.r91x3.woodpecker();return document.body.children.length-n0<=2;}catch(e){return false;}})()"))
+            await E(B,"__dbg.forceTr()");await E(B,"window.__dbg.tkReset();document.getElementById('tkb').click()")
+            check('ריצה 91 x3: כפתור עגבניות במתייוון',await E(B,"!!document.getElementById('tkRoles74x3')"))
             # ---- ריצה 68 (בנאי שעתי)
             check('ריצה 68: basement feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r68_')===0;}).length>=5"))
             check('ריצה 68: פריטי basement לחיצים',await E(B,"(function(){var ks=['b68_hedgehog', 'b68_frog', 'b68_lavalamp', 'b68_guitar'];try{ks.forEach(function(k){if(typeof CASTLE.items[k]!=='function')throw 1;CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
