@@ -116,7 +116,7 @@ try{var KP=[-5.8,9.2],kg=grp(KP[0],0,KP[1],0),kbird=new T.Group(),kpend=new T.Gr
   bx(kg,.5,.8,.34,kw,0,.4,0);bx(kg,.36,.3,.24,kw2,0,.95,0);
   var rf1=bx(kg,.3,.03,.3,M(0x3a2414,.8),-.13,1.2,0);rf1.rotation.z=.75;var rf2=bx(kg,.3,.03,.3,M(0x3a2414,.8),.13,1.2,0);rf2.rotation.z=-.75;
   bx(kg,.1,.12,.02,M(0x111111,.9),0,.99,.125);bx(kg,.12,.02,.025,M(0xe8dcc0,.6),0,.92,.13);
-  kbird.position.set(0,.99,.1);kg.add(kbird);sp(kbird,.035,.035,.045,M(0xe0b030,.5),0,0,0);sp(kbird,.02,.02,.025,M(0xe0463a,.5),0,.02,.05).scale.z=1.4;kbird.visible=true;kbird.position.z=.0;
+  kbird.position.set(0,.99,.1);kg.add(kbird);sp(kbird,.035,.035,.045,M(0xe0b030,.5),0,0,0);sp(kbird,.02,.02,.035,M(0xe0463a,.5),0,.02,.05);kbird.visible=true;kbird.position.z=.0;
   kpend.position.set(0,.78,.18);kg.add(kpend);bx(kpend,.01,.3,.01,M(0xc9a227,.4,.6),0,-.15,0);cy(kpend,.05,.015,M(0xd9b030,.4,.6),0,-.31,0).rotation.x=PI/2;
   [-.1,.1].forEach(function(x,q){bx(kg,.006,.25+q*.08,.006,M(0x888890,.4,.6),x,.62,.19);sp(kg,.035,.05,.035,M(0x6a4a20,.6),x,.47-q*.08,.19);});
   A.push(function(t){if(!near(KP[0],KP[1],7))return;kpend.rotation.z=Math.sin(t*2.2)*.25;

@@ -98,7 +98,7 @@ addWing('r24_floor2', function(C){
     item('r24f_lighthouse',-11.4,1.3,-23.6,.45,['מגדלור צעצוע 🗼. האלומה שלו סורקת את חדר האמבטיה, ואין סירה באופק.','המגדלור מסתובב מהר. מישהו שכח את סירת הגומי בים הכחול.','בבסיס: "שומר על ספינות, ועל ספוג הרחצה".'],function(){bsw=1;snd(330,.3,'sine',.05,0);});
     F('lighthouse');}catch(e){}
   /* חדר השינה: מעמד מטרייה, מטרייה נפתחת ונסגרת */
-  try{var s5=gp(-11.2,0,-19.9,PI/2),um=new T.Group(),open=false,sc=.35,um2=new T.Mesh(new T.ConeGeometry(1,1,8),sm(0x2a58a8,.8));
+  try{var s5=gp(-11.2,0,-19.9,PI/2),um=new T.Group(),open=false,sc=.35,um2=new T.Mesh(new T.ConeGeometry(1,1,8),sm(0x2a58a8,.8));um2.scale.set(.1,.14,.1);
     ad(s5,gC,sm(0x504038,.7),.1,.3,.1,0,.15,0);ad(s5,gC,sm(0x2a2a2a,.7),.012,.6,.012,0,.4,0);
     um.position.set(0,.55,0);s5.add(um);um2.position.y=.2;um.add(um2);ad(um,gC,sm(0x3a2a1a,.7),.01,.18,.01,0,.1,0);
     anims.push(function(t){var tg=open?1:.35;sc+=(tg-sc)*.15;um2.scale.set(.02+sc*.22,.14,.02+sc*.22);um2.position.y=.2-(open?0:.02);});
