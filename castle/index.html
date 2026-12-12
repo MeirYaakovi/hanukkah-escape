@@ -2674,7 +2674,7 @@ function groupStep(mode){
   gm.textContent='מתחבר…';
   var tm=setTimeout(function(){if(onReady)gm.textContent='החיבור איטי, ממשיכים לנסות…';},9000);
   var gsId=(window.__gsN=(window.__gsN||0)+1),newP=P,waitedNew=false;
-  var tries=0,waitedMore=false,sbi=lsGet('bi_'+gkey);if(typeof sbi==='number')bi=sbi;
+  var tries=0,waitedMore=false,fromBak=false,sbi=lsGet('bi_'+gkey);if(typeof sbi==='number')bi=sbi;
   var ready=function(){
     clearTimeout(tm);
     if(mode==='new'&&!cfg.gname){var bk=lsGet('cfgbak_'+gkey);if(bk&&bk.gname){cfg=bk;pub('s/cfg',cfg,true);}}
@@ -2684,7 +2684,7 @@ function groupStep(mode){
       if(bak0&&bak0.gname&&!waitedMore&&netOK){waitedMore=true;gm.textContent='השרת איטי, ממתינים…';setTimeout(function(){if(P===myP&&!started)ready();},4500);return;}
       if(tries<BROKERS.length-1){tries++;bi++;gm.textContent='בודק שרת אחר…';resetNet();cfg={};players={};onReady=ready;netConnect();return;}
       var bak=lsGet('cfgbak_'+gkey);
-      if(bak&&bak.gname){cfg=bak;pub('s/cfg',cfg,true);gm.textContent='';}
+      if(bak&&bak.gname){cfg=bak;fromBak=true;pub('s/cfg',cfg,true);gm.textContent='';}
       else{
         /* השרת הציבורי מחק את ההודעה השמורה (קורה בשרתים חינמיים). אם השם והסיסמה נכונים, מאפשרים להקים את הקבוצה מחדש בלי לאבד התקדמות: עידן קבוע, כך שכל המכשירים מסכימים ושום דבר לא מתאפס */
         var rev=false;try{rev=confirm('הקבוצה לא נמצאה בשרת (ייתכן שהשרת הציבורי מחק אותה). אם השם והסיסמה נכונים, ללחוץ אישור כדי להקים אותה מחדש עם אותם פרטים. ההתקדמות לא תימחק.');}catch(e){}
@@ -2694,7 +2694,9 @@ function groupStep(mode){
     }
     /* יצירת קבוצה: שרת ציבורי איטי שלא מסר את ההודעה השמורה תוך 2.3 שניות גרם לכך ש"יצירה" בשם וסיסמה של קבוצה קיימת פרסמה הגדרות חדשות עם עידן חדש וחיסלה את ההתקדמות של כל החברים. לפני שמכריזים שהקבוצה לא קיימת ממתינים עוד קצת */
     if(mode==='new'&&!cfg.gname&&!waitedNew&&netOK){waitedNew=true;gm.textContent='בודק שהקבוצה עוד לא קיימת…';setTimeout(function(){if(P===newP&&gsId===window.__gsN&&!started)ready();},4500);return;}
-    lsSet('bi_'+gkey,bi%BROKERS.length);homeBi=bi%BROKERS.length;
+    /* רענון בזמן ששרת הבית מושבת: ההגדרות נלקחו מהעותק המקומי ולא מהשרת החלופי, ולכן החלופי אינו "הבית". אם נקבע אותו כבית, כשהבית יחזור המכשיר יישאר מפוצל מהקבוצה לתמיד. משאירים את הבית הקודם (homeProbe יחזיר אליו) */
+    var hb=(fromBak&&typeof sbi==='number')?(sbi%BROKERS.length):(bi%BROKERS.length);
+    lsSet('bi_'+gkey,hb);homeBi=hb;if(mq&&netOK&&bi%BROKERS.length!==hb)homeProbe(mq);
     if(mode==='new'){
       if(cfg.gname){gm.textContent='כבר קיימת קבוצה כזו. עברו ל"הצטרפות לקבוצה".';resetNet();return;}
       cfg={gname:gname,epoch:lsGet('epoch_'+gkey)||nowT()};pub('s/cfg',cfg,true);
