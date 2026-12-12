@@ -132,7 +132,7 @@ game('attic_hall','game_dreidel-push',function(box,g){
 
 /* 3. האולם: דמות מצנח צעצוע תלויה מהקורה; לחיצה מפילה אותה בצניחה מתנדנדת ואז היא נמשכת בחזרה */
 (function(){
-  var g=grp(-1.2,0,-38.4,0);
+  var g=grp(-.95,0,-38.4,0);
   var dm=new T.Mesh(new T.SphereGeometry(.28,14,8,0,PI*2,0,PI/2),new T.MeshStandardMaterial({color:0xe0462e,roughness:.7,side:T.DoubleSide}));
   dm.scale.set(1,.7,1);g.add(dm);
   var u=new T.Group();g.add(u);u.add(dm);
@@ -142,7 +142,7 @@ game('attic_hall','game_dreidel-push',function(box,g){
   mesh(g,new T.CylinderGeometry(.004,.004,.4,3),M(0x333333,.6),0,2.5,0);
   var k0=0;
   C.items.a71_parachute=function(){k0=now()+3600;C.sfx('chat');C.toast('🪂 החייל הקטן יורד בצניחה איטית ומתנדנד, והחוט מושך אותו חזרה לקורה. על המצנח תפור: "נחיתה בטוחה, בתנאי שלא מסתכלים למטה".');tone(900,.12,'sine',.03);tone(700,.15,'sine',.03,.35);tone(500,.2,'sine',.03,.8);};
-  hit("a71_parachute",-1.2,1.6,-38.4,.5);
+  hit("a71_parachute",-.95,1.6,-38.4,.5);
   ANI.push(function(t){var q=k0>now(),e=q?1-(k0-now())/3600:0;
     var drop=q?Math.sin(Math.min(1,e)*PI)*.55:0;
     u.position.set(Math.sin(t*(q?2.4:.8))*(q?.1:.025),2.08-drop,0);u.rotation.z=Math.sin(t*(q?2.4:.8)+1)*(q?.12:.03);u.rotation.y=t*.3;});
