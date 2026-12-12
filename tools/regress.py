@@ -2518,6 +2518,79 @@ async def main():
             check('ריצה 73: אירועי תפקידים לא זורקים',await E(B,"(function(){try{CASTLE.evh.r73parrot({t:'r'});CASTLE.evh.r73brick({t:'r'});CASTLE.evh.r73bells({});CASTLE.roles73.chains();CASTLE.roles73.bee();CASTLE.roles73.parrot();CASTLE.roles73.bricks();CASTLE.roles73.bellsFx();return true;}catch(e){return false;}})()"))
             check('ריצה 73: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles73,n0=document.body.children.length;A.parrot();A.parrot();A.bricks();A.bricks();A.bellsFx();A.bellsFx();return document.body.children.length-n0<=3;})()"))
             check('ריצה 73: דילוג מטריצות זהה (ידני)',await E(B,"(function(){var A=CASTLE.roles73;A.matrixOn(true);var b=A.bench(40);A.matrixOn(false);return b.same===true&&b.objects>100;})()"))
+            # ---- ריצה 74 (בנאי שעתי): מרתף
+            check('ריצה 74: basement feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r74_')===0;}).length>=6"))
+            check('ריצה 74: פריטי מרתף לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^b74_/.test(k);});if(ks.length<4)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r74force=true")
+            for gid in ['b_vault','b_laundry']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;window.__g60_{gid}=(CASTLE.r74games&&CASTLE.r74games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g60_{gid}(b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g60_{gid}.solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 74: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r74force=false")
+            # ---- ריצה 74 (בנאי שעתי): קומה שנייה
+            check('ריצה 74: floor2 feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('floor2_r74_')===0;}).length>=6"))
+            check('ריצה 74: פריטים לחיצים',await E(B,"(function(){var ks=['f74_flytrap','f74_elephant','f74_moonlamp','f74_ginger'];if(!ks.every(function(k){return typeof CASTLE.items[k]==='function';}))return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r74force=true")
+            for gid in ['f2_bath','f2_nurs']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;window.__g60_{gid}=(CASTLE.r74games&&CASTLE.r74games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g60_{gid}(b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g60_{gid}.solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 74: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r74force=false")
+            # ---- ריצה 74 (בנאי עליית גג): 2 משחקים + 4 עצמים
+            check('ריצה 74: attic feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('attic_r74_')===0;}).length>=6"))
+            check('ריצה 74: פריטים לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^a74_/.test(k);});if(ks.length<4)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r74force=true")
+            for gid in ['attic_main','attic_store']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;window.__g60_{gid}=(CASTLE.r74games&&CASTLE.r74games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g60_{gid}(b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g60_{gid}.solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 74: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r74force=false")
+            # ---- ריצה 74 (בנאי גן): 2 משחקים + 4 עצמים
+            check('ריצה 74: garden feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('garden_r74_')===0;}).length>=6"))
+            check('ריצה 74: פריטי גן לחיצים',await E(B,"(function(){var ks=['g74_anvil','g74_flowerclock','g74_stainedglass','g74_hourglass'];if(!ks.every(function(k){return typeof CASTLE.items[k]==='function';}))return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r74force=true")
+            for gid in ['g_rose','g_stable']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;window.__g60_{gid}=(CASTLE.r74games&&CASTLE.r74games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g60_{gid}(b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g60_{gid}.solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 74: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r74force=false")
+            # ---- ריצה 74 (בנאי קרקע): 2 משחקים + 4 עצמים
+            check('ריצה 74: ground feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('ground_r74_')===0;}).length>=6"))
+            check('ריצה 74: פריטים לחיצים',await E(B,"(function(){var ks=Object.keys(CASTLE.items).filter(function(k){return /^h74_/.test(k);});if(ks.length<4)return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r74force=true")
+            for gid in ['tower','garage']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t60_{gid}';document.body.appendChild(b);window.__w60_{gid}=null;window.__g60_{gid}=(CASTLE.r74games&&CASTLE.r74games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g60_{gid}(b,function(w){{window.__w60_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g60_{gid}.solveForTest(document.getElementById('t60_{gid}'))")
+                try:await B.wait_for_function(f"window.__w60_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 74: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w60_{gid}")!=None)
+                await E(B,f"document.getElementById('t60_{gid}').remove()")
+            await E(B,"CASTLE.r74force=false")
+            # ---- ריצה 74 (בנאי תפקידים)
+            check('ריצה 74: הוקי evh ותפקידים',await E(B,"['r74bars','r74notes','r74scroll'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendBars','sendNotes','sendScroll','ratchet','sewing','bench','stats','scan'].every(function(f){return typeof CASTLE.roles74[f]=='function'})"))
+            check('ריצה 74: אירועי תפקידים וצלילים לא זורקים',await E(B,"(function(){try{CASTLE.evh.r74bars({t:'r'});CASTLE.evh.r74notes({t:'r'});CASTLE.evh.r74scroll({i:1});CASTLE.roles74.ratchet();CASTLE.roles74.sewing();CASTLE.roles74.bars();CASTLE.roles74.notes();CASTLE.roles74.scroll();return true;}catch(e){return false;}})()"))
+            check('ריצה 74: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles74,n0=document.body.children.length;A.bars();A.bars();A.notes();A.notes();A.scroll();A.scroll();return document.body.children.length-n0<=3;})()"))
+            check('ריצה 74: פתק דביק מתקלף בלחיצה',await E(B,"(function(){var A=CASTLE.roles74;A.notes();var n=document.querySelectorAll('div[style*=\"r74note\"]');if(n.length!==6)return false;n[0].click();return document.querySelectorAll('div[style*=\"r74note\"]').length===5;})()"))
+            check('ריצה 74: דילוג פריימים כשחלון פתוח',await E(B,"(function(){var A=CASTLE.roles74;A.scan();var b=A.bench(60);return A.stats().wrapped>=0&&b.skipped>0&&b.after_ms<=b.before_ms*1.2;})()"))
+            check('ריצה 74: scan אידמפוטנטי',await E(B,"CASTLE.roles74.scan()===0"))
+            check('ריצה 74: feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r74_')===0;}).length>=6"))
             check('ריצה 48: roles feats (5)',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r48_')===0;}).length>=5"))
             check('ריצה 48: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles48,n0=document.body.children.length;A.storm();A.storm();A.flood();A.flood();A.bloom();A.bloom();var n=document.body.children.length-n0;return n<=3;})()"))
             check('ריצה 6: הוקי evh candle6/hmusic6',await E(B,"typeof CASTLE.evh.candle6==='function'&&typeof CASTLE.evh.hmusic6==='function'"))
