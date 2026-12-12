@@ -89,7 +89,7 @@ try{var GX=-10.3,GZ=8.3,gg=grp(GX,0,GZ,0),gsp=new T.Group(),gv=0,gcv=null;
   reg('archive_globe','archive');}catch(e){ERR('globe',e);}
 
 /* 2. מבוא המגדל: שעון מטוטלת צמוד לקיר המזרחי, מטוטלת מתנדנדת, לחיצה מצלצלת */
-try{var KX=2.5,KZ=-7.0,kg=grp(KX,0,KZ,-PI/2),kp=new T.Group(),kt=0,wd=M(0x5a3a1e,.6);
+try{var KX=3.38,KZ=-5.7,kg=grp(KX,0,KZ,-PI/2),kp=new T.Group(),kt=0,wd=M(0x5a3a1e,.6);
   bx(kg,.4,1.9,.22,wd,0,.95,0);bx(kg,.3,.3,.02,M(0xf2ead2,.6),0,1.55,.115);bx(kg,.24,.9,.02,M(0x120c08,.8),0,.8,.115);
   cy(kg,.14,.02,M(0xd4a017,.35,.8),0,1.55,.12).rotation.x=PI/2;
   var kh=bx(kg,.012,.1,.01,M(0x111111,.5),0,1.58,.13);
