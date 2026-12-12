@@ -342,6 +342,14 @@ function roster(){
 var vlogs={};
 function teamOf(id){
   if(cfg.tov&&cfg.tov[id])return cfg.tov[id];
+  /* אחרי הקיבוע: מי שמצטרף מאוחר (או שהרשומה שלו חזרה באיחור) מצטרף לקבוצה הקטנה לפי הקבועים, ולא לפי זוגיות המקום (שיכול לתת 5 מול 3 כשרשומה של קבוע חסרה) */
+  var tv=cfg.tov,tk=tv?Object.keys(tv):[];
+  if(tk.length){
+    var rr=roster(),cn={r:0,b:0};tk.forEach(function(k){if(tv[k]==='r'||tv[k]==='b')cn[tv[k]]++;});
+    var un=Object.keys(rr).filter(function(k){return !tv[k];}).sort(function(a,b){return ((rr[a].jt||0)-(rr[b].jt||0))||(a<b?-1:1);});
+    if(un.indexOf(id)<0)return 'r';
+    for(var q=0;q<un.length;q++){var tt=cn.r<=cn.b?'r':'b';if(un[q]===id)return tt;cn[tt]++;}
+  }
   var r=roster(),ids=Object.keys(r).sort(function(a,b){return ((r[a].jt||0)-(r[b].jt||0))||(a<b?-1:1);}),i=ids.indexOf(id);
   return i<0?'r':(i%2?'b':'r');
 }
