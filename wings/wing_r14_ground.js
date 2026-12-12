@@ -42,8 +42,8 @@ try{var ga=R.garage,g3=grp(6.4,0,6.4,0),pen,sw3=0,bulb=new T.MeshBasicMaterial({
 try{var s4=R.studio,on=1,mat=new T.MeshBasicMaterial({color:0xff2a2a}),dim=M(0x401010,.8);
   var tx=C.canvasTex(256,96,function(ctx,w,h){ctx.fillStyle='#220808';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#ff5050';ctx.lineWidth=5;ctx.strokeRect(5,5,w-10,h-10);ctx.fillStyle='#ff6a6a';ctx.font='bold 54px sans-serif';ctx.textAlign='center';ctx.fillText('ON AIR',w/2,66);});
   var sm4=new T.MeshBasicMaterial({map:tx}),dm=new T.MeshStandardMaterial({map:tx,color:0x331111,roughness:.9});
-  var sg=new T.Mesh(new T.PlaneGeometry(.8,.3),sm4);sg.position.set(s4.cx-2.6,2.35,s4.cz+2.95);sg.rotation.y=PI;scene.add(sg);
-  hit('h14_onair',s4.cx-2.6,2.2,s4.cz+2.8,.9,function(){on=!on;sg.material=on?sm4:dm;C.sfx('pick');tone(on?800:400,on?1200:200,.12,'square',.05);C.toast(on?'🔴 ON AIR - מצלמים! שקט בבקשה.':'⚫ השידור הופסק. אפשר לנשום.');});
+  var sg=new T.Mesh(new T.PlaneGeometry(.8,.3),sm4);sg.position.set(s4.cx-1.85,2.35,s4.cz+2.95);sg.rotation.y=PI;scene.add(sg);
+  hit('h14_onair',s4.cx-1.85,2.2,s4.cz+2.8,.9,function(){on=!on;sg.material=on?sm4:dm;C.sfx('pick');tone(on?800:400,on?1200:200,.12,'square',.05);C.toast(on?'🔴 ON AIR - מצלמים! שקט בבקשה.':'⚫ השידור הופסק. אפשר לנשום.');});
   reg('studio_onair','studio');}catch(e){ERR('onair',e);}
 /* 5. יציאת הכחולים: פעמון תחנה על עמוד */
 try{var eb=R.exit_b,g5=grp(5.5,0,-2.55,0),bell,sw=0;
