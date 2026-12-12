@@ -2697,7 +2697,8 @@ function groupStep(mode){
     /* יצירת קבוצה: שרת ציבורי איטי שלא מסר את ההודעה השמורה תוך 2.3 שניות גרם לכך ש"יצירה" בשם וסיסמה של קבוצה קיימת פרסמה הגדרות חדשות עם עידן חדש וחיסלה את ההתקדמות של כל החברים. לפני שמכריזים שהקבוצה לא קיימת ממתינים עוד קצת */
     if(mode==='new'&&!cfg.gname&&!waitedNew&&netOK){waitedNew=true;gm.textContent='בודק שהקבוצה עוד לא קיימת…';setTimeout(function(){if(P===newP&&gsId===window.__gsN&&!started)ready();},4500);return;}
     /* רענון בזמן ששרת הבית מושבת: ההגדרות נלקחו מהעותק המקומי ולא מהשרת החלופי, ולכן החלופי אינו "הבית". אם נקבע אותו כבית, כשהבית יחזור המכשיר יישאר מפוצל מהקבוצה לתמיד. משאירים את הבית הקודם (homeProbe יחזיר אליו) */
-    var hb=(fromBak&&typeof sbi==='number')?(sbi%BROKERS.length):(bi%BROKERS.length);
+    /* גם כשההגדרות הגיעו משרת חלופי שחברים כבר עברו אליו (הבית מושבת): הבית הנשמר מהכניסה הקודמת נשאר הבית, אחרת מכשיר שרענן בזמן הנפילה נשאר מפוצל מהקבוצה כשהבית חוזר */
+    var hb=((fromBak||mode==='join')&&typeof sbi==='number')?(sbi%BROKERS.length):(bi%BROKERS.length);
     lsSet('bi_'+gkey,hb);homeBi=hb;if(mq&&netOK&&bi%BROKERS.length!==hb)homeProbe(mq);
     if(mode==='new'){
       if(cfg.gname){gm.textContent='כבר קיימת קבוצה כזו. עברו ל"הצטרפות לקבוצה".';resetNet();return;}
