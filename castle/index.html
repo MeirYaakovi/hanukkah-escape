@@ -345,6 +345,8 @@ function teamOf(id){
   var r=roster(),ids=Object.keys(r).sort(function(a,b){return ((r[a].jt||0)-(r[b].jt||0))||(a<b?-1:1);}),i=ids.indexOf(id);
   return i<0?'r':(i%2?'b':'r');
 }
+/* מקבעים את הקבוצות ברגע שמוגרלים מתייוונים: קבוצה נגזרת מהמקום בסדר ההצטרפות, ושחקן ותיק שהרשומה שלו חזרה באיחור (שרת ציבורי שאיבד הודעה שמורה) היה מחליף קבוצה לכל השאר ומעלים את המתייוונים */
+function pinTeams(patch){var tov=Object.assign({},cfg.tov||{});Object.keys(roster()).forEach(function(id){tov[id]=teamOf(id);});patch.tov=tov;return patch;}
 function opp(t){return t==='r'?'b':'r';}
 function members(t){var r=roster();return Object.keys(r).filter(function(id){return teamOf(id)===t;});}
 var TN={r:'האדומים',b:'הכחולים'},TC={r:'#e5484d',b:'#3b82f6'},TE={r:'🔴',b:'🔵'};
@@ -1830,7 +1832,7 @@ function refreshAll(){
       setTimeout(function(){
         var patch={},salt=cfg.salt||Math.random().toString(36).slice(2,10),did=false;
         ['r','b'].forEach(function(t){if(!cfg['th'+t]&&members('r').length>=3&&members('b').length>=3){var ids=members(t);patch['th'+t]=h32(ids[Math.floor(Math.random()*ids.length)]+salt);did=true;}});
-        if(did){patch.salt=salt;patch.cts=Date.now();cfg=Object.assign({},cfg,patch);cfgMine=cfg;pub('s/cfg',cfg,true);}
+        if(did){patch.salt=salt;pinTeams(patch);patch.cts=Date.now();cfg=Object.assign({},cfg,patch);cfgMine=cfg;pub('s/cfg',cfg,true);}
         autoT=false;
       },Math.random()*3500);
     }
@@ -2386,6 +2388,7 @@ $('hostTraitor').addEventListener('click',function(){
   if(members('r').length<3||members('b').length<3){hostMsg('צריך לפחות 3 שחקנים בכל קבוצה');return;}
   var salt=Math.random().toString(36).slice(2,10),patch={salt:salt};
   ['r','b'].forEach(function(t){var ids=members(t);patch['th'+t]=h32(ids[Math.floor(Math.random()*ids.length)]+salt);});
+  pinTeams(patch);
   if(writeCfg(patch))hostMsg('הוגרלו שני מתייוונים חדשים. אף אחד לא יודע מי.');
 });
 $('hostShuffle').addEventListener('click',function(){
