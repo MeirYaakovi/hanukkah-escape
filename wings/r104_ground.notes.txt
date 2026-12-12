@@ -1,0 +1,25 @@
+(א) ריצה 104, קומת הקרקע (wings/wing_r104_ground.js)
+1. משחק "חפירה בחול" (pool_b, מוקשים 5x5 עם 4 סרטנים, מתחלף 50/50 מול הקיים; feat ground_r104_game_sanddig)
+2. סופטבוקס תלוי מתנדנד מהתקרה (studio, h104_softbox, ground_r104_studio_softbox)
+3. פעמון נחושת תלוי מצלצל (tower, h104_bell, ground_r104_tower_bell)
+4. וו שרשרת של מנוף מתנדנד (garage, h104_hoist, ground_r104_garage_hoist)
+5. ציפור כחולה בכלוב על עמוד צמוד לקיר (exit_b, h104_birdcage, ground_r104_exitb_birdcage)
+6. עששית תלויה מתנדנדת (archive, h104_lantern, ground_r104_archive_lantern)
+(הערה: החדרים צפופים; 4 מהפריטים תלויים מהתקרה במקומות שנבדקו כפנויים)
+
+(ב) שורות regress (ריצה 104 ground)
+            # ---- ריצה 104 (ground)
+            check('ריצה 104: ground feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('ground_r104_')===0;}).length>=6"))
+            check('ריצה 104: פריטי ground לחיצים',await E(B,"(function(){var ks=['h104_softbox', 'h104_bell', 'h104_hoist', 'h104_birdcage', 'h104_lantern'];if(!ks.every(function(k){return typeof CASTLE.items[k]==='function';}))return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            check('ריצה 104: משחקי ground רשומים',await E(B,"['pool_b'].every(function(g){var f=CASTLE.r104games&&CASTLE.r104games[g];return typeof f==='function'&&typeof f.solveForTest==='function';})"))
+            await E(B,"CASTLE.r104force=true")
+            for gid in ['pool_b']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t104_{gid}';document.body.appendChild(b);window.__w104_{gid}=null;window.__g104_{gid}=(CASTLE.r104games&&CASTLE.r104games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g104_{gid}(b,function(w){{window.__w104_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g104_{gid}.solveForTest(document.getElementById('t104_{gid}'))")
+                try:await B.wait_for_function(f"window.__w104_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 104: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w104_{gid}")!=None)
+                await E(B,f"document.getElementById('t104_{gid}').remove()")
+            await E(B,"CASTLE.r104force=false")
+(ג) צריך להוסיף ל-index.html: <script src="wings/wing_r104_ground.js"></script> אחרי wing_r103_ground.js

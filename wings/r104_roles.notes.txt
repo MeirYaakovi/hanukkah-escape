@@ -1,0 +1,15 @@
+(א) ריצה 104, תפקידים וצלילים (wings/wing_r104_roles.js, CASTLE.roles104)
+1. מתייוון: "🐌 שבלולים" (ev/r104a, 2 שימושים): חמישה שבלולים זוחלים לרוחב המסך של הקבוצה השנייה 9 שניות, עם שובל.
+2. מתייוון: "👀 עיניים בחושך" (ev/r104b, 2 שימושים): וינייטה כהה וזוגות עיניים נוצצות ממצמצות בשולי המסך 8 שניות.
+3. מארח: "🎈 בלונים מרחפים" (ev/r104c): בלונים צבעוניים עולים אצל כולם עם "מזל טוב לכולם!" ופעמון עדין.
+4. סאונד: טפטוף מים רחוק במרתף ובבריכות (b_*, pool_*), שקט ונדיר (API.amb).
+5. סאונד: פעמוני רוח בגן, במרפסת ובחדרי היציאה (g_*, f2_balc, exit_*) (API.chimes).
+6. ביצועים/נקיון: כשהלשונית מוסתרת כל שכבות האפקטים והטיימרים שלהן מוסרים מיד (נימוק בלבד, לא נמדד); API.perf מחזיר מספר שכבות חיות.
+הערה: צריך להוסיף ל-index.html תג script אחרי wing_r103_roles.js.
+
+(ב) שורות regress
+            # ---- ריצה 104 (תפקידים וצלילים)
+            check('ריצה 104: roles feats (5)',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('roles_r104_')===0;}).length>=5"))
+            check('ריצה 104: הוקי evh ו-API',await E(B,"['r104a','r104b','r104c'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['sendA','sendB','hostC','a','b','cFx','amb'].every(function(f){return typeof CASTLE.roles104[f]=='function'})"))
+            check('ריצה 104: אירועי תפקידים לא זורקים',await E(B,"(function(){try{CASTLE.evh.r104a({t:'r'});CASTLE.evh.r104b({t:'r'});CASTLE.evh.r104c({});CASTLE.roles104.chimes();return true;}catch(e){return false;}})()"))
+            check('ריצה 104: הפעלה כפולה לא מצטברת',await E(B,"(function(){var A=CASTLE.roles104,n0=document.body.children.length;A.a();A.a();A.b();A.b();A.cFx();A.cFx();return document.body.children.length-n0<=3;})()"))

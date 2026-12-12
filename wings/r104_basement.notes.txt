@@ -1,0 +1,25 @@
+(א) ריצה 104 מרתף - 6 דברים
+1. משחק "חיבור פתילים" - 4 זוגות פתילים צבעוניים ברשת 5x5, מחברים בנתיב בלי חפיפה (b_secret, r104games.b_secret, 50/50 מול המשחק הקודם, r104force)
+2. שעון קיר עם מטוטלת נחושת וידיות מסתובבות, לחיצה מנדנדת (basement_hall, b104_wallclock)
+3. קרש גיהוץ עם מגהץ כחול, אדים עולים ובלחיצה המגהץ נע (b_laundry, b104_ironing)
+4. כדור אור מרחף מתחת לכיפת זכוכית עם טבעת זהב על עמוד (b_vault, b104_orbjar)
+5. עכביש יורד על חוט מהתקרה מתוך קורי עכביש, בלחיצה מטפס למעלה (b_secret, b104_spider)
+6. סוס נדנדה עתיק שמתנדנד בלחיצה (b_storage, b104_rockhorse)
+
+(ב) שורות regress (להדביק ב-tools/regress.py אחרי בלוק "ריצה 103 (basement)"):
+            # ---- ריצה 104 (basement)
+            check('ריצה 104: basement feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r104_')===0;}).length>=6"))
+            check('ריצה 104: פריטי basement לחיצים',await E(B,"(function(){var ks=['b104_wallclock', 'b104_ironing', 'b104_orbjar', 'b104_spider', 'b104_rockhorse'];if(!ks.every(function(k){return typeof CASTLE.items[k]==='function';}))return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            check('ריצה 104: משחקי basement רשומים',await E(B,"['b_secret'].every(function(g){var f=CASTLE.r104games&&CASTLE.r104games[g];return typeof f==='function'&&typeof f.solveForTest==='function';})"))
+            await E(B,"CASTLE.r104force=true")
+            for gid in ['b_secret']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t104_{gid}';document.body.appendChild(b);window.__w104_{gid}=null;window.__g104_{gid}=(CASTLE.r104games&&CASTLE.r104games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g104_{gid}(b,function(w){{window.__w104_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g104_{gid}.solveForTest(document.getElementById('t104_{gid}'))")
+                try:await B.wait_for_function(f"window.__w104_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 104: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w104_{gid}")!=None)
+                await E(B,f"document.getElementById('t104_{gid}').remove()")
+            await E(B,"CASTLE.r104force=false")
+
+(ג) הערה: יש להוסיף <script src="wings/wing_r104_basement.js"></script> ב-index.html אחרי wing_r103_roles.js (לא נערך כאן).

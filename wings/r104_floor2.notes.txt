@@ -1,0 +1,21 @@
+1. משחק "זוגות הצלילים" - זיכרון עם צלילים, ארבעה זוגות כלי נגינה (f2_music, floor2_r104_game_soundpairs, 50/50 מול המשחק הישן)
+2. סמובר פליז מהביל על מדף בקיר הצפוני (f2_master, f104_samovar, floor2_r104_samovar)
+3. מכונת תפירה זעירה עם גלגל ומחט נעים על מדף (f2_work, f104_sewing, floor2_r104_sewing)
+4. חייל צעצוע מתופף על מדף (f2_nurs, f104_soldier, floor2_r104_soldier)
+5. קופסת נגינה עם רקדנית מסתובבת על מדף (f2_music, f104_ballerina, floor2_r104_ballerina)
+6. מזין ציפורים עם דרור מנקר על מדף במרפסת (f2_balc, f104_feeder, floor2_r104_feeder)
+
+            # ---- ריצה 104 (floor2)
+            check('ריצה 104: floor2 feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('floor2_r104_')===0;}).length>=6"))
+            check('ריצה 104: פריטי floor2 לחיצים',await E(B,"(function(){var ks=['f104_samovar', 'f104_sewing', 'f104_soldier', 'f104_ballerina', 'f104_feeder'];if(!ks.every(function(k){return typeof CASTLE.items[k]==='function';}))return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            check('ריצה 104: משחקי floor2 רשומים',await E(B,"['f2_music'].every(function(g){var f=CASTLE.r104games&&CASTLE.r104games[g];return typeof f==='function'&&typeof f.solveForTest==='function';})"))
+            await E(B,"CASTLE.r104force=true")
+            for gid in ['f2_music']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t104_{gid}';document.body.appendChild(b);window.__w104_{gid}=null;window.__g104_{gid}=(CASTLE.r104games&&CASTLE.r104games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g104_{gid}(b,function(w){{window.__w104_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g104_{gid}.solveForTest(document.getElementById('t104_{gid}'))")
+                try:await B.wait_for_function(f"window.__w104_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 104: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w104_{gid}")!=None)
+                await E(B,f"document.getElementById('t104_{gid}').remove()")
+            await E(B,"CASTLE.r104force=false")
