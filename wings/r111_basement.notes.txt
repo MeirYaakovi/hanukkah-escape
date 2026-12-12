@@ -1,0 +1,22 @@
+(א) ריצה 111 מרתף - 6 דברים
+מרתף: 1. משחק "דליפות קיטור", שולה מוקשים 6x6 עם שש דליפות ומצב דגל (b_boiler) · 2. משחק "מיזוג מטבעות", 2048 קטן עד מטבע 64 (b_vault) · 3. מזרקת שוקולד עם שלוש קערות וטיפות יורדות (b_secret, b111_chocfountain) · 4. תרנגולת עץ מנקרת על ארגז (b_cellar, b111_hen) · 5. מכונת צמר גפן עם תוף מסתובב וענן שגדל (b_storage, b111_candy) · 6. סיר טיגון סופגניות עם בועות וסופגנייה שמתהפכת בלחיצה (b_boiler, b111_fryer)
+
+(ב) שורות regress (להדביק ב-tools/regress.py אחרי בלוק "ריצה 105 (basement)"):
+games: ['b_boiler','b_vault']   (CASTLE.r111games, CASTLE.r111force, solveForTest)
+items: ['b111_chocfountain','b111_hen','b111_candy','b111_fryer']
+feats prefix: basement_r111_  (צפוי >=6: game_steamleaks, game_coinmerge, obj_chocfountain, obj_hen, obj_candy, obj_fryer)
+            # ---- ריצה 111 (basement)
+            check('ריצה 111: basement feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r111_')===0;}).length>=6"))
+            check('ריצה 111: פריטי basement לחיצים',await E(B,"(function(){var ks=['b111_chocfountain', 'b111_hen', 'b111_candy', 'b111_fryer'];if(!ks.every(function(k){return typeof CASTLE.items[k]==='function';}))return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            check('ריצה 111: משחקי basement רשומים',await E(B,"['b_boiler', 'b_vault'].every(function(g){var f=CASTLE.r111games&&CASTLE.r111games[g];return typeof f==='function'&&typeof f.solveForTest==='function';})"))
+            await E(B,"CASTLE.r111force=true")
+            for gid in ['b_boiler','b_vault']:
+                (אותו לולאה כמו בלוק 105/104 עם r111 / t111_ / __w111_ / __g111_)
+            await E(B,"CASTLE.r111force=false")
+
+להוסיף <script src="wings/wing_r111_basement.js"></script> ב-index.html (לא נערך כאן).
+
+(ג) הערות
+- בסביבת הבדיקה (2 ליבות, זיכרון משותף ל-6 בונים) vshot.py קורס/נתקע בטעינה (OOM של chromium); השתמשתי בעותק מקומי עם ניסיונות חוזרים ובהזרקת הסקריפט של 111. כל הצילומים עברו ב-ERRORS: none.
+- מיקומים: מזרקת שוקולד (5.95,36.4) קיר מערבי של b_secret; תרנגולת (-5.65,28.1) קיר מזרחי של b_cellar; צמר גפן (5.95,27.7) קיר מערבי של b_storage; סיר סופגניות (-4.3,24.35) קיר מערבי של b_boiler. נבדקו מול רשת תפוסה של כל הרשתות במרתף (רדיוס 0.5 פנוי).
+- לא נמצאו באגים ויזואליים אחרים. המרתף צפוף מאוד בחפצים; כמעט אין עוד מקום פנוי על הרצפה ליד הקירות.
