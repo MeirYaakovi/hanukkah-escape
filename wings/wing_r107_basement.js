@@ -41,7 +41,7 @@ addWing('r107_basement',function(C){
   variant('b_boiler','pressuregauges',function(box,g){
     head(box,'🧭 מדי לחץ','כל משבצת שווה את מספר העמודה שלה (בשורה העליונה) ואת מספר השורה שלה (בצד). לחצו כדי להדליק או לכבות משבצת. סכום הערכים הדולקים בכל שורה ובכל עמודה צריך להתאים למספר בשוליים.');
     var N=5,sel,rc,cc,sol,over=false;
-    var wrap=el('div','display:grid;grid-template-columns:repeat('+(N+2)+',44px);gap:3px;justify-content:center;direction:ltr;margin:8px 0',null,box),info=el('div','text-align:center;font-size:15px;min-height:22px;color:#bfe3ff;margin:4px 0',null,box);
+    var wrap=el('div','display:grid;grid-template-columns:repeat('+(N+2)+',38px);gap:3px;justify-content:center;direction:ltr;margin:8px 0',null,box),info=el('div','text-align:center;font-size:15px;min-height:22px;color:#bfe3ff;margin:4px 0',null,box);
     function gen(){var i,j;do{sel=[];rc=[];cc=[];for(i=0;i<N;i++){sel.push([]);rc.push(0);cc.push(0);}
       for(i=0;i<N;i++)for(j=0;j<N;j++){var on=Math.random()<.5;sel[i][j]=on;if(on){rc[i]+=j+1;cc[j]+=i+1;}}
       var tot=rc.reduce(function(s,x){return s+x;},0);}while(tot<22||tot>44);
@@ -50,7 +50,7 @@ addWing('r107_basement',function(C){
       /* סדר מתחיל ריק */}
     function sums(){var r=[],c=[],i,j;for(i=0;i<N;i++){r.push(0);c.push(0);}for(i=0;i<N;i++)for(j=0;j<N;j++)if(sel[i][j]){r[i]+=j+1;c[j]+=i+1;}return [r,c];}
     function okAll(){var x=sums(),i;for(i=0;i<N;i++)if(x[0][i]!==rc[i]||x[1][i]!==cc[i])return false;return true;}
-    function draw(){wrap.textContent='';var x=sums(),i,j,B='width:44px;height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;';
+    function draw(){wrap.textContent='';var x=sums(),i,j,B='width:38px;height:38px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;';
       el('div',B,null,wrap);for(j=0;j<N;j++)el('div',B+'font-size:15px;opacity:.7',String(j+1),wrap);el('div',B,null,wrap);
       for(i=0;i<N;i++){el('div',B+'font-size:15px;opacity:.7',String(i+1),wrap);
         for(j=0;j<N;j++)(function(a,b){var on=sel[a][b];

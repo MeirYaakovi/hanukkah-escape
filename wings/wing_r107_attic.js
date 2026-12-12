@@ -45,11 +45,11 @@ game('attic_hall',"game_sky-towers",function(box,g){
   gen();
   head(box,'🕯️ מגדלי הנרות','בכל שורה ובכל עמודה יש נרות בגובה 1 עד 4, בלי חזרות. המספר בשוליים אומר כמה נרות רואים מאותו צד: נר גבוה מסתיר את הנמוכים שמאחוריו. לחצו על משבצת כדי להחליף גובה.');
   var st=el('div','text-align:center;font-size:15px;color:#ffe9b0;min-height:24px;direction:rtl',null,box);
-  var gr=el('div','display:grid;grid-template-columns:repeat(6,48px);grid-auto-rows:48px;gap:3px;justify-content:center;direction:ltr;margin:8px 0',null,box);
+  var gr=el('div','display:grid;grid-template-columns:repeat(6,44px);grid-auto-rows:44px;gap:3px;justify-content:center;direction:ltr;margin:8px 0',null,box);
   cur=[];for(var i=0;i<N;i++)cur.push([0,0,0,0]);
   function cc(t){return el('div','display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;color:#ffe9b0',t,gr);}
   cc('');for(var j=0;j<N;j++)cc(cl.t[j]);cc('');
-  for(i=0;i<N;i++){cc(cl.l[i]);for(j=0;j<N;j++)(function(i,j){var b=el('button',BT+'width:48px;height:48px;font-size:22px;font-weight:bold;background:#2a2418',null,gr);b.onclick=function(){if(g.won)return;cur[i][j]=(cur[i][j]+1)%5;C.sfx('pick');paint();chk();};els.push(b);})(i,j);cc(cl.r[i]);}
+  for(i=0;i<N;i++){cc(cl.l[i]);for(j=0;j<N;j++)(function(i,j){var b=el('button',BT+'width:44px;height:44px;font-size:22px;font-weight:bold;background:#2a2418',null,gr);b.onclick=function(){if(g.won)return;cur[i][j]=(cur[i][j]+1)%5;C.sfx('pick');paint();chk();};els.push(b);})(i,j);cc(cl.r[i]);}
   cc('');for(j=0;j<N;j++)cc(cl.b[j]);cc('');
   var rs=el('button',BT+'display:block;margin:6px auto;min-width:110px;height:44px;background:#3a3a6a;font-size:15px','התחל מחדש',box);
   var CO=['','#d8c8a0','#e0b050','#e89040','#f0702a'];
@@ -72,10 +72,10 @@ game('attic_roof',"game_chimney-weights",function(box,g){
   gen();sel=[];for(var i=0;i<N;i++)sel.push([0,0,0,0]);
   head(box,'🏠 משקלות הארובות','לכל ארובה יש משקל לפי מיקומה: מספר העמודה למעלה ומספר השורה בצד. הדליקו אורות כך שסכום המשקלים בכל שורה שווה למספר מימין, ובכל עמודה למספר מלמטה.');
   var st=el('div','text-align:center;font-size:15px;color:#ffe9b0;min-height:24px;direction:rtl',null,box);
-  var gr=el('div','display:grid;grid-template-columns:repeat(6,48px);grid-auto-rows:48px;gap:3px;justify-content:center;direction:ltr;margin:8px 0',null,box);
+  var gr=el('div','display:grid;grid-template-columns:repeat(6,44px);grid-auto-rows:44px;gap:3px;justify-content:center;direction:ltr;margin:8px 0',null,box);
   function cc(t,col){return el('div','display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;color:'+(col||'#ffe9b0'),t,gr);}
   cc('');for(var j=0;j<N;j++)cc(j+1,'#9ab');cc('');
-  for(i=0;i<N;i++){cc(i+1,'#9ab');for(j=0;j<N;j++)(function(i,j){var b=el('button',BT+'width:48px;height:48px;font-size:22px;background:#2a2418',null,gr);b.onclick=function(){if(g.won)return;sel[i][j]^=1;C.sfx('pick');paint();chk();};els.push(b);})(i,j);cc(rowT[i]);}
+  for(i=0;i<N;i++){cc(i+1,'#9ab');for(j=0;j<N;j++)(function(i,j){var b=el('button',BT+'width:44px;height:44px;font-size:22px;background:#2a2418',null,gr);b.onclick=function(){if(g.won)return;sel[i][j]^=1;C.sfx('pick');paint();chk();};els.push(b);})(i,j);cc(rowT[i]);}
   cc('');for(j=0;j<N;j++)cc(colT[j]);cc('');
   var rs=el('button',BT+'display:block;margin:6px auto;min-width:110px;height:44px;background:#3a3a6a;font-size:15px','התחל מחדש',box);
   function paint(){for(var i=0;i<N;i++)for(var j=0;j<N;j++){var b=els[i*N+j];b.textContent=sel[i][j]?'🔥':'';b.style.background=sel[i][j]?'#6a4a1a':'#2a2418';}}
