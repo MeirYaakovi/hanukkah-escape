@@ -2271,6 +2271,24 @@ async def main():
             check('ריצה 91 x3: אירועים לא זורקים ולא מצטברים',await E(B,"(function(){try{var n0=document.body.children.length;CASTLE.evh.r91x3tom({t:'zz'});CASTLE.r91x3.tomatoes();CASTLE.r91x3.tomatoes();CASTLE.r91x3.woodpecker();return document.body.children.length-n0<=2;}catch(e){return false;}})()"))
             await E(B,"__dbg.forceTr()");await E(B,"window.__dbg.tkReset();document.getElementById('tkb').click()")
             check('ריצה 91 x3: כפתור עגבניות במתייוון',await E(B,"!!document.getElementById('tkRoles74x3')"))
+            # ---- ריצה 92 (בנאי שעתי): 36 שדרוגים
+            for wn,pre,cnt in [('basement','basement_r92_',6),('floor2','floor2_r92_',6),('attic','attic_r92_',6),('garden','garden_r92_',6),('ground','ground_r92_',6),('roles','roles_r92_',6)]:
+                check(f'ריצה 92: {wn} feats ({cnt})',await E(B,f"Object.keys(CASTLE.feat).filter(function(k){{return k.indexOf('{pre}')===0;}}).length>={cnt}"))
+            check('ריצה 92: פריטים לחיצים',await E(B,"(function(){var ks=['b92_aquarium','b92_chicks','b92_cooker','f92_pushka','f92_newton','f92_radio','f92_darbuka','a92_churn','a92_magnet','a92_cage','a92_pulley','g92_falcon','g92_zen','g92_puddle','g92_cricket','h92_vanity','h92_timeclock','h92_dust','h92_gecko'];if(!ks.every(function(k){return typeof CASTLE.items[k]==='function';}))return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            await E(B,"CASTLE.r92force=true")
+            for gid in ['b_cellar','b_storage','f2_master','f2_work','attic_main','attic_secret','g_veg','g_stable','archive','pool_r']:
+                check(f'ריצה 92: משחק {gid} נרשם',await E(B,f"typeof CASTLE.r92games['{gid}']")=='function')
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t92_{gid}';document.body.appendChild(b);window.__w92_{gid}=null;window.__g92_{gid}=CASTLE.r92games['{gid}'];window.__g92_{gid}(b,function(w){{window.__w92_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g92_{gid}.solveForTest(document.getElementById('t92_{gid}'))")
+                try:await B.wait_for_function(f"window.__w92_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 92: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w92_{gid}")!=None)
+                await E(B,f"document.getElementById('t92_{gid}').remove()")
+            await E(B,"CASTLE.r92force=false")
+            check('ריצה 92 roles: הוקי evh ופונקציות',await E(B,"['r92cookie','r92load','r92cert','r92radio'].every(function(h){return typeof CASTLE.evh[h]=='function'})&&['cookies','loading','cert','radio','metronome','clock'].every(function(f){return typeof CASTLE.roles92[f]=='function'})"))
+            check('ריצה 92 roles: אירועים לא זורקים',await E(B,"(function(){try{CASTLE.evh.r92cookie({t:'x'});CASTLE.evh.r92load({t:'x'});CASTLE.evh.r92cert({});CASTLE.evh.r92radio({});return true;}catch(e){return false;}})()"))
+            check('ריצה 92 roles: באנרי עוגיות ננעלים ונסגרים',await E(B,"(function(){var A=CASTLE.roles92;A.cookies();var ok=A.cookieCount()===3;A.cookies();return ok&&A.cookieCount()===3;})()"))
             # ---- ריצה 68 (בנאי שעתי)
             check('ריצה 68: basement feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('basement_r68_')===0;}).length>=5"))
             check('ריצה 68: פריטי basement לחיצים',await E(B,"(function(){var ks=['b68_hedgehog', 'b68_frog', 'b68_lavalamp', 'b68_guitar'];try{ks.forEach(function(k){if(typeof CASTLE.items[k]!=='function')throw 1;CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
