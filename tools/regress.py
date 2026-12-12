@@ -3028,6 +3028,15 @@ async def main():
         n26=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net26.py')],capture_output=True,text=True,timeout=1800)
         n26f=[l for l in n26.stdout.splitlines() if l.startswith('FAIL')]
         check('רשת: כל בדיקות regress_net26 עברו (שלב הריצה עם 6 שחקנים: ניתוק, מעבר שלב באמצע ריצה, רענון)',n26.returncode==0 and not n26f,n26f[:6] or (n26.stdout[-300:]+n26.stderr[-300:]))
+        n27=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net27.py')],capture_output=True,text=True,timeout=1800)
+        n27f=[l for l in n27.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net27 עברו (מצב מארח ואימוטים)',n27.returncode==0 and not n27f,n27f[:6] or (n27.stdout[-300:]+n27.stderr[-300:]))
+        n28=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net28.py')],capture_output=True,text=True,timeout=1800)
+        n28f=[l for l in n28.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net28 עברו (אימוטים ואווטארי רפאים)',n28.returncode==0 and not n28f,n28f[:6] or (n28.stdout[-300:]+n28.stderr[-300:]))
+        n29=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net29.py')],capture_output=True,text=True,timeout=1800)
+        n29f=[l for l in n29.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net29 עברו (קבוצות ומתייוונים נשארים יציבים כששחקן ותיק חוזר באיחור)',n29.returncode==0 and not n29f,n29f[:6] or (n29.stdout[-300:]+n29.stderr[-300:]))
         u1=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_ui1.py')],capture_output=True,text=True,timeout=1800)
         u1f=[l for l in u1.stdout.splitlines() if l.startswith('FAIL')]
         check('ממשק: כל בדיקות regress_ui1 עברו (חלונות נסגרים, מפה ממורכזת, יעדי מגע, התנתקות עם אישור)',u1.returncode==0 and not u1f,u1f[:6] or (u1.stdout[-300:]+u1.stderr[-300:]))
