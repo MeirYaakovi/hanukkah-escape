@@ -562,6 +562,8 @@ function onMsg(t,s){
     var nf=s?JSON.parse(s):{phase:'idle'};
     /* המארח קבע שלב בשרת חלופי ואחרי החזרה לשרת הבית מגיעה משם הודעה שמורה ישנה: לא נותנים לה לדרוס את השלב, ומפרסמים אותו מחדש */
     if(finMine&&s&&Date.now()-connectedAt<6000&&(nf.ts||0)<(finMine.ts||0)&&(nf.rs||0)<=(finMine.rs||0)){pub('s/fin',finMine,true);nf=finMine;}
+    /* מכשיר שחזר לשרת מאוחר מפרסם מחדש את השלב הישן שלו (ts קטן). הודעה כזו לא דורסת שלב חדש יותר (בלי זה, חשיפה שהמארח קבע נהפכת חזרה להצבעה בכל המכשירים). מחיקה (ריקה) ואיפוס (rs חדש) תמיד עוברים */
+    if(s&&fin&&fin.phase&&(nf.ts||0)<(fin.ts||0)&&(nf.rs||0)<=(fin.rs||0)){finRecv++;return;}
     fin=nf;finRecv++;onFin();
   }
   dirty=true;
@@ -2424,7 +2426,7 @@ $('hostFan').addEventListener('click',function(){pub('ev/ann',{k:'fanfare',ts:no
 $('hostGather').addEventListener('click',function(){pub('ev/ann',{k:'gather',ts:nowT()},false);hostMsg('כולם הוזעקו לסלון ✓');});
 $('hostLights').addEventListener('click',function(){pub('ev/ann',{k:'lights',ts:nowT()},false);darkUntil=0;dirty=true;hostMsg('החשמל הוחזר לכולם ✓');});
 var finMine=null,cfgMine=null;
-function setPhase(ph,newRs){var prs=newRs||fin.rs;fin={phase:ph,ts:Date.now()};if(prs)fin.rs=prs;finMine=fin;pub('s/fin',fin,true);onFin();hostMsg('שלב: '+ph);}
+function setPhase(ph,newRs){var prs=newRs||fin.rs;fin={phase:ph,ts:Math.max(Date.now(),(fin.ts||0)+1)};if(prs)fin.rs=prs;finMine=fin;pub('s/fin',fin,true);onFin();hostMsg('שלב: '+ph);}
 $('hostDonut').addEventListener('click',function(){setPhase('donut');});
 $('hostRun').addEventListener('click',function(){setPhase('run');});
 $('hostVote').addEventListener('click',function(){setPhase('vote');});

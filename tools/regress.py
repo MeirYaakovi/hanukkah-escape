@@ -3328,6 +3328,9 @@ async def main():
         n31=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net31.py')],capture_output=True,text=True,timeout=1800)
         n31f=[l for l in n31.stdout.splitlines() if l.startswith('FAIL')]
         check('רשת: כל בדיקות regress_net31 עברו (גמר עם 6 מכשירים אמיתיים: נפילת שרת הבית באמצע ההצבעה וחזרה אליו)',n31.returncode==0 and not n31f,n31f[:6] or (n31.stdout[-300:]+n31.stderr[-300:]))
+        n33=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_net33.py')],capture_output=True,text=True,timeout=1800)
+        n33f=[l for l in n33.stdout.splitlines() if l.startswith('FAIL')]
+        check('רשת: כל בדיקות regress_net33 עברו (שלב ישן שמפורסם מחדש במכשיר מאחר לא דורס חשיפה חדשה; הטלוויזיה עוקבת אחרי הנפילה והחזרה)',n33.returncode==0 and not n33f,n33f[:6] or (n33.stdout[-300:]+n33.stderr[-300:]))
         gs=subprocess.run([sys.executable,os.path.join(REPO,'tools','regress_gemsimon.py')],capture_output=True,text=True,timeout=1800)
         gsf=[l for l in gs.stdout.splitlines() if l.startswith('FAIL')]
         check('חידות: אבני הזיכרון, לחיצה בין סבבים לא נחשבת טעות ויש ניצחון אחד (regress_gemsimon)',gs.returncode==0 and not gsf,gsf[:6] or (gs.stdout[-300:]+gs.stderr[-300:]))
