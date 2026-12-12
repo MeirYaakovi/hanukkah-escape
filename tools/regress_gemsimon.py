@@ -12,7 +12,7 @@ from playwright.async_api import async_playwright
 JS="""async function(){
  var out={found:false,bad:0,wins:0,pts:0};var sfx0=CASTLE.sfx;CASTLE.sfx=function(n){if(n==='bad')out.bad++;return sfx0.apply(this,arguments);};
  for(var k=0;k<250&&!out.found;k++){
-  delete CASTLE.me.inv.rc;__dbg.rcOpen('b_secret');await new Promise(r=>setTimeout(r,200));
+  delete CASTLE.me.inv.rc;var R0=Math.random,RV=.1;CASTLE.r29force=true;Math.random=function(){return RV;};try{__dbg.rcOpen('b_secret');}finally{Math.random=R0;CASTLE.r29force=false;}await new Promise(r=>setTimeout(r,200));
   var m=document.querySelector('.modal.open');
   if(m&&m.innerText.indexOf('אבני הזיכרון')>=0){out.found=true;var p0=CASTLE.me.pts||0;
    CASTLE.roomGames.b_secret.solveForTest();
