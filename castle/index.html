@@ -368,7 +368,7 @@ function stolenBy(t){ /* נקודות שגנבו מתייוונים של הקב�
 }
 function teamCaught(t){
   var tid=traitorId(t);if(!tid)return false;
-  var c={};Object.keys(votes).forEach(function(v){var x=votes[v]&&votes[v].t;if(x&&teamOf(v)===t&&teamOf(x)===t)c[x]=(c[x]||0)+1;});
+  var c={},ro=roster();Object.keys(votes).forEach(function(v){var x=votes[v]&&votes[v].t;/* קול של מי שאינו ברשימה (teamOf נותן לו 'r' כברירת מחדל) או על מי שאינו ברשימה לא נספר */if(x&&ro[v]&&ro[x]&&teamOf(v)===t&&teamOf(x)===t)c[x]=(c[x]||0)+1;});
   var top=null,n=0,tie=false;Object.keys(c).forEach(function(x){if(c[x]>n){top=x;n=c[x];tie=false;}else if(c[x]===n)tie=true;});
   return !tie&&top===tid;
 }
