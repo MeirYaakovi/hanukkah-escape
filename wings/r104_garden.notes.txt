@@ -1,0 +1,27 @@
+ריצה 104 (garden) - wings/wing_r104_garden.js
+
+(א) 6 דברים:
+1. משחק "פקק בחצר" (g_stable) - Rush Hour 6x6 עם עגלות; שלוש פריסות, בוחרים עגלה ומזיזים בחצים; מתחלף 50/50 עם המשחק הקיים (CASTLE.r104games['g_stable'], CASTLE.r104force)
+2. שמשיה מפוספסת מעל שולחן עם קנקן תה ואדים (g_green, g104_parasol)
+3. מד גשם על עמוד עץ עם מפלס מים וטיפות (g_orchard, g104_gauge)
+4. ספרייה קטנה לשכנים על עמוד עם דלת זכוכית נפתחת (g_court, g104_library)
+5. טופיארי בצורת ברווז בעציץ, מתנער ומפזר עלים (g_rose, g104_topiary)
+6. חנוכיית עציצי חרס, כל לחיצה מדליקה להבה נוספת (g_veg, g104_hanukkiah)
+
+(ב) שורות regress (להדביק אחרי בלוק "ריצה 103 (garden)"):
+            # ---- ריצה 104 (garden)
+            check('ריצה 104: garden feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('garden_r104_')===0;}).length>=6"))
+            check('ריצה 104: פריטי garden לחיצים',await E(B,"(function(){var ks=['g104_parasol', 'g104_gauge', 'g104_library', 'g104_topiary', 'g104_hanukkiah'];if(!ks.every(function(k){return typeof CASTLE.items[k]==='function';}))return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            check('ריצה 104: משחקי garden רשומים',await E(B,"['g_stable'].every(function(g){var f=CASTLE.r104games&&CASTLE.r104games[g];return typeof f==='function'&&typeof f.solveForTest==='function';})"))
+            await E(B,"CASTLE.r104force=true")
+            for gid in ['g_stable']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t104_{gid}';document.body.appendChild(b);window.__w104_{gid}=null;window.__g104_{gid}=(CASTLE.r104games&&CASTLE.r104games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g104_{gid}(b,function(w){{window.__w104_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g104_{gid}.solveForTest(document.getElementById('t104_{gid}'))")
+                try:await B.wait_for_function(f"window.__w104_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 104: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w104_{gid}")!=None)
+                await E(B,f"document.getElementById('t104_{gid}').remove()")
+            await E(B,"CASTLE.r104force=false")
+
+הערות מיזוג: יש להוסיף ל-index.html (שורה 2765) <script src="wings/wing_r104_garden.js"></script> אחרי wing_r103_garden.js (חייב אחריו כי המשחק עוטף את CASTLE.roomGames הקיים).

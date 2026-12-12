@@ -1,0 +1,28 @@
+ריצה 104, אגף עליית הגג (wings/wing_r104_attic.js)
+
+(א) 6 הדברים
+1. משחק "ויטראז' שלושה צבעים": צביעת 8 חתיכות זכוכית בשלושה צבעים כך ששכנות לא זהות (attic_hall, game_glass-three)
+2. שעון קיר גבוה עם מטוטלת, מחוגים וצלצול (attic_store, a104_grandclock)
+3. לוכד חלומות עם נוצות מתנדנדות על הקיר הצפוני (attic_genizah, a104_dreamcatcher)
+4. גונג נחושת תלוי על הקיר, רוטט ומצלצל בלחיצה (attic_obs, a104_gong)
+5. כדור מראות תלוי עם פזורי אור צבעוניים (attic_main, a104_mirrorball)
+6. פנס רחוב ישן עם להבה ועש מסתובב (attic_roof, a104_streetlamp)
+
+feat keys: attic_r104_game_glass-three, attic_r104_grandclock, attic_r104_dreamcatcher, attic_r104_gong, attic_r104_mirrorball, attic_r104_streetlamp
+games: CASTLE.r104games['attic_hall'] עם solveForTest; CASTLE.r104force כופה. נדרש תג <script src="wings/wing_r104_attic.js"> אחרי wing_r103_attic.js
+
+(ב) שורות regress
+            # ---- ריצה 104 (attic)
+            check('ריצה 104: attic feats',await E(B,"Object.keys(CASTLE.feat).filter(function(k){return k.indexOf('attic_r104_')===0;}).length>=6"))
+            check('ריצה 104: פריטי attic לחיצים',await E(B,"(function(){var ks=['a104_grandclock', 'a104_dreamcatcher', 'a104_gong', 'a104_mirrorball', 'a104_streetlamp'];if(!ks.every(function(k){return typeof CASTLE.items[k]==='function';}))return false;try{ks.forEach(function(k){CASTLE.items[k]();});return true;}catch(e){return false;}})()"))
+            check('ריצה 104: משחקי attic רשומים',await E(B,"['attic_hall'].every(function(g){var f=CASTLE.r104games&&CASTLE.r104games[g];return typeof f==='function'&&typeof f.solveForTest==='function';})"))
+            await E(B,"CASTLE.r104force=true")
+            for gid in ['attic_hall']:
+                await E(B,f"(function(){{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));var b=document.createElement('div');b.id='t104_{gid}';document.body.appendChild(b);window.__w104_{gid}=null;window.__g104_{gid}=(CASTLE.r104games&&CASTLE.r104games['{gid}'])||CASTLE.roomGames['{gid}'];window.__g104_{gid}(b,function(w){{window.__w104_{gid}=w||'ok';}});}})()")
+                await B.wait_for_timeout(900)
+                await E(B,f"window.__g104_{gid}.solveForTest(document.getElementById('t104_{gid}'))")
+                try:await B.wait_for_function(f"window.__w104_{gid}!==null",timeout=12000)
+                except Exception:pass
+                check(f'ריצה 104: משחק {gid} נפתר ב-solveForTest',await E(B,f"window.__w104_{gid}")!=None)
+                await E(B,f"document.getElementById('t104_{gid}').remove()")
+            await E(B,"CASTLE.r104force=false")
