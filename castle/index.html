@@ -2438,7 +2438,7 @@ $('hostFan').addEventListener('click',function(){pub('ev/ann',{k:'fanfare',ts:no
 $('hostGather').addEventListener('click',function(){pub('ev/ann',{k:'gather',ts:nowT()},false);hostMsg('כולם הוזעקו לסלון ✓');});
 $('hostLights').addEventListener('click',function(){pub('ev/ann',{k:'lights',ts:nowT()},false);darkUntil=0;dirty=true;hostMsg('החשמל הוחזר לכולם ✓');});
 var finMine=null,cfgMine=null;
-function setPhase(ph,newRs){var prs=newRs||fin.rs;fin={phase:ph,ts:Math.max(Date.now(),(fin.ts||0)+1)};if(prs)fin.rs=prs;finMine=fin;pub('s/fin',fin,true);onFin();hostMsg('שלב: '+ph);}
+function setPhase(ph,newRs){var prs=newRs||fin.rs;fin={phase:ph,ts:Math.max(Date.now(),(fin.ts||0)+1)};if(prs)fin.rs=prs;finMine=fin;pub('s/fin',fin,true);onFin();hostMsg(netOK?'שלב: '+ph:'אין חיבור כרגע. השלב ('+ph+') יישלח לכולם כשהחיבור יחזור.');}
 $('hostDonut').addEventListener('click',function(){setPhase('donut');});
 $('hostRun').addEventListener('click',function(){setPhase('run');});
 $('hostVote').addEventListener('click',function(){setPhase('vote');});
