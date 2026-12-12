@@ -34,4 +34,16 @@ t('טקסט עברי: אין "מתחת לוח לוח" בעליית הגג',fs.re
   t('פריטים: אין שם פריט כפול שדורס חידה ('+dups.join(',')+')',dups.length===0);
   t('פריטים: הפריטים שהוחלפו בשם ייחודי רשומים פעם אחת',['g_lant','g_pondlant','g_frog','g_frogsolo','bvalve','bvalve2','f2scope','f2scope2'].every(k=>cnt[k]&&cnt[k].length===1));
 })();
+/* ארכיון 160 החידות (stages.sealed.js): כותרות ייחודיות (בקטלוג המארח), רמזים לא ריקים, ואין מילים משובשות ברמזים */
+(function(){
+  const sj=fs.readFileSync(path.join(__dirname,'..','stages.sealed.js'),'utf8');
+  const P=JSON.parse(/var POOL=(\[[\s\S]*?\]);/.exec(sj)[1]);
+  const ti={};P.forEach(x=>{(ti[x.title]=ti[x.title]||[]).push(x.id);});
+  const dt=Object.keys(ti).filter(k=>ti[k].length>1);
+  t('ארכיון החידות: 160 חידות עם מזהים ייחודיים',P.length===160&&new Set(P.map(x=>x.id)).size===160);
+  t('ארכיון החידות: אין כותרות כפולות ('+dt.join(',')+')',dt.length===0);
+  t('ארכיון החידות: לכל חידה רמז לא ריק',P.every(x=>x.hint&&x.hint.trim().length>=4));
+  t('ארכיון החידות: אין בחירה עם אפשרויות כפולות',P.every(x=>x.type!=='choice'||new Set(x.opts).size===x.opts.length));
+  t('ארכיון החידות: רמז העכביש תקין (בלי "מלחרק"/"מרבון")',!/מלחרק|מרבון/.test(sj));
+})();
 process.exit(bad?1:0);
