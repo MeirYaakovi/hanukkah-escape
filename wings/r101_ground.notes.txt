@@ -1,0 +1,24 @@
+ריצה 74, אגף קומת הקרקע (קובץ: wings/wing_r101_ground.js)
+
+(1) שדרוגים
+סלון: 1. משחק חדר חדש "עשרים וארבע הסופגניות", ארבע ערימות מספרים, בוחרים ערימה, פעולה (+ − × ÷) וערימה שנייה, עד שנשארת ערימה אחת של 24 (חילוק רק למספר שלם); מתחלף 50/50 מול המשחק הקיים (hall, game hall)
+יציאה כחולה: 2. משחק חדר חדש "קפיצות הנרות", סוליטר יתדות בשורה של עשרה חורים, נר קופץ מעל שכן וכובה אותו, נשאר נר אחד; מתחלף 50/50 מול הקיים (exit_b, game exit_b)
+סלון: 3. לוח שנה לחנוכה על הקיר הצפוני, בלחיצה נתלש דף ומתגלה "נר שני..שמיני" (hall, h74_calendar)
+מבוא המגדל: 4. עטלף קטן תלוי הפוך מהתקרה, בלחיצה פותח כנפיים, מתנדנד וצווח (tower, h74_bat)
+מרפסת בריכה אדומה: 5. גלגל הצלה אדום-לבן תלוי על עמוד עץ עם זרוע, מתנדנד בלחיצה (pool_r, h74_lifebuoy)
+הפקה: 6. כיסא במאי מעץ וקנבס עם כיתוב "במאי", מסתובב על צירו בלחיצה (studio, h74_dirchair)
+
+(2) חלק מכונה
+feat keys (CASTLE.feat[key] = room id):
+ ground_r101_game_make24 = hall
+ ground_r101_game_peg = exit_b
+ ground_r101_hall_calendar = hall
+ ground_r101_tower_bat = tower
+ ground_r101_poolr_lifebuoy = pool_r
+ ground_r101_studio_dirchair = studio
+(CASTLE.feats מקבל גם 'r101:ground-<key>')
+item ids (clickable via mkHit, CASTLE.items[id]): h74_calendar, h74_bat, h74_lifebuoy, h74_dirchair
+game ids: CASTLE.r101games['hall'] (make24), CASTLE.r101games['exit_b'] (peg); גם CASTLE.roomGames[id].isR74 = true, .roomId, .solveForTest(box)
+globals לבדיקות: CASTLE.r101force=true כופה את המשחקים החדשים; CASTLE.r101games[id](box,done) ואז CASTLE.r101games[id].solveForTest(box) פותר ומפעיל done אחרי כ-500ms.
+ (ללא r101force המשחק החדש נבחר ב-50%; solveForTest ממשיך לפתור את המשחק שנבחר בפועל, גם אם הוא הקיים.)
+הערות: ללא אורות חדשים; אנימציות דרך C.winAnim ומושבתות מחוץ לחדר (near); מאגר חומרים וגיאומטריות משותפים.

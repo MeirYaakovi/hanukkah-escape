@@ -1,0 +1,16 @@
+ריצה 74, אגף עליית הגג (wings/wing_r101_attic.js)
+
+(1) שדרוגים
+אולם החנוכה: 1. משחק "חוטי הפנסים": חיבור ארבעה זוגות פנסים צבעוניים ברשת 5x5 בחוטים שלא נחתכים (attic_main, game_lamp-wires)
+לול היונים: 2. משחק "גבהי הנרות": ריבוע לטיני 4x4 עם סימני אי-שוויון ושלושה מספרים קבועים (attic_loft, game_candle-heights)
+אולם הכניסה: 3. עששית נפט מפליז תלויה בשרשרת מעל המעבר, מתנדנדת עם להבה מרצדת (attic_hall, a74_lantern)
+המצפה: 4. גלגל כוכבים (פלניספירה) תלוי בשלוש שרשראות מהתקרה, הדיסק מסתובב בלחיצה (attic_obs, a74_planisphere)
+לול היונים: 5. תיבת קינון מעץ על הקיר המזרחי עם גוזל שמציץ ומצפצף (attic_loft, a74_nest)
+הגג: 6. מד רוח בגביעים על עמוד בפינה המזרחית, משב רוח בלחיצה (attic_roof, a74_anemometer)
+
+(2) מכונה
+feat keys: attic_r101_game_lamp-wires, attic_r101_game_candle-heights, attic_r101_lantern, attic_r101_planisphere, attic_r101_nest, attic_r101_anemometer
+item ids (mkHit): a74_lantern, a74_planisphere, a74_nest, a74_anemometer
+games: CASTLE.r101games['attic_main'] (game_lamp-wires), CASTLE.r101games['attic_loft'] (game_candle-heights); כל אחד עם .solveForTest(box), .isR74=true, .roomId
+globals: CASTLE.r101force (true כופה את המשחקים החדשים, אחרת 50/50 מול הקיים), CASTLE.r101games, CASTLE.feats מכיל 'r101:attic:...' ו-'r101:attic-...'
+תלות: התג <script src="wings/wing_r101_attic.js"> אחרי wing_r73_attic.js

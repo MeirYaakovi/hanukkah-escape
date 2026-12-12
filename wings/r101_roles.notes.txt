@@ -1,0 +1,27 @@
+תפקידים וצלילים: 1. מתייוון: "🎈 בלון ענק" (ev/r101balloon, 2 שימושים), בלון צבעוני מתנפח במרכז המסך אצל הקבוצה השנייה ומתפוצץ אחרי כ-5.4 שניות · 2. מתייוון: "🚧 סרט חסימה" (ev/r101tape, 2 שימושים), שני סרטי "אסור לעבור" אלכסוניים נכנסים מהצדדים, 6.5 שניות · 3. מארח: "🪅 פיניאטה" (ev/r101pinata), פיניאטה מתנדנדת מלמעלה, מתפוצצת ומטירה ממתקים אצל כולם, כ-8 שניות · 4. סאונד: צרצור עטלפים רחוקים במרתף (b_*) ובעליית הגג (attic*), שלושה צרצורים שקטים, אקראי כל כ-31 שניות · 5. סאונד: גרגור חתול רחוק בקומה שנייה (f2_*), גל נמוך 58Hz עם אפנון 22Hz, 2.4 שניות · 6. ביצועים: scene.updateMatrixWorld מדלג על ילדי-סצנה שה-cullTick הסתיר (visible=false ו-userData._culled), ומכריח חישוב מלא כשהם חוזרים; התוצאה החזותית זהה (נבדק: מטריצות עולם של כל האובייקטים הנראים זהות)
+
+== חלק למכונה ==
+קובץ: wings/wing_r101_roles.js (addWing 'r101_roles'; לחבר script tag אחרי wing_r73_roles.js). בלי תלות ב-index.html.
+feats שנרשמים: r101:roles-tk_balloon, r101:roles-tk_tape, r101:roles-host_pinata, r101:roles-snd_bats, r101:roles-snd_purr, r101:roles-perf_cull_matrix_skip  (C.feat['roles_r101_*'])
+
+אירועי MQTT (C.pub / C.evh):
+- ev/r101balloon {t:<קבוצה שולחת>, ts}  מתקבל אצל קבוצה אחרת בלבד (o.t !== myTeam)
+- ev/r101tape {t, ts}  כנ"ל
+- ev/r101pinata {ts}  מתקבל אצל כולם; השולח מפעיל מקומית ומציג C.showAnn
+- מונים: me.tk.r101balloon, me.tk.r101tape (ברירת מחדל 2)
+
+ממשק בדיקה: CASTLE.roles74 (קריאה מ-page.evaluate)
+- simulate('balloon'|'tape'|'pinata') -> true; מפעיל את האפקט כאילו התקבל (עוקף בדיקת קבוצה). צפוי: state()[אותו מפתח]===true; בלון נעלם אחרי ~5.5s, סרט ~7.3s, פיניאטה ~8.6s
+- state() -> {balloon,tape,pinata:boolean, live:{...}, perf:boolean}
+- clear() מנקה את כל האלמנטים; אחריו state() כולו false
+- sendBalloon()/sendTape() -> true אם יש me.id וקבוצה (מפרסם ev); sendPinata() -> true תמיד
+- balloon(), tape(), pinata() -> אפקט מקומי ישיר
+- chirp(), purr() -> true אם יש AudioContext ולא מושתק (אחרת false); בלי הקצאה בפריים, קריאה בודדת
+- setAmbient(false) מכבה את הצלילים האוטומטיים
+- renderTk(), renderHost() -> מזריקים כפתורים ל-#tkm .card / #host .card
+- perfOn(true|false) -> מחזיר המצב; ברירת מחדל: פעיל
+- perfState() -> {on,skipped,visited}
+- bench(N=60) -> {topChildren,culledTop,before_ms,after_ms,skippedPerCall,same,visibleObjs}; צפוי same===true ו-after_ms<=before_ms
+- אירועים ישירים: CASTLE.evh.r101balloon({t:'x'}), CASTLE.evh.r101tape({t:'x'}), CASTLE.evh.r101pinata({}) ; צפוי: בלי חריגה, state משתקף
+
+מדידת ביצועים (בדיקה סינתטית ב-node עם three r128, 400 קבוצות x 20 רשתות, 299 מוסתרות): updateMatrixWorld 60 קריאות: 141.64ms לפני, 25.49ms אחרי; same=true. מדידה בדפדפן אמיתי: ראו דוח הריצה.

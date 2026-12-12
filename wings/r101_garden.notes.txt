@@ -1,0 +1,18 @@
+ריצה 74 - אגף הגן (wings/wing_r101_garden.js)
+
+(1) שדרוגים
+1. g_green: משחק "גן הבינארי", טקוזו 6x6 של שתילים ופרחים, שלושה מכל סוג בכל שורה ועמודה ואסור שלושה ברצף (חדר g_green, משחק binary-garden)
+2. g_stable: משחק "יתרון הסוסים", פוטושיקי 4x4 של גבהי סוסים עם סימני גדול/קטן בין שכנים (חדר g_stable, משחק horse-heights)
+3. g_green: מזלף פח ירוק עם ידית וראש מפזר; לחיצה: נוטה, טיפות נופלות ושלולית קטנה מתרחבת (חדר g_green, פריט g74_wcan)
+4. g_veg: כרוב עם חרגול ירוק; לחיצה: קופץ קדימה וחוזר ומצרצר (חדר g_veg, פריט g74_hopper)
+5. g_stable: עמוד עץ עם פרסה תלויה על מסמר; לחיצה: מתנדנדת ומצלצלת (חדר g_stable, פריט g74_shoe)
+6. g_rose: מלון חרקים מעץ עם צינורות במבוק, אבן מחוררת, אצטרובלים וקש; לחיצה: דבורת בר יוצאת ומזמזמת (חדר g_rose, פריט g74_bughotel)
+
+(2) מכונה
+feat keys (CASTLE.feat): garden_r101_game_binary-garden=g_green, garden_r101_game_horse-heights=g_stable, garden_r101_wcan=g_green, garden_r101_hopper=g_veg, garden_r101_shoe=g_stable, garden_r101_bughotel=g_rose
+items (clickable via mkHit): g74_wcan, g74_hopper, g74_shoe, g74_bughotel
+games: CASTLE.r101games['g_green'] (binary-garden), CASTLE.r101games['g_stable'] (horse-heights); כל אחד עם .solveForTest(box) ו-.roomId; CASTLE.roomGames[id] מוחלף בהם (50/50 מול הקיים, אלא אם CASTLE.r101force=true)
+globals: CASTLE.r101force, CASTLE.r101games, CASTLE.feats מכיל 'r101:garden-<key>'
+מיקומים: g74_wcan (20.9,18.0) ליד שולחן העציצים בחממה; g74_hopper (29.1,-1.1) בקצה ערוגה ליד השביל; g74_shoe (36.5,27.3) בסככת האורווה; g74_bughotel (16.7,-2.0) בערוגה, פונה מזרחה לשביל.
+בדיקות: tools/vshot.py דרך עותק שמזריק את תג הסקריפט (index.html לא נערך): ERRORS none בכל החדרים; solveForTest של שני המשחקים ניצח 15 מתוך 15 פעמים לכל משחק עם CASTLE.r101force=true; פריטי g74_* נקראים בלי שגיאה.
+צריך לחבר: <script src="wings/wing_r101_garden.js"></script> ב-index.html אחרי wing_r73_garden.js.
