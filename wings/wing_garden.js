@@ -885,8 +885,8 @@ function say(a){return a[Math.floor(Math.random()*a.length)];}
 (function(){var r=mkR('g_pond'),X=38.6,Z=-1.3,g=Gp(r.g,X,.04,Z);
   Cy(g,.3,.3,.02,M(0x3f8a3a,.7),0,0,0,14);E(g,.1,.07,.13,M(0x4a9a30,.7),0,.09,0);E(g,.05,.04,.05,M(0x4a9a30,.7),-.05,.15,-.08);E(g,.05,.04,.05,M(0x4a9a30,.7),.05,.15,-.08);
   E(g,.02,.02,.02,mBlack,-.05,.18,-.1);E(g,.02,.02,.02,mBlack,.05,.18,-.1);
-  g.userData.keep=true;custom('g_frog',X,.25,Z,.8);
-  var n=0;C.items.g_frog=function(){var m=['🐸 קרררר! הצפרדע קפצה ושוב ישבה על העלה. היא הכריזה: "חג שמח".','🐸 ריבט… ריבט… שמונה לילות והיא עדיין מתלוננת על הקור.','🐸 הצפרדע מביטה בכם בעין אחת ולא זזה. כנראה יודעת משהו.'];C.toast(m[(n++)%3]);C.sfx('chat');g.position.y=.3;setTimeout(function(){g.position.y=.04;},220);};
+  g.userData.keep=true;custom('g_frogsolo',X,.25,Z,.8);
+  var n=0;C.items.g_frogsolo=function(){var m=['🐸 קרררר! הצפרדע קפצה ושוב ישבה על העלה. היא הכריזה: "חג שמח".','🐸 ריבט… ריבט… שמונה לילות והיא עדיין מתלוננת על הקור.','🐸 הצפרדע מביטה בכם בעין אחת ולא זזה. כנראה יודעת משהו.'];C.toast(m[(n++)%3]);C.sfx('chat');g.position.y=.3;setTimeout(function(){g.position.y=.04;},220);};
   feat('pond-frog');})();
 /* 6. הפרדס: כוורת ודבורים מזמזמות */
 (function(){var r=mkR('g_orchard'),X=26.4,Z=13.2,g=Gp(r.g,X,0,Z,-.3);
@@ -1083,9 +1083,9 @@ function hasB(f,k){var iv=C.me&&C.me.inv||{};return !!((iv[f]||0)&(1<<k));}
   /* 3. האגם: ארבעה פנסי נייר צפים שמרחפים על המים */
   (function(){var rp=mkR('g_pond'),PX=40.8,PZ=-4.4,L=[],mP=new T.MeshStandardMaterial({color:0xffd890,emissive:0xff9a30,emissiveIntensity:.9,roughness:.8}),mH=M(0x5a3a1c,.8),hm=0;
     for(var i=0;i<4;i++){var q=Gp(root,PX,.075,PZ);Bx(q,.2,.03,.2,mH,0,0,0);Bx(q,.14,.12,.14,mP,0,.075,0);Cn(q,.11,.07,mH,0,.17,0,4,[0,PI/4,0]);
-      var gl=glowSpr(rp,PX,.3,PZ,.55,0xffb040,.55);var h=custom('g_lant',PX,.2,PZ,.5,{k:i});L.push({g:q,gl:gl,h:h,i:i});}
+      var gl=glowSpr(rp,PX,.3,PZ,.55,0xffb040,.55);var h=custom('g_pondlant',PX,.2,PZ,.5,{k:i});L.push({g:q,gl:gl,h:h,i:i});}
     var LM=['🏮 פנס נייר צף על המים. בתוכו נר קטן שמרצד בלי להיכבות.','🏮 מישהו שיגר את הפנס הזה כמשאלה לחג האורים.','🏮 הפנס מתנדנד לאט בין הנופרים. הצפרדעים מקנאות.','🏮 הפנס הרביעי: המים כולם זוהרים בצבע זהוב.'];
-    C.items.g_lant=function(h){var iv=inv(),k=h.userData.k,m=iv.g_ln||0;C.sfx('pick');if(m&(1<<k)){C.toast(LM[k]);return;}m|=1<<k;iv.g_ln=m;C.saveMe();
+    C.items.g_pondlant=function(h){var iv=inv(),k=h.userData.k,m=iv.g_ln||0;C.sfx('pick');if(m&(1<<k)){C.toast(LM[k]);return;}m|=1<<k;iv.g_ln=m;C.saveMe();
       if(m===15)reward('g_lnt',20,LM[3]);else C.toast(LM[k]);};
     anim(function(t){L.forEach(function(o){var a=t*(.07+o.i*.012)+o.i*1.57,x=PX+Math.cos(a)*(1.0+o.i*.25),z=PZ+Math.sin(a)*(.8+o.i*.2),y=.075+Math.sin(t*1.5+o.i)*.012;
       o.g.position.set(x,y,z);o.g.rotation.z=Math.sin(t*1.2+o.i)*.05;o.gl.position.set(x,y+.2,z);o.gl.material.opacity=.45+Math.sin(t*5+o.i*2)*.1;o.h.position.set(x,y+.15,z);});});

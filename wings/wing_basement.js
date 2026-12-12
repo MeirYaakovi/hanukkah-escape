@@ -1137,10 +1137,10 @@ C.items.bsocks=function(){
     var wheel=new T.Group();wheel.position.set(0,-.1,.06);g.add(wheel);var tr=mesh(new T.TorusGeometry(.14,.018,6,16),red,wheel,0,0,0);bx(wheel,red,.28,.02,.02,0,0,0);bx(wheel,red,.02,.28,.02,0,0,0);cy(g,iron,.025,.12,0,-.1,.0).rotation.x=PI/2;
     var P=.1,okT=0,rot=0,steam=0;
     var stm=new T.Sprite(new T.SpriteMaterial({map:GLOW,color:0xffffff,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));stm.position.set(0,.5,.3);stm.scale.set(.6,.6,1);g.add(stm);
-    C.items.bvalve=function(){P+=.17;rot+=.8;C.sfx('chat');
+    C.items.bvalve2=function(){P+=.17;rot+=.8;C.sfx('chat');
       if(P>=1){P=.15;steam=1;C.sfx('bad');C.toast('פששש! 💨 הלחץ עבר את הגבול והשסתום נפתח. מתחילים מחדש.');return;}
       if(P>=.45&&P<=.75){C.toast('הלחץ באזור הירוק, מחזיקים! ('+Math.round(okT/3*100)+'%)');}else C.toast(P<.45?'הלחץ עדיין נמוך. סובבו שוב.':'הלחץ גבוה מדי, חכו שירד.');};
-    ihit('bvalve',4.2,1.45,28.4,.6);
+    ihit('bvalve2',4.2,1.45,28.4,.6);
     anims.push(function(t){P=Math.max(0,P-.0022);nd.rotation.z=-(-1.2+P*2.4);wheel.rotation.z+=(rot-wheel.rotation.z)*.15;
       if(P>=.45&&P<=.75){okT+=.016;if(okT>=3){okT=0;P=.1;C.sfx('ok');C.toast('לחץ יציב! 🔥 הדוודים מחממים את המרתף. כל הכבוד.');}}else okT=Math.max(0,okT-.02);
       if(steam>0){steam-=.02;stm.material.opacity=Math.max(0,steam)*.7;stm.scale.set(.6+(1-steam)*1.2,.6+(1-steam)*1.2,1);}else stm.material.opacity=0;});

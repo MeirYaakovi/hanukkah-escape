@@ -147,6 +147,10 @@ async def main():
                 check('floor2 feat '+_k, await E(A, "CASTLE.feat&&CASTLE.feat['"+_k+"']==='"+_r+"'"))
             for _i in ['f2cups','f2spools','f2alarm','f2scope','f2mbox','f2anemo']:
                 check('floor2 item '+_i, await E(A, "typeof CASTLE.items['"+_i+"']==='function'"))
+            for _it,_fl in [('g_lant','g_lantern'),('g_frog','g_frg_all'),('bvalve','b_boiler'),('f2scope','f2_stars')]:
+                check('חידה עם פרס לא נדרסה בשם פריט כפול: '+_it,await E(A,"typeof CASTLE.items['"+_it+"']==='function'&&CASTLE.items['"+_it+"'].toString().indexOf('"+_fl+"')>=0"),_it)
+            for _it in ['g_pondlant','g_frogsolo','bvalve2','f2scope2']:
+                check('פריט משני עם שם ייחודי: '+_it,await E(A,"typeof CASTLE.items['"+_it+"']==='function'"),_it)
             for _g in ['f2_nurs','f2_master','f2_balc']:
                 check('קומה 2: משחק חדר '+_g+' רשום',await E(A,f"typeof CASTLE.roomGames['{_g}']==='function'&&typeof CASTLE.roomGames['{_g}'].solveForTest==='function'"),_g)
                 check('קומה 2: feat mgf2:'+_g,await E(A,f"CASTLE.feats.indexOf('mgf2:{_g}')>=0"),_g)

@@ -1456,8 +1456,8 @@ try{(function(){
     /* 4. המרפסת: טלסקופ על חצובה, מצאו כוכבים נוצצים */
     F(-6.2,0,-32.4,0,function(){[[-.3,.3],[.3,.3],[0,-.35]].forEach(function(q){Cy(mBrass,.015,1.1,q[0]*.5,0,q[1]*.5,6,q[1]*-.2,q[0]*.3);});
       Cy(mBrass,.05,.12,0,1.08,0,10);CyX(mBrass,.07,.9,0,1.3,0,14);addG(mBrass,gCyl(1,1,14),0,1.3,-.55,PI/2,0,0,.06,.1,.06);B(mBlack,.14,.14,.02,0,1.23,.6);});
-    C.mkHit('f2scope',-6.2,1.3,-32.4,.5);FT2('f2_scope','f2_balc');
-    C.items.f2scope=function(){
+    C.mkHit('f2scope2',-6.2,1.3,-32.4,.5);FT2('f2_scope','f2_balc');
+    C.items.f2scope2=function(){
       var u=gOvl2('🔭 הטלסקופ','כוכבים מנצנצים בשמיים. לחצו רק על הכוכבים שנוצצים (מהבהבים) לפני שיכבו. חמישה כוכבים.');
       var cv=document.createElement('canvas');cv.width=260;cv.height=200;cv.style.cssText='width:260px;height:200px;border-radius:50%;border:3px solid #d8a64a;background:#050a24;touch-action:none';u.bx.appendChild(cv);
       var g=cv.getContext('2d'),msg=gMsg2(u.bx),got=0,st=[],iv=null,t0=0;
